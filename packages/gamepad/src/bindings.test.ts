@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { bindingsOf, forget, moveTo, rebind, settle } from './bindings'
 import type { Action, Sheet } from './sheet'
 
@@ -14,9 +14,8 @@ beforeEach(() => {
   const localStorage = { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value), removeItem: (key: string) => void kept.delete(key) }
   Object.assign(globalThis, { window: { localStorage } })
 })
-
-// The next file is run on the same page, and would take this for a browser.
-afterAll(() => void Reflect.deleteProperty(globalThis, 'window'))
+// Every test shares one global, and to some of them a window means a browser.
+afterEach(() => void Reflect.deleteProperty(globalThis, 'window'))
 
 describe('moving buttons', () => {
   test('everything starts where its game put it', () => {

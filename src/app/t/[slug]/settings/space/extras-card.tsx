@@ -68,14 +68,14 @@ export function ExtrasCard({ slug }: { slug: string }) {
     <section className="space-y-3 rounded-2xl border border-line/60 bg-surface/40 p-4">
       <header className="flex items-baseline justify-between gap-3">
         <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
-          One more than the plan holds
+          One more than a space holds
         </h2>
         <span className="font-mono text-sm tabular-nums">{purse}</span>
       </header>
 
       <p className="text-xs text-ink-muted">
         Bought with your coins, kept by the space. A slot stays even if you
-        leave, and a downgrade does not take it away.
+        leave.
       </p>
 
       <ul className="divide-y divide-line/40">
@@ -95,7 +95,7 @@ export function ExtrasCard({ slug }: { slug: string }) {
               </span>
               {offer.price === null ? (
                 <span className="w-28 shrink-0 text-right text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                  {offer.included === null ? 'unlimited' : 'not on this plan'}
+                  {offer.included === null ? 'unlimited' : 'none'}
                 </span>
               ) : (
                 <button

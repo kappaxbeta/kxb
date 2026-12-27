@@ -27,6 +27,7 @@ import {
   type Ball,
   ballAcked,
   ballAt,
+  BALL_KICK_TRUST,
   type BallClient,
   ballOwner,
   bodyVelocity,
@@ -34,6 +35,7 @@ import {
   drawnBall,
   goalCrossed,
   KICKOFF_PAUSE,
+  kickBall,
   kickoffSpot,
   noStuckWatch,
   reckonBall,
@@ -100,12 +102,12 @@ import {
   sample,
 } from '@/app/world/_presence/peer-motion'
 import {
-  asAvatarClip,
   type AvatarClip,
   DEFAULT_AVATAR,
   type Gait,
   isKnownLook,
 } from '@/domain/lounge/avatars'
+import { asBodyClip } from '@/domain/lounge/body-clips'
 import { type EmoteId, isEmote } from '@/domain/world/emotes'
 import {
   createInbox,
@@ -431,6 +433,98 @@ interface BallResetMessage {
   u: string
 }
 
+/**
+ * Somebody pressed KICK with the ball in front of them - see `kickBall`.
+ *
+ * Sent by the kicker, applied by the owner alone: where it was thrown from (eye
+ * height, as every body on the wire) and which way. Plain broadcast rather than
+ * sequenced, because a kick is worth nothing late - the owner drops one older
+ * than `KICK_FRESH_MS` - and resending it after a gap would fire a shot at a
+ * ball that has long since moved.
+ */
+interface BallKickMessage {
+  u: string
+  c?: string
+  x: number
+  y: number
+  z: number
+  dx: number
+  dz: number
+}
+
+/**
+ * A kick at the ball, ours or anybody's, waiting for the owner's next frame to
+ * apply it or for `KICK_FRESH_MS` to drop it. The component keeps a list of them.
+ */
+interface BallKickAsk {
+  u: string
+  origin: { x: number; y: number; z: number }
+  dir: { x: number; z: number }
+  at: number
+}
+
+/** How old a kick may be when the owner gets to it. A shot half a second late is not the shot. */
+const KICK_FRESH_MS = 400
+
+/**
+ * This frame's kick, copied out before `judgeKick` clears it, or null - one
+ * press shoves a player and kicks the ball, so both have to see it.
+ */
+function thrownKick(
+  kick: KickRuntime | null,
+): { origin: { x: number; y: number; z: number }; dir: { x: number; z: number } } | null {
+  if (!kick?.thrown) return null
+  return { origin: { x: kick.origin.x, y: kick.origin.y, z: kick.origin.z }, dir: { x: kick.dir.x, z: kick.dir.z } }
+}
+
+/**
+ * Our kick: kept for our own frame in case we own the ball, told to the room in
+ * case somebody else does. Only while a match is live - see the call.
+ */
+function throwBallKick(
+  channel: RealtimeChannel,
+  userId: string,
+  conn: string,
+  thrown: { origin: { x: number; y: number; z: number }; dir: { x: number; z: number } },
+  asks: BallKickAsk[],
+): void {
+  asks.push({ u: userId, ...thrown, at: performance.now() })
+  countSent('other')
+  void channel.send({
+    type: 'broadcast',
+    event: 'ball-kick',
+    payload: {
+      u: userId,
+      c: conn,
+      x: +thrown.origin.x.toFixed(2),
+      y: +thrown.origin.y.toFixed(2),
+      z: +thrown.origin.z.toFixed(2),
+      dx: +thrown.dir.x.toFixed(3),
+      dz: +thrown.dir.z.toFixed(3),
+    } satisfies BallKickMessage,
+  })
+}
+
+/**
+ * Somebody else's kick off the wire, checked for shape. Recorded by everybody,
+ * applied by the owner alone - for `ball-reset`'s reason: ownership can change
+ * between the press and the packet. Our own kicks are recorded where they are
+ * thrown, so an echo of ours is dropped by connection.
+ */
+function acceptBallKick(payload: unknown, conn: string, asks: BallKickAsk[]): void {
+  countReceived('other', performance.now())
+  const message = payload as Partial<BallKickMessage> | null
+  if (!message?.u || (message.c && message.c === conn)) return
+  const numbers = [message.x, message.y, message.z, message.dx, message.dz]
+  if (!numbers.every((n) => typeof n === 'number' && Number.isFinite(n))) return
+  asks.push({
+    u: message.u,
+    origin: { x: message.x!, y: message.y!, z: message.z! },
+    dir: { x: message.dx!, z: message.dz! },
+    at: performance.now(),
+  })
+}
+
 /*
  * There is deliberately no "I pushed it" message.
  *
@@ -530,6 +624,12 @@ export interface Peer {
   userId: string
   name: string
   avatar: string
+  /**
+   * They run this space (owner or admin), as their own client says - which is
+   * all it is used for: whether they glow through the rainbow. Cosmetic, so a
+   * client claiming it gains nothing but a shimmer. See `glow-store`.
+   */
+  admin?: boolean
 }
 
 /** Where a peer is going, and where we are currently drawing them. */
@@ -666,8 +766,8 @@ export function Multiplayer({
   onDamaged,
   onHitLanded,
   onPushed,
-  party,
-  partyHost,
+  glow = false,
+  admin = false,
   glitch = false,
   perf,
   faces = false,
@@ -690,9 +790,13 @@ export function Multiplayer({
   roomRef?: React.RefObject<((message: Omit<RoomMessage, 'u'>) => void) | null>
   /** A change to the room itself, from somebody else. */
   onRoom?: (message: RoomMessage) => void
-  /** Whether the lights are on, and whose switch it was. See ../party-glow. */
-  party?: boolean
-  partyHost?: string | null
+  /**
+   * Every body lit - the glow, and only the glow: the party is the room's
+   * lamps and leaves bodies as they are. See `glow-store`.
+   */
+  glow?: boolean
+  /** We run this space - told to the room on presence, read for the glow. */
+  admin?: boolean
   /**
    * Draw a peer on a bad connection as a glitch. The space's `glitch`
    * capability; off draws everybody as if their link were fine.
@@ -780,8 +884,13 @@ export function Multiplayer({
    * which is a few times a minute, not at packet rate.
    */
   onPeers?: (peers: Peer[]) => void
-  /** Somebody hit us, by name. The scene decides what that does to our health. */
-  onDamaged: (damage: number, attacker: string) => void
+  /**
+   * Somebody hit us. The scene decides what that does to our health.
+   *
+   * `attacker` is their name, for the death screen; `attackerId` is their
+   * account, for the match. Never one in place of the other.
+   */
+  onDamaged: (damage: number, attacker: string, attackerId: string) => void
   /** We hit somebody. Local feedback only - their health is theirs to reduce. */
   onHitLanded: (damage: number, name: string) => void
   /**
@@ -1081,6 +1190,7 @@ export function Multiplayer({
    * everybody else, because only the owner ever acts on it.
    */
   const resetAsked = useRef(0)
+  const kicksAsked = useRef<BallKickAsk[]>([])
 
   /**
    * Where each body was last frame, for turning positions into velocities.
@@ -1262,6 +1372,7 @@ export function Multiplayer({
       handlers.current.onDamaged(
         sanitiseDamage(message.d),
         names.current.get(message.f) ?? 'Someone',
+        message.f,
       )
       }
 
@@ -1385,6 +1496,8 @@ export function Multiplayer({
              * flag. It is also what lets a room say how much of it is measured.
              */
             perf?: boolean
+            /** They run the space. See `Peer.admin`. */
+            admin?: boolean
           }>()
 
           const next: Peer[] = []
@@ -1432,6 +1545,7 @@ export function Multiplayer({
               next.push({
                 userId: entry.userId,
                 name: entry.name || 'Someone',
+                admin: Boolean(entry.admin),
                 /**
                  * A look we no longer ship must not become a 404 mid-scene - and
                  * `isKnownLook`, not `isKnownAvatar`, because a look is now one
@@ -1717,6 +1831,7 @@ export function Multiplayer({
           countReceived('ball-reset', performance.now())
           receive('ball-reset', (payload as BallResetMessage)?.u, payload)
         })
+        .on('broadcast', { event: 'ball-kick' }, ({ payload }) => acceptBallKick(payload, conn, kicksAsked.current))
         /**
          * Somebody missed something of ours.
          *
@@ -1833,6 +1948,7 @@ export function Multiplayer({
               // this effect's dependencies and take the socket with it. The
               // effect below re-tracks when it changes.
               face: cameraOnRef.current,
+              admin,
             })
           } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
             // Surfaced rather than swallowed: the most likely cause is the
@@ -1954,6 +2070,8 @@ export function Multiplayer({
      * that has stopped echoing.
      */
     measuring,
+    // The viewer's role in the space: fixed for the page, like `measuring`.
+    admin,
     name,
     avatar,
     invulnerableUntilRef,
@@ -2080,6 +2198,7 @@ export function Multiplayer({
         conn,
         perf: measuring,
         face: cameraOn,
+        admin,
       })
     }
 
@@ -2094,7 +2213,7 @@ export function Multiplayer({
      */
     faceLinks.current?.reconcile(faceRoom.current)
     faceLinks.current?.retrack()
-  }, [faces, cameraOn, userId, name, avatar, conn, measuring])
+  }, [faces, cameraOn, userId, name, avatar, conn, measuring, admin])
 
   // --- outbound ------------------------------------------------------------
   const lastSent = useRef<{
@@ -2141,6 +2260,8 @@ export function Multiplayer({
       onHitLanded: handlers.current.onHitLanded,
     })
 
+    const thrown = thrownKick(kickRef.current)
+
     judgeKick({
       channel,
       outbox: outbox.current,
@@ -2149,6 +2270,8 @@ export function Multiplayer({
       transforms: transforms.current,
       hostile: hostileRef.current,
     })
+
+    if (thrown && footballRef.current?.live) throwBallKick(channel, userId, conn, thrown, kicksAsked.current)
 
     if (footballRef.current) {
       runBall({
@@ -2174,6 +2297,7 @@ export function Multiplayer({
         ownedSince,
         stuckWatch,
         resetAsked,
+        kicksAsked,
         prediction: prediction.current,
       })
     }
@@ -2341,8 +2465,7 @@ export function Multiplayer({
           emotes={emotes}
           saids={saids}
           tone={toneOf?.(peer.userId)}
-          party={party}
-          partyHost={partyHost === peer.userId}
+          glow={glow}
           glitch={glitch}
           items={items}
           poseFor={poseFor}
@@ -2530,6 +2653,7 @@ function runBall({
   ownedSince,
   stuckWatch,
   resetAsked,
+  kicksAsked,
   prediction,
 }: {
   channel: RealtimeChannel
@@ -2558,6 +2682,8 @@ function runBall({
   stuckWatch: React.RefObject<StuckWatch>
   /** When somebody last asked for it back, or 0. Owner-only business. */
   resetAsked: React.RefObject<number>
+  /** Kicks at the ball waiting for the owner - see `BallKickAsk`. */
+  kicksAsked: React.RefObject<BallKickAsk[]>
   /** The ball as we are drawing it, while somebody else is stepping it. */
   prediction: BallPrediction
 }): void {
@@ -2576,6 +2702,11 @@ function runBall({
   // and only the one that won the election steps anything.
   const isOwner = owner === conn
   const now = performance.now()
+
+  // Kicks nobody got to in time are not shots any more - see KICK_FRESH_MS.
+  if (kicksAsked.current.length > 0) {
+    kicksAsked.current = kicksAsked.current.filter((ask) => now - ask.at < KICK_FRESH_MS)
+  }
 
   /**
    * Has the ball gone anywhere lately?
@@ -2868,6 +2999,26 @@ function runBall({
      * the ball they are striking - the second contact works against the first
      * one's result, exactly as two kicks a frame apart would.
      */
+    /**
+     * The kicks, before the contacts: a kick is the deliberate verb, and a body
+     * standing on the ball would otherwise dribble it away from the foot in the
+     * same frame. Somebody else's claimed position is checked against where we
+     * draw them - they may say which way they kicked, not where they stood.
+     */
+    for (const ask of kicksAsked.current) {
+      let origin = ask.origin
+      if (ask.u !== userId) {
+        const seen = transforms.get(ask.u)?.current
+        if (!seen) continue
+        if (Math.hypot(seen.x - origin.x, seen.z - origin.z) > BALL_KICK_TRUST) {
+          origin = { x: seen.x, y: seen.y, z: seen.z }
+        }
+      }
+      const kicked = kickBall(ball.current, origin, ask.dir)
+      if (kicked) ball.current = kicked
+    }
+    kicksAsked.current = []
+
     for (const body of bodies) {
       const struck = strike(ball.current, body)
       if (struck) ball.current = struck
@@ -3138,8 +3289,7 @@ function RemoteAvatar({
   emotes,
   saids,
   tone,
-  party,
-  partyHost,
+  glow = false,
   glitch = false,
   items,
   poseFor,
@@ -3157,10 +3307,12 @@ function RemoteAvatar({
   saids: React.RefObject<Map<string, SaidState>>
   /** Ally or enemy, in a match with sides. Undefined everywhere else. */
   tone?: PlateTone
-  /** The lights are on. Their hue comes from their id - see ../party-glow. */
-  party?: boolean
-  /** This is whoever started it, so they cycle instead of sitting on one hue. */
-  partyHost?: boolean
+  /**
+   * The glow is on: the body lit in a hue from their id. Somebody who runs the
+   * space cycles through the rainbow; everybody else keeps their own hue. The
+   * party does not light bodies - it is the room's lamps.
+   */
+  glow?: boolean
   /** The room draws a bad link as a glitch. See `linkTrouble`. */
   glitch?: boolean
   /**
@@ -3197,9 +3349,11 @@ function RemoteAvatar({
    */
   const voice = useVoice(peer.userId)
 
-  // Always held, read only while the lights are on - see the same note in
-  // <SelfAvatar>.
-  const partyColour = usePartyColour(peer.userId, partyHost)
+  // Always held, read only while the glow is on - see the same note in
+  // <SelfAvatar>. The party lights the room, not the bodies: that is the
+  // glow's job, and the two switches are kept apart.
+  const lit = glow
+  const partyColour = usePartyColour(peer.userId, Boolean(glow && peer.admin))
   const [clip, setClip] = useState<AvatarClip>('idle')
   /** Their feet while they dance on the move. See the same state in `SelfAvatar`. */
   const [feet, setFeet] = useState<Gait | null>(null)
@@ -3507,13 +3661,13 @@ function RemoteAvatar({
                 a name; one this space animated arrives as a built clip and
                 wins over the gait - which is the same pair `<SelfAvatar>` is
                 handed, so a body looks the same to the person in it and to
-                everybody else. See `asAvatarClip` and `BodyModel.pose`.
+                everybody else. See `asBodyClip` and `BodyModel.pose`.
               */
-              clip={(posed && asAvatarClip(posed)) || clip}
+              clip={(posed && asBodyClip(posed)) || clip}
               feet={feet ?? undefined}
               pose={posed ? (poseFor?.(posed) ?? null) : null}
               ignoreRay
-              rim={party ? partyColour : null}
+              rim={lit ? partyColour : null}
               glitch={glitching ? glitchRef : null}
             />
           </Suspense>
@@ -3553,7 +3707,7 @@ function RemoteAvatar({
 
       {/* Outside <body> like everything else here: a light that tipped over
           with a knocked-down player would throw itself into the floor. */}
-      {party && <PartyGlow colour={partyColour} />}
+      {lit && <PartyGlow colour={partyColour} />}
 
       {/* Outside <body> with the plate and the bar, and for the same reason:
           a face that tipped over with a knocked-down player would be lying in

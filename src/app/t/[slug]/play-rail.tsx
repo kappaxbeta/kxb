@@ -64,7 +64,7 @@ export function PlayRail({
    * May this person keep a level standing as a room?
    *
    * The rail offers two things to do with a level and only one of them is
-   * everybody's. `pinXp` lands on `createXpRoom`, which answers a member with
+   * everybody's. `pinXp` lands on `openLevelRoomFor`, which answers a member with
    * "Only an owner or admin can manage rooms" - so the room half was a button,
    * a name field and two lines of copy that existed to be refused. Running a
    * match is genuinely open to a member and stays put.

@@ -1,10 +1,14 @@
 /**
  * Whether moving is also allowed to turn the camera.
  *
- * Two modes, and the words name what the *movement input* does to the camera
+ * Three modes, and the words name what the *movement input* does to the camera
  * rather than what the camera does, because that is the choice being made:
  *
- * - `'free'` is the arrangement every scene has always had: the stick (or WASD)
+ * - `'orbit'` is the phone app's: the camera circles you, and the body turns to
+ *   face wherever you push it. See `./orbit`. The lounge's default, and the
+ *   lounge's only - an XP level owns its own camera, so it reads the other two
+ *   through `useDriveMode`.
+ * - `'free'` is the arrangement every scene used to have: the stick (or WASD)
  *   moves you and the camera is its own control - a drag on glass, the mouse
  *   under a pointer lock. Two hands, and precise.
  * - `'steer'` hands the camera to the movement input as well: push the stick
@@ -23,22 +27,25 @@
  * gated on this question. Whatever is in storage short of a real answer simply
  * means the default.
  */
-export type CameraMode = 'free' | 'steer'
+export type CameraMode = 'orbit' | 'free' | 'steer'
+
+/** The modes a scene with its own camera can honour. */
+export type DriveMode = Exclude<CameraMode, 'orbit'>
 
 export const CAMERA_MODE_STORAGE_KEY = 'unkown.camera'
 
 /**
- * Free, because it is what every player already has in their hands.
+ * The app's, so a world drives the same in a browser as it does on the phone.
  *
- * Steering is the mode you opt into once you have felt the two-handed problem;
- * defaulting to it would change how every existing world drives on the day it
- * ships.
+ * It was `'free'`, which is still here one tap away. Anybody who ever picked a
+ * mode keeps the one they picked: this is only the answer for people who were
+ * never asked.
  */
-export const DEFAULT_CAMERA_MODE: CameraMode = 'free'
+export const DEFAULT_CAMERA_MODE: CameraMode = 'orbit'
 
-/** Read anything at all and never throw. Not one of the two words means unset. */
+/** Read anything at all and never throw. Not one of the words means unset. */
 export function parseCameraMode(raw: unknown): CameraMode | null {
-  return raw === 'free' || raw === 'steer' ? raw : null
+  return raw === 'orbit' || raw === 'free' || raw === 'steer' ? raw : null
 }
 
 export function loadCameraMode(): CameraMode | null {

@@ -103,13 +103,7 @@ export function RedeemCode({
   if (granted) {
     return (
       <div className="space-y-2 rounded-lg border border-accent/50 bg-surface-raised px-4 py-3 text-sm">
-        <p>
-          {t.acceptedLead}{' '}
-          <span className="font-medium">
-            {new Date(granted).toLocaleDateString(locale)}
-          </span>
-          {t.acceptedTail}
-        </p>
+        <p>{t.accepted}</p>
         {extras.bucks > 0 && (
           <p className="font-medium text-accent">
             {t.acceptedBucks.replace('{n}', String(extras.bucks))}

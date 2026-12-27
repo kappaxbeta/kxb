@@ -36,6 +36,31 @@ export function isControlFlow(digest: string | null | undefined): boolean {
 }
 
 /**
+ * Requests Next turned away before any of our code ran.
+ *
+ * Bots post made-up Server Action ids and broken form bodies at every address
+ * they can guess. The framework refuses them, correctly, by throwing - so each
+ * one arrived on the error list as a crash, and a list that is half probes is
+ * one where a real crash goes unread.
+ *
+ * Whole messages rather than a loose match, and only from the server. Somebody
+ * on a stale tab after a deploy also sends an unknown action id, but what *they*
+ * see is reported by their own browser, as `client`, and is still recorded.
+ */
+const REFUSED_REQUESTS = [
+  /^Failed to find Server Action\b/,
+  /^The Server Reference ID did not match the expected format\./,
+  /^Failed to parse body as FormData\.$/,
+  /^The router state header was sent but could not be parsed\.$/,
+  /^Invalid forward reference\.$/,
+]
+
+/** Did the framework refuse this request, rather than our code fail on it? */
+export function isRefusedRequest(source: string, message: string): boolean {
+  return source === 'server' && REFUSED_REQUESTS.some((pattern) => pattern.test(message))
+}
+
+/**
  * Rub out the parts of a message that differ between two occurrences of one
  * bug: the workspace id, the row id, the timestamp, the retry counter.
  *

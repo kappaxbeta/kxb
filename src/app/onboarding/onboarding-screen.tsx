@@ -6,8 +6,7 @@ import { visibleTourSteps } from '@/app/components/tour-steps'
 import { tourDict } from '@/app/i18n/tour'
 import { markOnboardingSeen, skipOnboarding } from '@/app/onboarding/actions'
 import { CreateTenantForm } from '@/app/tenants/create-tenant-form'
-import { SubscribePrompt } from '@/app/tenants/subscribe-prompt'
-import type { Entitlement } from '@/domain/billing/entitlement'
+import type { NextSpace } from '@/domain/billing/space-price'
 import type { FeatureKey } from '@/domain/flags/keys'
 import type { Locale } from '@/domain/i18n/locale'
 
@@ -18,21 +17,14 @@ import type { Locale } from '@/domain/i18n/locale'
  * A client wrapper exists because callbacks cannot cross from a server component
  * into one - the page resolves the flags, the entitlement and the words, and this
  * turns them into the handlers the tour needs.
- *
- * The fork on the closing panel is the same one the workspace picker makes, and
- * for the same reason spelled out there: showing the create form to somebody with
- * no seat to spend means the only way to discover the subscription is to fill it
- * in and be refused. `createTenant` still enforces it either way.
  */
 export function OnboardingScreen({
   features,
-  canCreate,
-  entitlement,
+  next,
   locale,
 }: {
   features: Partial<Record<FeatureKey, boolean>>
-  canCreate: boolean
-  entitlement: Entitlement
+  next: NextSpace
   /** Resolved on the server by `readLocale` - see the page. */
   locale: Locale
 }) {
@@ -72,15 +64,9 @@ export function OnboardingScreen({
         dict={dict}
         onSkip={skip}
         onReachEnd={reachedEnd}
-        finishTitle={canCreate ? dict.finish.createTitle : dict.finish.payTitle}
-        finishBody={canCreate ? dict.finish.createBody : dict.finish.payBody}
-        finish={
-          canCreate ? (
-            <CreateTenantForm bare locale={locale} />
-          ) : (
-            <SubscribePrompt entitlement={entitlement} bare locale={locale} />
-          )
-        }
+        finishTitle={dict.finish.createTitle}
+        finishBody={dict.finish.createBody}
+        finish={<CreateTenantForm next={next} bare locale={locale} />}
       />
     </div>
   )

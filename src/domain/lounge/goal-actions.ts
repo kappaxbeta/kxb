@@ -1,22 +1,20 @@
 'use server'
 
-import { randomUUID } from 'node:crypto'
-import { loungeGoalDecider } from '@/domain/lounge/goal-aggregate'
 import {
   goalPositionSchema,
   goalSizeSchema,
   goalKindSchema,
   type LoungeGoalCommand,
-  placeGoalSchema,
 } from '@/domain/lounge/goal-commands'
-import { MAX_GOALS_PER_WORLD } from '@/domain/lounge/goal-events'
-import { loungeGoalsProjection } from '@/domain/lounge/goal-projection'
-import { countGoals } from '@/domain/lounge/goal-queries'
-import { buildMode, resolveWorld } from '@/domain/lounge/world-access'
-import { executeCommand } from '@/es/command'
-import { ConcurrencyError, DomainError } from '@/es/errors'
-import { runProjection } from '@/es/projection'
-import { requireTenant, writeBlockedReason } from '@/lib/tenant'
+import {
+  clearWorldSpawnFor,
+  dispatchFor,
+  type GoalResult,
+  placeGoalFor,
+  prepareFor,
+  setWorldSpawnFor,
+} from '@/domain/lounge/goal-dispatch'
+import { requireTenant } from '@/lib/tenant'
 import { z } from 'zod'
 
 /**
@@ -37,70 +35,24 @@ import { z } from 'zod'
  * a goal somebody could move while a shot was in the air.
  */
 
-export type GoalResult = { ok: true; id: string } | { ok: false; error: string }
+/*
+ * No `export type { GoalResult }` here, though it would read naturally: Next's
+ * 'use server' transform registers every export of this file as an action, the
+ * re-export included, and the type-only import it points at is erased - so the
+ * module threw `GoalResult is not defined` on load and took down every page
+ * that imported it (battle, lounge). Take the type from goal-dispatch.
+ */
 
 const goalIdSchema = z.object({ id: z.string().uuid() })
 
-/**
- * A spawn cell.
- *
- * Whole cells, and bounded to the same reach a goal is placed within. Integers
- * because `arrivalCell` adds whole-cell offsets to it and `surfaceAt` looks up
- * the column by its cell - a spawn on a half block would put the ring between
- * two columns and the arrivals on neither.
- */
-const spawnSchema = z.object({
-  x: z.number().int().min(-512).max(512),
-  z: z.number().int().min(-512).max(512),
-  /**
-   * The surface it was set on, and the only optional part of a door.
-   *
-   * Bounded well above and a little below the reach of the other two: a world
-   * has far less height than width, and a door under the floor is a typo
-   * rather than a place. Optional because a caller that does not know the
-   * height - a world import, an older client - should still be able to set a
-   * door, and gets the arrival every spawn had before heights existed.
-   */
-  y: z.number().int().min(-64).max(512).optional(),
-})
 
-function toResult(error: unknown): { ok: false; error: string } {
-  if (error instanceof DomainError) return { ok: false, error: error.message }
-  if (error instanceof ConcurrencyError) {
-    return { ok: false, error: 'Someone else changed that goal. Try again.' }
-  }
-  throw error
-}
-
-/**
- * Membership, write access, and the creative-mode gate.
- *
- * The mode check asks whichever mode governs the world being edited - the
- * tenant's column for the lounge, the room's own for a room - and asks nothing
- * of a battlefield, which is edited from the creative tools regardless of what
- * mode anything else is in because it is not a room anybody is standing in. See
- * `buildMode`, which is the one copy of that rule.
+/*
+ * The rules - the write gate, the world, the building mode, the projection run
+ * - live in `goal-dispatch.ts`, which the phone's routes call with a bearer
+ * context. These two are the cookie door to the same functions.
  */
 async function prepare(slug: string, worldId: string | undefined) {
-  const context = await requireTenant(slug)
-
-  const blocked = writeBlockedReason(context)
-  if (blocked) return { ok: false as const, error: blocked }
-
-  const tenantId = context.tenant.id
-  const world = await resolveWorld(context.supabase, tenantId, worldId)
-  if (!world.ok) return world
-
-  const blockedByMode = buildMode(world, context.tenant.loungeMode)
-  if (blockedByMode) return { ok: false as const, error: blockedByMode }
-
-  return {
-    ok: true as const,
-    supabase: context.supabase,
-    tenantId,
-    worldId: world.worldId,
-    userId: context.user.id,
-  }
+  return prepareFor(await requireTenant(slug), worldId)
 }
 
 async function dispatch(
@@ -109,26 +61,7 @@ async function dispatch(
   streamId: string,
   makeCommand: (worldId: string) => LoungeGoalCommand,
 ): Promise<GoalResult> {
-  const prepared = await prepare(slug, worldId)
-  if (!prepared.ok) return prepared
-
-  const { supabase, tenantId, userId } = prepared
-
-  try {
-    await executeCommand({
-      supabase,
-      decider: loungeGoalDecider,
-      tenantId,
-      streamId,
-      command: makeCommand(prepared.worldId),
-      metadata: { actorId: userId },
-    })
-  } catch (error) {
-    return toResult(error)
-  }
-
-  await runProjection(supabase, loungeGoalsProjection, tenantId)
-  return { ok: true, id: streamId }
+  return dispatchFor(await requireTenant(slug), worldId, streamId, makeCommand)
 }
 
 /**
@@ -159,31 +92,7 @@ export async function placeGoal(
   },
   worldId?: string,
 ): Promise<GoalResult> {
-  const parsed = placeGoalSchema.safeParse(input)
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid goal' }
-  }
-
-  const prepared = await prepare(slug, worldId)
-  if (!prepared.ok) return prepared
-
-  const existing = await countGoals(
-    prepared.supabase,
-    prepared.tenantId,
-    prepared.worldId,
-  )
-  if (existing >= MAX_GOALS_PER_WORLD) {
-    return {
-      ok: false,
-      error: `A world holds ${MAX_GOALS_PER_WORLD} marks`,
-    }
-  }
-
-  return dispatch(slug, worldId, randomUUID(), (world) => ({
-    type: 'PlaceGoal',
-    worldId: world,
-    ...parsed.data,
-  }))
+  return placeGoalFor(await requireTenant(slug), input, worldId)
 }
 
 export async function moveGoal(
@@ -294,46 +203,7 @@ export async function setWorldSpawn(
   input: { x: number; z: number; y?: number },
   worldId?: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const parsed = spawnSchema.safeParse(input)
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid spot' }
-  }
-
-  const prepared = await prepare(slug, worldId)
-  if (!prepared.ok) return prepared
-
-  const { error } = await prepared.supabase.from('world_spawns').upsert({
-    world_id: prepared.worldId,
-    tenant_id: prepared.tenantId,
-    x: parsed.data.x,
-    z: parsed.data.z,
-    /**
-     * The height, when the caller knows one.
-     *
-     * Written as null rather than omitted when it is absent, so moving a door
-     * from an island back down to the floor clears the old preference instead
-     * of leaving the upsert silently carrying it.
-     */
-    y: parsed.data.y ?? null,
-  })
-
-  /**
-   * The policy's refusal, said in words somebody can act on.
-   *
-   * RLS answers a forbidden upsert with a row-level-security violation, which
-   * is accurate and tells the person reading it nothing about what they should
-   * have done. Everything else that can go wrong here is a real fault.
-   */
-  if (error) {
-    return {
-      ok: false,
-      error: error.code === '42501'
-        ? 'Only an owner or an admin can move the door'
-        : 'Could not move the door. Try again.',
-    }
-  }
-
-  return { ok: true }
+  return setWorldSpawnFor(await requireTenant(slug), input, worldId)
 }
 
 /** Back to the middle, which is what every world did before doors existed. */
@@ -341,24 +211,7 @@ export async function clearWorldSpawn(
   slug: string,
   worldId?: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const prepared = await prepare(slug, worldId)
-  if (!prepared.ok) return prepared
-
-  const { error } = await prepared.supabase
-    .from('world_spawns')
-    .delete()
-    .eq('world_id', prepared.worldId)
-
-  if (error) {
-    return {
-      ok: false,
-      error: error.code === '42501'
-        ? 'Only an owner or an admin can move the door'
-        : 'Could not clear the door. Try again.',
-    }
-  }
-
-  return { ok: true }
+  return clearWorldSpawnFor(await requireTenant(slug), worldId)
 }
 
 /**

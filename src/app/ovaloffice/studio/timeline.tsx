@@ -2,7 +2,7 @@
 
 import { X } from 'lucide-react'
 import { useCallback, useRef } from 'react'
-import { ACTION_META, type Action, actionLabel } from '@/domain/studio/action'
+import { ACTION_META, type Action, actionLabel, type Lane, laneOf } from '@/domain/studio/action'
 import { animatable, at, keyedProperties, type NodeKind, type Tracks } from '@/domain/studio/keys'
 import type { Actor, ShotSpec } from '@/domain/studio/shot'
 
@@ -113,6 +113,7 @@ export function Timeline({
               key={`peep${index}`}
               label={actor.name || actor.avatar}
               detail={`${actor.actions.length} action${actor.actions.length === 1 ? '' : 's'}`}
+              body={hasBodyLane(actor)}
               rows={keyedProperties(actor.tracks).length}
               active={selected ? sameNode(selected.node, { kind: 'peep', index }) : false}
               onClick={() => onSelect({ node: { kind: 'peep', index }, action: null })}
@@ -265,15 +266,27 @@ export function Timeline({
 const ROW = 'h-8'
 const KEY_ROW = 'h-4'
 
+/**
+ * Whether an actor's row grows its second lane - see `laneOf`.
+ *
+ * Only once there is something to put in it, the way a key row only appears
+ * once a property has a key: a cast of six who never pose should not open on
+ * six empty strips.
+ */
+const hasBodyLane = (actor: Actor) => actor.actions.some((action) => laneOf(action.kind) === 'body')
+
 function NodeName({
   label,
   detail,
+  body = false,
   rows,
   active,
   onClick,
 }: {
   label: string
   detail: string
+  /** A body lane under the first one - see `hasBodyLane`. */
+  body?: boolean
   /** Key rows underneath, so the gutter stays level with the lanes. */
   rows: number
   active: boolean
@@ -295,6 +308,13 @@ function NodeName({
           {detail}
         </span>
       </button>
+      {/* Named, unlike the key rows' spacers: two lanes of coloured blocks
+          beside one name read as one row that wrapped. */}
+      {body && (
+        <div className={`flex ${ROW} items-center px-2 text-[10px] text-muted-foreground/70`}>
+          body
+        </div>
+      )}
       {/* One spacer per keyed property, so the diamonds line up with the name. */}
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className={KEY_ROW} />
@@ -414,109 +434,120 @@ function ActorRow({
       ),
     })
 
+  /*
+   * One lane of clips. Indexed into the actor's whole list rather than into
+   * the lane's, because the selection, the drag and the delete all name an
+   * action by its place in the document - a lane is only where it is drawn.
+   */
+  const lane = (which: Lane) => (
+    <div
+      role="presentation"
+      onPointerDown={(event) => {
+        // Only when the click missed every clip - otherwise selecting one
+        // would also move the playhead out from under it.
+        if (event.target === event.currentTarget) onSeek(secondsAt(event.clientX))
+      }}
+      className={`relative ${ROW} w-full ${which === 'body' ? 'border-t border-dashed border-border/50' : ''}`}
+    >
+      {actor.actions.map((action, i) => {
+        if (laneOf(action.kind) !== which) return null
+        const meta = ACTION_META[action.kind]
+        const chosen =
+          selected !== null && sameNode(selected.node, node) && selected.action === i
+
+        return (
+          <div
+            key={i}
+            className={`group/clip absolute inset-y-1 flex cursor-grab touch-none items-center overflow-hidden rounded border px-1.5 text-[10px] text-white ${meta.tone} ${
+              chosen ? 'ring-2 ring-accent' : ''
+            }`}
+            style={{
+              left: `${(action.t / shot.duration) * 100}%`,
+              width: `${Math.max(0.6, (action.duration / shot.duration) * 100)}%`,
+            }}
+            onPointerDown={(event) => {
+              event.stopPropagation()
+              onSelect({ node, action: i })
+              const from = action.t
+              drag(event, perPixel, (delta) => {
+                setAction(i, { t: Math.max(0, snap(from + delta)) })
+              })
+            }}
+          >
+            <span className="truncate">{actionLabel(action)}</span>
+
+            {/*
+              Delete, where the thing being deleted is.
+              Removing a clip used to mean selecting it and finding Remove in
+              the inspector - two presses in two places, for the commonest
+              edit there is. This is the same edit in one press, on the thing
+              itself.
+
+              Shown on hover and whenever the clip is selected, so it exists
+              on a touch screen too - where there is no hover and tapping a
+              clip is what selects it.
+
+              On the *left*, because the right edge is the resize handle. One
+              gesture that means two things depending on which four pixels you
+              grabbed is how a timeline earns its reputation, and two controls
+              sharing an edge is the same mistake wearing a hat.
+            */}
+            <button
+              type="button"
+              aria-label={`Remove ${meta.label.toLowerCase()}`}
+              onPointerDown={(event) => {
+                // Before the clip's own handler, or this starts a drag and
+                // the click never lands.
+                event.stopPropagation()
+              }}
+              onClick={(event) => {
+                event.stopPropagation()
+                onChange({ actions: actor.actions.filter((_, j) => j !== i) })
+                // The selection was an index into a list that just got
+                // shorter, so it now points at the next clip along - or past
+                // the end. Cleared rather than adjusted: the inspector
+                // showing a different action than the one you deleted is
+                // worse than it showing none.
+                if (chosen) onSelect({ node, action: null })
+              }}
+              className={`absolute top-0 left-0 flex h-full w-4 items-center justify-center bg-black/30 text-white transition hover:bg-red-500/80 ${
+                chosen ? 'opacity-100' : 'opacity-0 group-hover/clip:opacity-100'
+              }`}
+            >
+              <X className="size-2.5" aria-hidden />
+            </button>
+
+            {meta.resizable && (
+              /* The stretch handle. Its own element so the body can be a
+                 plain drag - one gesture that means two things depending on
+                 which four pixels you grabbed is how a timeline earns its
+                 reputation. */
+              <span
+                role="presentation"
+                onPointerDown={(event) => {
+                  event.stopPropagation()
+                  onSelect({ node, action: i })
+                  const from = action.duration
+                  drag(event, perPixel, (delta) => {
+                    setAction(i, { duration: Math.max(0.05, snap(from + delta)) })
+                  })
+                }}
+                // Wider than it looks: the painted part is the right-hand
+                // sliver, and the rest is hit area for a fingertip, which is
+                // about ten times the size of a mouse cursor.
+                className="absolute inset-y-0 right-0 w-3 cursor-ew-resize touch-none border-r-2 border-white/60 bg-transparent"
+              />
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+
   return (
     <div className="border-b border-border/70">
-      <div
-        role="presentation"
-        onPointerDown={(event) => {
-          // Only when the click missed every clip - otherwise selecting one
-          // would also move the playhead out from under it.
-          if (event.target === event.currentTarget) onSeek(secondsAt(event.clientX))
-        }}
-        className={`relative ${ROW} w-full`}
-      >
-        {actor.actions.map((action, i) => {
-          const meta = ACTION_META[action.kind]
-          const chosen =
-            selected !== null && sameNode(selected.node, node) && selected.action === i
-
-          return (
-            <div
-              key={i}
-              className={`group/clip absolute inset-y-1 flex cursor-grab touch-none items-center overflow-hidden rounded border px-1.5 text-[10px] text-white ${meta.tone} ${
-                chosen ? 'ring-2 ring-accent' : ''
-              }`}
-              style={{
-                left: `${(action.t / shot.duration) * 100}%`,
-                width: `${Math.max(0.6, (action.duration / shot.duration) * 100)}%`,
-              }}
-              onPointerDown={(event) => {
-                event.stopPropagation()
-                onSelect({ node, action: i })
-                const from = action.t
-                drag(event, perPixel, (delta) => {
-                  setAction(i, { t: Math.max(0, snap(from + delta)) })
-                })
-              }}
-            >
-              <span className="truncate">{actionLabel(action)}</span>
-
-              {/*
-                Delete, where the thing being deleted is.
-                Removing a clip used to mean selecting it and finding Remove in
-                the inspector - two presses in two places, for the commonest
-                edit there is. This is the same edit in one press, on the thing
-                itself.
-
-                Shown on hover and whenever the clip is selected, so it exists
-                on a touch screen too - where there is no hover and tapping a
-                clip is what selects it.
-
-                On the *left*, because the right edge is the resize handle. One
-                gesture that means two things depending on which four pixels you
-                grabbed is how a timeline earns its reputation, and two controls
-                sharing an edge is the same mistake wearing a hat.
-              */}
-              <button
-                type="button"
-                aria-label={`Remove ${meta.label.toLowerCase()}`}
-                onPointerDown={(event) => {
-                  // Before the clip's own handler, or this starts a drag and
-                  // the click never lands.
-                  event.stopPropagation()
-                }}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  onChange({ actions: actor.actions.filter((_, j) => j !== i) })
-                  // The selection was an index into a list that just got
-                  // shorter, so it now points at the next clip along - or past
-                  // the end. Cleared rather than adjusted: the inspector
-                  // showing a different action than the one you deleted is
-                  // worse than it showing none.
-                  if (chosen) onSelect({ node, action: null })
-                }}
-                className={`absolute top-0 left-0 flex h-full w-4 items-center justify-center bg-black/30 text-white transition hover:bg-red-500/80 ${
-                  chosen ? 'opacity-100' : 'opacity-0 group-hover/clip:opacity-100'
-                }`}
-              >
-                <X className="size-2.5" aria-hidden />
-              </button>
-
-              {meta.resizable && (
-                /* The stretch handle. Its own element so the body can be a
-                   plain drag - one gesture that means two things depending on
-                   which four pixels you grabbed is how a timeline earns its
-                   reputation. */
-                <span
-                  role="presentation"
-                  onPointerDown={(event) => {
-                    event.stopPropagation()
-                    onSelect({ node, action: i })
-                    const from = action.duration
-                    drag(event, perPixel, (delta) => {
-                      setAction(i, { duration: Math.max(0.05, snap(from + delta)) })
-                    })
-                  }}
-                  // Wider than it looks: the painted part is the right-hand
-                  // sliver, and the rest is hit area for a fingertip, which is
-                  // about ten times the size of a mouse cursor.
-                  className="absolute inset-y-0 right-0 w-3 cursor-ew-resize touch-none border-r-2 border-white/60 bg-transparent"
-                />
-              )}
-            </div>
-          )
-        })}
-      </div>
+      {lane('do')}
+      {hasBodyLane(actor) && lane('body')}
 
       <Diamonds
         tracks={actor.tracks}

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { FORMATS } from '@/domain/studio/formats'
 import { framingFor } from '@/domain/scenes/world-import'
+import { floorOf, raisedStill } from '@/domain/studio/floor'
 import {
   type ImportableWorld,
   importNote,
@@ -33,6 +34,9 @@ import {
   Tint,
 } from '@/app/ovaloffice/studio/parts'
 import { PickModel } from '@/app/ovaloffice/studio/pick-model'
+import { BlueprintShelf } from '@/app/ovaloffice/studio/blueprint-shelf'
+import type { BlueprintChoice } from '@/app/ovaloffice/studio/scene-stage'
+import { propFromBlueprint } from '@/domain/studio/thing-prop'
 import { copyPeep, insertAfter } from '@/domain/studio/duplicate'
 import { freeSpot } from '@/domain/studio/spawn'
 import { EmoteGrid } from '@/app/world/_hud/emote-grid'
@@ -49,10 +53,12 @@ import {
   lookLabel,
   lookShotUrl,
   type PeepSpec,
+  RIGGED_STUDIO_CLIPS,
   STUDIO_AVATARS,
   STUDIO_CLIPS,
   type StudioScene,
 } from '@/domain/studio/scene'
+import { isSkinLook } from '@/domain/lounge/avatars'
 
 
 /**
@@ -73,11 +79,14 @@ export function SceneControls({
   scene,
   onChange,
   worlds = [],
+  blueprints = [],
 }: {
   scene: StudioScene
   onChange: (next: StudioScene) => void
   /** Worlds this admin may pull in as a backdrop. */
   worlds?: ImportableWorld[]
+  /** The space's shelf, for props that are things. Empty in the backoffice. */
+  blueprints?: BlueprintChoice[]
 }) {
   const patch = (fields: Partial<StudioScene>) => onChange({ ...scene, ...fields })
 
@@ -90,6 +99,7 @@ export function SceneControls({
           current={scene.set?.worldId ?? null}
           onPick={(worldId, blocks, counts) => {
             patch({
+              ...raisedStill(scene, floorOf({ worldId }) - floorOf(scene.set)),
               set: { worldId },
               // The studio's grass island goes with it. A world brings its own
               // floor, and the two together is a patch of lawn hovering in the
@@ -101,13 +111,19 @@ export function SceneControls({
             })
             return importNote(blocks.length, counts)
           }}
-          onClear={() => patch({ set: null, ground: DEFAULT_SCENE.ground })}
+          onClear={() =>
+            patch({
+              ...raisedStill(scene, floorOf(null) - floorOf(scene.set)),
+              set: null,
+              ground: DEFAULT_SCENE.ground,
+            })
+          }
         />
       )}
       <Camera scene={scene} patch={patch} />
       <Ground scene={scene} patch={patch} />
       <Peeps scene={scene} patch={patch} />
-      <Blocks scene={scene} patch={patch} />
+      <Blocks scene={scene} patch={patch} blueprints={blueprints} />
       <Football scene={scene} patch={patch} />
       <RainbowSection scene={scene} patch={patch} />
       <Light scene={scene} patch={patch} />
@@ -355,7 +371,15 @@ function PeepRow({
       <div className="flex flex-col gap-1.5">
         <div className="grid grid-cols-2 gap-2">
           <PickCast label="Body" value={peep.avatar} onChange={(avatar) => onChange({ avatar })} />
-          <Pick label="Clip" value={peep.clip} options={STUDIO_CLIPS} onChange={(clip) => onChange({ clip: clip as PeepSpec['clip'] })} />
+          {/* An XP body can sit - on the floor, or on a chair you put under
+              it - and an animal cannot, so only one of them is offered it.
+              A seat left on an animal after a body swap draws as its idle. */}
+          <Pick
+            label="Clip"
+            value={peep.clip}
+            options={isSkinLook(peep.avatar) ? RIGGED_STUDIO_CLIPS : STUDIO_CLIPS}
+            onChange={(clip) => onChange({ clip: clip as PeepSpec['clip'] })}
+          />
         </div>
         {/* The clip never plays - it is posed at one moment and left there -
             so this slider is the only thing that decides which frame of the
@@ -523,11 +547,36 @@ function PeepRow({
   )
 }
 
-function Blocks({ scene, patch }: { scene: StudioScene; patch: Patch }) {
+function Blocks({
+  scene,
+  patch,
+  blueprints,
+}: {
+  scene: StudioScene
+  patch: Patch
+  blueprints: BlueprintChoice[]
+}) {
   const set = (index: number, fields: Partial<BlockSpec>) =>
     patch({
       blocks: scene.blocks.map((block, i) => (i === index ? { ...block, ...fields } : block)),
     })
+  /**
+   * The same block without one optional key - deleted rather than set to
+   * `undefined`, so a prop that stops being a thing encodes exactly as one
+   * that never was. The video studio's `without` makes the same promise.
+   */
+  const drop = (index: number, key: 'blueprint' | 'triggered') =>
+    patch({
+      blocks: scene.blocks.map((block, i) => {
+        if (i !== index) return block
+        const copy = { ...block }
+        delete copy[key]
+        if (key === 'blueprint') delete copy.triggered
+        return copy
+      }),
+    })
+  const nameOf = (block: BlockSpec) =>
+    block.blueprint ? blueprints.find((one) => one.id === block.blueprint)?.name : undefined
 
   return (
     <Section title="Blocks" summary={`${scene.blocks.length}`} icon={Boxes}>
@@ -536,10 +585,46 @@ function Blocks({ scene, patch }: { scene: StudioScene; patch: Patch }) {
           <details key={index} className="rounded-xl border border-border/70 bg-secondary/40 px-3 py-2">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm">
               <span className="font-mono text-xs text-muted-foreground">{index + 1}</span>
-              <span className="flex-1">{block.model}</span>
+              <span className="flex-1">{nameOf(block) ?? block.model}</span>
             </summary>
             <div className="mt-2 flex flex-col gap-1.5">
-              <PickModel label="Block" value={block.model} onChange={(model) => set(index, { model })} />
+              {/*
+                A thing off the shelf draws itself - parts, scale, deeds - so
+                the model picker would be a control that changes only the
+                fallback nobody sees. It says what the prop is instead, and
+                offers the way back to a plain block.
+              */}
+              {block.blueprint ? (
+                <>
+                  <p className="text-xs text-muted-foreground">
+                    {nameOf(block)
+                      ? `A thing off the shelf: ${nameOf(block)}.`
+                      : 'A thing that is not on this shelf any more — it draws its plain model.'}
+                  </p>
+                  {/* A still has nobody in it to do the using, so this is the
+                      author doing it - see `BlockSpec.triggered`. */}
+                  <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={block.triggered ?? false}
+                      onChange={(event) =>
+                        event.target.checked ? set(index, { triggered: true }) : drop(index, 'triggered')
+                      }
+                      className="accent-accent"
+                    />
+                    Shoot it as if somebody were using it
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => drop(index, 'blueprint')}
+                    className="self-start rounded-lg border border-border px-2 py-1 text-xs text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                  >
+                    Make it a plain block
+                  </button>
+                </>
+              ) : (
+                <PickModel label="Block" value={block.model} onChange={(model) => set(index, { model })} />
+              )}
               <Slide label="Across" value={block.x} min={-20} max={20} step={0.5} onChange={(x) => set(index, { x })} />
               <Slide label="Depth" value={block.z} min={-20} max={20} step={0.5} onChange={(z) => set(index, { z })} />
               {/* Height of the block's *top face*, which is how the world grid
@@ -576,6 +661,14 @@ function Blocks({ scene, patch }: { scene: StudioScene; patch: Patch }) {
               { model: 'crate', ...freeSpot(scene), top: 1, rotation: 0, time: 0, scale: 1, tint: null, pitch: 0, roll: 0 },
             ],
           })
+        }
+      />
+      {/* Or a whole thing, straight off the shelf - see `BlueprintShelf`. */}
+      <BlueprintShelf
+        blueprints={blueprints}
+        disabled={scene.blocks.length >= 120}
+        onAdd={(choice) =>
+          patch({ blocks: [...scene.blocks, propFromBlueprint(choice.id, choice.spec, freeSpot(scene))] })
         }
       />
     </Section>

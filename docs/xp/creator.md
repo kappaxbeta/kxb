@@ -950,7 +950,7 @@ commercial game.
 | `xo/bb10` | KayKit Block Bits 1.0 | Kay Lousberg | CC0 |
 | `xo/restaunt` | KayKit Restaurant Bits 1.0 | Kay Lousberg | CC0 |
 | `tinyXO/*` | Tiny Treats Collection 1 | Isa Lousberg | CC0 |
-| `xo/peeps` | Kenney Cube Pets | Kenney | CC0 |
+| `xo/peeps-3` | Kenney Cube Pets | Kenney | CC0 |
 | `public/audio/*` | Kenney (five sound packs) | Kenney | CC0 |
 
 CC0 is a waiver of copyright, not a permissive licence with conditions. It
@@ -1002,7 +1002,7 @@ anything.
 
 One nuance, for the day an export ships: Kenney's bundle readme asks that the
 *All-in-1 bundle* not be redistributed as a bundle, while explicitly allowing
-each asset pack to be distributed separately. We ship 24 Cube Pets models, not
+each asset pack to be distributed separately. We ship 45 Cube Pets models, not
 the bundle, so this is already satisfied - worth not accidentally breaking by
 copying a whole vendor archive into a repo later.
 

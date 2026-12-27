@@ -143,7 +143,7 @@ export const PACKS: Record<string, Pack> = {
   bb10: { label: 'Blocks', path: '/xo/bb10/gltf', ext: '.gltf', scale: 0.5, lift: 0.5, ...KAY },
   peeps: {
     label: 'Peeps',
-    path: '/xo/peeps',
+    path: '/xo/peeps-3',
     ext: '.glb',
     prefix: 'animal-',
     // The one pack already drawn at play scale: an avatar in the lounge stands
@@ -202,7 +202,9 @@ export const PACKS: Record<string, Pack> = {
    * it the way the galaxy does: in its own vertices, so a burst scaled to 4
    * opens wider rather than six cells further up.
    */
-  fireworks: { label: 'Fireworks', path: '/xo/fireworks', ext: '.glb', scale: 1, lift: 0, ...OURS },
+  // The folder is numbered because browsers keep art for a month: when the models
+  // change, so does where they are. The ids never do.
+  fireworks: { label: 'Fireworks', path: '/xo/fireworks-2', ext: '.glb', scale: 1, lift: 0, ...OURS },
 }
 
 /**

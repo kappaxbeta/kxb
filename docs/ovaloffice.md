@@ -1,7 +1,7 @@
 # The backoffice — `/ovaloffice`
 
 The operator's side of the app: everything that is about *the platform* rather
-than about one space. Accounts and spaces, the world catalogue, codes and tiers,
+than about one space. Accounts and spaces, the world catalogue, codes,
 feature flags, reports, and the tools the team uses to make the art that ships
 with it.
 
@@ -52,7 +52,7 @@ admin's address and they lose access until the row is updated.
 
 | Section | What it is for |
 |---|---|
-| **Tenants & spaces** (overview) | Every space, its owner, its tier, its member count. The place to answer "why is this space on xo". |
+| **Tenants & spaces** (overview) | Every space, its owner and its member count. |
 | **Access & applications** | Account applications and invitations, while sign-up is gated. Approve or decline; open registration is a feature flag. |
 | **Worlds** | The public world catalogue — the starter worlds and everything people published. Reports against a world land here. |
 | **XP review** | Levels people submitted to the shelf, waiting for a yes or a no before anybody else can play them. |
@@ -70,10 +70,11 @@ admin's address and they lose access until the row is updated.
 | Section | What it is for |
 |---|---|
 | **Contact messages** | Everything sent through the contact form, including event bookings. |
-| **Codes** | Promo codes, and **granting a tier by email** — the way to put a tester, a friend or yourself on xo or xp without Stripe. |
+| **Codes** | Promo codes, and who redeemed them. The plan grants on this page are left from when there were plans; every space has everything without one. |
 | **Skins** | The skin catalogue: prices, colourways, what is on the shelf. |
 | **Gewinnspiel** | The contest: dates, prizes and entries. |
 | **Experiments** | Running A/B experiments and what they have measured. |
+| **Extra spaces** | What a second space costs, in bucks, and whether one can be bought at all. |
 | **Reports** | Content reports from members. Upholding one hides the thing; nothing is ever deleted from here. |
 | **Money** | Coins and the bank: balances, movements, what was spent where. |
 | **Events** | Event spaces — the ones booked for a day with their own ceiling on people. |
@@ -89,15 +90,16 @@ admin's address and they lose access until the row is updated.
 | **Health** | The boxes, the database and the projection sweep — whether read models are keeping up with the event log. |
 | **Performance** | Frame timings rooms reported, when the `perf` flag is on. |
 | **Feature flags** | Every global switch, and per-space or per-user overrides. Flipping one here takes effect on the next request. |
-| **Pricing** | What each tier costs. These are the numbers Stripe is asked to charge, not copy. |
 | **Audit log** | Every backoffice write: who, what, when. Read-only. |
 | **People & roles** | Superadmins and section grants. Superadmins only. |
 
 ## Recipes
 
-**Put a space on xp.** Codes → *Grant a tier* → the owner's email, `xp`, no end
-date. A space's tier is the best grant any of its owners holds, so this lifts
-every space that account owns.
+**Change what another space costs.** Extra spaces → the number of bucks. The
+first space an account owns is always free.
+
+**Change how many people fit in a space.** Access & applications → the member
+limit. Twenty is the most it goes to.
 
 **Turn a feature on for one space only.** Feature flags → the flag → add an
 override for that space. The global switch stays as it was.

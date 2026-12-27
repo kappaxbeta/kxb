@@ -7,6 +7,45 @@ one of those syncs, and says what actually changed *here*.
 
 Dates are the day the sync landed. Versions follow the root `package.json`.
 
+## 0.5.0 — 2026-12-27
+
+Everything else upstream has, and one change of rules: there are no plans any more.
+
+**Run the migrations:** `bun install`, then `bun run db:migrate`. There are three.
+
+**What changes for a space you already have**
+
+- **No plans.** xo and xp are gone. Every space holds the same, and nothing asks
+  anybody to upgrade. A subscription somebody still has can be ended on the
+  billing page.
+- **A space holds twenty people** at most, invitations included. Nobody is removed
+  from a bigger one, but it cannot take anybody new.
+- **One space is free, the next costs bucks.** The price is under *Extra spaces* in
+  the backoffice. With the `billing` flag off, all of them are free.
+
+**New**
+
+- **An arcade** at `/arcade` and on the front page: press play, no account. Each game
+  has its own page and its own picture when somebody shares the link.
+- **An arcade inside a space**, and any level can be played alone from there.
+- **Moderation.** Members can report a space, a notice, a message or a world, and the
+  backoffice has a queue for each.
+- **Forty-five animals**, up from twenty-four, redrawn (`public/xo/peeps-3`). The old
+  addresses still work.
+- **More characters on the shelf.** The skeletons are here; the others show up once
+  their art is, see `docs/assets.md`. The shop no longer offers somebody whose file
+  is missing.
+- **The studio** has undo, a picture browser for worlds, seats to sit on, and films
+  that save as MP4.
+- **Lightning and fireworks** from the pen, and smoother walking on a phone.
+
+**Fixed**
+
+- The *XO Universe* menu led to pages this repository does not have. It is gone.
+- *Reports* on a world in the backoffice opened a missing page.
+
+Not here on purpose: the channel and book pages, and one game that stays upstream.
+
 ## 0.4.0 — 2026-12-27
 
 Twenty-six new games, a gamepad or a joystick in every one, Kappa, and fixes from

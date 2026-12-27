@@ -3,6 +3,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { SVGProps } from 'react'
+import { AppStoreLink, appStoreHref } from '@/app/components/app-store-link'
+import { FrontArcade } from '@/app/components/front-arcade'
 import { GithubMark } from '@/app/components/github-mark'
 import { BlockDrift } from '@/app/components/block-drift'
 import { FeaturedEvents } from '@/app/components/featured-events'
@@ -35,11 +37,17 @@ import {
   landingHref,
   type Locale,
 } from '@/app/i18n/locales'
-import { type Tier, tierLimit, tierPrice } from '@/domain/billing/tiers'
-import { landingTiers, type TierRow } from '@/domain/billing/tier-table'
+import { bucksIn } from '@/domain/billing/bucks'
+import type { SpaceSale } from '@/domain/billing/space-price'
+import { readSpaceSale } from '@/domain/billing/spaces'
+import { EVERY_SPACE, tierLimit } from '@/domain/billing/tiers'
+import { BUCK_BUNDLES } from '@/domain/skins/bucks'
 import { type EventDoorView, listFeaturedDoors } from '@/domain/events/door'
 import { globalSeatLimit, isRegistrationOpen } from '@/domain/flags/queries'
 import { landingPath } from '@/domain/tenants/last-space'
+import { arcadeFrom } from '@/domain/xps/arcade'
+import { listXpCatalogue } from '@/domain/xps/catalogue'
+import { type FrontArcade as FrontGames, frontArcade } from '@/domain/xps/front'
 import type { Client } from '@/es/store'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient, getUser } from '@/lib/supabase/server'
@@ -59,7 +67,7 @@ import { createClient, getUser } from '@/lib/supabase/server'
  * ---------------------------------------------------------------------------
  * The running order
  * ---------------------------------------------------------------------------
- * Hero, three doors, four rows, the world, the plan, the price, how to get in,
+ * Hero, the arcade, three doors, four rows, the world, the plan, the price, how to get in,
  * questions. The hero is untouched - it is the one part of the old page that
  * was never the problem - and everything under it was reordered around a single
  * complaint: the page sold before it showed. It used to put "Plan an event" in
@@ -129,19 +137,27 @@ export interface AccessTerms {
    * assume.
    */
   featured: EventDoorView[]
-  /**
-   * The tiers to draw, cheapest first, as the table has them.
-   *
-   * Rows rather than the constants, so a price or a limit changes without a
-   * deploy and `shown_on_landing` decides what appears here. `readTierTable`
-   * falls back to the compiled numbers when the query fails, so an outage
-   * quotes the last reviewed terms rather than emptying the pricing section.
-   */
-  tiers: TierRow[]
+  /** What a second space costs, as the backoffice has it. */
+  sale: SpaceSale
+  /** The games to press play on. Empty when the shelf could not be read. */
+  arcade: FrontGames
 }
 
 /**
- * The three reads both language routes make, and the signed-in bounce.
+ * The games, or none. The shelf is one section of this page, so a failed read
+ * leaves the section out and not the whole page.
+ */
+async function readFrontArcade(supabase: Client): Promise<FrontGames> {
+  try {
+    return frontArcade(arcadeFrom(await listXpCatalogue(supabase)))
+  } catch (error) {
+    console.error('The front page has no arcade:', error)
+    return frontArcade([])
+  }
+}
+
+/**
+ * The reads every language route makes, and the signed-in bounce.
  *
  * Shared so the two pages cannot drift into asking different questions - a `/de`
  * that forgot to check the registration flag would offer a sign-up door on an
@@ -153,25 +169,15 @@ export async function landingTerms(): Promise<AccessTerms> {
   const user = await getUser()
   if (user) redirect(await landingPath(supabase, user))
 
-  const [registrationOpen, seatLimit, featured, tiers] = await Promise.all([
+  const [registrationOpen, seatLimit, featured, sale, arcade] = await Promise.all([
     isRegistrationOpen(supabase),
     globalSeatLimit(supabase),
     listFeaturedDoors(createAdminClient() as unknown as Client),
-    /*
-     * Which cards to draw, and what each one holds.
-     *
-     * From the table, so a price or a limit changes without a deploy - and so
-     * `shown_on_landing` means something, which is how a tier can be sellable
-     * to anybody holding the link and still stay out of the shop window.
-     *
-     * `readTierTable` falls back to the compiled constants when the query
-     * fails, so this page keeps quoting the last numbers anybody reviewed
-     * rather than rendering an empty pricing section.
-     */
-    landingTiers(supabase),
+    readSpaceSale(supabase),
+    readFrontArcade(supabase),
   ])
 
-  return { registrationOpen, seatLimit, featured, tiers }
+  return { registrationOpen, seatLimit, featured, sale, arcade }
 }
 
 /**
@@ -195,43 +201,27 @@ function BoxPeep({ avatar, angle }: { avatar: string; angle: string }) {
   )
 }
 
-/**
- * One monthly tier, priced.
- *
- * A component rather than two copies of the markup because the two cards differ
- * in exactly four things - the words, the price, the hue and the animal - and
- * the fifth thing they must never differ in is the shape of the price. A
- * visitor comparing €5 against €10 is doing it by eye, in one glance, and two
- * hand-written cards drift in the ways that break that glance: a bigger
- * typeface on one, a "/ month" missing from the other.
- */
-function TierCard({
-  tier,
+/** One way to have a space: the free one, or another one. */
+function SpaceCard({
   copy,
+  price,
   per,
   hue,
   index,
   avatar,
   href,
   cta,
-  extraLine,
-  soonLabel,
 }: {
-  tier: Tier
-  copy: { tag: string; note: string; lines: readonly string[]; soon?: readonly string[] }
-  per: string
+  copy: { tag: string; note: string; lines: readonly string[] }
+  price: string
+  /** The small word after the price. Absent on the free one. */
+  per?: string
   hue: number
   index: number
   avatar: string
   href: string
   cta: string
-  extraLine?: string
-  /** Word for the not-yet-built group. Absent when the card has no such group. */
-  soonLabel?: string
 }) {
-  const lines = extraLine ? [extraLine, ...copy.lines] : copy.lines
-  const soon = copy.soon ?? []
-
   return (
     <section
       className="box rise col-span-2 flex flex-col"
@@ -239,53 +229,18 @@ function TierCard({
     >
       <p className="box-tag">{copy.tag}</p>
       <p className="mt-4 text-5xl font-semibold">
-        {tierPrice(tier)}
-        {/* No "/ month" beside free. `tierPrice` returns the word rather than
-            "EUR 0", and "free / month" invites the reader to wonder what
-            happens in month two. */}
-        {tier === 'free' ? null : (
-          <span className="ml-1.5 text-base font-normal text-ink-muted">{per}</span>
-        )}
+        {price}
+        {per && <span className="ml-1.5 text-base font-normal text-ink-muted">{per}</span>}
       </p>
-      <p className="mt-1 font-mono text-sm text-accent">{tier}</p>
       <p className="mt-2 text-sm text-ink-muted">{copy.note}</p>
       <ul className="mt-6 space-y-2 text-sm">
-        {lines.map((line) => (
+        {copy.lines.map((line) => (
           <li key={line} className="flex gap-2">
             <span className="text-accent">→</span>
             <span className="text-ink-muted">{line}</span>
           </li>
         ))}
       </ul>
-
-      {/*
-        What is in the plan but not built yet, under its own heading.
-
-        Its own group rather than badges sprinkled through the list above,
-        because this is the card a stranger decides on: a mixed list where half
-        the rows carry a caveat is a list most people read as though none of
-        them did. A ruled-off group with the word over it cannot be skimmed
-        into a promise.
-
-        The arrow changes from → to ·, and the colour drops, so the difference
-        survives being read at a glance and without the heading.
-      */}
-      {soon.length > 0 && soonLabel && (
-        <div className="mt-4 border-t border-line/60 pt-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted/70">
-            {soonLabel}
-          </p>
-          <ul className="mt-2 space-y-1.5 text-sm">
-            {soon.map((line) => (
-              <li key={line} className="flex gap-2">
-                <span className="text-ink-muted/50">·</span>
-                <span className="text-ink-muted/70">{line}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       <Link
         href={href}
         className="mt-7 inline-block self-start rounded-full bg-accent px-6 py-3 font-medium text-white transition"
@@ -747,68 +702,24 @@ function ScreenBeat({
 }
 
 /**
- * The page furniture for a tier: its hue, and which animal leans on the card.
+ * How many members a space holds: ours, or the backoffice's when it is lower.
  *
- * Here rather than in the `tiers` table, and the line is worth drawing. That
- * table is commerce - what a plan costs and what it holds - and it changes
- * without a deploy. A hue and an avatar are layout, they are checked by looking
- * at the page, and a row in a database naming `fox-front` would be a broken
- * image nobody notices until a stranger does.
- *
- * A tier with no entry draws no card, which is the safe direction: a new row
- * appears in the backoffice and on the billing page immediately, and reaches
- * the shop window when somebody has chosen how it should look.
+ * The same two numbers an invitation is checked against, so the page cannot
+ * promise a place the invite then refuses.
  */
-const TIER_LOOK: Partial<Record<Tier, { hue: number; avatar: string }>> = {
-  free: { hue: 200, avatar: 'fox' },
-  xo: { hue: 355, avatar: 'lion' },
-  // Not fox - it is already on the demo greeters. See the note on the event
-  // card about one animal per page.
-  xp: { hue: 35, avatar: 'elephant' },
+function memberLimit(ceiling: number | null): number {
+  const seats = tierLimit(EVERY_SPACE, 'seats') ?? Number.POSITIVE_INFINITY
+  return Math.min(seats, ceiling ?? Number.POSITIVE_INFINITY)
 }
 
-/**
- * "Up to N people", per card, from the tier rather than from the flag.
- *
- * This used to be one line on the xo card reading `seatLimit`, which is the
- * *installation's* `seat_limit` flag - off in every ordinary deployment. So the
- * page told strangers "invite as many people as you like" while xo allowed six.
- * The same class of mistake as the invite path, on the one surface where being
- * wrong costs trust before anybody has an account.
- *
- * The number is seats plus concurrent guests, which is what a reader counts -
- * `docs/product/pricing.md` §13 says so in as many words. Copy that says "6
- * people" for a space that holds nine is read as a lie by whoever counts.
- *
- * The platform ceiling still wins where it is set and stricter. It is a real
- * cap when an operator turns it on, and quoting terms we would then refuse is
- * the thing this whole function exists to stop.
- */
-function peopleLine(dict: LandingDict, tier: Tier, ceiling: number | null): string {
-  const seats = tierLimit(tier, 'seats')
-  const guests = tierLimit(tier, 'guests')
-
-  // `null` is unlimited on both, and no tier has an unlimited headcount today -
-  // but the table is allowed to grow one, and a card silently printing "NaN
-  // people" would be worse than a sentence that is merely vague.
-  if (seats === null || guests === null) return dict.pricing.monthly.unlimitedLine
-
-  /*
-   * The ceiling clamps *seats*, and only seats.
-   *
-   * `seat_limit` counts members - "people per space" is its own label, and
-   * `quota.ts` maps it to `seats` while guests get `guest_limit` of their own.
-   * Clamping the sum by it, which this did first, quietly understated the top
-   * card: a ceiling of 12 turned xp's twenty into twelve, as though it had
-   * taken the guests away too.
-   *
-   * Note what this means in practice, because it looks like the control is
-   * dead: no tier allows more than twelve seats, so a `seat_limit` of twelve is
-   * not stricter than anything and changes no card. It has to go *below* a
-   * tier's seat count before the page moves.
-   */
-  const held = Math.min(seats, ceiling ?? Number.POSITIVE_INFINITY) + guests
-  return fill(dict.pricing.monthly.cappedLine, { n: held })
+/** What one buck costs in money, in the reader's own notation. */
+function buckPrice(locale: string): string {
+  const cents = BUCK_BUNDLES[0]?.cents ?? 0
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+  }).format(cents / 100)
 }
 
 /** The plan, in three beats. Hues run cool to warm as the certainty drops. */
@@ -841,7 +752,10 @@ const PLAN: { id: PlanId; hue: number; live: boolean }[] = [
  * a phone: the reason the whole row used to be `display: none` under 768px was
  * that seven links never could.
  */
-const SECTIONS = [{ key: 'browse', href: '/browse' }] as const
+const SECTIONS = [
+  { key: 'arcade', href: '/arcade' },
+  { key: 'browse', href: '/browse' },
+] as const
 
 /** Shared attributes for the chip icons: 15px, stroked, inherit the hue. */
 const ICON = {
@@ -957,7 +871,8 @@ export function Landing({
   registrationOpen,
   seatLimit,
   featured,
-  tiers,
+  sale,
+  arcade,
   universe = false,
   channels = false,
   episode = null,
@@ -1198,6 +1113,10 @@ export function Landing({
             <IntroVideo dict={dict.intro} locale={locale} variant="cta" />
           </div>
 
+          <p className="enter mt-3" style={{ '--i': 6 } as React.CSSProperties}>
+            <AppStoreLink label={dict.app.link} locale={locale} />
+          </p>
+
           {/*
             The small print and the room, in that order on a desktop and the
             other way round on a phone. See the long note in git history: on a
@@ -1318,6 +1237,8 @@ export function Landing({
             </Link>
           </section>
         ) : null}
+
+        <FrontArcade games={arcade} dict={dict.arcade} />
 
         {/* The three doors. Short on purpose: each one is a page. */}
         <header className="col-span-6 mt-4 text-center">
@@ -1576,19 +1497,8 @@ export function Landing({
         </section>
 
         {/*
-          Three prices, and only two of them are the same kind of thing.
-
-          xo and xp are the product: two Stripe prices, self-serve Checkout, and
-          the tier read back off the space's own subscription - see
-          domain/billing/tiers.ts. The event one is *not* wired to anything and
-          deliberately is not. The monthly prices recur and grant a space
-          somebody keeps; an event is a date, a brief and a room built to it,
-          which is quoted and invoiced by a human. Hence "From €200" rather than
-          a number.
-
-          The numbers on the two monthly cards come from `tierPrice()` rather
-          than the dictionary, so the price a visitor is quoted here cannot
-          drift from the price Checkout charges them.
+          What a space costs, and what an event costs. The event is not wired to
+          anything on purpose: it is a date and a brief, quoted by a human.
         */}
         <header id="pricing" className="col-span-6 mt-4 text-center">
           <p className="box-tag justify-center" style={{ '--box-hue': 55 } as React.CSSProperties}>
@@ -1618,43 +1528,39 @@ export function Landing({
           </p>
         </header>
 
-        {/*
-          The tiers, cheapest first, from the table.
+        <SpaceCard
+          copy={{
+            ...dict.pricing.spaces.first,
+            lines: [
+              fill(dict.pricing.spaces.people, { n: memberLimit(seatLimit) }),
+              ...dict.pricing.spaces.first.lines,
+            ],
+          }}
+          price={dict.pricing.spaces.free}
+          hue={200}
+          index={1}
+          avatar="lion"
+          href={joinHref}
+          cta={registrationOpen ? dict.pricing.spaces.ctaOpen : dict.pricing.spaces.ctaClosed}
+        />
 
-          Mapped rather than written out, so `shown_on_landing` decides what
-          appears and a fourth tier needs a row and a block of copy rather than
-          a fourth copy of this markup. The hue and the animal stay here: they
-          are page furniture, not commerce, and a row in a database has no
-          business naming an avatar.
-
-          Every card carries its own headcount line. One line used to sit on the
-          xo card and speak for both, which was fine while the number was the
-          same on both - it is the difference between them now, and the first
-          thing anybody compares.
-        */}
-        {tiers.map((row, position) => {
-          const look = TIER_LOOK[row.tier]
-          const copy = dict.pricing.monthly[row.tier]
-          if (!look || !copy) return null
-
-          return (
-            <TierCard
-              key={row.tier}
-              tier={row.tier}
-              copy={copy}
-              per={dict.pricing.monthly.per}
-              hue={look.hue}
-              index={position + 1}
-              avatar={look.avatar}
-              href={joinHref}
-              {...(row.tier === 'xp' ? { soonLabel: dict.pricing.monthly.soonLabel } : {})}
-              cta={
-                registrationOpen ? dict.pricing.monthly.ctaOpen : dict.pricing.monthly.ctaClosed
-              }
-              extraLine={peopleLine(dict, row.tier, seatLimit)}
-            />
-          )
-        })}
+        {sale.onSale && (
+          <SpaceCard
+            copy={{
+              ...dict.pricing.spaces.another,
+              lines: dict.pricing.spaces.another.lines.map((line) =>
+                fill(line, { euro: buckPrice(locale) }),
+              ),
+            }}
+            price={bucksIn(locale, sale.bucks)}
+            per={dict.pricing.spaces.once}
+            hue={35}
+            index={2}
+            avatar="elephant"
+            href={joinHref}
+            cta={registrationOpen ? dict.pricing.spaces.ctaOpen : dict.pricing.spaces.ctaClosed}
+          />
+        )}
 
         <section
           className="box rise col-span-2"
@@ -1677,7 +1583,7 @@ export function Landing({
           >
             {dict.pricing.event.cta}
           </Link>
-          {/* One animal per card, page-wide: the cast is twenty-four strong and
+          {/* One animal per card, page-wide: the cast is forty-five strong and
               a face turning up twice makes the second card look like a copy of
               the first. */}
           <BoxPeep avatar="deer" angle="three" />
@@ -1706,11 +1612,6 @@ export function Landing({
                 <p className="step-index">{`0${i + 1}`}</p>
                 <p className="step-title">{step.title}</p>
                 <p className="step-body">{step.body}</p>
-                {/* The code sits inside step two rather than under the list,
-                    because a code floating below three numbered steps is a code
-                    half the readers will not connect to the step that needs
-                    it. */}
-                {i === 1 && <p className="step-code">{dict.steps.code}</p>}
               </li>
             ))}
           </ol>
@@ -1812,6 +1713,9 @@ export function Landing({
           <Link href={locale === 'de' ? '/de/community' : '/community'} className="nav-link">
             Community
           </Link>
+          <a href={appStoreHref(locale)} target="_blank" rel="noopener noreferrer" className="nav-link">
+            {dict.app.footer}
+          </a>
           <Link href={legal.imprint} className="nav-link">
             {dict.footer.impressum}
           </Link>

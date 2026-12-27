@@ -3,6 +3,7 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { mailRefusal, sendVerificationLink } from '@/domain/profile/verification-mail'
 import { requireUser } from '@/lib/auth'
 import { env } from '@/lib/env'
 import { createClient } from '@/lib/supabase/server'
@@ -42,47 +43,6 @@ function throwawayClient() {
   })
 }
 
-/**
- * Turn a mailer failure into something worth reading.
- *
- * GoTrue answers a tripped limit with "For security purposes, you can only
- * request this after 47 seconds" or "email rate limit exceeded", which are true
- * but arrive looking like a bug. They are not: they are the system working, and
- * the only useful thing to tell somebody is how long to wait.
- *
- * The last branch is the one that earned this its own function. When GoTrue
- * cannot hand the message to an SMTP server at all it answers 500 with a body
- * supabase-js cannot turn into a sentence, and `error.message` arrives as the
- * literal string `{}`. That went straight to the screen: a banner reading
- * "✕ {}", which tells somebody nothing except that the software is broken.
- *
- * So anything without a usable sentence in it becomes one. It deliberately does
- * not blame the reader or suggest a fix they could carry out - a dead mailer is
- * ours to notice, and the honest thing is to say the mail did not go and that
- * trying again is worth a shot.
- */
-function mailRefusal(error: { message?: string; status?: number }): string {
-  const message = typeof error.message === 'string' ? error.message.trim() : ''
-
-  if (/after (\d+) seconds?/i.test(message)) {
-    return 'That was just sent. Give it a minute before asking for another one.'
-  }
-  if (/rate limit/i.test(message)) {
-    return 'Too many emails have gone out just now. Try again in a little while.'
-  }
-
-  /**
-   * No sentence to show. Either the body was empty, or it was JSON that carried
-   * no message - `{}` being the case actually seen in production - or the
-   * server simply failed. None of those are worth printing verbatim.
-   */
-  const unusable = message === '' || message === '{}' || /^[[{].*[\]}]$/.test(message)
-  if (unusable || (error.status ?? 0) >= 500) {
-    return 'The email could not be sent just now. Try again in a moment.'
-  }
-
-  return message
-}
 
 /**
  * Send a fresh link to the address already on the account.
@@ -113,17 +73,9 @@ export async function resendVerification(): Promise<EmailResult> {
     return { ok: false, error: 'This account has no email address' }
   }
 
-  const { error } = await throwawayClient().auth.signInWithOtp({
-    email: user.email,
-    options: {
-      shouldCreateUser: false,
-      emailRedirectTo: `${env.appUrl()}/auth/confirm`,
-    },
-  })
-
-  if (error) {
-    return { ok: false, error: mailRefusal(error) }
-  }
+  // The mail itself is shared with the phone - see verification-mail.ts.
+  const sent = await sendVerificationLink(user.email)
+  if (!sent.ok) return sent
 
   return {
     ok: true,

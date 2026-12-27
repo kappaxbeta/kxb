@@ -431,10 +431,6 @@ export interface BattleDict {
     xoBlurb: string
     xpTitle: string
     xpBlurb: string
-    xpLockedBlurb: string
-    /** `{price}` comes from the tiers table. */
-    moveToXp: string
-    comingSoon: string
 
     findALevel: string
     /** The five filters over the level list. */
@@ -634,7 +630,7 @@ export const BATTLE_EN: BattleDict = {
 
   lobby: {
     summon: 'Summon a match',
-    noMatches: 'This plan does not include matches.',
+    noMatches: 'This space cannot hold any matches.',
     someRunning: '{running} of {cap} running. Finish one to summon another.',
     fourSteps: 'Four steps. Mode, arena, rules, fighters.',
     full: 'Full',
@@ -872,9 +868,6 @@ export const BATTLE_EN: BattleDict = {
     xpTitle: 'Inside an XP',
     xpBlurb:
       'A level somebody made, with its own rules. It brings the mode with it, so there is less to decide.',
-    xpLockedBlurb: 'A level somebody made, with its own rules. Part of the xp plan.',
-    moveToXp: 'Move this space to xp — {price} →',
-    comingSoon: 'Coming soon',
 
     findALevel: 'Find a level',
     sources: { builtin: 'ours', space: 'this space', store: 'store' },
@@ -903,7 +896,7 @@ export const BATTLE_EN: BattleDict = {
     showLess: 'Show less',
     expand: 'Expand',
     counted: '{shown} of {total}',
-    moreInBrowse: ' · {n} more in Browse',
+    moreInBrowse: ' · {n} more in the Arcade',
 
     mode: 'Mode',
     levelsOwn: 'level’s own',
@@ -1152,7 +1145,8 @@ export const BATTLE_EN: BattleDict = {
     heading: '{id} could not be loaded',
     body: 'This match is fought inside an XP that is missing or no longer parses. The match is still here; the level is not.',
     lockedHeading: 'This match is fought inside an XP',
-    lockedBody: 'XP levels are part of the xp plan and this space is not on it, so there is nothing here to walk into. Move the space to xp and the match opens where it was meant to.',
+    lockedBody:
+      'XP levels are switched off in this space, so there is nothing here to walk into.',
     backToLobby: 'Back to the lobby',
     someone: 'Someone',
   },
@@ -1179,7 +1173,7 @@ export const BATTLE_DE: BattleDict = {
 
   lobby: {
     summon: 'Ein Match rufen',
-    noMatches: 'Dieser Tarif enthält keine Matches.',
+    noMatches: 'Dieser Space kann keine Matches aufnehmen.',
     someRunning: '{running} von {cap} laufen. Beenden Sie eines, um ein weiteres zu rufen.',
     fourSteps: 'Vier Schritte. Modus, Arena, Regeln, Kämpfer.',
     full: 'Voll',
@@ -1418,10 +1412,6 @@ export const BATTLE_DE: BattleDict = {
     xpTitle: 'In einem XP',
     xpBlurb:
       'Ein Level, das jemand gemacht hat, mit eigenen Regeln. Es bringt den Modus mit, es bleibt also weniger zu entscheiden.',
-    xpLockedBlurb:
-      'Ein Level, das jemand gemacht hat, mit eigenen Regeln. Teil des xp-Tarifs.',
-    moveToXp: 'Diesen Space auf xp umstellen — {price} →',
-    comingSoon: 'Bald verfügbar',
 
     findALevel: 'Ein Level finden',
     sources: { builtin: 'von uns', space: 'dieser Raum', store: 'Laden' },
@@ -1450,7 +1440,7 @@ export const BATTLE_DE: BattleDict = {
     showLess: 'Weniger zeigen',
     expand: 'Ausklappen',
     counted: '{shown} von {total}',
-    moreInBrowse: ' · {n} weitere unter Stöbern',
+    moreInBrowse: ' · {n} weitere in der Arcade',
 
     mode: 'Modus',
     levelsOwn: 'wie im Level',
@@ -1705,7 +1695,8 @@ export const BATTLE_DE: BattleDict = {
     heading: '{id} konnte nicht geladen werden',
     body: 'Dieses Match wird in einem XP ausgetragen, das fehlt oder sich nicht mehr lesen lässt. Das Match ist noch da; das Level nicht.',
     lockedHeading: 'Dieses Match wird in einem XP ausgetragen',
-    lockedBody: 'XP-Level gehören zum xp-Tarif, und dieser Space ist nicht darauf - hier gibt es also nichts zu betreten. Stell den Space auf xp um, dann öffnet sich das Match dort, wo es gedacht war.',
+    lockedBody:
+      'XP-Level sind in diesem Space ausgeschaltet, hier gibt es also nichts zu betreten.',
     backToLobby: 'Zurück zur Lobby',
     someone: 'Jemand',
   },
@@ -1732,7 +1723,7 @@ export const BATTLE_BG: BattleDict = {
 
   lobby: {
     summon: 'Свикай мач',
-    noMatches: 'Този план не включва мачове.',
+    noMatches: 'Този спейс не може да побере мачове.',
     someRunning: '{running} от {cap} вървят. Довършете един, за да свикате друг.',
     fourSteps: 'Четири стъпки. Режим, арена, правила, бойци.',
     full: 'Пълен',
@@ -1970,9 +1961,6 @@ export const BATTLE_BG: BattleDict = {
     xpTitle: 'Вътре в едно XP',
     xpBlurb:
       'Ниво, направено от някого, със свои правила. Носи режима със себе си, така че има по-малко за решаване.',
-    xpLockedBlurb: 'Ниво, направено от някого, със свои правила. Част от плана xp.',
-    moveToXp: 'Преместете този спейс на xp — {price} →',
-    comingSoon: 'Очаквайте скоро',
 
     findALevel: 'Намерете ниво',
     sources: { builtin: 'наше', space: 'този спейс', store: 'магазин' },
@@ -2001,7 +1989,7 @@ export const BATTLE_BG: BattleDict = {
     showLess: 'Покажи по-малко',
     expand: 'Разгъни',
     counted: '{shown} от {total}',
-    moreInBrowse: ' · още {n} в Разглеждане',
+    moreInBrowse: ' · още {n} в Аркада',
 
     mode: 'Режим',
     levelsOwn: 'собствен на нивото',
@@ -2252,7 +2240,7 @@ export const BATTLE_BG: BattleDict = {
     body: 'Този мач се играе вътре в XP, което липсва или вече не се разчита. Мачът още е тук; нивото не е.',
     lockedHeading: 'Този мач се играе вътре в XP',
     lockedBody:
-      'XP нивата са част от плана xp, а този спейс не е на него, така че тук няма в какво да се влезе. Преместете спейса на xp и мачът се отваря там, където му е мястото.',
+      'XP нивата са изключени в този спейс, така че тук няма в какво да се влезе.',
     backToLobby: 'Обратно във фоайето',
     someone: 'Някой',
   },

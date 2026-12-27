@@ -1052,13 +1052,6 @@ function Scene(props: SceneProps) {
       <Placed state={snapshot} />
       <StationItems state={snapshot} />
       <Customers gameRef={gameRef} snapshot={snapshot} />
-      <Chef
-        playerRef={playerRef}
-        state={snapshot}
-        avatar={avatar}
-        room={room}
-        driftRef={driftRef}
-      />
 
       <RemotePeeps room={room} />
       <PresenceSender room={room} playerRef={playerRef} />
@@ -1079,6 +1072,16 @@ function Scene(props: SceneProps) {
         {...props}
         playerRef={playerRef}
         roamRoom={roamRoom}
+        driftRef={driftRef}
+      />
+
+      {/* Below the controls that move it, or it is drawn a frame behind the
+          camera. See <SelfAvatar> in the lounge. */}
+      <Chef
+        playerRef={playerRef}
+        state={snapshot}
+        avatar={avatar}
+        room={room}
         driftRef={driftRef}
       />
     </>

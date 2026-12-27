@@ -4,6 +4,10 @@ import {
   BALL_CATCHUP,
   BALL_MAX_SPEED,
   BALL_RADIUS,
+  BALL_KICK_LIFT,
+  BALL_KICK_REACH,
+  BALL_KICK_SPEED,
+  kickBall,
   BALL_SNAP,
   BALL_STUCK_MS,
   ballAcked,
@@ -25,7 +29,9 @@ import {
   MIN_DRIBBLE_SPEED,
   noStuckWatch,
   PUSH_REACH,
-  PUSH_TRANSFER,
+  DRIBBLE_MAX_SPEED,
+  DRIBBLE_TRANSFER,
+  STORM_SPEED,
   reckonBall,
   reconcileBall,
   scoringSide,
@@ -152,14 +158,20 @@ describe('touching it', () => {
     expect(strike(ball, body(-0.8, 0.3, 0, 0, 0))).toBeNull()
   })
 
-  test('speed in, speed out: a slow walk dribbles, a run drives', () => {
+  test('a walk or a run pushes it a few blocks; a storm shoves it like a kick', () => {
     const walked = strike(ball, body(-0.8, 0.3, 0, 4, 0))!
-    const ran = strike(ball, body(-0.8, 0.3, 0, 10, 0))!
+    const ran = strike(ball, body(-0.8, 0.3, 0, 13, 0))!
+    const stormed = strike(ball, body(-0.8, 0.3, 0, DASH_SPEED, 0))!
 
-    expect(walked.vx).toBeCloseTo(4 * PUSH_TRANSFER, 1)
-    expect(ran.vx).toBeCloseTo(10 * PUSH_TRANSFER, 1)
+    expect(walked.vx).toBeCloseTo(4 * DRIBBLE_TRANSFER, 1)
+    // A sprint is capped: the ball rolls ahead and stays yours to catch.
+    expect(ran.vx).toBeCloseTo(DRIBBLE_MAX_SPEED, 1)
     expect(ran.vx).toBeGreaterThan(walked.vx)
-    // And both lift it a little, so a shot can climb into a goal's height.
+    // The dash is the hard one, at least a kick.
+    expect(stormed.vx).toBeGreaterThanOrEqual(BALL_KICK_SPEED - 1e-9)
+    expect(STORM_SPEED).toBeGreaterThan(13)
+    expect(STORM_SPEED).toBeLessThan(DASH_SPEED)
+    // And they lift it a little, so a shot can climb into a goal's height.
     expect(walked.vy).toBeGreaterThan(0)
   })
 
@@ -796,5 +808,35 @@ describe("the pitch template's goals", () => {
     expect(goalCrossed(height, { ...height, z: goalCentre(red!).z - 2 }, red!)).toBe(
       true,
     )
+  })
+})
+
+describe('kickBall', () => {
+  const resting = { x: 1, y: BALL_RADIUS, z: 0, vx: 0, vy: 0, vz: 0 }
+  const standing = { x: 0, y: EYE_HEIGHT, z: 0 }
+
+  test('sends a ball in reach off along the facing, with lift', () => {
+    const kicked = kickBall(resting, standing, { x: 1, z: 0 })
+    expect(kicked).not.toBeNull()
+    expect(kicked!.vx).toBeCloseTo(BALL_KICK_SPEED)
+    expect(kicked!.vz).toBeCloseTo(0)
+    expect(kicked!.vy).toBe(BALL_KICK_LIFT)
+  })
+
+  test('is the same kick from a standstill or a run - it does not need speed', () => {
+    const slow = kickBall(resting, standing, { x: 1, z: 0 })
+    const tilted = kickBall(resting, standing, { x: 2, z: 0 })
+    expect(tilted).toEqual(slow)
+  })
+
+  test('misses a ball out of reach, behind, or overhead', () => {
+    expect(kickBall({ ...resting, x: BALL_KICK_REACH + 0.5 }, standing, { x: 1, z: 0 })).toBeNull()
+    expect(kickBall({ ...resting, x: -2 }, standing, { x: 1, z: 0 })).toBeNull()
+    expect(kickBall({ ...resting, y: EYE_HEIGHT + 3 }, standing, { x: 1, z: 0 })).toBeNull()
+  })
+
+  test('kicks a ball at your feet whichever side it is on', () => {
+    const under = { ...resting, x: -0.5 }
+    expect(kickBall(under, standing, { x: 1, z: 0 })?.vx).toBeCloseTo(BALL_KICK_SPEED)
   })
 })

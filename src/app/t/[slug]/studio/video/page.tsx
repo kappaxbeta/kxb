@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { ShotEditor } from '@/app/ovaloffice/studio/shot-editor'
 import { findScene } from '@/domain/scenes/queries'
-import { listPickableWorlds } from '@/domain/worlds/queries'
+import { listPickableWorlds } from '@/domain/scenes/pickable-worlds'
 import { listBlueprints } from '@/domain/thingiverse/queries'
 import { decodeShot } from '@/domain/studio/shot'
 import { canWrite, hasRole, requireFeature, requireTenant } from '@/lib/tenant'
@@ -79,17 +79,7 @@ export default async function SpaceVideoStudioPage({
     : []
 
   /** The same list the picture studio offers, for the same reason. */
-  const worlds = (await listPickableWorlds(context.supabase, context.tenant.id)).map((world) => ({
-    id: world.id,
-    name: world.name,
-    blocks: world.blocks,
-    poster: world.poster,
-    origin: world.origin,
-    // Named rather than left null for this space's own worlds: `listSpaceWorlds`
-    // does not attach names, and the picker draws "a space" when it has none -
-    // which is a strange thing to be told about the space you are standing in.
-    spaceName: world.tenantId === context.tenant.id ? context.tenant.name : world.spaceName,
-  }))
+  const worlds = await listPickableWorlds(context.supabase, context.tenant)
 
   if (scene !== undefined) {
     const saved = await findScene(context.supabase, scene)

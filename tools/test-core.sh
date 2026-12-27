@@ -20,6 +20,7 @@ cd "$(dirname "$0")/.."
 # the suites that only need a rig are not listed here - they run, and they pass.
 EXCLUDE=(
   packages/xp/src/assets/catalogue.test.ts
+  packages/xp/src/assets/cast.test.ts
   packages/xp/src/assets/critters.test.ts
   packages/xp/src/assets/sounds.test.ts
   src/app/xp/_editor/animator/rig.test.ts

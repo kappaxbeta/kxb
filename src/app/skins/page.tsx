@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Shop } from '@/app/skins/shop'
 import { BUCK_BUNDLES } from '@/domain/skins/bucks'
 import { shopFor } from '@/domain/skins/queries'
+import { sentCodes } from '@/domain/skins/sent-codes'
 import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
@@ -41,9 +42,15 @@ export default async function SkinsPage({
    */
   const shopper = user && !user.is_anonymous ? user.id : null
 
+  const [view, sent] = await Promise.all([
+    shopFor(supabase, shopper),
+    shopper ? sentCodes(supabase, shopper) : [],
+  ])
+
   return (
     <Shop
-      view={await shopFor(supabase, shopper)}
+      view={view}
+      sent={sent}
       // Spread because the table is `readonly` and the prop crosses to a
       // client component, which cannot keep the narrowing.
       bundles={[...BUCK_BUNDLES]}

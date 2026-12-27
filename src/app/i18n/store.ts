@@ -31,6 +31,20 @@ export interface StoreDict {
   heading: string
   body: string
 
+  /**
+   * The band at the very top: a game, running, and the next one after it.
+   * Its name and blurb are the level's own; these are the words around them.
+   */
+  spotlight: {
+    kicker: string
+    /** What the moving picture shows, for a screen reader. `{name}` is the game. */
+    playing: string
+  }
+
+  /**
+   * The games for one, with a Play button on each - a page of its own, `/arcade`.
+   */
+  arcade: { title: string; body: string }
   xp: string
   xpBody: string
   misc: string
@@ -66,12 +80,9 @@ export interface StoreDict {
   /** For somebody who can already build. */
   operatorBody: string
   startOne: string
-  /** `{space}` is already on the xp plan. */
+  /** `{space}` is where they would build it. */
   buildInBody: string
   seeTheCreator: string
-  /** `{space}` is on xo and could move. */
-  upgradableBody: string
-  comparePlans: string
   /** For everybody else, including nobody at all. */
   strangerBody: string
   seeHowItWorks: string
@@ -123,13 +134,21 @@ export interface StoreDict {
 }
 
 export const STORE_EN: StoreDict = {
-  metaTitle: 'Browse — games and worlds to play in',
+  metaTitle: 'Thingiverse — games and worlds to play in',
   metaBody:
     'Small games built in a browser, and the places they are played in. Open one and look around; nothing here needs an account.',
 
-  heading: 'Browse',
-  body: 'Small games built out of pieces, and the places they get played in. Open one and look around — nothing on this page needs an account, and nothing asks you to install anything.',
+  heading: 'Thingiverse',
+  spotlight: {
+    kicker: 'New on the shelf',
+    playing: '{name}, playing by itself',
+  },
+  body: 'Levels, worlds and the pieces they are built from. Open one and look around — nothing on this page needs an account, and nothing asks you to install anything.',
 
+  arcade: {
+    title: 'Arcade',
+    body: 'Games for one. Press play and you are in — in the browser, on a phone too.',
+  },
   xp: 'XP',
   xpBody: 'A game, not a level. Things break, something is counted, and it ends.',
   xoinggan: {
@@ -151,10 +170,8 @@ export const STORE_EN: StoreDict = {
   operatorBody:
     'Lay some ground, put things on it, say what happens when they are hit. It opens in the editor.',
   startOne: 'Start one',
-  buildInBody: '{space} is on xp, so this is yours the day the editor opens. Here is what it does.',
+  buildInBody: 'You can build it in {space}. Here is what the creator does.',
   seeTheCreator: 'See the creator',
-  upgradableBody: 'Building an XP is what the xp plan is for. {space} is on xo today.',
-  comparePlans: 'Compare the plans',
   strangerBody:
     'Build a world out of pieces, give the things in it rules, and play it with other people. In a browser.',
   seeHowItWorks: 'See how it works',
@@ -171,7 +188,7 @@ export const STORE_EN: StoreDict = {
   scripted: '· scripted',
 
   notFound: 'Not found',
-  back: '← Browse',
+  back: '← Thingiverse',
   defaultBlurb: 'A small game built in a browser, out of pieces.',
   goodFor: 'What it is good for',
   piecesLabel: 'Pieces',
@@ -190,7 +207,7 @@ export const STORE_EN: StoreDict = {
     'Opens in the creator, which is yours because you are on the team. Nobody outside it can open this yet.',
   notOpenYet: 'Not open yet.',
   notOpenBody:
-    'XP levels are played inside a space on the xp plan while the creator is still being built.',
+    'XP levels are played inside a space while the creator is still being built.',
   seeWhatItDoes: 'See what the creator does',
   latch: {
     open: 'Leave the game',
@@ -202,13 +219,21 @@ export const STORE_EN: StoreDict = {
 }
 
 export const STORE_DE: StoreDict = {
-  metaTitle: 'Stöbern — Spiele und Welten zum Mitspielen',
+  metaTitle: 'Thingiverse — Spiele und Welten zum Mitspielen',
   metaBody:
     'Kleine Spiele, im Browser gebaut, und die Orte, an denen sie gespielt werden. Öffnen Sie eines und sehen Sie sich um; nichts hier braucht ein Konto.',
 
-  heading: 'Stöbern',
-  body: 'Kleine Spiele aus Bausteinen und die Orte, an denen sie gespielt werden. Öffnen Sie eines und sehen Sie sich um — nichts auf dieser Seite braucht ein Konto, und nichts verlangt eine Installation.',
+  heading: 'Thingiverse',
+  spotlight: {
+    kicker: 'Neu im Regal',
+    playing: '{name} spielt sich selbst',
+  },
+  body: 'Level, Welten und die Bausteine, aus denen sie bestehen. Öffnen Sie eines und sehen Sie sich um — nichts auf dieser Seite braucht ein Konto, und nichts verlangt eine Installation.',
 
+  arcade: {
+    title: 'Arcade',
+    body: 'Spiele für eine Person. Auf „Spielen“ drücken und los — im Browser, auch auf dem Handy.',
+  },
   xp: 'XP',
   xpBody: 'Ein Spiel, kein Level. Dinge gehen kaputt, etwas wird gezählt, und es endet.',
   xoinggan: {
@@ -231,10 +256,8 @@ export const STORE_DE: StoreDict = {
     'Boden legen, Dinge daraufstellen, sagen, was passiert, wenn sie getroffen werden. Es öffnet sich im Editor.',
   startOne: 'Eines anfangen',
   buildInBody:
-    '{space} ist auf xp, das hier gehört Ihnen also ab dem Tag, an dem der Editor aufmacht. Hier steht, was er kann.',
+    'Sie können es in {space} bauen. Hier steht, was der Creator kann.',
   seeTheCreator: 'Den Creator ansehen',
-  upgradableBody: 'Ein XP zu bauen ist genau das, wofür der xp-Tarif da ist. {space} ist heute auf xo.',
-  comparePlans: 'Die Tarife vergleichen',
   strangerBody:
     'Bauen Sie eine Welt aus Bausteinen, geben Sie den Dingen darin Regeln, und spielen Sie sie mit anderen. Im Browser.',
   seeHowItWorks: 'Ansehen, wie das geht',
@@ -251,7 +274,7 @@ export const STORE_DE: StoreDict = {
   scripted: '· mit Skripten',
 
   notFound: 'Nicht gefunden',
-  back: '← Stöbern',
+  back: '← Thingiverse',
   defaultBlurb: 'Ein kleines Spiel, im Browser gebaut, aus Bausteinen.',
   goodFor: 'Wofür es gut ist',
   piecesLabel: 'Teile',
@@ -270,7 +293,7 @@ export const STORE_DE: StoreDict = {
     'Öffnet sich im Creator, der Ihnen gehört, weil Sie im Team sind. Von außerhalb kann das noch niemand öffnen.',
   notOpenYet: 'Noch nicht offen.',
   notOpenBody:
-    'XP-Level werden in einem Space auf dem xp-Tarif gespielt, solange der Creator noch gebaut wird.',
+    'XP-Level werden in einem Space gespielt, solange der Creator noch gebaut wird.',
   seeWhatItDoes: 'Ansehen, was der Creator kann',
   latch: {
     open: 'Spiel verlassen',
@@ -282,13 +305,21 @@ export const STORE_DE: StoreDict = {
 }
 
 export const STORE_BG: StoreDict = {
-  metaTitle: 'Разглеждане — игри и светове, в които да играете',
+  metaTitle: 'Thingiverse — игри и светове, в които да играете',
   metaBody:
     'Малки игри, направени в браузър, и местата, на които се играят. Отворете някоя и се огледайте; нищо тук не изисква акаунт.',
 
-  heading: 'Разглеждане',
-  body: 'Малки игри, сглобени от части, и местата, на които се играят. Отворете някоя и се огледайте — нищо на тази страница не изисква акаунт и нищо не иска да инсталирате каквото и да било.',
+  heading: 'Thingiverse',
+  spotlight: {
+    kicker: 'Ново на рафта',
+    playing: '{name} се играе сама',
+  },
+  body: 'Нива, светове и частите, от които са сглобени. Отворете нещо и се огледайте — нищо на тази страница не изисква акаунт и нищо не иска инсталиране.',
 
+  arcade: {
+    title: 'Аркада',
+    body: 'Игри за един играч. Натиснете „Играйте“ и започвате — в браузъра, и на телефон.',
+  },
   xp: 'XP',
   xpBody: 'Игра, не ниво. Неща се чупят, нещо се брои, и накрая свършва.',
   xoinggan: {
@@ -311,10 +342,8 @@ export const STORE_BG: StoreDict = {
     'Постелете земя, сложете неща върху нея, кажете какво става, щом ги ударят. Отваря се в редактора.',
   startOne: 'Започнете една',
   buildInBody:
-    '{space} е на xp, така че това е ваше от деня, в който редакторът отвори. Ето какво може.',
+    'Може да го построите в {space}. Ето какво може креаторът.',
   seeTheCreator: 'Вижте креатора',
-  upgradableBody: 'Планът xp е точно за това — да построите XP. {space} днес е на xo.',
-  comparePlans: 'Сравнете плановете',
   strangerBody:
     'Постройте свят от части, дайте правила на нещата в него и го изиграйте с други хора. В браузър.',
   seeHowItWorks: 'Вижте как става',
@@ -331,7 +360,7 @@ export const STORE_BG: StoreDict = {
   scripted: '· със скриптове',
 
   notFound: 'Не е намерено',
-  back: '← Разглеждане',
+  back: '← Thingiverse',
   defaultBlurb: 'Малка игра, направена в браузър, от части.',
   goodFor: 'За какво става',
   piecesLabel: 'Части',
@@ -350,7 +379,7 @@ export const STORE_BG: StoreDict = {
     'Отваря се в креатора, който е ваш, защото сте в екипа. Отвън още никой не може да го отвори.',
   notOpenYet: 'Още не е отворено.',
   notOpenBody:
-    'XP нивата се играят в спейс на плана xp, докато креаторът още се строи.',
+    'XP нивата се играят в спейс, докато креаторът още се строи.',
   seeWhatItDoes: 'Вижте какво може креаторът',
   latch: {
     open: 'Изход от играта',

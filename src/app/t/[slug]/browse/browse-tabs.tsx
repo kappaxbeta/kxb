@@ -5,19 +5,16 @@ import { browseDict } from '@/app/i18n/browse'
 import { useLocale } from '@/app/i18n/locale-context'
 
 /**
- * The workbench, as three questions instead of one scroll.
+ * A page as a few questions instead of one scroll.
  *
  * ---------------------------------------------------------------------------
  * Why tabs here, when stacked sections are usually the honest answer
  * ---------------------------------------------------------------------------
- * Because these three are not degrees of the same thing. *Magazine* is what
- * this space collected, *Store* is everything it could collect, and *Projects*
- * is what it is building - three different verbs, and somebody arriving has
- * already decided which one they came for. Stacked, the store is the longest
- * list on the page and sat between the other two, so the shelf you own scrolled
- * off the top the moment the catalogue filled up. That is what made "you cannot
- * remove anything from the magazine" a reasonable thing to conclude: the
- * magazine was an empty two-line section above eleven rows of store.
+ * Because these are not degrees of the same thing. In the Arcade, *Arcade* is
+ * what you can play now, *Magazine* what this space collected and *Store*
+ * everything it could; in the Thingiverse, *Things* and *Projects* are what it
+ * makes. Somebody arriving has already decided which verb they came for, and
+ * stacked, the longest list pushes the one you own off the top.
  *
  * The counts are on the tabs for the same reason. A tab that might be empty and
  * does not say so is a tab nobody presses twice.
@@ -41,7 +38,9 @@ export interface BrowseTab {
   panel: ReactNode
 }
 
-export function BrowseTabs({ tabs }: { tabs: BrowseTab[] }) {
+/** `label` names the row of tabs for a screen reader; without one it is the Thingiverse's. */
+export function BrowseTabs({ tabs, label }: { tabs: BrowseTab[]; label?: string }) {
+  const heading = browseDict(useLocale()).heading
   const [open, setOpen] = useState(tabs[0]?.id ?? '')
   const current = tabs.find((tab) => tab.id === open) ?? tabs[0]
 
@@ -49,7 +48,7 @@ export function BrowseTabs({ tabs }: { tabs: BrowseTab[] }) {
     <div>
       <div
         role="tablist"
-        aria-label={browseDict(useLocale()).heading}
+        aria-label={label ?? heading}
         className="flex flex-wrap gap-1 border-b border-line/40"
       >
         {tabs.map((tab) => {

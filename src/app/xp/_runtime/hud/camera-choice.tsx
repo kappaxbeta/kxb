@@ -1,7 +1,7 @@
 'use client'
 
-import type { CameraMode } from '@/lib/controls/camera-mode'
-import { useCameraMode } from '@/lib/controls/use-camera-mode'
+import type { DriveMode } from '@/lib/controls/camera-mode'
+import { useDriveMode } from '@/lib/controls/use-camera-mode'
 import { xpDict } from '@/app/i18n/xp'
 import { useLocale } from '@/app/i18n/locale-context'
 
@@ -39,7 +39,7 @@ import { useLocale } from '@/app/i18n/locale-context'
  * the mouse glyph use, so these belong to the HUD's set rather than to
  * whatever icon library was nearest.
  */
-function Sketch({ mode }: { mode: CameraMode }) {
+function Sketch({ mode }: { mode: DriveMode }) {
   return (
     <svg
       viewBox="0 0 48 32"
@@ -115,8 +115,8 @@ export function CameraChoice({
   className?: string
 }) {
   const t = xpDict(useLocale()).camera
-  const { mode, choose } = useCameraMode(isTouch ? 'steer' : 'free')
-  const labels: Record<CameraMode, { title: string; hint: string }> = {
+  const { mode, choose } = useDriveMode(isTouch ? 'steer' : 'free')
+  const labels: Record<DriveMode, { title: string; hint: string }> = {
     steer: { title: t.steerTitle, hint: t.steerHint },
     free: { title: t.freeTitle, hint: t.freeHint },
   }

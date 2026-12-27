@@ -27,18 +27,18 @@ import { wearSkinInLounge } from '@/domain/skins/actions'
  * ---------------------------------------------------------------------------
  * The arrows are the two bodies, not a carousel of one
  * ---------------------------------------------------------------------------
- * An account has two and keeps both: a peep - one of twenty-four animals - and
+ * An account has two and keeps both: a peep - one of forty-five animals - and
  * an XP body, which is a skin you own. `show_xp` decides which one a world
  * draws, and it is a *mode* rather than a costume: changing it never touches
  * the other, which is the whole reason a Knight stopped turning up in the
  * lounge. See `readXpBody`.
  *
  * So left and right move between the two, and what they do is throw that
- * switch. Not a carousel through twenty-four animals, which is what an arrow
+ * switch. Not a carousel through forty-five animals, which is what an arrow
  * beside a picture usually means and would be wrong twice: it would make the
  * peep and the skin two entries in one list when they are two different kinds
  * of thing, and it would write a new animal to your profile on every press.
- * Choosing the animal is its own row underneath, where the twenty-four are.
+ * Choosing the animal is its own row underneath, where the forty-five are.
  *
  * With no skin owned there is one body and the arrows say so by not being
  * there - an arrow that leads to an empty shop window is a worse invitation
@@ -322,12 +322,12 @@ export function Showcase({
       </div>
 
       {/*
-        The twenty-four, folded away.
+        The forty-five, folded away.
 
         Open on demand rather than always, because this is a page about things
         rather than about animals: the picture above answers "who am I" for
         everybody, and only the person who wants to be somebody else needs the
-        grid. Twenty-four tiles permanently above the doors would make the
+        grid. Forty-five tiles permanently above the doors would make the
         wardrobe the subject of the thingiverse.
       */}
       {picking && (

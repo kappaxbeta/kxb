@@ -1,8 +1,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { z } from 'zod'
 import { requireUser } from '@/lib/auth'
+import { blockFor, unblockFor, type BlockResult } from '@/domain/blocks/write'
 
 /**
  * Blocking somebody, and letting them back.
@@ -42,9 +42,7 @@ import { requireUser } from '@/lib/auth'
  * lounge is exactly the person most likely to need it.
  */
 
-export type BlockResult = { ok: true } | { ok: false; error: string }
 
-const targetSchema = z.object({ userId: z.uuid() })
 
 /**
  * Stop hearing somebody.
@@ -54,23 +52,10 @@ const targetSchema = z.object({ userId: z.uuid() })
  * anything - is not an error condition and should not be reported as one.
  */
 export async function blockUser(userId: string): Promise<BlockResult> {
-  const parsed = targetSchema.safeParse({ userId })
-  if (!parsed.success) return { ok: false, error: 'Not somebody who can be blocked' }
-
   const { user, supabase } = await requireUser()
 
-  // The check constraint underneath says the same thing; this says it in a
-  // sentence, because the constraint's message is not one anybody should read.
-  if (parsed.data.userId === user.id) {
-    return { ok: false, error: 'You cannot block yourself' }
-  }
-
-  const { error } = await supabase.from('blocked_users').upsert(
-    { blocker_id: user.id, blocked_id: parsed.data.userId },
-    { onConflict: 'blocker_id,blocked_id', ignoreDuplicates: true },
-  )
-
-  if (error) return { ok: false, error: `Could not block: ${error.message}` }
+  const result = await blockFor(supabase, user.id, userId)
+  if (!result.ok) return result
 
   /*
    * The settings list, and nothing else. The chat panel is standing inside a
@@ -86,18 +71,10 @@ export async function blockUser(userId: string): Promise<BlockResult> {
 
 /** Let somebody back in. */
 export async function unblockUser(userId: string): Promise<BlockResult> {
-  const parsed = targetSchema.safeParse({ userId })
-  if (!parsed.success) return { ok: false, error: 'Not somebody who can be unblocked' }
-
   const { user, supabase } = await requireUser()
 
-  const { error } = await supabase
-    .from('blocked_users')
-    .delete()
-    .eq('blocker_id', user.id)
-    .eq('blocked_id', parsed.data.userId)
-
-  if (error) return { ok: false, error: `Could not unblock: ${error.message}` }
+  const result = await unblockFor(supabase, user.id, userId)
+  if (!result.ok) return result
 
   revalidatePath('/t/[slug]/settings/profile', 'page')
   return { ok: true }

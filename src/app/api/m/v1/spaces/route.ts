@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { newSpaceSchema, type SpacesResponse } from '@kxb/api'
+import { readNextSpace } from '@/domain/billing/spaces'
 import { makeSpace } from '@/domain/tenants/create'
+import { rememberQuote, takeQuote } from '@/domain/tenants/quote'
 import { listMyTenants } from '@/domain/tenants/queries'
 import { apiError, requireBearerUser } from '@/lib/mobile/auth'
 
@@ -22,9 +24,17 @@ export async function GET(request: Request) {
   const auth = await requireBearerUser(request)
   if (!auth.ok) return auth.response
 
-  // The app can print the price of the next space here. This version has plans
-  // instead of a price, so `next` is left out and the app asks nothing.
-  const body: SpacesResponse = { spaces: await listMyTenants(auth.supabase, auth.user.id) }
+  const [spaces, next] = await Promise.all([
+    listMyTenants(auth.supabase, auth.user.id),
+    // The same answer `makeSpace` charges by, so the app can print the price
+    // above its button rather than learn it from a refusal. A price that could
+    // not be read is left out: the list is what this screen is for.
+    auth.user.is_anonymous
+      ? undefined
+      : readNextSpace(auth.supabase, auth.user.id).catch(() => undefined),
+  ])
+
+  const body: SpacesResponse = { spaces, ...(next ? { next } : {}) }
 
   return NextResponse.json(body, { headers: { 'cache-control': 'no-store' } })
 }
@@ -63,10 +73,18 @@ export async function POST(request: Request) {
   const auth = await requireBearerUser(request)
   if (!auth.ok) return auth.response
 
-  // `bucks` is what the app would pay for an extra space. Spaces are not bought
-  // one by one in this version, so it is not read.
-  const { name, slug } = parsed.data
-  const made = await makeSpace(auth.supabase, auth.user, { name, slug })
+  // An app that printed the price sends it, and that press is the yes. Version
+  // 1.0.0 was never shown one: if its last press was answered with a price,
+  // this press is the yes to that. `makeSpace` checks either against the price
+  // today, so an out-of-date one buys nothing.
+  const { slug } = parsed.data
+  const bucks = parsed.data.bucks ?? (await takeQuote(auth.user.id, slug))
+  const made = await makeSpace(auth.supabase, auth.user, { ...parsed.data, bucks })
+
+  if (!made.ok && made.price !== undefined) {
+    await rememberQuote(auth.user.id, slug, made.price)
+    return apiError('blocked', 403, `${made.error} Press the button again to buy it.`)
+  }
 
   /**
    * Every refusal is a sentence written for a person - a taken URL, a visitor

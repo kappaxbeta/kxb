@@ -23,6 +23,8 @@ import { type EmoteId, emoteTileStyle } from '@/domain/world/emotes'
 import { useLocale } from '@/app/i18n/locale-context'
 import { workspaceDict } from '@/app/i18n/workspace'
 import { useRefusal } from '@/app/i18n/use-refusal'
+import { railDict } from '@/app/i18n/rail'
+import { ReportNotice } from '@/app/t/[slug]/dashboard/report-notice'
 
 /**
  * The pinboard.
@@ -430,9 +432,18 @@ function Notice({
   onDelete: () => void
   onEdit: (body: string) => void
 }) {
-  const t = workspaceDict(useLocale()).board
+  const locale = useLocale()
+  const t = workspaceDict(locale).board
+  const reportWord = railDict(locale).chat.report
   const [editing, setEditing] = useState(false)
+  const [reporting, setReporting] = useState(false)
   const author = post.author?.name ?? t.someone
+  /*
+   * Somebody else's notice, and a viewer who may write (`canReact` is
+   * `canWrite` - a guest writes nothing durable, and a report is durable).
+   * Your own you can delete; the server refuses a report of it anyway.
+   */
+  const canReport = canReact && !post.mine
 
   return (
     <li className="wire-note" data-pinned={post.pinned || undefined}>
@@ -466,27 +477,40 @@ function Notice({
           poster's - which is why it is checked separately here and again in
           the action.
         */}
-        {(canPost || post.mine) && (
+        {(canPost || post.mine || canReport) && (
           <div className="wire-tools">
+            {canReport && (
+              <button
+                type="button"
+                onClick={() => setReporting((was) => !was)}
+                className="transition hover:text-red-500"
+              >
+                {reporting ? t.cancel : reportWord}
+              </button>
+            )}
             {canPost && (
               <button type="button" onClick={onPin} className="transition hover:text-ink">
                 {post.pinned ? t.unpin : t.pin}
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setEditing((was) => !was)}
-              className="transition hover:text-ink"
-            >
-              {editing ? t.cancel : t.edit}
-            </button>
-            <button
-              type="button"
-              onClick={onDelete}
-              className="transition hover:text-red-500"
-            >
-              {t.remove}
-            </button>
+            {(canPost || post.mine) && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setEditing((was) => !was)}
+                  className="transition hover:text-ink"
+                >
+                  {editing ? t.cancel : t.edit}
+                </button>
+                <button
+                  type="button"
+                  onClick={onDelete}
+                  className="transition hover:text-red-500"
+                >
+                  {t.remove}
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -520,6 +544,8 @@ function Notice({
         // would leave a band of dead space above the card it came for.
         post.body.length > 0 && <p className="wire-body">{post.body}</p>
       )}
+
+      {reporting && <ReportNotice slug={slug} postId={post.id} onDone={() => setReporting(false)} />}
 
       {/* Under the words, because the notice is what somebody wrote and this is
           what they are showing you. A card that led with the picture would bury

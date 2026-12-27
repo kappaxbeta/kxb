@@ -13,7 +13,7 @@
  * wider picture than one.
  */
 
-import { circle, line } from '@/app/world/_ink/handwriting'
+import { circle, eight, joined, line } from '@/app/world/_ink/handwriting'
 import type { Pt } from '@/app/world/_ink/points'
 import type { Word } from '@/app/world/_ink/words'
 
@@ -49,8 +49,13 @@ export const SAMPLES: Sample[] = [
   },
   {
     word: 'rainbow',
-    strokes: [circle(46, 50, 30, 3), circle(118, 50, 30, 3)],
-    box: { width: 164, height: 100 },
+    strokes: [eight(50, 50, 24, 2)],
+    box: { width: 100, height: 100 },
+  },
+  {
+    word: 'lightning',
+    strokes: [line({ x: 14, y: 50 }, { x: 106, y: 50 }, 2)],
+    box: { width: 120, height: 100 },
   },
   {
     /*
@@ -76,6 +81,17 @@ export const SAMPLES: Sample[] = [
       line({ x: 146, y: 22 }, { x: 146, y: 90 }, 2),
     ],
     box: { width: 180, height: 100 },
+  },
+  {
+    word: 'fireworks',
+    strokes: [
+      joined(
+        line({ x: 16, y: 18 }, { x: 88, y: 18 }, 2),
+        line({ x: 88, y: 18 }, { x: 14, y: 84 }, 2),
+        line({ x: 14, y: 84 }, { x: 90, y: 84 }, 2),
+      ),
+    ],
+    box: { width: 104, height: 100 },
   },
   {
     word: 'dance',

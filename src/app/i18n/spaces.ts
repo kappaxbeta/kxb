@@ -13,15 +13,6 @@ import type { Locale } from '@/domain/i18n/locale'
  * hinge is the reason: whoever is reading may have arrived thirty seconds ago
  * on somebody else's link and does not yet have a space, let alone a peep in
  * one. The switch to second person singular happens on the other side of it.
- *
- * The tier taglines this page prints are `billing`'s rather than this file's.
- * They were written out here once and that was one copy too many: the same
- * three sentences also appear on the billing card, and two dictionaries holding
- * one sentence is how a wording change lands on one page and not the other.
- *
- * The prices are read from `TIER_DETAILS` and never written in a dictionary at
- * all, for the reason the landing one gives at length: a price in a dictionary
- * is a price that gets changed in one language and not the other.
  */
 export interface SpacesDict {
   title: string
@@ -37,16 +28,8 @@ export interface SpacesDict {
   noSpaces: string
   archived: string
 
-  grantForever: string
-  /** `{when}` is `describeGrantEnd`'s answer. */
-  grantRunning: string
-
-  promoForever: string
-  promoLead: string
-  promoTail: string
-
-  checkoutDone: string
-  checkoutCancelled: string
+  /** A code typed at sign-up was good. */
+  promoOk: string
 
   /** The create form, which also stands alone at the end of the tour. */
   create: {
@@ -59,23 +42,16 @@ export interface SpacesDict {
     creating: string
   }
 
-  /** What a space costs, for somebody with no seat to spend. */
-  plan: {
-    waitingTitle: string
-    costTitle: string
-    /** `{n}` is how many spaces have no plan. */
-    waitingOne: string
-    waitingMany: string
-    waitingTail: string
-    costBody: string
-    unlimited: string
-    /** `{tier}` in brackets when the grant names one, `{when}` the date. */
-    grantLine: string
-    claim: string
-    claiming: string
-    claimNote: string
-    /** `{when}` is the date the month runs to. */
-    claimed: string
+  /** A second space, which is bought once with bucks. */
+  price: {
+    /** `{price}` and `{bucks}` are `bucksIn`'s answer. */
+    costs: string
+    held: string
+    submit: string
+    voucher: string
+    redeem: string
+    getBucks: string
+    closed: string
   }
 
   /** The two-step wizard a brand-new account lands in. */
@@ -157,7 +133,6 @@ export interface SpacesDict {
     closed: string
     freeNote: string
     startFree: string
-    pickPlan: string
     requestInvite: string
     back: string
   }
@@ -175,15 +150,7 @@ export const SPACES_EN: SpacesDict = {
   noSpaces: 'No spaces yet. Create one below — you will be its first owner.',
   archived: 'Archived',
 
-  grantForever: 'On a plan · no end date',
-  grantRunning: 'Free month · {when}',
-
-  promoForever: 'Your plan is on us, with no end date. Create a space below.',
-  promoLead: 'Your free month is running — until ',
-  promoTail: '. Create a space below. No card needed, and nothing is charged when it ends.',
-
-  checkoutDone: 'Subscription active. You can create a space below.',
-  checkoutCancelled: 'Checkout was cancelled. Nothing was charged.',
+  promoOk: 'Your code was accepted.',
 
   create: {
     title: 'New space',
@@ -195,22 +162,14 @@ export const SPACES_EN: SpacesDict = {
     creating: 'Creating…',
   },
 
-  plan: {
-    waitingTitle: 'Give your spaces a plan',
-    costTitle: 'What a space costs',
-    waitingOne: 'One of your spaces has no plan yet, so it is read-only.',
-    waitingMany: '{n} of your spaces have no plan yet, so they are read-only.',
-    waitingTail:
-      'Open a space and pick xo or xp on its billing page. Nothing you have made is lost in the meantime.',
-    costBody:
-      'Making a space is free. It stays read-only until you give it a plan, and you choose that plan inside the space. Being a member of someone else’s space is always free.',
-    unlimited: 'Unlimited members either way, and no limit on how many paid spaces you run.',
-    grantLine: 'Your free month{tier} runs until {when}.',
-    claim: 'Start your free month of xo',
-    claiming: 'Starting it…',
-    claimNote: '30 days, no card, nothing charged when it ends. One per account.',
-    claimed:
-      'Your free month has started — it runs until {when}. Make a space and it is yours to write in.',
+  price: {
+    costs: 'You have your free space. Another one costs {price}, once.',
+    held: 'In your wallet: {bucks}.',
+    submit: 'Create space · {price}',
+    voucher: 'Voucher code',
+    redeem: 'Redeem',
+    getBucks: 'Get bucks →',
+    closed: 'An account can own one space, and you have yours.',
   },
 
   guest: {
@@ -219,9 +178,8 @@ export const SPACES_EN: SpacesDict = {
     open: 'Get your own and it will be listed here.',
     closed: 'Sign-ups are invite-only right now.',
     freeNote:
-      'An email and a password is the whole of it — your first space is free, for you and one other. Plans open up more rooms when you want them.',
+      'An email and a password is the whole of it — your first space is free, with everything in it.',
     startFree: 'Start free — email and password',
-    pickPlan: 'Or pick a plan',
     requestInvite: 'Request an invite',
     back: 'Back to the space',
   },
@@ -283,16 +241,7 @@ export const SPACES_DE: SpacesDict = {
   noSpaces: 'Noch keine Spaces. Legen Sie unten einen an — Sie sind dann der erste Inhaber.',
   archived: 'Archiviert',
 
-  grantForever: 'Im Tarif · ohne Enddatum',
-  grantRunning: 'Gratismonat · {when}',
-
-  promoForever: 'Ihr Tarif geht auf uns, ohne Enddatum. Legen Sie unten einen Space an.',
-  promoLead: 'Ihr Gratismonat läuft — bis ',
-  promoTail:
-    '. Legen Sie unten einen Space an. Keine Karte nötig, und am Ende wird nichts abgebucht.',
-
-  checkoutDone: 'Abo aktiv. Sie können unten einen Space anlegen.',
-  checkoutCancelled: 'Der Bezahlvorgang wurde abgebrochen. Es wurde nichts abgebucht.',
+  promoOk: 'Ihr Code wurde angenommen.',
 
   create: {
     title: 'Neuer Space',
@@ -304,24 +253,14 @@ export const SPACES_DE: SpacesDict = {
     creating: 'Wird angelegt …',
   },
 
-  plan: {
-    waitingTitle: 'Geben Sie Ihren Spaces einen Tarif',
-    costTitle: 'Was ein Space kostet',
-    waitingOne: 'Einer Ihrer Spaces hat noch keinen Tarif und ist deshalb nur lesbar.',
-    waitingMany: '{n} Ihrer Spaces haben noch keinen Tarif und sind deshalb nur lesbar.',
-    waitingTail:
-      'Öffnen Sie einen Space und wählen Sie auf seiner Abrechnungsseite xo oder xp. In der Zwischenzeit geht nichts verloren, was Sie gemacht haben.',
-    costBody:
-      'Einen Space anzulegen ist kostenlos. Er bleibt nur lesbar, bis Sie ihm einen Tarif geben, und den wählen Sie im Space selbst. Mitglied im Space von jemand anderem zu sein, ist immer kostenlos.',
-    unlimited:
-      'Unbegrenzt Mitglieder in beiden Tarifen, und keine Grenze, wie viele bezahlte Spaces Sie führen.',
-    grantLine: 'Ihr Gratismonat{tier} läuft bis {when}.',
-    claim: 'Gratismonat von xo starten',
-    claiming: 'Wird gestartet …',
-    claimNote:
-      '30 Tage, keine Karte, am Ende wird nichts abgebucht. Einer pro Konto.',
-    claimed:
-      'Ihr Gratismonat hat begonnen — er läuft bis {when}. Legen Sie einen Space an, dann gehört er Ihnen zum Schreiben.',
+  price: {
+    costs: 'Ihren kostenlosen Space haben Sie schon. Ein weiterer kostet einmalig {price}.',
+    held: 'In Ihrer Wallet: {bucks}.',
+    submit: 'Space anlegen · {price}',
+    voucher: 'Gutscheincode',
+    redeem: 'Einlösen',
+    getBucks: 'Bucks holen →',
+    closed: 'Ein Konto kann einen Space besitzen, und Sie haben Ihren.',
   },
 
   guest: {
@@ -330,9 +269,8 @@ export const SPACES_DE: SpacesDict = {
     open: 'Holen Sie sich einen eigenen, dann steht er hier.',
     closed: 'Anmeldungen sind derzeit nur auf Einladung.',
     freeNote:
-      'Eine E-Mail-Adresse und ein Passwort, mehr ist es nicht — Ihr erster Space ist kostenlos, für Sie und eine weitere Person. Tarife öffnen mehr Räume, wenn Sie sie brauchen.',
+      'Eine E-Mail-Adresse und ein Passwort, mehr ist es nicht — Ihr erster Space ist kostenlos, mit allem, was dazugehört.',
     startFree: 'Kostenlos starten — E-Mail und Passwort',
-    pickPlan: 'Oder einen Tarif wählen',
     requestInvite: 'Einladung anfragen',
     back: 'Zurück in den Space',
   },
@@ -394,15 +332,7 @@ export const SPACES_BG: SpacesDict = {
   noSpaces: 'Още няма спейсове. Създайте един по-долу — ще сте неговият първи собственик.',
   archived: 'Архивиран',
 
-  grantForever: 'В план · без крайна дата',
-  grantRunning: 'Безплатен месец · {when}',
-
-  promoForever: 'Планът ви е от нас, без крайна дата. Създайте спейс по-долу.',
-  promoLead: 'Безплатният ви месец тече — до ',
-  promoTail: '. Създайте спейс по-долу. Не е нужна карта, и в края нищо не се таксува.',
-
-  checkoutDone: 'Абонаментът е активен. Може да създадете спейс по-долу.',
-  checkoutCancelled: 'Плащането беше прекратено. Нищо не беше таксувано.',
+  promoOk: 'Кодът ви е приет.',
 
   create: {
     title: 'Нов спейс',
@@ -414,23 +344,14 @@ export const SPACES_BG: SpacesDict = {
     creating: 'Създава се…',
   },
 
-  plan: {
-    waitingTitle: 'Дайте план на спейсовете си',
-    costTitle: 'Колко струва един спейс',
-    waitingOne: 'Един от спейсовете ви още няма план и затова е само за четене.',
-    waitingMany: '{n} от спейсовете ви още нямат план и затова са само за четене.',
-    waitingTail:
-      'Отворете спейс и изберете xo или xp на страницата му за плащания. Дотогава нищо направено не се губи.',
-    costBody:
-      'Създаването на спейс е безплатно. Той остава само за четене, докато не му дадете план, а планът се избира в самия спейс. Да сте член в чужд спейс винаги е безплатно.',
-    unlimited:
-      'Неограничен брой членове и в двата плана, и без ограничение колко платени спейса водите.',
-    grantLine: 'Безплатният ви месец{tier} тече до {when}.',
-    claim: 'Започнете безплатния си месец xo',
-    claiming: 'Започва…',
-    claimNote: '30 дни, без карта, в края нищо не се таксува. По един на акаунт.',
-    claimed:
-      'Безплатният ви месец започна — тече до {when}. Създайте спейс и е ваш, за да пишете в него.',
+  price: {
+    costs: 'Вече имате безплатния си спейс. Още един струва {price}, еднократно.',
+    held: 'В портфейла ви: {bucks}.',
+    submit: 'Създай спейс · {price}',
+    voucher: 'Код на ваучер',
+    redeem: 'Активирай',
+    getBucks: 'Вземете бъксове →',
+    closed: 'Един акаунт може да притежава един спейс, и вие имате своя.',
   },
 
   guest: {
@@ -439,9 +360,8 @@ export const SPACES_BG: SpacesDict = {
     open: 'Вземете си свой и той ще стои тук.',
     closed: 'Регистрациите в момента са само с покана.',
     freeNote:
-      'Имейл и парола, това е всичко — първият ви спейс е безплатен, за вас и още един човек. Плановете отварят повече стаи, когато ви потрябват.',
+      'Имейл и парола, това е всичко — първият ви спейс е безплатен, с всичко в него.',
     startFree: 'Започнете безплатно — имейл и парола',
-    pickPlan: 'Или изберете план',
     requestInvite: 'Поискайте покана',
     back: 'Обратно в спейса',
   },

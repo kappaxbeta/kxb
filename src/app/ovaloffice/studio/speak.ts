@@ -32,6 +32,104 @@ import { type Blip, droopAt, speechBlips, voiceFor } from '@/domain/studio/voice
  * recorder cannot see it.
  */
 
+/**
+ * The master level. Well under unity: a dozen overlapping blips at full tilt
+ * clip, and the export is a master that gets levelled in an editor anyway.
+ */
+const MASTER_GAIN = 0.28
+
+/**
+ * Every blip of every line from `from` to the end, each handed to `play` with
+ * the moment it sounds (seconds after `from`) and how far through its line it
+ * is. Shared by the live voice and the offline render below, so a film's sound
+ * and the preview's are the same schedule.
+ */
+function eachBlip(
+  shot: ShotSpec,
+  from: number,
+  play: (blip: Blip, at: number, fraction: number, wave: OscillatorType) => void,
+): void {
+  for (const line of dialogue(shot)) {
+    const end = line.at + line.length
+    if (end <= from) continue
+
+    const voice = voiceFor(line.avatar)
+    const blips = speechBlips(line.text, voice, line.length)
+    const span = blips.length > 0 ? blips[blips.length - 1].at : 1
+
+    for (const blip of blips) {
+      const at = line.at + blip.at - from
+      if (at < 0) continue
+      play(blip, at, span <= 0 ? 0 : blip.at / span, voice.wave)
+    }
+  }
+}
+
+/** One blip, as an oscillator into `into`, starting at `when` on its clock. */
+function blipNode(
+  context: BaseAudioContext,
+  into: AudioNode,
+  blip: Blip,
+  when: number,
+  fraction: number,
+  wave: OscillatorType,
+): OscillatorNode {
+  const oscillator = context.createOscillator()
+  const gain = context.createGain()
+
+  oscillator.type = wave
+  oscillator.frequency.value = blip.hz * droopAt(fraction)
+
+  // A hard start and stop on a square wave is a click on every letter, which
+  // over a sentence is a machine gun. Two milliseconds each side is inaudible
+  // as an envelope and removes all of it.
+  gain.gain.setValueAtTime(0, when)
+  gain.gain.linearRampToValueAtTime(blip.gain, when + 0.002)
+  gain.gain.setValueAtTime(blip.gain, when + blip.duration - 0.002)
+  gain.gain.linearRampToValueAtTime(0, when + blip.duration)
+
+  oscillator.connect(gain)
+  gain.connect(into)
+  oscillator.start(when)
+  oscillator.stop(when + blip.duration)
+  oscillator.onended = () => {
+    gain.disconnect()
+    oscillator.disconnect()
+  }
+  return oscillator
+}
+
+/**
+ * The shot's voice, rendered offline into samples - for the MP4 export.
+ *
+ * The WebM recorder hears the voice live, through the graph above. The MP4 is
+ * drawn a frame at a time, faster or slower than real time, so there is
+ * nothing live to listen to - instead the same schedule is played into an
+ * `OfflineAudioContext`, which renders as fast as it can and hands back the
+ * whole track at once. Null when the shot is silent (voice off, or nobody
+ * talks) or the browser has no offline audio.
+ */
+export async function renderVoice(
+  shot: ShotSpec,
+  sampleRate = 48_000,
+): Promise<{ samples: Float32Array; sampleRate: number } | null> {
+  if (!shot.voice || typeof OfflineAudioContext === 'undefined') return null
+  if (dialogue(shot).length === 0) return null
+
+  const length = Math.max(1, Math.ceil(shot.duration * sampleRate))
+  const context = new OfflineAudioContext(1, length, sampleRate)
+  const master = context.createGain()
+  master.gain.value = MASTER_GAIN
+  master.connect(context.destination)
+
+  eachBlip(shot, 0, (blip, at, fraction, wave) => {
+    if (at < shot.duration) blipNode(context, master, blip, at, fraction, wave)
+  })
+
+  const rendered = await context.startRendering()
+  return { samples: rendered.getChannelData(0), sampleRate }
+}
+
 export class Voice {
   private context: AudioContext | null = null
   private master: GainNode | null = null
@@ -56,7 +154,7 @@ export class Voice {
     const master = context.createGain()
     // Well under unity: a dozen overlapping blips at full tilt clip, and the
     // export is a master that gets levelled in an editor anyway.
-    master.gain.value = 0.28
+    master.gain.value = MASTER_GAIN
     master.connect(context.destination)
 
     const sink = context.createMediaStreamDestination()
@@ -96,58 +194,15 @@ export class Voice {
     void context.resume()
 
     const origin = context.currentTime + 0.06
+    const master = this.master
 
-    for (const line of dialogue(shot)) {
-      const end = line.at + line.length
-      if (end <= from) continue
-
-      const voice = voiceFor(line.avatar)
-      const blips = speechBlips(line.text, voice, line.length)
-      const span = blips.length > 0 ? blips[blips.length - 1].at : 1
-
-      for (const blip of blips) {
-        const when = line.at + blip.at - from
-        if (when < 0) continue
-        this.schedule(context, blip, origin + when, span <= 0 ? 0 : blip.at / span, voice.wave)
-      }
-    }
-  }
-
-  /** One blip, as an oscillator that cleans up after itself. */
-  private schedule(
-    context: AudioContext,
-    blip: Blip,
-    when: number,
-    fraction: number,
-    wave: OscillatorType,
-  ): void {
-    if (!this.master) return
-
-    const oscillator = context.createOscillator()
-    const gain = context.createGain()
-
-    oscillator.type = wave
-    oscillator.frequency.value = blip.hz * droopAt(fraction)
-
-    // A hard start and stop on a square wave is a click on every letter, which
-    // over a sentence is a machine gun. Two milliseconds each side is inaudible
-    // as an envelope and removes all of it.
-    gain.gain.setValueAtTime(0, when)
-    gain.gain.linearRampToValueAtTime(blip.gain, when + 0.002)
-    gain.gain.setValueAtTime(blip.gain, when + blip.duration - 0.002)
-    gain.gain.linearRampToValueAtTime(0, when + blip.duration)
-
-    oscillator.connect(gain)
-    gain.connect(this.master)
-    oscillator.start(when)
-    oscillator.stop(when + blip.duration)
-
-    this.live.push(oscillator)
-    oscillator.onended = () => {
-      gain.disconnect()
-      oscillator.disconnect()
-      this.live = this.live.filter((node) => node !== oscillator)
-    }
+    eachBlip(shot, from, (blip, at, fraction, wave) => {
+      const node = blipNode(context, master, blip, origin + at, fraction, wave)
+      this.live.push(node)
+      node.addEventListener('ended', () => {
+        this.live = this.live.filter((one) => one !== node)
+      })
+    })
   }
 
   /** Silence, now. Everything scheduled and not yet played is thrown away. */

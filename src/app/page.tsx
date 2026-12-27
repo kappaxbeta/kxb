@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
+import { AppLanding, appLandingTerms } from '@/app/components/app-landing'
+import { readLocale } from '@/app/i18n/preference'
 import { EN } from '@/app/i18n/landing'
 import { landingAlternates } from '@/app/i18n/locales'
 import { Landing, landingTerms } from '@/app/landing'
+import { contestIsLive } from '@/domain/contest/settings'
+import { isAppShell } from '@/lib/app-shell'
 
 /**
  * The front page says what it is, rather than what it is called.
@@ -33,5 +37,29 @@ export const metadata: Metadata = {
 }
 
 export default async function Home() {
-  return <Landing {...(await landingTerms())} dict={EN} locale="en" />
+  /**
+   * The installed app gets a different page - see `<AppLanding>` for what
+   * "softer" turned into and why the pitch is the wrong thing to open with on
+   * somebody's own home screen.
+   *
+   * `isAppShell` carries a note saying it is deliberately not called from a
+   * page, because `headers()` makes a route dynamic and the marketing pages are
+   * static for everybody on the web. It does not apply here and it is worth
+   * saying why rather than looking like it was ignored: this page has never
+   * been static. `landingTerms` reads the session on the first line, so `/` is
+   * already rendered per request, and the header read costs nothing on top.
+   * `/play`, `/create`, `/share` and the legal pages are the ones that note is
+   * protecting, and none of them do this.
+   *
+   * The locale comes from the phone rather than from the URL. The shell only
+   * ever opens `/`, so there is no `/de` for it to land on and the browser's
+   * own language list is the only statement of intent that exists - which is
+   * exactly the case `readLocale` falls back to.
+   */
+  if (await isAppShell()) {
+    const locale = await readLocale()
+    return <AppLanding locale={locale} {...(await appLandingTerms())} />
+  }
+
+  return <Landing {...(await landingTerms())} dict={EN} locale="en" contest={await contestIsLive()} />
 }

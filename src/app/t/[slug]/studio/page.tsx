@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Clapperboard, Code2, Gamepad2, Sparkles } from 'lucide-react'
+import { BookOpenText, Clapperboard, Code2, Gamepad2, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import { listScenes } from '@/domain/scenes/queries'
 import type { Locale } from '@/domain/i18n/locale'
@@ -44,13 +44,26 @@ export const dynamic = 'force-dynamic'
  * `?v=` said "this is the video studio" *and* carried the whole document, so
  * the one thing you might want to link to - the video studio, empty - was the
  * one thing you could not name.
+ *
+ * ---------------------------------------------------------------------------
+ * `?only=xo`: the page as the phone app opens it
+ * ---------------------------------------------------------------------------
+ * The XO studio, under that name, then Pages - where a clip becomes an episode,
+ * and which has no row of its own in the app - and the banner; the examples, and
+ * the clips this space kept. No XP doors and no games: the XP editors want a keyboard and a wide screen, and
+ * the app plays levels rather than building them. Decided here rather than
+ * hidden with CSS, so the games are never read and a strip of recent work is not
+ * half empty. See `webPageAddress`, which is what asks.
  */
 export default async function SpaceStudioPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>
+  searchParams: Promise<{ only?: string | string[] }>
 }) {
   const { slug } = await params
+  const xoOnly = (await searchParams).only === 'xo'
   const context = await requireTenant(slug)
   requireFeature(context, 'scenes')
 
@@ -63,7 +76,7 @@ export default async function SpaceStudioPage({
    * of whether the space may *run* one in a match. The two can differ, which
    * is the whole reason there are two helpers.
    */
-  const holdsGames = context.features.worlds && projectsOpen(context)
+  const holdsGames = !xoOnly && context.features.worlds && projectsOpen(context)
 
   const [scenes, games] = await Promise.all([
     listScenes(context.supabase, {
@@ -145,7 +158,16 @@ export default async function SpaceStudioPage({
     four cards where one is a subset of another read as a quiz.
   */
   const doors = [
-    { href: `/t/${slug}/studio/video`, ...t.doors.video, icon: Clapperboard },
+    {
+      href: `/t/${slug}/studio/video`,
+      ...t.doors.video,
+      ...(xoOnly ? { title: t.xoStudio } : {}),
+      icon: Clapperboard,
+    },
+    // The two flags the Pages layout asks for.
+    ...(xoOnly && context.features.pages && context.features.channels
+      ? [{ href: `/t/${slug}/pages`, ...t.pagesDoor, icon: BookOpenText }]
+      : []),
     /**
      * The fourth door, and the reason it is a door rather than a section.
      *
@@ -166,7 +188,7 @@ export default async function SpaceStudioPage({
      * belongs where somebody went looking for the thing, which is the battle
      * wizard. A chooser is the wrong place to be sold to.
      */
-    ...(xpOpen(context)
+    ...(xpOpen(context) && !xoOnly
       ? [
           { href: `/t/${slug}/browse`, ...t.doors.game, icon: Gamepad2 },
           /*
@@ -234,8 +256,11 @@ export default async function SpaceStudioPage({
         Above the two lists rather than instead of them: those are for
         browsing, and this is the short answer to "where was I" - which is the
         question somebody opening the studio usually has. See `RecentWork`.
+
+        Not with the clips alone: the list underneath is then the same rows in
+        the same order.
       */}
-      <RecentWork items={recent} t={t} />
+      {xoOnly ? null : <RecentWork items={recent} t={t} />}
 
       {/*
         The games, here as well as on the workbench.

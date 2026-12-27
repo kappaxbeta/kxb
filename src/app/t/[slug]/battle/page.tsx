@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { isBattleMode } from '@/domain/battle/events'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BattleLobby } from '@/app/t/[slug]/battle/battle-lobby'
@@ -36,10 +37,15 @@ export const dynamic = 'force-dynamic'
  */
 export default async function BattleHubPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>
+  /** `?mode=` starts a new match on that mode - how the app opens on football. */
+  searchParams: Promise<{ mode?: string }>
 }) {
   const { slug } = await params
+  const { mode } = await searchParams
+  const startMode = mode && isBattleMode(mode) ? mode : undefined
   const context = await requireTenant(slug, { guests: 'event', surface: 'battle' })
   const { supabase, tenant } = context
 
@@ -202,20 +208,13 @@ export default async function BattleHubPage({
 
       <BattleLobby
         slug={slug}
+        startMode={startMode}
         open={open}
         recent={recent}
         arenas={arenas}
         xps={playable.xps}
         hidden={playable.hidden}
         placeFree={placeFree}
-        /*
-          The flag is on but the plan is not: show the xp fork, locked, with the
-          price on it. `xps` is already empty in that case - `xpOpen` is false -
-          so this is the only thing that tells the wizard the difference between
-          "not for sale here" and "not bought yet".
-        */
-        xpOffered={context.features.xp && !xpOpen(context)}
-        xpOnSale={context.features.xp_sales}
         canCreate={canWrite(context)}
         /*
           Closing somebody else's match is staff work, not writer work.

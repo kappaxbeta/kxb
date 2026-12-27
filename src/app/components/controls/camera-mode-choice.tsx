@@ -4,7 +4,7 @@ import type { CameraMode } from '@/lib/controls/camera-mode'
 import { useCameraMode } from '@/lib/controls/use-camera-mode'
 
 /**
- * Whether moving also turns the camera, as two pictures.
+ * Whether moving also turns the camera, as three pictures.
  *
  * Drawn rather than written, for the same reason `./hand-choice` is: "the
  * stick steers the camera" is a sentence you have to think about, and a sketch
@@ -24,13 +24,16 @@ import { useCameraMode } from '@/lib/controls/use-camera-mode'
  */
 
 /**
- * What the stick does to the camera, as two pictures.
+ * What the stick does to the camera, as three pictures.
  *
  * Drawn on the same 48x32 phone frame as `./hand-choice`, because the two sit
  * one above the other in the same panel and a different canvas between them
  * reads as a different kind of question. Inside the frame they answer this
  * one, and the contrast is deliberately structural rather than decorative:
  *
+ * - **Orbit is a body with a path round it.** Somebody standing in the middle
+ *   and the camera's own circle about them, which is the one mode where the
+ *   two are separate things.
  * - **Steer is one control.** A single stick, centred, inside a ring arrow -
  *   the ring *is* the answer: this stick turns you. One thumb, nothing else on
  *   the glass.
@@ -55,7 +58,16 @@ function Sketch({ mode }: { mode: CameraMode }) {
       strokeLinejoin="round"
     >
       <rect x="1" y="1" width="46" height="30" rx="4" opacity={0.35} />
-      {mode === 'steer' ? (
+      {mode === 'orbit' ? (
+        <>
+          {/* The body, head and shoulders, at the centre of the circle. */}
+          <circle cx="24" cy="11" r="2.8" fill="currentColor" stroke="none" />
+          <path d="M19.5 20.5a4.5 4.5 0 0 1 9 0" />
+          {/* The camera's path, and the camera on it. */}
+          <path d="M16 14.5C11 16 8.5 18 8.5 20c0 3.6 7 6 15.5 6s15.5-2.4 15.5-6c0-2-2.5-4-7.5-5.5" opacity={0.55} />
+          <circle cx="24" cy="26" r="2" fill="currentColor" stroke="none" />
+        </>
+      ) : mode === 'steer' ? (
         <>
           {/*
             The ring: 300 degrees clockwise from upper-right, round the bottom,
@@ -102,6 +114,7 @@ function Sketch({ mode }: { mode: CameraMode }) {
 }
 
 const LABELS: Record<CameraMode, { title: string; hint: string }> = {
+  orbit: { title: 'Like the app', hint: 'You face where you walk, drag to look around' },
   steer: { title: 'Turn and go', hint: 'Sideways turns you, forward walks' },
   free: { title: 'On its own', hint: 'Drag or use the mouse to look' },
 }
@@ -137,9 +150,9 @@ export function CameraModeChoice({
       <div
         role="radiogroup"
         aria-label="How the camera is driven"
-        className={`flex gap-3 ${align === 'center' ? 'justify-center' : 'justify-start'}`}
+        className={`flex flex-wrap gap-3 ${align === 'center' ? 'justify-center' : 'justify-start'}`}
       >
-        {(['steer', 'free'] as const).map((option) => {
+        {(['orbit', 'steer', 'free'] as const).map((option) => {
           const on = mode === option
           return (
             <button
@@ -148,7 +161,7 @@ export function CameraModeChoice({
               role="radio"
               aria-checked={on}
               onClick={() => choose(option)}
-              className={`flex min-w-[7.5rem] flex-col items-center gap-1.5 rounded-xl border px-3 py-2.5 transition ${
+              className={`flex w-[8.5rem] flex-col items-center gap-1.5 rounded-xl border px-3 py-2.5 transition ${
                 on
                   ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/15 text-[var(--color-ink)]'
                   : 'border-[var(--color-line)] text-[var(--color-ink-muted)] hover:bg-white/10 hover:text-[var(--color-ink)]'

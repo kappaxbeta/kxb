@@ -17,7 +17,7 @@ import { loungeGoalsProjection } from '@/domain/lounge/goal-projection'
 import { listGoals } from '@/domain/lounge/goal-queries'
 import { listLoungeBlocks } from '@/domain/lounge/queries'
 import { readProfileAvatar } from '@/domain/profile/avatar-queries'
-import { readLookForLevel } from '@/domain/skins/queries'
+import { readLookFor, readLookForLevel } from '@/domain/skins/queries'
 import { readSceneIdentity } from '@/domain/guests/queries'
 import { readDisplayName } from '@/domain/profile/username-queries'
 import { runProjection } from '@/es/projection'
@@ -121,8 +121,8 @@ export default async function BattlePage({
    * A match fought inside an XP, in a space that may not open one.
    *
    * Said out loud rather than fallen through, and that is the whole change.
-   * The branch below used to be `xpOpen(context) && battle.xpId`, so a space on
-   * `xo` walked past it and landed in `BattleRoom` - which is a *different
+   * The branch below used to be `xpOpen(context) && battle.xpId`, so a space
+   * without levels walked past it and landed in `BattleRoom` - which is a *different
    * game*, on the lounge, with the ring nowhere in it. Nothing was broken and
    * nothing said anything: you summoned a boxing match, pressed enter, and
    * stood in the lounge.
@@ -244,7 +244,14 @@ export default async function BattlePage({
       worldName={arena?.name ?? 'the lounge'}
       initialBlocks={blocks}
       initialGoals={goals}
-      avatar={identity.avatar}
+      /*
+        The body you chose, as the lounge draws you - your peep, or your XP
+        body or a skin when that is what you picked (`readLookFor`). This was
+        `identity.avatar`, the profile's animal, so whatever you wore in the
+        lounge you walked onto the pitch as an xo peep. The nameplate still
+        comes from `identity`, as in the lounge.
+      */
+      avatar={await readLookFor(supabase, user, context.tenant.id)}
       userId={user.id}
       displayName={identity.name}
       canInvite={context.tenant.role === 'owner' || context.tenant.role === 'admin'}
@@ -273,13 +280,7 @@ function displayNameFor(
   return name?.trim() || email?.split('@')[0] || fallback
 }
 
-/**
- * A match whose level this space's plan does not include.
- *
- * The sibling of `XpMissing` below, and deliberately shaped like it: the level
- * is fine, the match is fine, and the one thing in the way is a plan - which is
- * the half worth saying, because it is the half somebody can change.
- */
+/** A match inside a level, in a space where levels are switched off. */
 function XpLocked({ slug, t }: { slug: string; t: BattleDict['broken'] }) {
   return (
     <main className="dark min-h-dvh bg-neutral-950 text-neutral-100">

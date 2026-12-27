@@ -4,12 +4,13 @@ import path from 'node:path'
 import {
   easeSpeed,
   HYSTERESIS,
+  type Motion,
   motionFor,
+  PEEP_CLIPS,
   poseFor,
   rateFor,
   RUN_ABOVE,
   STILL,
-  type Motion,
 } from '@/app/xp/_runtime/body/motion'
 import { CLIPS } from '@/app/xp/_runtime/clips.generated'
 import { SPRINT_PACE, WALK_PACE } from '@kxb/xp/engine'
@@ -460,18 +461,18 @@ describe('an armed body', () => {
  * The dummy's clips are checked against `clips.generated.ts`, which a script
  * writes from what the runtime loads. A peep has no generated list and needs
  * none: its eight clips are inside its own file, so the file *is* the list -
- * and there are twenty-four files, which is twenty-four chances for one of them
+ * and there are forty-five files, which is forty-five chances for one of them
  * to have been exported without a `dance`.
  *
  * A missing name is the same silent failure it is for the dummy: three.js is
  * handed nothing, the mixer plays nothing, and the animal stands in its bind
- * pose. With the difference that it would be one animal out of twenty-four, so
+ * pose. With the difference that it would be one animal out of forty-five, so
  * nobody would find it by looking.
  */
 describe('the peeps play what a peep has', () => {
   const PEEPZ = path.join(
     import.meta.dir, '..', '..', '..', '..', '..',
-    'public', 'xp', 'packs', 'peepz',
+    'public', 'xp', 'packs', 'peepz-3',
   )
 
   const namesIn = (file: string): string[] => {
@@ -483,24 +484,15 @@ describe('the peeps play what a peep has', () => {
 
   const animals = readdirSync(PEEPZ).filter((name) => name.endsWith('.glb'))
 
-  test('every animal ships the same eight clips', () => {
+  test('every animal ships the same clips', () => {
     // The premise the rest of this rests on: one document plays on any of them.
-    // If a re-export ever gives one animal seven, a level that swapped a fox for
+    // If a re-export ever leaves one out of one animal, a level that swapped a fox for
     // that animal would silently stop moving.
-    expect(animals).toHaveLength(24)
+    expect(animals).toHaveLength(45)
     for (const file of animals) {
       expect({ file, clips: namesIn(file).sort() }).toEqual({
         file,
-        clips: [
-          'dance',
-          'eat',
-          'gesture-negative',
-          'gesture-positive',
-          'idle',
-          'run',
-          'static',
-          'walk',
-        ],
+        clips: [...PEEP_CLIPS].sort(),
       })
     }
   })
@@ -523,9 +515,8 @@ describe('the peeps play what a peep has', () => {
   })
 
   test('the missing three land on `static` rather than on the nearest thing that moves', () => {
-    // No jump, no landing, no death in the pack. A peep playing `dance` because
-    // it fell off a ledge is worse than a peep that holds still, and `static` is
-    // the pack's own word for holding still.
+    // A peep playing `dance` because it fell off a ledge is worse than a peep that
+    // holds still, and `static` is the pack's own word for holding still.
     expect(poseFor('air', false, 'peepz').clip).toBe('static')
     expect(poseFor('land', false, 'peepz').clip).toBe('static')
     expect(poseFor('dead', false, 'peepz').clip).toBe('static')

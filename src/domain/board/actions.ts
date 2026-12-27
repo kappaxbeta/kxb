@@ -2,7 +2,6 @@
 
 import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
-import { boardDecider } from '@/domain/board/aggregate'
 import {
   type BoardCommand,
   editPostSchema,
@@ -11,123 +10,25 @@ import {
   publishPostSchema,
   reactSchema,
 } from '@/domain/board/commands'
-import { boardProjection } from '@/domain/board/projection'
+import { type BoardGuard, dispatchBoard } from '@/domain/board/dispatch'
 import { findScene } from '@/domain/scenes/queries'
 import { encodeShot } from '@/domain/studio/shot'
-import { executeCommand } from '@/es/command'
-import { ConcurrencyError, DomainError } from '@/es/errors'
-import { runProjection } from '@/es/projection'
-import { hasRole, requireTenant, writeBlockedReason } from '@/lib/tenant'
+import { requireTenant } from '@/lib/tenant'
 
 export type ActionResult<T = void> =
   | { ok: true; data: T }
   | { ok: false; error: string }
 
-function toResult<T = void>(error: unknown): ActionResult<T> {
-  if (error instanceof DomainError) {
-    return { ok: false, error: error.message }
-  }
-  if (error instanceof ConcurrencyError) {
-    return {
-      ok: false,
-      error: 'That notice changed while you were writing. Please try again.',
-    }
-  }
-  throw error
-}
-
-/**
- * Every board command, through one door.
- *
- * `guard` names the four authorities this surface has, because "admin or not"
- * stopped being the whole story once a scene could be pinned from the studio.
- * Announcing something to the space is still admin work, and so is deciding
- * what sits at the top of the board. Showing the room what you just made is
- * not - that is the same act as reacting, one size up. All four still go
- * through the same membership and billing checks, so a lapsed space is as
- * read-only for a face as it is for a notice.
- *
- *   admin         - an announcement, and pinning anything to the top.
- *   member        - anybody who may write here at all: a scene or a picture,
- *                   from one of the studios.
- *   authorOrAdmin - taking your own notice back down, or an admin taking down
- *                   anybody's.
- *   anyone        - a face on somebody else's notice.
- *
- * The role check lives here rather than in the decider because the decider has
- * no way to know it. Roles are state of the *tenant* stream, and a board post
- * is its own stream; asking the decider to enforce it would mean loading a
- * second aggregate on every reaction to re-derive something `requireTenant`
- * already resolved on the way in.
- *
- * Authorship is the one exception, and it is read from the read model rather
- * than from the aggregate: the decider has no author field on purpose - see the
- * note on `BoardPostState` - and giving it one to answer a permission question
- * would put a role decision inside a stream that cannot see roles.
- */
-type Guard = 'admin' | 'member' | 'authorOrAdmin' | 'anyone'
-
 async function dispatch(
   slug: string,
   streamId: string,
-  /**
-   * Built from the actor rather than passed in, because every command here
-   * carries `actorId` and resolving it means another `requireTenant` - which is
-   * half a dozen round trips for something this call already has in hand.
-   */
   build: (actorId: string, admin: boolean) => BoardCommand,
-  { guard }: { guard: Guard },
+  { guard }: { guard: BoardGuard },
 ): Promise<ActionResult<void>> {
-  const context = await requireTenant(slug)
-  const { user, supabase, tenant } = context
-
-  const blocked = writeBlockedReason(context)
-  if (blocked) {
-    return { ok: false, error: blocked }
-  }
-
-  const admin = hasRole(context, ['owner', 'admin'])
-
-  if (guard === 'admin' && !admin) {
-    return { ok: false, error: 'Only admins can post to the board' }
-  }
-
-  if (guard === 'member' && !hasRole(context, ['owner', 'admin', 'member'])) {
-    return { ok: false, error: 'You cannot post to this board' }
-  }
-
-  if (guard === 'authorOrAdmin' && !admin) {
-    const { data } = await supabase
-      .from('board_posts_read_model')
-      .select('created_by')
-      .eq('tenant_id', tenant.id)
-      .eq('id', streamId)
-      .maybeSingle()
-
-    // A notice nobody can find and one somebody else wrote get the same
-    // answer, for the reason every other lookup here gives: a refusal that
-    // distinguishes them tells a stranger which ids exist.
-    if (!data || data.created_by !== user.id) {
-      return { ok: false, error: 'That notice is not yours' }
-    }
-  }
-
-  const command = build(user.id, admin)
-
-  try {
-    await executeCommand({
-      supabase,
-      decider: boardDecider,
-      tenantId: tenant.id,
-      streamId,
-      command,
-      metadata: { actorId: user.id },
-    })
-  } catch (error) {
-    return toResult(error)
-  }
-
-  await runProjection(supabase, boardProjection, tenant.id)
+  // The rules live in `dispatchBoard`, which the phone's routes call with a
+  // bearer-authenticated context; this is the cookie door to the same thing.
+  const result = await dispatchBoard(await requireTenant(slug), streamId, build, { guard })
+  if (!result.ok) return result
   // The board moved to the workspace root; /dashboard is only a redirect now,
   // so revalidating it would refresh nothing anyone is looking at.
   revalidatePath(`/t/${slug}`)

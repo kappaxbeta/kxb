@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Shop } from '@/app/skins/shop'
 import { BUCK_BUNDLES } from '@/domain/skins/bucks'
 import { shopFor } from '@/domain/skins/queries'
+import { sentCodes } from '@/domain/skins/sent-codes'
 import { requireTenant } from '@/lib/tenant'
 import { readLocale } from '@/app/i18n/preference'
 import { workspaceDict } from '@/app/i18n/workspace'
@@ -40,11 +41,16 @@ export default async function SpaceSkinsPage({
   const { supabase, user } = await requireTenant(slug, { guests: true })
 
   const shopper = user.is_anonymous ? null : user.id
+  const [view, sent] = await Promise.all([
+    shopFor(supabase, shopper),
+    shopper ? sentCodes(supabase, shopper) : [],
+  ])
 
   return (
     <div className="mx-auto w-full max-w-5xl">
       <Shop
-        view={await shopFor(supabase, shopper)}
+        view={view}
+        sent={sent}
         bundles={[...BUCK_BUNDLES]}
         checkout={null}
         /*

@@ -19,10 +19,12 @@ import {
   coloursOf,
   ownsSkin,
   skinThumbUrl,
+  type SentCode,
   type ShopView,
   type SkinView,
 } from '@/domain/skins/application'
 import type { BuckBundle } from '@/domain/skins/bucks'
+import { SentCodes } from '@/app/skins/sent-codes'
 import { ErrorNote } from '@/app/components/error-note'
 
 /**
@@ -50,11 +52,14 @@ import { ErrorNote } from '@/app/components/error-note'
  */
 export function Shop({
   view,
+  sent,
   bundles,
   checkout,
   back,
 }: {
   view: ShopView
+  /** The codes this person has made to give away. */
+  sent: SentCode[]
   bundles: BuckBundle[]
   checkout: string | null
   /**
@@ -193,6 +198,7 @@ export function Shop({
         <Wallet
           count={wallet}
           vouchers={view.vouchers}
+          sent={sent}
           bundles={bundles}
           codes={codes}
           busy={busy}
@@ -333,6 +339,10 @@ export function Shop({
  * A strip rather than a grid: the grid was nine equal boxes competing for the
  * same glance, and what a shelf is for is picking the next one to look at.
  * Owned ones carry a tick so the strip doubles as the wardrobe.
+ *
+ * From a tablet up it wraps instead, two rows and a bit that scroll in place:
+ * at nearly fifty characters one row is five screens wide, and a mouse has no
+ * thumb to flick it with. The half row showing is what says there is more.
  */
 function Shelf({
   skins,
@@ -351,7 +361,7 @@ function Shelf({
     <section
       aria-label="The shelf"
       role="radiogroup"
-      className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2"
+      className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 sm:max-h-68 sm:flex-wrap sm:overflow-y-auto"
     >
       {skins.map((entry) => {
         const isSelected = entry.id === selectedId
@@ -603,6 +613,14 @@ function Detail({
           </button>
         )}
 
+        {/* The balance again, where it is compared with the price: on a phone
+            the wallet has scrolled away by the time you reach this button. */}
+        {open && signedIn && !owned && !free && (
+          <p className="text-center text-xs text-ink-muted">
+            You have {wallet} {wallet === 1 ? 'buck' : 'bucks'}
+          </p>
+        )}
+
         {/* Not on a free skin: gifting spends the bucks the giver has, and
             there is nothing to spend - the present is the link to this page. */}
         {open && signedIn && !free && (
@@ -673,6 +691,7 @@ function Detail({
 function Wallet({
   count,
   vouchers,
+  sent,
   bundles,
   codes,
   busy,
@@ -683,6 +702,7 @@ function Wallet({
 }: {
   count: number
   vouchers: ShopView['vouchers']
+  sent: SentCode[]
   bundles: BuckBundle[]
   codes: Record<string, string>
   busy: string | null
@@ -691,19 +711,18 @@ function Wallet({
   onCode: (code: string) => void
   onGiveBuck: (id: string) => void
 }) {
-  const given = vouchers.filter((voucher) => codes[`buck:${voucher.id}`])
-
   return (
     <section className="rounded-2xl border border-line bg-surface-raised/60 px-5 py-4">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        {/* The balance leads, and it is the only pixel-face number on the
-            page: one figure everything else is read against. */}
-        <div className="flex items-baseline gap-2">
-          <span className="font-pixel text-2xl leading-none text-ink">{count}</span>
-          <span className="text-sm text-ink-muted">
-            {count === 1 ? 'buck' : 'bucks'}
+        {/* The balance leads, and not in the pixel face: a single digit in it
+            is a small box nobody reads as a number. */}
+        <p className="flex items-baseline gap-2 text-sm text-ink-muted">
+          You have
+          <span className="text-3xl font-semibold leading-none tabular-nums text-ink">
+            {count}
           </span>
-        </div>
+          {count === 1 ? 'buck' : 'bucks'}
+        </p>
 
         {/*
           The bundles are `not-in-app`: an App Store build sells nothing
@@ -810,15 +829,11 @@ function Wallet({
                 </li>
               ))}
             </ul>
-            {given.length > 0 && (
-              <p className="mt-2 text-xs text-ink-muted">
-                Send that code on — whoever types it first keeps it, and it has
-                left your wallet already.
-              </p>
-            )}
           </details>
         )}
       </div>
+
+      <SentCodes codes={sent} />
     </section>
   )
 }

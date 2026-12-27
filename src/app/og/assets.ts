@@ -84,6 +84,23 @@ const PICTURES = {
   duel: { file: 'public/og/duel.png', type: 'image/png' },
   summon: { file: 'public/og/summon.png', type: 'image/png' },
   galaxy: { file: 'public/og/galaxy.png', type: 'image/png' },
+  golf: { file: 'public/og/golf.jpg', type: 'image/jpeg' },
+  invasion: { file: 'public/og/invasion.jpg', type: 'image/jpeg' },
+  pinball: { file: 'public/og/pinball.jpg', type: 'image/jpeg' },
+  king: { file: 'public/og/king.jpg', type: 'image/jpeg' },
+  racer: { file: 'public/og/racer.jpg', type: 'image/jpeg' },
+  shooter: { file: 'public/og/shooter.jpg', type: 'image/jpeg' },
+  asteroid: { file: 'public/og/asteroid.jpg', type: 'image/jpeg' },
+  deck: { file: 'public/og/deck.jpg', type: 'image/jpeg' },
+  fishing: { file: 'public/og/fishing.jpg', type: 'image/jpeg' },
+  village: { file: 'public/og/village.jpg', type: 'image/jpeg' },
+  kappa: { file: 'public/og/kappa.jpg', type: 'image/jpeg' },
+  tower: { file: 'public/og/tower.jpg', type: 'image/jpeg' },
+  dungeon: { file: 'public/og/dungeon.jpg', type: 'image/jpeg' },
+  empire: { file: 'public/og/empire.jpg', type: 'image/jpeg' },
+  court: { file: 'public/og/court.jpg', type: 'image/jpeg' },
+  heist: { file: 'public/og/heist.jpg', type: 'image/jpeg' },
+  huddle: { file: 'public/og/huddle.jpg', type: 'image/jpeg' },
 } as const
 
 export type PictureName = keyof typeof PICTURES
@@ -97,6 +114,21 @@ export type PictureName = keyof typeof PICTURES
  */
 export async function picture(name: PictureName): Promise<string> {
   const { file, type } = PICTURES[name]
-  const data = await bytes(file)
-  return `data:${type};base64,${data.toString('base64')}`
+  try {
+    const data = await bytes(file)
+    return `data:${type};base64,${data.toString('base64')}`
+  } catch (error) {
+    /*
+     * A card whose picture is missing draws on the sky instead of taking the
+     * build down with it. These cards are prerendered, so one missing file -
+     * `pinball.jpg` was named here before it was cut, 2026-12-06 - failed
+     * every deploy at "Generating static pages". The sky is the backdrop
+     * every card already sits on, so the fallback reads as a plain card, and
+     * the warning names the file to make.
+     */
+    if (name === 'sky' || (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+    reads.delete(file)
+    console.warn(`[og] ${file} is missing; the "${name}" card draws on the sky until it is cut`)
+    return picture('sky')
+  }
 }

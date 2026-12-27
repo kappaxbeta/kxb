@@ -71,7 +71,7 @@ interface Piece {
 /** Where a pack's files are, by the prefix a piece names. */
 const PACKS: Record<string, string> = {
   restaurant: 'xo/restaunt',
-  peeps: 'xo/peeps',
+  peeps: 'xo/peeps-3',
   cafe: 'tinyXO/cafe',
   kitchen: 'tinyXO/kitchen',
   bakery: 'tinyXO/bakerygoods',
@@ -89,7 +89,7 @@ function fileFor(model: string): string {
   const name = model.slice(cut + 1)
   // The peeps ship as one binary each and every file carries the prefix the
   // catalogue strips. Everything else is a `.gltf` beside its `.bin`.
-  return dir === 'xo/peeps'
+  return dir === 'xo/peeps-3'
     ? path.join(PUBLIC, dir, `animal-${name}.glb`)
     : path.join(PUBLIC, dir, `${name}.gltf`)
 }

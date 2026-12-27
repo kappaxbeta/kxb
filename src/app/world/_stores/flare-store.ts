@@ -12,14 +12,15 @@
  * the queue empty, and a queue nobody drains stops growing at `LIMIT` rather
  * than at the end of the afternoon.
  *
- * Nothing here costs anybody health. A beam is a drawing, and this app's rule
+ * Nothing here costs anybody health. A beam is a drawing, and so is a bolt - the
+ * hit it stands for is its own message, and this app's rule
  * about fights is that each client is the only author of its own health bar -
  * see `_sim/combat.ts`. A flare arriving with a number in it would be a second
  * author.
  */
 
 /** What a written word can throw. See `world/_ink/words.ts`. */
-export type FlareKind = 'beam' | 'rainbow'
+export type FlareKind = 'beam' | 'rainbow' | 'lightning'
 
 export interface Flare {
   kind: FlareKind
@@ -27,6 +28,8 @@ export interface Flare {
   from: { x: number; y: number; z: number }
   /** Which way it was facing, horizontal and normalised. */
   towards: { x: number; z: number }
+  /** Where it ends, for the one that is aimed at somebody. */
+  to?: { x: number; y: number; z: number }
 }
 
 /**

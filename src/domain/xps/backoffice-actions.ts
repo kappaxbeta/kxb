@@ -242,5 +242,6 @@ export async function unpublishXp(formData: FormData): Promise<ReviewResult> {
 function revalidateSurfaces(xpId: string): void {
   revalidatePath('/ovaloffice/xp')
   revalidatePath('/browse')
+  revalidatePath('/arcade')
   revalidatePath(`/browse/xp/${xpId}`)
 }

@@ -49,6 +49,8 @@ import type { Locale } from '@/domain/i18n/locale'
  * would mean knowing which file a sentence came from before you could find it.
  */
 const REFUSALS_DE: Readonly<Record<string, string>> = {
+  'An account can own one space, and you have yours.':
+    'Ein Konto kann einen Space besitzen, und Sie haben Ihren.',
   'Battle not found': 'Match nicht gefunden',
   'Battlefield not found': 'Schlachtfeld nicht gefunden',
   'Challenge not found': 'Herausforderung nicht gefunden',
@@ -104,9 +106,7 @@ const REFUSALS_DE: Readonly<Record<string, string>> = {
   'Nothing is on in here': 'Hier läuft nichts',
   'Only a visitor can leave this way': 'Nur ein Gast kann auf diesem Weg gehen',
   'Only admins can post to the board': 'Nur Admins können an die Pinnwand schreiben',
-  'Only an owner can change the plan': 'Nur die Inhaberin kann den Tarif ändern',
   'Only an owner can manage billing': 'Nur die Inhaberin kann die Abrechnung verwalten',
-  'Only an owner can set up billing': 'Nur die Inhaberin kann die Abrechnung einrichten',
   'Only an owner or admin can add a world to this space':
     'Nur Inhaberin oder Admin können diesem Space eine Welt hinzufügen',
   'Only an owner or admin can create a guest link':
@@ -142,7 +142,6 @@ const REFUSALS_DE: Readonly<Record<string, string>> = {
   'Only whoever set this up can put a match on':
     'Nur wer das aufgesetzt hat, kann ein Match ansetzen',
   'Pick what is wrong with it': 'Wählen Sie, was daran nicht stimmt',
-  'Pick xo or xp': 'Wählen Sie xo oder xp',
   'Refusing to save an empty world over one that is not':
     'Eine leere Welt wird nicht über eine nicht leere gesichert',
   'Renders are not enabled for this space': 'Renderings sind für diesen Space nicht freigeschaltet',
@@ -192,7 +191,6 @@ const REFUSALS_DE: Readonly<Record<string, string>> = {
   'That is not a PNG export': 'Das ist kein PNG-Export',
   'That is not a level': 'Das ist kein Level',
   'That is not a level this space can take': 'Das ist kein Level, das dieser Space nehmen kann',
-  'That is not a price.': 'Das ist kein Preis.',
   'That is not an XP this space can take in':
     'Das ist kein XP, das dieser Space aufnehmen kann',
   'That is not in this magazine': 'Das ist nicht in diesem Magazin',
@@ -250,6 +248,8 @@ const REFUSALS_DE: Readonly<Record<string, string>> = {
     'Die E-Mail konnte gerade nicht verschickt werden. Versuchen Sie es gleich noch einmal.',
   'The magazine changed elsewhere. Try again.':
     'Das Magazin wurde anderswo geändert. Versuchen Sie es noch einmal.',
+  'The price of a space just changed. Reload the page to see it.':
+    'Der Preis für einen Space hat sich gerade geändert. Laden Sie die Seite neu.',
   'The project could not be written to the new space':
     'Das Projekt konnte nicht in den neuen Space geschrieben werden',
   'The radio is not available in this space': 'Das Radio gibt es in diesem Space nicht',
@@ -271,8 +271,6 @@ const REFUSALS_DE: Readonly<Record<string, string>> = {
   'This event does not open extra rooms': 'Diese Veranstaltung öffnet keine zusätzlichen Räume',
   'This space does not overflow rooms': 'Dieser Space lässt keine Überlaufräume zu',
   'This space has no subscription': 'Dieser Space hat kein Abonnement',
-  'This space has no subscription to change': 'Dieser Space hat kein Abonnement zu ändern',
-  'This space has no subscription yet': 'Dieser Space hat noch kein Abonnement',
   'Too many emails have gone out just now. Try again in a little while.':
     'Gerade sind zu viele E-Mails rausgegangen. Versuchen Sie es in einer Weile noch einmal.',
   'Unknown capability': 'Unbekannte Fähigkeit',
@@ -296,9 +294,13 @@ const REFUSALS_DE: Readonly<Record<string, string>> = {
     'Sie können in diesem Space keine Welten veröffentlichen',
   'You cannot remove your own access': 'Sie können sich den eigenen Zugang nicht entziehen',
   'You cannot save scenes in this space': 'Sie können in diesem Space keine Szenen sichern',
+  'You do not have enough bucks for another space.':
+    'Ihre Bucks reichen nicht für einen weiteren Space.',
   'You have already reported this one — it is in the queue':
     'Das haben Sie bereits gemeldet — es liegt in der Warteschlange',
   'Your account has no email address': 'Ihr Konto hat keine E-Mail-Adresse',
+  'Your bucks could not be spent just now. Nothing was taken — please try again.':
+    'Ihre Bucks konnten gerade nicht ausgegeben werden. Es wurde nichts abgezogen — bitte versuchen Sie es noch einmal.',
 }
 
 /**
@@ -325,6 +327,8 @@ const HEADS_DE: Readonly<Record<string, string>> = {
 
 /** The Bulgarian for each refusal, by the English it replaces. Same keys. */
 const REFUSALS_BG: Readonly<Record<string, string>> = {
+  'An account can own one space, and you have yours.':
+    'Един акаунт може да притежава един спейс, и вие имате своя.',
   'Battle not found': 'Мачът не е намерен',
   'Battlefield not found': 'Бойното поле не е намерено',
   'Challenge not found': 'Предизвикателството не е намерено',
@@ -380,9 +384,7 @@ const REFUSALS_BG: Readonly<Record<string, string>> = {
   'Nothing is on in here': 'Тук нищо не върви',
   'Only a visitor can leave this way': 'Само гост може да си тръгне по този начин',
   'Only admins can post to the board': 'Само админи могат да пишат на дъската',
-  'Only an owner can change the plan': 'Само собственик може да смени плана',
   'Only an owner can manage billing': 'Само собственик може да управлява плащанията',
-  'Only an owner can set up billing': 'Само собственик може да настрои плащанията',
   'Only an owner or admin can add a world to this space':
     'Само собственик или админ може да добави свят в този спейс',
   'Only an owner or admin can create a guest link':
@@ -418,7 +420,6 @@ const REFUSALS_BG: Readonly<Record<string, string>> = {
   'Only whoever set this up can put a match on':
     'Само този, който го е настроил, може да насрочи мач',
   'Pick what is wrong with it': 'Изберете какво не е наред с него',
-  'Pick xo or xp': 'Изберете xo или xp',
   'Refusing to save an empty world over one that is not':
     'Празен свят няма да бъде записан върху непразен',
   'Renders are not enabled for this space': 'Рендерите за този спейс не са включени',
@@ -468,7 +469,6 @@ const REFUSALS_BG: Readonly<Record<string, string>> = {
   'That is not a PNG export': 'Това не е PNG експорт',
   'That is not a level': 'Това не е ниво',
   'That is not a level this space can take': 'Това не е ниво, което този спейс може да вземе',
-  'That is not a price.': 'Това не е цена.',
   'That is not an XP this space can take in':
     'Това не е XP, което този спейс може да прибере',
   'That is not in this magazine': 'Това не е в това списание',
@@ -526,6 +526,8 @@ const REFUSALS_BG: Readonly<Record<string, string>> = {
     'Имейлът не можа да бъде изпратен в момента. Опитайте пак след малко.',
   'The magazine changed elsewhere. Try again.':
     'Списанието беше променено другаде. Опитайте пак.',
+  'The price of a space just changed. Reload the page to see it.':
+    'Цената на спейса току-що се промени. Презаредете страницата.',
   'The project could not be written to the new space':
     'Проектът не можа да бъде записан в новия спейс',
   'The radio is not available in this space': 'В този спейс няма радио',
@@ -546,8 +548,6 @@ const REFUSALS_BG: Readonly<Record<string, string>> = {
   'This event does not open extra rooms': 'Това събитие не отваря допълнителни стаи',
   'This space does not overflow rooms': 'Този спейс не отваря преливащи стаи',
   'This space has no subscription': 'Този спейс няма абонамент',
-  'This space has no subscription to change': 'Този спейс няма абонамент за променяне',
-  'This space has no subscription yet': 'Този спейс още няма абонамент',
   'Too many emails have gone out just now. Try again in a little while.':
     'В момента излязоха твърде много имейли. Опитайте пак след малко.',
   'Unknown capability': 'Непозната способност',
@@ -571,9 +571,13 @@ const REFUSALS_BG: Readonly<Record<string, string>> = {
     'Не може да публикувате светове в този спейс',
   'You cannot remove your own access': 'Не може да си отнемете собствения достъп',
   'You cannot save scenes in this space': 'Не може да запазвате сцени в този спейс',
+  'You do not have enough bucks for another space.':
+    'Бъксовете ви не стигат за още един спейс.',
   'You have already reported this one — it is in the queue':
     'Това вече сте го докладвали — в опашката е',
   'Your account has no email address': 'Вашият акаунт няма имейл адрес',
+  'Your bucks could not be spent just now. Nothing was taken — please try again.':
+    'Бъксовете ви не можаха да бъдат похарчени. Нищо не е взето — опитайте отново.',
 }
 
 /** The Bulgarian heads. Same keys as `HEADS_DE`. */

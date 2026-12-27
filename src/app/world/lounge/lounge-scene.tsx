@@ -124,6 +124,7 @@ import {
   Rainbow,
 } from '@/app/world/_canvas/rainbow'
 import { publishRainbow } from '@/app/world/_stores/rainbow-store'
+import { publishGlow } from '@/app/world/_stores/glow-store'
 import { useStaminaOverride } from '@/app/world/_stores/stamina-store'
 import { useGlitchOverride } from '@/app/world/_stores/glitch-store'
 import { SpawnMark } from '@/app/world/lounge/_canvas/spawn-mark'
@@ -161,11 +162,12 @@ import { useRosterChime } from '@/app/world/_presence/roster-chime'
 import { publishParty } from '@/app/world/_stores/party-store'
 import { play } from '@/lib/audio/engine'
 import { EmotePicker } from '@/app/world/_hud/emote-picker'
-import { HandLayer, type HandIncoming, type Phrase, type Said } from '@/app/world/_hand'
 import { Buddy, BuddyChat, toggleBuddy } from '@/app/world/_buddy'
 import { type Incoming, InkLayer, type Word } from '@/app/world/_ink'
 import { isTyping } from '@/app/world/_sim/typing'
 import {
+  type BlocksChange,
+  MAX_BLOCKS_PER_MESSAGE,
   nothingSaid,
   showEmote,
   showSaid,
@@ -178,6 +180,10 @@ import { notePurseMoved } from '@/app/components/purse-signal'
 import { rewardThingKill } from '@/domain/thingiverse/kill-actions'
 import { LoungeThings, ThingPreview } from '@/app/world/lounge/_canvas/lounge-things'
 import { freeSeat, seatOf, Usables } from '@/app/world/lounge/_canvas/usables'
+import { seatThings } from '@/app/world/lounge/_sim/seat-things'
+import { isSeatBlockId } from '@/domain/lounge/seat-blocks'
+import type { SeatPin } from '@/app/world/lounge/_sim/seats'
+import { seatHeading } from '@/domain/thingiverse/seat-facing'
 import { ThingSolids } from '@/app/world/lounge/_sim/thing-solids'
 import { dropTo, spotFor, stepBy } from '@/app/world/lounge/_sim/carry'
 import { fits } from '@/app/world/lounge/_sim/fit'
@@ -200,6 +206,12 @@ import {
 import { planGoalPair } from '@/domain/lounge/pitch'
 import { findTemplate } from '@/domain/lounge/templates'
 import { saveWorldAsArena } from '@/domain/battlefields/actions'
+import {
+  LIGHTNING_DAMAGE,
+  LIGHTNING_EVERY,
+  nearestFoe,
+} from '@/app/world/lounge/_sim/lightning'
+import { fusesIn } from '@/domain/thingiverse/fuses'
 import { claimThing, myConn, slotsOn } from '@/app/world/_stores/thing-life-store'
 import { PocketPanel } from '@/app/world/lounge/_hud/pocket-panel'
 import { emptyPockets } from '@/app/world/_stores/pocket-store'
@@ -227,16 +239,18 @@ import type {
 } from '@/domain/thingiverse/queries'
 import { toClip } from '@/app/world/_canvas/baked-clip'
 import {
-  asAvatarClip,
   AVATAR_CLIPS,
   DEFAULT_AVATAR,
   DUMMY_LOOK,
 } from '@/domain/lounge/avatars'
+import { asBodyClip } from '@/domain/lounge/body-clips'
 import { chooseAvatar } from '@/domain/profile/avatar-actions'
 import { chooseSkin, wearSkinInLounge } from '@/domain/skins/actions'
 import { blockKey } from '@/domain/lounge/events'
 import {
   DEFAULT_MODEL,
+  isKnownModel,
+  isWalkThrough,
 } from '@/domain/lounge/palette'
 import type { BlockView } from '@/domain/lounge/queries'
 import { setRoomMode } from '@/domain/rooms/actions'
@@ -274,6 +288,10 @@ const SHOT_RESTORE = {
  * around it, and far enough that the body is not standing in the picture.
  */
 const REACH_AHEAD = 3
+
+
+/** Who a dash or a kick may touch when charges are off: nobody - the ball only. See `verbs`. */
+const NOBODY = (): boolean => false
 
 /**
  * The keys that move a thing rather than a body, and how fast they repeat.
@@ -961,20 +979,6 @@ export function LoungeScene({
   const [pen, setPen] = useState(false)
 
   /**
-   * Whether the hand is out.
-   *
-   * The pen's twin, and a mode for the same reason: signing is something you
-   * leave running while you stand and talk to somebody. It takes the space bar
-   * with it - the thumb of the hand on screen is your own thumb on the space
-   * bar - so you cannot jump while it is out, which is the right trade for a
-   * mode whose whole point is that you have stopped to say something.
-   *
-   * See `world/_hand`. The alphabet, the phrasebook, the reader and the neon
-   * are all in there; this flag and `signed` below are the scene's whole share.
-   */
-  const [signing, setSigning] = useState(false)
-
-  /**
    * Somebody else's word, drawn on our own glass. See `<InkLayer incoming>`.
    *
    * Up here with the other flags rather than down beside the handler that
@@ -982,16 +986,6 @@ export function LoungeScene({
    * setter declared after its own listener is one the listener cannot see.
    */
   const [incoming, setIncoming] = useState<Incoming | undefined>(undefined)
-
-  /**
-   * Somebody else's phrase, drawn on our own screen in our own language.
-   *
-   * What arrived was a meaning, not a sentence - see `signed` on the room
-   * message - so this holds the meaning and the layer words it. Up here with
-   * the other flags for the same reason `incoming` is: the channel is opened
-   * above and a setter declared after its own listener is one it cannot see.
-   */
-  const [signed, setSigned] = useState<HandIncoming | undefined>(undefined)
 
   /**
    * Presence state lives out here rather than inside <Multiplayer> because the
@@ -1186,6 +1180,12 @@ export function LoungeScene({
    * sweep is a function of where a block stands rather than of who asked for it.
    */
   const [rainbow, setRainbow] = useState(false)
+  /**
+   * Every body lit - the party's rim and light without its rig. Hostless like
+   * the rainbow: who glows how is a fact about each body (its id, and whether
+   * they run the space), not about who threw the switch. See `glow-store`.
+   */
+  const [glow, setGlow] = useState(false)
 
   const [modeBusy, setModeBusy] = useState(false)
   const [modeError, setModeError] = useState<string | null>(null)
@@ -1211,15 +1211,17 @@ export function LoungeScene({
         party?: boolean
         /** The world as glass, on or off. Ephemeral in the same way. */
         rainbow?: boolean
+        glow?: boolean
         /** A word somebody wrote. See `spell` in ../_presence/presence-core. */
         spell?: {
-          word: 'shout' | 'rainbow' | 'beam'
+          word: 'shout' | 'rainbow' | 'beam' | 'lightning'
           name?: string
           at?: [number, number, number]
           towards?: [number, number]
+          to?: [number, number, number]
         }
-        /** A phrase somebody signed, as a meaning. See `signed` in the same file. */
-        signed?: { phrase: Phrase; name?: string }
+        /** Blocks placed or broken, as it happened. See `BlocksChange`. */
+        blocks?: BlocksChange
       }) => void)
     | null
   >(null)
@@ -1234,6 +1236,29 @@ export function LoungeScene({
    * and there is no honest way to patch that into a live block map: the page
    * reloads, which is exactly what the client that laid it already does.
    */
+  /**
+   * Somebody else's blocks, as they place and break them - the `blocks` of a
+   * room message, see `BlocksChange`. Checked cell by cell: off the palette or
+   * outside the world is dropped. One state update for the whole message.
+   */
+  const applyBlocks = useCallback((change: BlocksChange) => {
+    const place = (change.place ?? []).slice(0, MAX_BLOCKS_PER_MESSAGE)
+    const remove = (change.remove ?? []).slice(0, MAX_BLOCKS_PER_MESSAGE)
+    setBlocks((current) => {
+      let next = current
+      for (const cell of remove) {
+        if (!Number.isInteger(cell?.x) || !Number.isInteger(cell?.y) || !Number.isInteger(cell?.z)) continue
+        next = withoutBlock(next, { x: cell.x, y: cell.y, z: cell.z })
+      }
+      for (const cell of place) {
+        if (!Number.isInteger(cell?.x) || !Number.isInteger(cell?.y) || !Number.isInteger(cell?.z)) continue
+        if (typeof cell.m !== 'string' || !isKnownModel(cell.m) || !inWorld(cell)) continue
+        next = withBlock(next, { x: cell.x, y: cell.y, z: cell.z }, cell.m)
+      }
+      return next
+    })
+  }, [])
+
   const onRoom = useCallback(
     (message: {
       /** Who sent it, which for a party is who is hosting it. */
@@ -1243,15 +1268,19 @@ export function LoungeScene({
       template?: string
       party?: boolean
       rainbow?: boolean
+      glow?: boolean
       spell?: {
-        word: 'shout' | 'rainbow' | 'beam'
+        word: 'shout' | 'rainbow' | 'beam' | 'lightning'
         name?: string
         at?: [number, number, number]
         towards?: [number, number]
+        to?: [number, number, number]
       }
-      signed?: { phrase: Phrase; name?: string }
+      blocks?: BlocksChange
     }) => {
       if (message.mode) setMode(message.mode)
+      // Somebody's blocks, the moment they placed or broke them.
+      if (message.blocks) applyBlocks(message.blocks)
 
       /*
         Somebody wrote something the room can see.
@@ -1271,29 +1300,15 @@ export function LoungeScene({
             kind: cast.word,
             from: { x: cast.at[0], y: cast.at[1], z: cast.at[2] },
             towards: { x: cast.towards[0], z: cast.towards[1] },
+            ...(cast.to && { to: { x: cast.to[0], y: cast.to[1], z: cast.to[2] } }),
           })
         }
-      }
-
-      /*
-        Somebody signed something.
-
-        `at` is a fresh timestamp rather than anything that travelled, because
-        it is not *when* they signed it - it is what makes the same phrase twice
-        in a row play twice on this screen. The wording is chosen down in the
-        layer, in this reader's language, from the meaning that arrived.
-      */
-      if (message.signed) {
-        setSigned({
-          phrase: message.signed.phrase,
-          name: message.signed.name ?? '',
-          at: performance.now(),
-        })
       }
 
       // No host to record, unlike the party below: nothing about the sweep
       // depends on who threw the switch.
       if (typeof message.rainbow === 'boolean') setRainbow(message.rainbow)
+      if (typeof message.glow === 'boolean') setGlow(message.glow)
 
       // Whoever sent it is the host while it is on, and nobody once it is off -
       // so the rainbow goes out with the lights rather than sticking to the
@@ -1338,7 +1353,7 @@ export function LoungeScene({
       router.refresh()
     },
     // Refs from the bundle: stable, so listing them is free. See ./_scene/scene-refs.
-    [router, playerRef],
+    [router, playerRef, applyBlocks],
   )
 
   /**
@@ -1493,6 +1508,23 @@ export function LoungeScene({
     return () => publishRainbow(null)
   }, [canParty, rainbow, changeRainbow])
 
+  /** The glow switch: the rainbow's mechanism exactly - see `changeRainbow`. */
+  const changeGlow = useCallback((next: boolean) => {
+    setGlow(next)
+    roomRef.current?.({ glow: next })
+  }, [])
+
+  // Said again whenever the roster changes, as the rainbow is, and for its reason.
+  useEffect(() => {
+    if (!glow) return
+    roomRef.current?.({ glow: true })
+  }, [glow, peerCount])
+
+  useEffect(() => {
+    publishGlow({ state: { on: glow, canSet: canParty }, actions: { set: changeGlow } })
+    return () => publishGlow(null)
+  }, [canParty, glow, changeGlow])
+
   /**
    * Fighting needs company, and battle mode.
    *
@@ -1524,6 +1556,18 @@ export function LoungeScene({
   const combat = (Boolean(presence) || demo) && mode === 'battle' && (canFight ?? true)
 
   /**
+   * The dash and the kick in a live football match, charges or no charges.
+   *
+   * The host's "Charges hurt" switch turns `combat` off, and with it went the
+   * two verbs the ball is played with - the DASH and KICK buttons vanished from
+   * the phone rig, though the wizard promises that with charges off "the dash
+   * only moves the ball". So the controls follow this instead, and while
+   * `combat` is off the dash and the kick have nobody to hit (`NOBODY` below):
+   * the ball still gets them, people do not.
+   */
+  const verbs = combat || (Boolean(presence) && Boolean(football?.live))
+
+  /**
    * What a written word does.
    *
    * Five words, three kinds of consequence, and the split is deliberate:
@@ -1545,7 +1589,7 @@ export function LoungeScene({
    * and this is the moment the word was written.
    */
   const spell = useCallback(
-    (word: Word) => {
+    (word: Exclude<Word, 'fireworks' | 'lightning'>) => {
       // Telly is yours alone - nothing goes out, so the space's spell setting
       // has nothing to withhold. See `world/_buddy`.
       if (word === 'companion') {
@@ -1584,39 +1628,16 @@ export function LoungeScene({
   /**
    * Which words work here.
    *
-   * The beam is a battle's, and only a battle's. Everything else is a thing you
+   * The beam and the lightning are a battle's, and only a battle's. Everything else is a thing you
    * do in a room. The book is drawn from this same list, so a lounge never
    * offers a spell it would then ignore - see `<Spellbook spells>`.
    */
   const vocabulary = useMemo<Word[]>(
     () =>
       combat
-        ? ['magic', 'shout', 'dance', 'rainbow', 'beam', 'companion']
-        : ['magic', 'shout', 'dance', 'rainbow', 'companion'],
+        ? ['magic', 'shout', 'dance', 'rainbow', 'beam', 'lightning', 'companion', 'fireworks']
+        : ['magic', 'shout', 'dance', 'rainbow', 'companion', 'fireworks'],
     [combat],
-  )
-
-
-  /**
-   * What a signed phrase does.
-   *
-   * Only the ones the book has a wording for go out. A run of letters somebody
-   * spelled at their own screen stays there - nobody else in the room could
-   * read it, and a mode that quietly broadcast half-words would be one you
-   * could not practise in.
-   *
-   * Not gated on `canCast`, and that is deliberate. The three loud spells are
-   * withheld from guests in some spaces because they are *effects* - light
-   * across everybody's screen. This is somebody saying hello. It rides the
-   * presence channel beside the emotes, which is what it is: something that
-   * happened in the room rather than a line in the chat log.
-   */
-  const say = useCallback(
-    (said: Said) => {
-      if (!said.phrase) return
-      roomRef.current?.({ signed: { phrase: said.phrase, name: presence?.name } })
-    },
-    [presence?.name],
   )
 
   /**
@@ -2138,6 +2159,15 @@ export function LoungeScene({
     [initialClips],
   )
 
+  /**
+   * The couch blocks, as seats. See `seatThings`: they go to the seat lookups
+   * and to <Usables>, and nowhere else a thing goes.
+   */
+  const seatBlocks = useMemo(
+    () => seatThings(blocks, (model) => dict.picker.blocks[model] ?? model),
+    [blocks, dict],
+  )
+
   const {
     things,
     shelf: thingShelf,
@@ -2198,7 +2228,75 @@ export function LoungeScene({
     clips: bodyClips,
     dict,
     refusal,
+    seats: seatBlocks,
   })
+
+  /**
+   * Lightning, at whoever is nearest and not on our side.
+   *
+   * Judged here like every hit in this room: at where a body is drawn, and sent
+   * as a claim its owner applies. The bolt is a drawing beside it, on the same
+   * message the beam uses. With nobody in reach it is spent on the air - which
+   * outside a battle is always: a z calls it there too, and it hurts nobody.
+   */
+  const struckAt = useRef(0)
+  const strike = useCallback(() => {
+    const now = performance.now()
+    if (dead || now - struckAt.current < LIGHTNING_EVERY) return
+    struckAt.current = now
+
+    const me = playerRef.current
+    const from = { x: me.x, y: me.y - EYE_HEIGHT, z: me.z }
+    const target = combat ? nearestFoe(from, transformsRef.current, hostile) : null
+    const aim = target ? { x: target.at.x - from.x, z: target.at.z - from.z } : headingRef.current
+    const flat = Math.hypot(aim.x, aim.z) || 1
+    const towards = { x: aim.x / flat, z: aim.z / flat }
+    const to = target && { x: target.at.x, y: target.at.y, z: target.at.z }
+
+    castFlare({ kind: 'lightning', from, towards, ...(to && { to }) })
+    roomRef.current?.({
+      spell: {
+        word: 'lightning',
+        name: presence?.name,
+        at: [from.x, from.y, from.z],
+        towards: [towards.x, towards.z],
+        ...(to && { to: [to.x, to.y, to.z] as [number, number, number] }),
+      },
+    })
+    if (!target) return
+    sendShotRef.current?.({
+      from,
+      to: target.at,
+      scale: 1,
+      speed: 1,
+      hit: target.id,
+      damage: LIGHTNING_DAMAGE,
+    })
+  }, [combat, dead, headingRef, hostile, playerRef, presence?.name, sendShotRef, transformsRef])
+
+  /**
+   * A written word, with the two that need to know who and what is here.
+   *
+   * A z is lightning, and presses G on every rocket in the room: each goes
+   * through the driver exactly as if somebody had walked up to it, and one
+   * already in the air ignores it. Both are withheld with the other loud spells - see `spell`.
+   */
+  const cast = useCallback(
+    (word: Word) => {
+      if (word !== 'fireworks' && word !== 'lightning') return spell(word)
+      if (!canCast) return
+      strike()
+      if (word === 'lightning') return
+      for (const id of fusesIn(things)) claimThing({ i: id, c: myConn(), used: true })
+    },
+    [canCast, spell, strike, things],
+  )
+
+  /** What <Usables> measures to: the room's things and its couch blocks. */
+  const usableThings = useMemo(
+    () => (seatBlocks.length > 0 ? [...things, ...seatBlocks] : things),
+    [things, seatBlocks],
+  )
 
 
 
@@ -2659,7 +2757,7 @@ export function LoungeScene({
    * `Float32Array` per bone track, and a body sitting in a chair asks for the
    * same clip sixty times a second.
    *
-   * The pack's own four are *not* resolved here - `asAvatarClip` does that, and
+   * The pack's own four are *not* resolved here - `asBodyClip` does that, and
    * the two are deliberately separate lookups. A space is allowed to make a
    * clip called `dance`, and when it does, the space's wins: somebody who keyed
    * their own dance meant that one.
@@ -2780,11 +2878,27 @@ export function LoungeScene({
    * <PlayerControls>, which is the same shape every other per-frame fact in
    * this scene takes.
    */
-  const seatRef = useRef<{ x: number; y: number; z: number } | null>(null)
+  const seatRef = useRef<SeatPin | null>(null)
 
-  const seat =
-    usingThing?.blueprint?.spec.use && !atWheel
-      ? seatOf(usingThing, usingThing.blueprint.spec.use, usingSeat)
+  /**
+   * The seat, and which way it faces.
+   *
+   * The heading is what turns you round to face out of a couch rather than
+   * into its backrest - see `seatFacing` for where it comes from. A seat index
+   * that names nothing is seat one, as `seatOf` already reads it.
+   */
+  const seatSpec = usingThing?.blueprint?.spec
+  const seatUse = seatSpec?.use
+  const seat: SeatPin | null =
+    usingThing && seatSpec && seatUse && !atWheel
+      ? {
+          ...seatOf(usingThing, seatUse, usingSeat),
+          heading: seatHeading(
+            usingThing,
+            seatSpec,
+            seatUse.seats[usingSeat] ?? seatUse.seats[0] ?? { x: 0, z: 0 },
+          ),
+        }
       : null
 
   /**
@@ -2874,6 +2988,8 @@ export function LoungeScene({
     if (!canBuild && !usable && !takes) return null
 
     const drives = Boolean(spec && drivable(spec))
+    // A couch block cannot be picked up (see `edit`), so it never says so.
+    const lifts = canBuild && !isSeatBlockId(nearThing.id)
     // Taking first, as `interact` does: a thing with a grip goes into your
     // pocket, and a pistol that also happened to have a seat would still be a
     // pistol.
@@ -2895,14 +3011,14 @@ export function LoungeScene({
       name: nearThing.blueprint?.name ?? '',
       model: spec?.model ?? '',
       line: isTouch
-        ? canBuild
+        ? lifts
           ? t.tapPickUp
           : takes
             ? t.tapTake
             : drives
               ? t.tapDrive
               : t.tapUse
-        : [using, canBuild ? t.pickUp : null].filter(Boolean).join(' · '),
+        : [using, lifts ? t.pickUp : null].filter(Boolean).join(' · '),
     }
   }, [canBuild, carrying, dict.things, drivenThings, isTouch, nearThing, usingThing])
 
@@ -3099,6 +3215,9 @@ export function LoungeScene({
     if (usingThing) return false
     // Under somebody, and its row is not where it is. Same guard as `interact`.
     if (drivenThings.has(nearThing.id)) return false
+    // A couch block is a block: it is moved by breaking it and building it
+    // again, and E over it falls through to the palette like E over any block.
+    if (isSeatBlockId(nearThing.id)) return false
 
     carryThing(nearThing.id)
     return true
@@ -3476,39 +3595,6 @@ export function LoungeScene({
         */
         event.preventDefault()
         setPen((current) => !current)
-      } else if (event.code === 'KeyU') {
-        /*
-          U for the hand, and not H.
-
-          H is the obvious letter and it is taken - it has opened the controls
-          panel since before this existed, from a hook shared with every other
-          scene, and a key that did two things would be a key that did the wrong
-          one. So the mnemonic is positional instead, which is the same language
-          the mode already speaks: U sits directly above J, so the key that
-          opens the mode is under the index finger that will be signing with it.
-
-          Its own key beside P, because the hand and the pen are two ways of
-          saying the same five words and half a key would make neither
-          reachable. Both can be out at once - one is a sheet of glass you draw
-          on, the other is five keys under your right hand, and they do not
-          fight over anything.
-        */
-        event.preventDefault()
-        setSigning((current) => {
-          /*
-            And it lets go of the pointer, which it did not have to until the
-            mode grew something to press.
-
-            The same courtesy the block picker and the emote grid extend two
-            handlers up, and now for the same literal reason: the camera switch
-            is a button, and a button under a pointer locked to the canvas is a
-            button nobody can click. It costs nothing here - this mode is one
-            you *stop* to use, your right hand is busy making shapes, and the
-            look is not going anywhere while you do.
-          */
-          if (!current && document.pointerLockElement) document.exitPointerLock()
-          return !current
-        })
       } else if (event.code === 'KeyG') {
         event.preventDefault()
         // A toggle, not a hold: dancing is something you leave running while you
@@ -3592,6 +3678,8 @@ export function LoungeScene({
       if (withBlock(blocksRef.current, cell, model) !== blocksRef.current) play('build')
 
       queuePlace({ ...cell, model })
+      // Everybody else in the room, now - not on their next reload.
+      roomRef.current?.({ blocks: { place: [{ ...cell, m: model }] } })
     },
     [queuePlace, canBuild],
   )
@@ -3606,9 +3694,11 @@ export function LoungeScene({
       if (withoutBlock(blocksRef.current, cell) !== blocksRef.current) play('demolish')
 
       queueRemove(cell)
+      roomRef.current?.({ blocks: { remove: [cell] } })
     },
     [queueRemove, canBuild],
   )
+
 
   const onTarget = useCallback((next: Target) => {
     targetRef.current = next
@@ -4291,44 +4381,6 @@ export function LoungeScene({
             <Flares />
 
             <CosmicGround />
-            <SelfAvatar
-              model={wearing}
-              /*
-                And what *we* are carrying. Read from the pocket store rather
-                than from the packets we send, so it appears in our own hand the
-                instant we take it rather than on the next heartbeat.
-              */
-              holding={ownHold}
-              /*
-                A clip a thing is making the body play, mapped onto the four this
-                rig actually has. A blueprint may name any clip - which clips
-                exist is the body's business, and this app has two kinds of body
-                - so a name this pack does not carry arrives as null and the
-                body simply stands there, which is what a chair with a missing
-                clip should look like.
-              */
-              posing={asAvatarClip(bodyClip)}
-              pose={spacePose}
-              // Our own side. Always 'ally' when there is one - the ring says
-              // which colour you are, and you are on your own side by definition.
-              tone={teams ? 'ally' : undefined}
-              // Visible in the mirror too, and obviously so: the mirror exists to
-              // look at this body, and first-person hides it. A vehicle that
-              // swallows its driver hides it everywhere - see `cloaked`.
-              visible={(thirdPerson || mirror) && !cloaked}
-              dancing={dancing}
-              party={party ? (presence?.userId ?? 'you') : null}
-              partyHost={Boolean(presence && partyHost === presence.userId)}
-            />
-            {/*
-              The kart under your own body, while you are at its wheel. A
-              sibling of <SelfAvatar> rather than part of the things above,
-              because while it is driven it is not furniture - it follows the
-              player ref, and its parked row is hidden with `drivenThings`.
-            */}
-            {atWheel && usingThing && (
-              <DrivenVehicle thing={usingThing} drive={driveRef} />
-            )}
             {/*
               Riding along: while somebody else holds the wheel of the thing
               you are sitting in, your seat follows their live body instead of
@@ -4375,7 +4427,7 @@ export function LoungeScene({
                 health={health}
                 roomRef={roomRef}
                 onRoom={onRoom}
-                hostile={hostile}
+                hostile={combat ? hostile : NOBODY}
                 toneOf={toneOf}
                 football={
                   football
@@ -4393,7 +4445,10 @@ export function LoungeScene({
                         // The block map, as the ball's own wall test. Rebuilt on every
                         // placement, which is why <Multiplayer> holds this behind a ref
                         // rather than in its channel effect's dependencies.
-                        isSolid: (x, y, z) => blocks.has(blockKey(x, y, z)),
+                        isSolid: (x, y, z) => {
+                          const block = blocks.get(blockKey(x, y, z))
+                          return Boolean(block && !isWalkThrough(block.model))
+                        },
                         ballRef,
                         pauseRef: kickoffRef,
                         stalledRef: hostStalledRef,
@@ -4416,9 +4471,9 @@ export function LoungeScene({
                 onDamaged={takeDamage}
                 onHitLanded={noteHitLanded}
                 onPushed={takePush}
-                party={party}
                 glitch={glitchOn}
-                partyHost={partyHost}
+                glow={glow}
+                admin={canModerate}
                 faces={faces}
                 // The workspace the row belongs to, which `topic` cannot supply
                 // on its own - a battle room may hold two spaces, and a hall
@@ -4525,7 +4580,7 @@ export function LoungeScene({
               creative mode, where E is "pick that up"; only what can be got into
               counts while playing, where the prompt is a promise.
             */}
-            <Usables things={things} all={canBuild} onNear={setNearId} />
+            <Usables things={usableThings} all={canBuild} onNear={setNearId} />
             {canBuild && <Preview target={target} />}
             {carrying && (
               <ThingPreview
@@ -4547,13 +4602,60 @@ export function LoungeScene({
               drive={driveRef}
               focus={carryAtRef}
               stamina={staminaOn}
-              combat={combat}
+              combat={verbs}
+              armed={combat && ownWeapon !== null}
               dead={dead}
               onDash={noteDash}
               onKick={noteKick}
               onBurn={burn}
               watching={!entered || overview}
             />
+            {/*
+              The player's own body and vehicle, below the controller that moves
+              them: frame callbacks run in mount order. See <SelfAvatar>.
+            */}
+            <SelfAvatar
+              model={wearing}
+              /*
+                And what *we* are carrying. Read from the pocket store rather
+                than from the packets we send, so it appears in our own hand the
+                instant we take it rather than on the next heartbeat.
+              */
+              holding={ownHold}
+              /*
+                A clip a thing is making the body play, mapped onto the four this
+                rig actually has. A blueprint may name any clip - which clips
+                exist is the body's business, and this app has two kinds of body
+                - so a name this pack does not carry arrives as null and the
+                body simply stands there, which is what a chair with a missing
+                clip should look like.
+              */
+              posing={asBodyClip(bodyClip)}
+              pose={spacePose}
+              // Our own side. Always 'ally' when there is one - the ring says
+              // which colour you are, and you are on your own side by definition.
+              tone={teams ? 'ally' : undefined}
+              // Visible in the mirror too, and obviously so: the mirror exists to
+              // look at this body, and first-person hides it. A vehicle that
+              // swallows its driver hides it everywhere - see `cloaked`.
+              visible={(thirdPerson || mirror) && !cloaked}
+              dancing={dancing}
+              // Lit by the glow and only the glow: the party is the room's lamps,
+              // the glow is the bodies, so either can be on without the other.
+              // Cycling when we run the space - see `glow-store`.
+              party={glow ? (presence?.userId ?? 'you') : null}
+              partyHost={glow && canModerate}
+              down={dead}
+            />
+            {/*
+              The kart under your own body, while you are at its wheel. A
+              sibling of <SelfAvatar> rather than part of the things above,
+              because while it is driven it is not furniture - it follows the
+              player ref, and its parked row is hidden with `drivenThings`.
+            */}
+            {atWheel && usingThing && (
+              <DrivenVehicle thing={usingThing} drive={driveRef} />
+            )}
           </Canvas>
 
           {/*
@@ -5124,49 +5226,14 @@ export function LoungeScene({
 
         <InkLayer
           active={pen}
-          onWord={spell}
+          onWord={cast}
           labels={dict.ink}
           spells={vocabulary}
           incoming={incoming}
           className="rounded-[3rem]"
         />
 
-        {/*
-          The hand, in the corner.
-
-          Above the glass and below the panels, exactly like the pen - and like
-          the pen it draws nothing at all while it is away: no canvas, no frame
-          loop, no listeners. What it sends is a meaning; what it shows when
-          somebody else sends one is that meaning in this reader's language.
-
-          `camera` offers the webcam as a way to make the shapes, and it is the
-          room's to offer rather than the mode's: it asks for a permission and
-          downloads a model, so nothing happens until somebody presses the
-          switch. Switched on, the hand stops being a corner and flows over the
-          room with the one in front of the lens - which is the pen's bargain
-          too, and the same answer to why that is allowed: a mode you turned on
-          deliberately is a mode you are looking at rather than past.
-
-          That last part is not free: a second full-screen canvas over a room
-          that is already fill-rate bound is roughly two milliseconds a frame at
-          this size, on top of a detector running thirty times a second. Both
-          are the price of the mode being on, both stop the moment it is off,
-          and neither is paid by anybody who never presses the switch - which is
-          the whole reason it is a switch.
-        */}
-        <HandLayer
-          active={signing}
-          camera
-          labels={dict.hand}
-          locale={locale}
-          spells={vocabulary}
-          onSay={say}
-          onCast={spell}
-          incoming={signed}
-          onAway={() => setSigning(false)}
-        />
-
-        {isTouch && touchActive && !signing && !pickerOpen && !carrying && !browsing && (
+        {isTouch && touchActive && !pickerOpen && !carrying && !browsing && (
           <TouchLayer
             hand={hand}
             dict={dict}
@@ -5176,12 +5243,12 @@ export function LoungeScene({
             targetRef={targetRef}
             selected={selected}
             canBuild={canBuild}
-            combat={Boolean(combat)}
+            combat={verbs}
             flying={flying}
             pen={pen}
             onPen={() => setPen((current) => !current)}
-            signing={signing}
-            onHand={() => setSigning(true)}
+            dancing={dancing}
+            onDance={() => setDancing((current) => !current)}
             action={touchAction}
             onPlace={place}
             onRemove={remove}

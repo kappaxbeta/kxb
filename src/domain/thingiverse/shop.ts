@@ -2,16 +2,10 @@
 
 import { z } from 'zod'
 
-import { homesteadDecider } from '@/domain/homestead/aggregate'
-import { homesteadProjection } from '@/domain/homestead/projection'
-import { homesteadStreamId } from '@/domain/homestead/streams'
-import { priceOfSlot, priceOfThing } from '@/domain/thingiverse/blueprint'
+import { priceOfSlot } from '@/domain/thingiverse/blueprint'
 import { MAX_SOCKET_NAME } from '@/domain/thingiverse/blueprint'
-import { findBlueprint } from '@/domain/thingiverse/queries'
-import { executeCommand } from '@/es/command'
-import { ConcurrencyError, DomainError } from '@/es/errors'
-import { runProjection } from '@/es/projection'
-import { requireTenant, writeBlockedReason } from '@/lib/tenant'
+import { chargeFor, type ShopResult } from '@/domain/thingiverse/charge'
+import { requireTenant } from '@/lib/tenant'
 
 /**
  * Paying for something in a room, out of the café's till.
@@ -49,24 +43,10 @@ import { requireTenant, writeBlockedReason } from '@/lib/tenant'
  * is protected.
  */
 
-export type ShopResult = { ok: true; spent: number } | { ok: false; error: string }
-
-const summonSchema = z.object({ blueprintId: z.uuid() })
-
 const takeSchema = z.object({
   blueprintId: z.uuid(),
   socket: z.string().min(1).max(MAX_SOCKET_NAME),
 })
-
-/** What summoning one of these costs, charged. Free ones record nothing. */
-export async function payToSummon(slug: string, input: unknown): Promise<ShopResult> {
-  const parsed = summonSchema.safeParse(input)
-  if (!parsed.success) return { ok: false, error: 'That is not a blueprint' }
-  return charge(slug, parsed.data.blueprintId, (spec) => ({
-    on: 'thing',
-    cost: priceOfThing(spec),
-  }))
-}
 
 /** What taking from this socket costs, charged. */
 export async function payToTake(slug: string, input: unknown): Promise<ShopResult> {
@@ -80,58 +60,13 @@ export async function payToTake(slug: string, input: unknown): Promise<ShopResul
 }
 
 /**
- * Read the blueprint, work out what it costs, and take it off the till.
- *
- * The blueprint is loaded with the *caller's* own visibility rules, which is
- * the same read the shelf does - so a price on somebody's private blueprint is
- * unreachable rather than merely unpriced, and there is no way to probe what a
- * blueprint you cannot see is worth.
+ * The cookie's half. The charging itself is `chargeFor`, which summoning calls
+ * too - from `summonThingFor`, on either door.
  */
 async function charge(
   slug: string,
   blueprintId: string,
-  price: (spec: Parameters<typeof priceOfThing>[0] & Parameters<typeof priceOfSlot>[0]) => {
-    on: 'thing' | 'item'
-    cost: number
-  },
+  price: Parameters<typeof chargeFor>[2],
 ): Promise<ShopResult> {
-  const context = await requireTenant(slug)
-
-  const blocked = writeBlockedReason(context)
-  if (blocked) return { ok: false, error: blocked }
-
-  const { supabase, tenant, user } = context
-
-  const blueprint = await findBlueprint(supabase, tenant.id, user.id, blueprintId)
-  if (!blueprint) return { ok: false, error: 'That is not on the shelf' }
-
-  const { on, cost } = price(blueprint.spec)
-  // Free is the overwhelmingly common case and costs nothing to answer: no
-  // command, no round trip through the decider, no row in the log.
-  if (cost === 0) return { ok: true, spent: 0 }
-
-  const what = on === 'thing' ? blueprint.name : `${blueprint.name} (${on})`
-
-  try {
-    await executeCommand({
-      supabase,
-      decider: homesteadDecider,
-      tenantId: tenant.id,
-      // The caller's own purse, derived from the session - see
-      // `homesteadStreamId`. There is no argument anybody can pass to spend
-      // somebody else's coins.
-      streamId: homesteadStreamId(tenant.id, user.id),
-      command: { type: 'SpendCoins', on, what, cost },
-      metadata: { actorId: user.id },
-    })
-  } catch (error) {
-    if (error instanceof DomainError) return { ok: false, error: error.message }
-    if (error instanceof ConcurrencyError) {
-      return { ok: false, error: 'Your till was busy. Try again.' }
-    }
-    throw error
-  }
-
-  await runProjection(supabase, homesteadProjection, tenant.id)
-  return { ok: true, spent: cost }
+  return chargeFor(await requireTenant(slug), blueprintId, price)
 }

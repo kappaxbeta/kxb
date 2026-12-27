@@ -1,6 +1,7 @@
 import 'server-only'
 import { spendReasonOf, type HomesteadEvent } from '@/domain/homestead/events'
 import { REASON_LABELS, isMint, type CoinReason } from '@/domain/bank/reasons'
+import { ownerOf } from '@/domain/homestead/projection'
 import type { Client } from '@/es/store'
 
 /**
@@ -219,16 +220,12 @@ async function sweep(
     const payload = (row.data ?? {}) as Record<string, unknown>
 
     // Whose movement this is. `owner` when the event carries one, the actor
-    // otherwise - the same fallback the projection uses, and for the same
+    // otherwise - the projection's own function rather than a copy, for the same
     // reason: a cross-stream credit is stamped with whoever was signed in.
-    const owner =
-      typeof payload.owner === 'string' && payload.owner !== ''
-        ? payload.owner
-        : row.actor_id
-
+    const event = { type: row.type, data: payload } as unknown as HomesteadEvent
+    const owner = ownerOf({ data: event.data, actorId: row.actor_id })
     if (!owner) continue
 
-    const event = { type: row.type, data: payload } as unknown as HomesteadEvent
     const movement = movementOf(event, row.tenant_id, row.created_at, owner)
     if (movement && keep(movement)) movements.push(movement)
     if (movements.length >= limit) break

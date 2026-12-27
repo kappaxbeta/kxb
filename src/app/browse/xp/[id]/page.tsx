@@ -274,10 +274,10 @@ function PlayDoor({ id, playable, viewer, t }: { id: string; playable: boolean; 
       </p>
       <p className="mt-2 text-sm">
         <Link
-          href={viewer.upgradable ? `/t/${viewer.upgradable.slug}/billing` : '/create/xp'}
+          href="/create/xp"
           className="text-accent transition hover:opacity-80"
         >
-          {viewer.upgradable ? t.comparePlans : t.seeWhatItDoes} →
+          {t.seeWhatItDoes} →
         </Link>
       </p>
     </div>

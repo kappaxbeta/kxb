@@ -121,7 +121,7 @@ describe('the dummy', () => {
  * The fox stands in for the pack. They share one rig under one set of names, so
  * a clip keyed against the fox plays on the penguin.
  */
-const PEEP_GLB = 'public/xo/peeps/animal-fox.glb'
+const PEEP_GLB = 'public/xo/peeps-3/animal-fox.glb'
 
 /**
  * Whether the animal is on disk, because in one checkout it is not.

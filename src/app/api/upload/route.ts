@@ -116,8 +116,8 @@ export async function POST(request: Request) {
       {
         error:
           limit === 0
-            ? 'This plan does not include image uploads. Upgrade to add images.'
-            : `This space is holding all ${limit} of its images. Remove one, or upgrade for more.`,
+            ? 'This space cannot hold any images.'
+            : `This space is holding all ${limit} of its images. Remove one to add another.`,
       },
       { status: 403 },
     )

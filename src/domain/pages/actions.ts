@@ -71,8 +71,8 @@ async function pagesFull(slug: string): Promise<string | null> {
   if (allowed) return null
 
   return limit === 1
-    ? 'This plan includes one page. Upgrade to add more.'
-    : `This space is using all ${limit} of its pages. Delete one, or upgrade for more.`
+    ? 'This space cannot hold any more pages.'
+    : `This space is using all ${limit} of its pages. Delete one first.`
 }
 
 async function dispatch(

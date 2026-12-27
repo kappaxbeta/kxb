@@ -28,11 +28,18 @@
  * stroke down its right side that never climbs above it. It is there for one
  * word, `ai`, which calls the companion; see `isA` for where it stops and the
  * d begins.
+ *
+ * The sixth, `z`, is the only letter with two flat bars in it, which nothing
+ * else here comes near: one stroke, a bar, a slope back under it, a bar.
+ *
+ * And two that are whole words by themselves: an `eight`, which is the only
+ * closed shape that turns both ways, and a `dash`, a stroke lying flat.
  */
 
 import {
   type Box,
   boxOf,
+  dist,
   lineAngleBetween,
   pathCrossing,
   pathLength,
@@ -40,9 +47,9 @@ import {
   type Stroke,
   straightness,
 } from '@/app/world/_ink/points'
-import { isLoop, isStem, lean, limbs, loopIn, reachOf } from '@/app/world/_ink/shapes'
+import { isLoop, isStem, lean, limbs, loopIn, reachOf, swing } from '@/app/world/_ink/shapes'
 
-export type Glyph = 'o' | 'x' | 'bowl' | 'i' | 'a'
+export type Glyph = 'o' | 'x' | 'bowl' | 'i' | 'a' | 'z' | 'eight' | 'dash'
 
 /**
  * Under this, across the whole group, it is a tap or a flick rather than
@@ -69,6 +76,12 @@ const MIN_CROSS = (40 * Math.PI) / 180
 const LEAN_I = (22 * Math.PI) / 180
 const LEAN_STEM = (32 * Math.PI) / 180
 
+/** How flat a dash must lie, off vertical. Nearly level: an x's arm is not one. */
+const LEAN_DASH = (74 * Math.PI) / 180
+
+/** How flat a z's bars must be, off vertical. Its slope is steeper than this. */
+const LEAN_BAR = (64 * Math.PI) / 180
+
 /**
  * How far past the ring an a's stem may reach, as a share of the ring's height:
  * a little above (the pen lands a touch high) and rather more below (the
@@ -89,13 +102,17 @@ export function readGlyph(strokes: readonly Stroke[]): Glyph | null {
   if (drawn.some((stroke) => stroke.length < 4)) return null
   if (boxOf(drawn.flat()).size < MIN_SIZE) return null
 
+  if (isEight(drawn)) return 'eight'
+
   // Most specific first. A bowl and a stem contains a loop, so asking "is it an
   // O" first would answer yes to half the d's ever drawn.
   const bowl = bowlOf(drawn)
   if (bowl) return isA(bowl) ? 'a' : 'bowl'
+  if (drawn.length === 1 && isZ(drawn[0])) return 'z'
   if (isCross(drawn)) return 'x'
   if (drawn.length === 1 && isLoop(drawn[0])) return 'o'
   if (drawn.length === 1 && isUpright(drawn[0])) return 'i'
+  if (drawn.length === 1 && isFlat(drawn[0])) return 'dash'
   return null
 }
 
@@ -208,4 +225,55 @@ function isCross(strokes: Stroke[]): boolean {
     }
   }
   return false
+}
+
+/**
+ * Z - across, back down under itself, and across again, without lifting.
+ *
+ * The slope has to run from the right of the top bar to the left of the bottom
+ * one. Mirrored it is an s drawn with a ruler, and nobody writing one meant this.
+ */
+function isZ(stroke: Stroke): boolean {
+  const pieces = limbs(stroke, 0.14)
+  if (pieces.length !== 3) return false
+
+  const [first, slope, last] = pieces
+  const [top, bottom] = first[0].y < last[0].y ? [first, last] : [last, first]
+  if (lean(top) < LEAN_BAR || lean(bottom) < LEAN_BAR || lean(slope) > LEAN_BAR) return false
+
+  const [high, low] = [slope[0], slope[slope.length - 1]].sort((a, b) => a.y - b.y)
+  const box = boxOf(stroke)
+  return high.x - low.x > box.width * 0.4 && low.y - high.y > box.height * 0.5
+}
+
+/**
+ * 8 - round one way and then round the other, back to where it began.
+ *
+ * A ring only ever turns one way, so a lap each way is the whole test, and it
+ * holds upright, lying down, and begun from anywhere. Two rings stacked so they
+ * touch are the same figure from somebody who lifts the pen.
+ */
+function isEight(strokes: Stroke[]): boolean {
+  if (strokes.length === 2) {
+    const [a, b] = strokes
+    if (!isLoop(a) || !isLoop(b)) return false
+    const [top, bottom] = [boxOf(a), boxOf(b)].sort((one, two) => one.cy - two.cy)
+    const size = Math.max(top.size, bottom.size)
+    return (
+      Math.abs(top.cx - bottom.cx) < size * 0.5 &&
+      bottom.cy - top.cy > size * 0.45 &&
+      bottom.minY - top.maxY < size * 0.4
+    )
+  }
+
+  const [stroke] = strokes
+  if (dist(stroke[0], stroke[stroke.length - 1]) > boxOf(stroke).size * 0.5) return false
+  // Twice round, or an eight begun at the top has its top lobe cut in half.
+  const { left, right } = swing([...stroke, ...stroke.slice(1)])
+  return left > Math.PI * 1.05 && right > Math.PI * 1.05
+}
+
+/** - : one straight stroke lying down. */
+function isFlat(stroke: Stroke): boolean {
+  return straightness(stroke) > 0.9 && lean(stroke) >= LEAN_DASH
 }

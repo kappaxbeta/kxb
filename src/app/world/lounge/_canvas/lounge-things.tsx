@@ -29,6 +29,7 @@ import { offsetAt } from '@/domain/thingiverse/motion'
 import { lookOf } from '@/domain/thingiverse/states'
 import { useThingLife } from '@/app/world/lounge/_hooks/use-thing-life'
 import { barOver, type Life } from '@/app/world/lounge/_sim/thing-life'
+import { useStatePreload } from '@/app/world/lounge/_hooks/state-preload'
 import { modelUrlFor } from '@/domain/thingiverse/models'
 import { PIECE_ORIGIN, pieceTransform } from '@/domain/thingiverse/placement'
 import { toPlace } from '@/domain/thingiverse/thing-commands'
@@ -1585,6 +1586,8 @@ export function LoungeThings({
   /** And what a shove from one does to us. See `WeaponSpec.push`. */
   onPush?: (x: number, z: number, lift: number) => void
 }) {
+  useStatePreload(things)
+
   const { playerRef, transformsRef, dashRef, kickRef } = useSceneRefs()
   const { states, held, readLife, takeShots } = useThingLife({
     things,

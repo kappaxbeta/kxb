@@ -136,8 +136,8 @@ export async function placesFull(
 
   const noun = kind === 'xp' ? 'XP places' : 'rooms'
   return limit === 0
-    ? `This plan does not include ${noun}. Upgrade to open one.`
-    : `This space is using all ${limit} of its ${noun}. Close one, or upgrade for more.`
+    ? `This space cannot hold any ${noun}.`
+    : `This space is using all ${limit} of its ${noun}. Close one first.`
 }
 
 /**

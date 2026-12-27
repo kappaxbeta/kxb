@@ -58,6 +58,20 @@ export function line(from: Pt, to: Pt, shake = 0, points = 20): Pt[] {
   return out
 }
 
+/** An 8, begun at the top and drawn in one go. `r` is the width of a lobe. */
+export function eight(cx: number, cy: number, r: number, shake = 0, points = 60): Pt[] {
+  const out: Pt[] = []
+  for (let i = 0; i <= points; i++) {
+    const angle = (i / points) * Math.PI * 2 + Math.PI / 2
+    const off = (drift(angle, cx) + jitter(i + cx)) * shake
+    out.push({
+      x: cx - Math.sin(angle * 2) * r + off,
+      y: cy - Math.sin(angle) * r * 1.7 + off,
+    })
+  }
+  return out
+}
+
 /** Several pieces drawn without lifting the finger. */
 export function joined(...parts: Pt[][]): Pt[] {
   return parts.flatMap((part, index) => (index === 0 ? part : part.slice(1)))

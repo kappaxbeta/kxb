@@ -79,6 +79,16 @@ authored `says` line.
   players taking turns: one client holds the position in an `xp.object`
   whose every field is a *string*, because the SDK eases numeric ones
   towards the owner's value and half a turn is not a turn) and
+  `zibs-checkup.xp.json` (one or two players: solo races a clock, a duel
+  passes turns on a turn timer - the mode follows who is in the room; a
+  touch drag is relative at half gain; its own WebAudio voice; and an e2e
+  spec, `e2e/zibs-checkup.e2e.ts`, that drives a real mouse along the
+  channels in two browsers),
+  `floppy-bird.xp.json` (one button, pixel art in a small buffer scaled up by
+  a whole number; the course is seeded by the UTC date, so a room flies the
+  same gates with nothing on the wire but the avatar; Space is a body key a
+  document may not bind, so the sketch listens for it itself; its rules are a
+  file with no drawing in it, which `scenarios/floppy-bird.test.ts` flies) and
   `cube-yard.xp.json` (WEBGL —
   p5 reads OBJ/STL, not our `.glb`, so its third dimension is p5 geometry;
   a GLB→OBJ conversion is the path if pack models are ever wanted inside).

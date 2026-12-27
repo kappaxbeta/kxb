@@ -7,9 +7,9 @@ import {
   Blocks,
   Camera,
   Clapperboard,
+  Coins,
   LayoutDashboard,
   Users,
-  Gamepad,
   Gamepad2,
   Globe,
   Wrench,
@@ -32,7 +32,7 @@ import {
   Shirt,
   Ticket,
   Trophy,
-  Euro,
+  Gamepad,
   Joystick,
   Frame,
 } from 'lucide-react'
@@ -187,7 +187,13 @@ const data = {
           icon: Shirt,
         },
         {
-          // And beside both, because it is made of both: a prize draw whose
+          // What a second space costs, in the bucks the two above hand out.
+          title: 'Extra spaces',
+          url: '/ovaloffice/pricing',
+          icon: Coins,
+        },
+        {
+          // And beside those, because it is made of both: a prize draw whose
           // "free to enter" clause is a promise about one promo code.
           title: 'Gewinnspiel',
           url: '/ovaloffice/gewinnspiel',
@@ -262,15 +268,6 @@ const data = {
           title: 'Feature Flags',
           url: '/ovaloffice/feature-flags',
           icon: Flag,
-        },
-        {
-          // Beside the flags, and for the same reason they are here: both are
-          // configuration that decides what the product does for everybody. A
-          // flag says whether a thing exists; a tier says how much of it you
-          // get. Neither is a queue, which is what keeps them out of Operations.
-          title: 'Pricing',
-          url: '/ovaloffice/pricing',
-          icon: Euro,
         },
         {
           title: 'Audit log',

@@ -1,3 +1,4 @@
+import { MintBucks } from '@/app/ovaloffice/skins/mint-bucks'
 import { SkinShelf } from '@/app/ovaloffice/skins/skin-shelf'
 import { VoucherLog } from '@/app/ovaloffice/skins/voucher-log'
 import { listSkinsAdmin, listVouchersAdmin } from '@/domain/skins/queries'
@@ -65,10 +66,11 @@ export default async function SkinsPage() {
         </p>
       </div>
 
+      {level === 'write' && <MintBucks />}
+
       <SkinShelf skins={skins} readOnly={level !== 'write'} />
 
-      {/* Below the shelf, because it is the other way onto it. */}
-      <VoucherLog vouchers={vouchers} readOnly={level !== 'write'} />
+      <VoucherLog vouchers={vouchers} />
     </div>
   )
 }

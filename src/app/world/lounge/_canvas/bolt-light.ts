@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { PhoneFlare } from '@/app/world/_phone/phone-flare'
+import type { Flare } from '@/app/world/_stores/flare-store'
 
 /**
  * The bolt, without the component: drawn by React on the web (`lightning.tsx`)
@@ -52,7 +52,7 @@ function light(colour: THREE.Color, opacity: number) {
   })
 }
 
-export function makeBolt(flare: PhoneFlare) {
+export function makeBolt(flare: Flare) {
   const from = new THREE.Vector3(flare.from.x, flare.from.y + CHEST, flare.from.z)
   const to = flare.to
     ? new THREE.Vector3(flare.to.x, flare.to.y, flare.to.z)

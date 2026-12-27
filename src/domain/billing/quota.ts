@@ -10,13 +10,7 @@ import {
   UNLIMITED,
   withinLimit,
 } from '@/domain/billing/limits'
-import {
-  asTier,
-  DEFAULT_TIER,
-  FALLBACK_TIER,
-  FREE_SPACES_PER_ACCOUNT,
-  type Tier,
-} from '@/domain/billing/tiers'
+import { EVERY_SPACE, FREE_SPACES_PER_ACCOUNT, type Tier } from '@/domain/billing/tiers'
 import type { Client } from '@/es/store'
 
 /**
@@ -145,37 +139,13 @@ export async function hasRoomFor(
   return { allowed: withinLimit(count, limit), limit }
 }
 
-/**
- * The tier of a space, for a caller with no `TenantContext` to read it off.
- *
- * `null` means the lookup itself failed, which is not the same as a space
- * having no tier - that answers `free`. Callers that must fail closed need the
- * difference; `tenantLimit` below does not and resolves it away.
- */
-async function tierOf(client: Client, tenantId: string): Promise<Tier | null> {
-  const { data, error } = await client.rpc('tenant_tier', { p_tenant_id: tenantId })
-  if (error) return null
-  return asTier(data) ?? DEFAULT_TIER
-}
-
-/**
- * `limitFor` for a caller that does not already hold the tier.
- *
- * One extra round trip, taken deliberately rather than by threading a tier
- * through call sites that have no other reason to know one - the guest door and
- * the invite path both have a tenant id and nothing else.
- *
- * Fails soft, like everything else here: an unreadable tier falls back to
- * `FALLBACK_TIER` rather than to `free`, so a database blip cannot clamp a
- * paying space to two seats. See the argument on those constants.
- */
+/** `limitFor` for a caller that does not already hold the tier. */
 export async function tenantLimit(
   client: Client,
   tenantId: string,
   key: FlaggedLimitKey,
 ): Promise<Limit> {
-  const tier = await tierOf(client, tenantId)
-  return limitFor(client, tenantId, tier ?? FALLBACK_TIER, key)
+  return limitFor(client, tenantId, EVERY_SPACE, key)
 }
 
 /** What `tenantLimitStrict` says when it could not work the answer out. */
@@ -204,9 +174,6 @@ export async function tenantLimitStrict(
   tenantId: string,
   key: FlaggedLimitKey,
 ): Promise<Limit | typeof UNKNOWN_LIMIT> {
-  const tier = await tierOf(client, tenantId)
-  if (tier === null) return UNKNOWN_LIMIT
-
   const { data, error } = await client.rpc('tenant_feature_limit', {
     p_key: LIMIT_FLAGS[key],
     p_tenant_id: tenantId,
@@ -226,7 +193,7 @@ export async function tenantLimitStrict(
   const extras = await boughtExtras(client, tenantId)
 
   return resolveLimit({
-    tier,
+    tier: EVERY_SPACE,
     key,
     override: rungs.hasOverride ? rungs.overrideValue : undefined,
     ceiling: rungs.ceilingValue,

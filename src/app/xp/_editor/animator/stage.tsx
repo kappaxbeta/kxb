@@ -621,9 +621,9 @@ export function AnimatorStage({
    * The model file, separately from the rig.
    *
    * Two props rather than one because they are two choices. The peeps are one
-   * rig and twenty-four models: swapping a fox for an elephant changes what is
+   * rig and forty-five models: swapping a fox for an elephant changes what is
    * on screen and nothing about what is being authored, since the part names
-   * are identical across the pack. Folding them together would mean twenty-four
+   * are identical across the pack. Folding them together would mean forty-five
    * rigs, all the same.
    */
   url: string

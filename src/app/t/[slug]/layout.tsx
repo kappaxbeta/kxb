@@ -16,7 +16,6 @@ import { PartyRail } from '@/app/world/_hud/party-rail'
 import { GuestPulse } from '@/app/t/[slug]/guest-pulse'
 import { Sidebar } from '@/app/t/[slug]/sidebar'
 import { WorkspaceDeactivated } from '@/app/t/[slug]/deactivated'
-import { readEntitlement } from '@/domain/billing/entitlement'
 import { EVENT_SURFACES } from '@/domain/events/presets'
 import { guestCanReach } from '@/domain/events/queries'
 import { listBlockedIds } from '@/domain/blocks/queries'
@@ -36,7 +35,6 @@ import { readProfileAvatar, readSpaceAvatar } from '@/domain/profile/avatar-quer
 import { readDisplayName } from '@/domain/profile/username-queries'
 import { readNowPlaying } from '@/domain/radio/queries'
 import { recordDailyVisit } from '@/domain/streaks/record'
-import { mayClaimFreeMonth } from '@/domain/promo/winback'
 import { runProjection } from '@/es/projection'
 import { env } from '@/lib/env'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -44,7 +42,6 @@ import { createClient } from '@/lib/supabase/server'
 import {
   battleOpen,
   chatOpen,
-  hasTier,
   isGuest,
   requireTenant,
   thingiverseOpen,
@@ -137,35 +134,6 @@ export default async function TenantLayout({
    */
   const spaceAvatar = await readSpaceAvatar(supabase, user.id, tenant.id)
   const avatar = spaceAvatar ?? (await readProfileAvatar(supabase, user.id))
-
-  // Only when the wall is about to show, so the common path keeps its cost.
-  // A member reads back zeros here - RLS lets them see their own row only -
-  // which is right: the owner's renewal date is not theirs to know.
-  //
-  // `deactivated` and not `!entitled`, which would now be almost every request:
-  // since the free tier arrived, "not paying" is the ordinary state of a space
-  // rather than the rare one, and this row is only ever read to fill in a date
-  // on the wall. Gating it on the thing that renders it keeps a query off the
-  // common path instead of putting one on every free space's every page.
-  const entitlement = tenant.deactivated ? await readEntitlement(supabase, user.id) : null
-
-  /**
-   * Whether to offer a month on us.
-   *
-   * `owner` first, and the order is the point rather than style. Both operands
-   * used to be rare; `!entitled` is now the common case, so leading with it
-   * would run the round trip for every member of every free space and throw the
-   * answer away. Ownership is the narrow test now, so it goes first and
-   * short-circuits for everybody else.
-   *
-   * Still gated on not paying, because that is who the offer is for - which now
-   * includes a free space that never subscribed, and should: a month of xo is
-   * exactly the nudge that tier exists to set up.
-   */
-  const freeMonth =
-    tenant.role === 'owner' &&
-    !tenant.entitled &&
-    (await mayClaimFreeMonth(supabase, user.id))
 
   /**
    * What this event's guests may reach, decided here and passed down.
@@ -427,7 +395,6 @@ export default async function TenantLayout({
                       battle: battleOpen(context),
                       worlds: features.worlds,
                       scenes: features.scenes,
-                      xp: hasTier(context, 'xp'),
                       skinShop: features.skin_shop,
                       /*
                         One question, asked of `thingiverseOpen` rather than
@@ -451,7 +418,6 @@ export default async function TenantLayout({
                   username={username}
                   email={user.email ?? railDict(locale).account.signedIn}
                   role={tenant.role}
-                  tier={tenant.tier}
                   guestSurfaces={guestSurfaces}
                   guestAccess={guestAccess}
                   rooms={rooms}
@@ -531,11 +497,7 @@ export default async function TenantLayout({
                           children
                       ) : (
                           <WorkspaceDeactivated
-                              slug={slug}
                               name={tenant.name}
-                              isOwner={tenant.role === 'owner'}
-                              paidThrough={entitlement?.currentPeriodEnd ?? null}
-                              freeMonth={freeMonth}
                           />
                       )}
                   </ViewTransition>

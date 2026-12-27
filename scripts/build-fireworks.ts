@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Authors `public/xo/fireworks/*.glb` - a bottle rocket, its fuse lit, and the
+ * Authors `public/xo/fireworks-2/*.glb` - a bottle rocket, its fuse lit, and the
  * burst it goes off as.
  *
  *     bun run fireworks
@@ -64,7 +64,7 @@ import path from 'node:path'
 import { ARRAY_BUFFER, Gltf, type Mesh } from './gltf-write'
 
 const ROOT = path.join(import.meta.dir, '..')
-const DIR = path.join(ROOT, 'public', 'xo', 'fireworks')
+const DIR = path.join(ROOT, 'public', 'xo', 'fireworks-2')
 
 // ---------------------------------------------------------------------------
 // Colour
@@ -206,6 +206,30 @@ const BURST_SECONDS = 1.6
 /** How far a launched rocket gets before the burst takes over, in cells. */
 const LAUNCH_RISE = 7
 
+/**
+ * The pair a thing in a room plays: up into the sky, and a burst that fills it.
+ *
+ * Beside `_flying` and `burst` rather than instead of them, because those two
+ * are in scenes people have already shot: a burst at head height is right for a
+ * picture and is nothing to look up at from the floor of a lounge.
+ *
+ * `HOLD` is dark at the end of each clip. The states are timed by one client and
+ * heard by the others, and a clip that looped on time would put the rocket back
+ * on the ground for the frames before the news arrives.
+ */
+/**
+ * How high. As far up as it can go and still be in frame: the lounge looks
+ * level, and at sixteen all anybody saw of a burst was the bottom of it.
+ */
+const SKY = 11
+const SOAR_SECONDS = 1.8
+const SKYBURST_SECONDS = 2.6
+/** How much bigger than `burst` it opens. Four cells from middle to tip. */
+const SKYBURST_SCALE = 6.8
+/** Brighter than the rest of the pack: it is small, far off and against black. */
+const SKY_GLOW = 1.8
+const HOLD = 1.5
+
 // ---------------------------------------------------------------------------
 // Triangles
 // ---------------------------------------------------------------------------
@@ -226,8 +250,15 @@ class Faces {
   readonly normals: number[] = []
   readonly indices: number[] = []
 
-  /** One triangle, wound counter-clockwise as seen from outside. */
-  tri(a: Point, b: Point, c: Point): void {
+  /**
+   * One triangle, its corners given clockwise as seen from outside.
+   *
+   * Which is the order `around` walks in, and so the order every shape here is
+   * written in. A glTF face is counter-clockwise, so the last two change places.
+   * They did not once, and every rocket was inside out: at the size one stands in
+   * a lounge nobody could tell.
+   */
+  tri(a: Point, c: Point, b: Point): void {
     // The face normal, from the cross product of two edges. Degenerate faces -
     // a cone's apex fan has a few when a radius is zero - are dropped rather
     // than written with a NaN normal, which renders as a black wedge.
@@ -444,14 +475,14 @@ function fuseSparks(): Faces {
  * they are evenly spread with no clumps and no seed to remember - and the same
  * every time this runs, which is what keeps the file out of the diff.
  */
-function burst(): Faces {
+function burst(spikes = BURST_SPIKES, fat = BURST_FAT, turned = 0): Faces {
   const faces = new Faces()
   const golden = Math.PI * (3 - Math.sqrt(5))
 
-  for (let i = 0; i < BURST_SPIKES; i += 1) {
-    const y = 1 - (i / (BURST_SPIKES - 1)) * 2
+  for (let i = 0; i < spikes; i += 1) {
+    const y = 1 - (i / (spikes - 1)) * 2
     const ring = Math.sqrt(Math.max(0, 1 - y * y))
-    const angle = i * golden
+    const angle = i * golden + turned
     const dir: Point = [Math.cos(angle) * ring, y, Math.sin(angle) * ring]
 
     // Two vectors across the spike, so its root is a square rather than a line.
@@ -464,17 +495,17 @@ function burst(): Faces {
     const reach = BURST_REACH * (1 + dir[1] * 0.1)
     const tip: Point = [dir[0] * reach, BURST_HOVER + dir[1] * reach, dir[2] * reach]
     const root: Point = [
-      dir[0] * BURST_FAT,
-      BURST_HOVER + dir[1] * BURST_FAT,
-      dir[2] * BURST_FAT,
+      dir[0] * fat,
+      BURST_HOVER + dir[1] * fat,
+      dir[2] * fat,
     ]
 
     const corners: Point[] = [1, -1].flatMap((a) =>
       [1, -1].map(
         (b): Point => [
-          root[0] + (side[0] * a + other[0] * b) * BURST_FAT,
-          root[1] + (side[1] * a + other[1] * b) * BURST_FAT,
-          root[2] + (side[2] * a + other[2] * b) * BURST_FAT,
+          root[0] + (side[0] * a + other[0] * b) * fat,
+          root[1] + (side[1] * a + other[1] * b) * fat,
+          root[2] + (side[2] * a + other[2] * b) * fat,
         ],
       ),
     )
@@ -694,6 +725,63 @@ function burstKeys(): { scale: Keys; turn: Keys } {
   return { scale, turn }
 }
 
+/** Up to `SKY` and gone, with the fire under it catching as it leaves. */
+function soarKeys(): { rise: Keys; shrink: Keys; fire: Keys; under: Keys } {
+  const rise: Keys = { times: [], values: [] }
+  const shrink: Keys = { times: [], values: [] }
+  const fire: Keys = { times: [], values: [] }
+  const under: Keys = { times: [], values: [] }
+  const steps = Math.round(SOAR_SECONDS * 30)
+
+  const key = (time: number, height: number, size: number, flame: number): void => {
+    for (const keys of [rise, shrink, fire, under]) keys.times.push(Number(time.toFixed(5)))
+    rise.values.push(0, Number(height.toFixed(4)), 0)
+    shrink.values.push(size, size, size)
+    fire.values.push(flame, Number((flame * 2.4).toFixed(4)), flame)
+    // The cone grows up from its own foot, so it is hung by its top.
+    under.values.push(0, Number((0.3 - flame * 2.4).toFixed(4)), 0)
+  }
+
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps
+    key(t * SOAR_SECONDS, SKY * t ** 1.7, 1, Math.min(1, 0.001 + t * 5))
+  }
+  key(SOAR_SECONDS + 0.02, SKY, 0.001, 1)
+  key(SOAR_SECONDS + HOLD, SKY, 0.001, 1)
+
+  return { rise, shrink, fire, under }
+}
+
+/** Out of nothing at `SKY`, hanging, then sinking as it goes out. */
+function skyburstKeys(): { scale: Keys; move: Keys; gold: Keys; goldMove: Keys } {
+  const scale: Keys = { times: [], values: [] }
+  const move: Keys = { times: [], values: [] }
+  const gold: Keys = { times: [], values: [] }
+  const goldMove: Keys = { times: [], values: [] }
+  const steps = Math.round(SKYBURST_SECONDS * 30)
+
+  /** How open it is: quick out, a long hang, and away to nothing. */
+  const open = (t: number): number =>
+    t <= 0 ? 0 : t < 0.14 ? (t / 0.14) ** 0.5 : t < 1 ? (1 - (t - 0.14) / 0.86) ** 0.8 : 0
+
+  const key = (time: number, t: number): void => {
+    const size = Math.max(0.001, open(t) * SKYBURST_SCALE)
+    // The second ring, a beat behind and wider than the first by the end.
+    const inner = Math.max(0.001, open((t - 0.16) / 0.84) * 1.15) / Math.max(0.05, open(t))
+    for (const keys of [scale, move, gold, goldMove]) keys.times.push(Number(time.toFixed(5)))
+    scale.values.push(size, size, size)
+    // Both grow about the burst's own middle, which is not the model's origin.
+    move.values.push(0, Number((SKY - 2 * t * t - BURST_HOVER * size).toFixed(4)), 0)
+    gold.values.push(inner, inner, inner)
+    goldMove.values.push(0, Number((BURST_HOVER * (1 - inner)).toFixed(4)), 0)
+  }
+
+  for (let i = 0; i <= steps; i += 1) key((i / steps) * SKYBURST_SECONDS, i / steps)
+  key(SKYBURST_SECONDS + HOLD, 1)
+
+  return { scale, move, gold, goldMove }
+}
+
 // ---------------------------------------------------------------------------
 // Putting it together
 // ---------------------------------------------------------------------------
@@ -807,6 +895,8 @@ function main(): void {
   const fizz = fizzKeys()
   const launch = launchKeys()
   const bloom = burstKeys()
+  const soar = soarKeys()
+  const sky = skyburstKeys()
 
   let count = 0
   const write = (name: string, bytes: Buffer): void => {
@@ -906,6 +996,60 @@ function main(): void {
     )
   }
 
+  // --- the pair that goes up into the sky, for a thing in a room -------------
+  for (const firework of FIREWORKS) {
+    const soaring = `${firework.name}_soaring`
+    const parts: Part[] = [
+      ...rocketParts(firework),
+      { name: 'fire', mesh: tube(0, 1, 0.01, 0.09, 8).mesh(), colour: firework.spark, glow: SPARK_GLOW },
+    ]
+    write(
+      soaring,
+      build(soaring, parts, (children) => {
+        const flame = children[children.length - 1]
+        return [
+          {
+            name: 'idle',
+            channels: [
+              { node: 0, path: 'translation', keys: soar.rise, size: 3 },
+              { node: 0, path: 'scale', keys: soar.shrink, size: 3 },
+              { node: flame, path: 'scale', keys: soar.fire, size: 3 },
+              { node: flame, path: 'translation', keys: soar.under, size: 3 },
+            ],
+          },
+        ]
+      }),
+    )
+
+    const skyburst = firework.name.replace('rocket', 'skyburst')
+    write(
+      skyburst,
+      build(
+        skyburst,
+        [
+          {
+            name: 'spread',
+            mesh: burst(54, 0.022).mesh(),
+            colour: firework.spark,
+            glow: SKY_GLOW,
+          },
+          { name: 'gold', mesh: burst(34, 0.016, 1).mesh(), colour: GOLD, glow: SKY_GLOW },
+        ],
+        ([, gold]) => [
+          {
+            name: 'idle',
+            channels: [
+              { node: 0, path: 'scale', keys: sky.scale, size: 3 },
+              { node: 0, path: 'translation', keys: sky.move, size: 3 },
+              { node: gold, path: 'scale', keys: sky.gold, size: 3 },
+              { node: gold, path: 'translation', keys: sky.goldMove, size: 3 },
+            ],
+          },
+        ],
+      ),
+    )
+  }
+
   // --- the thing you stand one in -------------------------------------------
   const barrel = launchTube()
   write(
@@ -920,7 +1064,7 @@ function main(): void {
     ),
   )
 
-  console.log(`\n${count} models -> public/xo/fireworks/`)
+  console.log(`\n${count} models -> public/xo/fireworks-2/`)
 }
 
 main()

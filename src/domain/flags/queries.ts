@@ -9,6 +9,7 @@ import {
   type Features,
   type FeatureScope,
 } from '@/domain/flags/keys'
+import { NOT_HERE } from '@/domain/flags/not-here'
 
 /**
  * Read side of the flags.
@@ -37,6 +38,7 @@ export async function resolveFeatures(
   tenantId: string | null = null,
 ): Promise<Features> {
   const features = fallbackFeatures()
+  for (const key of NOT_HERE) features[key] = false
 
   // `null` and "absent" mean the same thing to the function - its parameter
   // defaults to NULL - but the generated Args type spells it `p_tenant_id?:
@@ -55,7 +57,7 @@ export async function resolveFeatures(
   // `undefined`, and a key left in the database after its flag was deleted from
   // the code is ignored.
   for (const [key, value] of Object.entries(data)) {
-    if (isFeatureKey(key) && typeof value === 'boolean') features[key] = value
+    if (isFeatureKey(key) && !NOT_HERE.has(key) && typeof value === 'boolean') features[key] = value
   }
 
   return features

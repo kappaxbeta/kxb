@@ -9,6 +9,7 @@ import { KEEP_SIGNED_IN_FIELD } from '@/lib/auth-persistence'
 import {
   type AuthResult,
   sendMagicLink,
+  signInWithApple,
   signInWithGoogle,
   signInWithPassword,
   signUpWithPassword,
@@ -27,12 +28,19 @@ import { useRefusal } from '@/app/i18n/use-refusal'
  * verifier can be written to a cookie, and means the buttons work before any
  * JavaScript has loaded.
  *
- * The whole block - the button and the "or" under it - is `not-in-app`, which
- * is `display: none` inside `packages/shell`. Not a policy: Google refuses
- * OAuth from an embedded browser as `disallowed_useragent`, so in the installed
- * app this button can only ever produce Google's error page. Email and the
- * one-time link work there, and are what is left. See the note at the bottom of
- * `globals.css`.
+ * The whole block - the buttons and the "or" under them - is `not-in-app`,
+ * which is `display: none` inside the WebView shell. Not a policy: Google
+ * refuses OAuth from an embedded browser as `disallowed_useragent`, so in the
+ * installed app that button can only ever produce Google's error page. Apple
+ * goes with it, because the shell offering *only* Apple would be a door the
+ * web does not have, and App Review asks for Apple only where another
+ * provider is on offer (guideline 4.8) - inside the shell there is none. Email
+ * and the one-time link work there, and are what is left. See the note at the
+ * bottom of `globals.css`.
+ *
+ * Apple sits under Google and is drawn the same way, as Apple's guidelines
+ * allow: their mark, unaltered, on a button no smaller or quieter than any
+ * other provider's.
  */
 function SocialButtons({
   invite,
@@ -47,34 +55,22 @@ function SocialButtons({
 }) {
   return (
     <div className="not-in-app space-y-3">
-      <form action={signInWithGoogle}>
-        <KeepField keep={keep} />
-        {/* Carried through the provider round trip by the action, which writes
-            it to a cookie on its way out - /auth/callback sees none of this
-            page's query string. */}
-        {invite && <input type="hidden" name="invite" value={invite} />}
-        {/* Same trip, same mechanism. Somebody who arrived on a code and then
-            chose Google must not lose the month by picking a different button.
+      <ProviderForm action={signInWithGoogle} invite={invite} code={code} keep={keep}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.9z" />
+          <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1 .7-2.4 1.1-4 1.1-3.1 0-5.700-2.1-6.6-4.9H1.4v3.1A12 12 0 0 0 12 24z" />
+          <path fill="#FBBC05" d="M5.4 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.4a12 12 0 0 0 0 10.8l4-3.1z" />
+          <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z" />
+        </svg>
+        {dict.google}
+      </ProviderForm>
 
-            This is the code *as it currently stands on the form*, not the one
-            the page was rendered with. It used to be the latter, which meant
-            taking an offer or correcting a typo and then reaching for Google
-            quietly sent the old value - the one case where the two halves of
-            this form disagreed about what was being redeemed. */}
-        {code && <input type="hidden" name="code" value={code} />}
-        <button
-          type="submit"
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-surface-raised px-4 py-2.5 text-sm font-medium transition hover:bg-surface"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.9z" />
-            <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1 .7-2.4 1.1-4 1.1-3.1 0-5.700-2.1-6.6-4.9H1.4v3.1A12 12 0 0 0 12 24z" />
-            <path fill="#FBBC05" d="M5.4 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.4a12 12 0 0 0 0 10.8l4-3.1z" />
-            <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z" />
-          </svg>
-          {dict.google}
-        </button>
-      </form>
+      <ProviderForm action={signInWithApple} invite={invite} code={code} keep={keep}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="currentColor">
+          <path d="M16.37 1.43c0 1.14-.5 2.27-1.18 3.08-.74.9-1.99 1.57-2.99 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.57-2.27 1.2-2.98.8-.94 2.15-1.64 3.25-1.68.03.13.05.28.05.43zm4.56 15.71c-.03.07-.46 1.58-1.52 3.12-.94 1.34-1.94 2.71-3.43 2.71-1.52 0-1.9-.88-3.63-.88-1.7 0-2.3.91-3.67.91-1.38 0-2.33-1.26-3.43-2.8-1.29-1.82-2.32-4.63-2.32-7.28 0-4.28 2.8-6.55 5.55-6.55 1.45 0 2.68.95 3.6.95.87 0 2.22-1.01 3.9-1.01.61 0 2.89.06 4.38 2.19-.13.09-2.39 1.37-2.39 4.19 0 3.26 2.86 4.42 2.96 4.45z" />
+        </svg>
+        {dict.apple}
+      </ProviderForm>
 
       <div className="flex items-center gap-3">
         <span className="h-px flex-1 bg-line" />
@@ -82,6 +78,54 @@ function SocialButtons({
         <span className="h-px flex-1 bg-line" />
       </div>
     </div>
+  )
+}
+
+/**
+ * One provider's button, as a form posting to that provider's action.
+ *
+ * Every provider carries the same three things through its round trip, so
+ * they are written once here rather than once per button - a field added to
+ * one and forgotten on the other is how a code would survive Google and be
+ * lost to Apple.
+ */
+function ProviderForm({
+  action,
+  invite,
+  code,
+  keep,
+  children,
+}: {
+  action: (formData: FormData) => Promise<never>
+  invite: string | null
+  code: string | null
+  keep: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <form action={action}>
+      <KeepField keep={keep} />
+      {/* Carried through the provider round trip by the action, which writes
+          it to a cookie on its way out - /auth/callback sees none of this
+          page's query string. */}
+      {invite && <input type="hidden" name="invite" value={invite} />}
+      {/* Same trip, same mechanism. Somebody who arrived on a code and then
+          chose a provider must not lose the month by picking a different
+          button.
+
+          This is the code *as it currently stands on the form*, not the one
+          the page was rendered with. It used to be the latter, which meant
+          taking an offer or correcting a typo and then reaching for Google
+          quietly sent the old value - the one case where the two halves of
+          this form disagreed about what was being redeemed. */}
+      {code && <input type="hidden" name="code" value={code} />}
+      <button
+        type="submit"
+        className="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-surface-raised px-4 py-2.5 text-sm font-medium transition hover:bg-surface"
+      >
+        {children}
+      </button>
+    </form>
   )
 }
 
@@ -269,19 +313,9 @@ function Offers({
     <div className="space-y-2">
       {offers.map((offer) => {
         const taken = applied === offer.code
-        const headline =
-          offer.freeDays === null
-            ? dict.offerForever.replace('{tier}', offer.tier)
-            : dict.offerDays
-                .replace('{n}', String(offer.freeDays))
-                .replace('{tier}', offer.tier)
 
-        /**
-         * Everything the code hands over besides the month, in the order
-         * somebody would care about it: what buys a skin, what can be given
-         * away, what sits in a wallet until a space switches its economy on.
-         */
-        const extras = [
+        /** What the code hands over, in the order somebody would care about it. */
+        const carries = [
           offer.bucks > 0 ? dict.offerBucks.replace('{n}', String(offer.bucks)) : null,
           offer.vouchers > 0
             ? dict.offerVouchers.replace('{n}', String(offer.vouchers))
@@ -314,22 +348,7 @@ function Offers({
           <div key={offer.code} className="auth-offer" data-applied={taken}>
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">{headline}</p>
-                {/*
-                  What else it carries, under the headline rather than inside
-                  it.
-
-                  Two short lines read faster than one long one at this width,
-                  and it keeps the plan and the length - the two facts that
-                  decide whether an offer is worth taking - on a line of their
-                  own. Nothing is drawn for a code that carries none of the
-                  three, which is still most of them.
-                */}
-                {extras.length > 0 && (
-                  <p className="text-sm font-medium text-accent">
-                    {extras.join(' · ')}
-                  </p>
-                )}
+                <p className="text-sm font-medium">{carries.join(' · ')}</p>
                 <p className="auth-offer-code mt-0.5">{offer.code}</p>
                 {offer.label && (
                   <p className="mt-1.5 text-xs text-ink-muted">{offer.label}</p>
@@ -360,13 +379,6 @@ function Offers({
                 </button>
               )}
             </div>
-
-            <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-              {dict.offerNote}
-              {offer.spaces !== null && (
-                <> {dict.offerSpaces.replace('{n}', String(offer.spaces))}</>
-              )}
-            </p>
 
             {meta.length > 0 && (
               <p className="auth-offer-meta mt-1 text-xs text-accent-2">

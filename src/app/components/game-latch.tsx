@@ -80,7 +80,7 @@ export function GameLatch({ home, t }: { home: string | null; t: LatchWords }) {
             <Link ref={first} href={home ?? '/login'} className={row}>
               {home ? t.space : t.signIn}
             </Link>
-            <Link href="/browse" className={row}>
+            <Link href="/arcade" className={row}>
               {t.browse}
             </Link>
             <button type="button" onClick={() => setOpen(false)} className={row}>

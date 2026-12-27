@@ -47,7 +47,7 @@ describe('unlimited is not a missing value', () => {
 describe('the tier is the default', () => {
   test('with no override and no ceiling, you get what you bought', () => {
     expect(resolveLimit({ tier: 'xo', key: 'seats' })).toBe(6)
-    expect(resolveLimit({ tier: 'xp', key: 'seats' })).toBe(12)
+    expect(resolveLimit({ tier: 'xp', key: 'seats' })).toBe(20)
     expect(resolveLimit({ tier: 'free', key: 'seats' })).toBe(2)
   })
 

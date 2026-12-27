@@ -49,7 +49,6 @@ export interface LobbySpace {
   slug: string
   name: string
   role: string
-  tier: string
 }
 
 export interface LobbyInvitation {
@@ -95,9 +94,9 @@ export function Lobby({
   defaultSlug: string | null
   backHref: string | null
   locale: Locale
-  /** Promo, grant and checkout banners, server-rendered. */
+  /** What became of a code typed at sign-up, server-rendered. */
   notices?: ReactNode
-  /** The create form or the subscribe prompt — whichever the seat allows. */
+  /** The create form, which prints its own price. */
   footer?: ReactNode
   signOutForm: ReactNode
 }) {
@@ -202,8 +201,12 @@ export function Lobby({
     if (code) router.push(`/join?c=${encodeURIComponent(code)}`)
   }
 
+  /* On desktop the lobby is exactly one screen and the rail's list takes the
+   * scrolling. Three things have to agree for that: a fixed height here, a grid
+   * row allowed to be shorter than its content, and `min-h-0` between them.
+   * Phones stack the stage over the rail and scroll the page as ever. */
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden">
+    <div className="relative flex min-h-dvh flex-col overflow-hidden lg:h-dvh">
       {/* The room: a floor running to a horizon, behind everything. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 [--box-hue:285]">
         <div className="neon-horizon" style={{ '--box-horizon': '30%' } as React.CSSProperties} />
@@ -234,7 +237,7 @@ export function Lobby({
         </div>
       </header>
 
-      <div className="relative z-10 flex flex-1 flex-col gap-6 px-4 pb-6 sm:px-8 lg:grid lg:grid-cols-[minmax(21rem,25rem)_1fr] lg:items-stretch">
+      <div className="relative z-10 flex flex-1 flex-col gap-6 px-4 pb-6 sm:px-8 lg:grid lg:min-h-0 lg:grid-cols-[minmax(21rem,25rem)_1fr] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
         {/* ------------------------------------------------------------------
          * The stage: the peep on its pad. First in DOM order on phones so the
          * character greets you; on desktop the grid puts the rail left of it.
@@ -445,8 +448,15 @@ export function Lobby({
 
         {/* ------------------------------------------------------------------
          * The rail: destinations, and the one big button.
+         *
+         * The list inside is what normally scrolls. The rail scrolls as well
+         * for when the create form is open: the page cannot grow to hold it
+         * any more, and the root would clip it.
          * ---------------------------------------------------------------- */}
-        <section aria-label={t.title} className="hud-panel flex min-h-0 flex-col p-5 sm:p-6">
+        <section
+          aria-label={t.title}
+          className="hud-panel flex min-h-0 flex-col p-5 sm:p-6 lg:overflow-y-auto"
+        >
           {notices}
 
           {invitations.length > 0 && (
@@ -488,7 +498,7 @@ export function Lobby({
                 </span>
               </span>
               <span className="ml-auto shrink-0 rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-ink-muted">
-                {selectedSpace.role} <span className="opacity-60">· {selectedSpace.tier}</span>
+                {selectedSpace.role}
               </span>
             </div>
           )}
@@ -513,7 +523,10 @@ export function Lobby({
               hover, and a scroll container clips both on the card that sits
               flush against its edge. */}
           <div
-            className="-mx-1 mt-2 min-h-0 flex-1 overflow-y-auto px-1 pb-1 pt-1"
+            className={`-mx-1 mt-2 min-h-0 flex-1 overflow-y-auto px-1 pb-1 pt-1 ${
+              // Two cards' worth, so an open form cannot squeeze it to nothing.
+              others.length > 0 ? 'lg:min-h-36' : ''
+            }`}
             role="radiogroup"
             aria-label={t.title}
           >
@@ -536,7 +549,7 @@ export function Lobby({
                       </span>
                     </span>
                     <span className="ml-auto shrink-0 rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-ink-muted">
-                      {space.role} <span className="opacity-60">· {space.tier}</span>
+                      {space.role}
                     </span>
                   </button>
                 </li>
@@ -643,7 +656,7 @@ function PlayButton({ space, label }: { space: LobbySpace | null; label: string 
   return (
     <Link
       href={`/t/${space.slug}`}
-      className="summon-cta mt-3 flex flex-col items-center rounded-2xl px-6 py-3.5 text-center"
+      className="summon-cta mt-3 flex shrink-0 flex-col items-center rounded-2xl px-6 py-3.5 text-center"
     >
       <span className="font-pixel text-xl uppercase leading-none">{label}</span>
       <span className="mt-1 max-w-full truncate text-xs font-medium opacity-80">

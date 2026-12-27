@@ -428,37 +428,38 @@ export function XpPicker({
           selected={reading}
           onOpen={(ref) => setReading(reading === ref ? null : ref)}
           label={t.shelfLabel}
-        />
-
-        {open && (
-          <CartridgeSheet
-            reference={open.ref}
-            {...(open.xp?.hue === undefined || open.xp.hue === null
-              ? {}
-              : { hue: open.xp.hue })}
-            name={open.name}
-            blurb={open.blurb}
-            cover={open.xp?.cover ?? null}
-            facts={open.xp === null ? t.notHereAnyMore : describeRules(open.xp, t.rules)}
-            badge={
-              open.xp === null
-                ? t.goneChip
-                : open.xp.draft
-                  ? t.draft
-                  : open.xp.sketch
-                    ? // The engine's own name, so no dictionary - beside the
-                      // source, because "p5.js" answers what and not whose.
-                      `p5.js · ${t.sources[open.xp.source]}`
-                    : t.sources[open.xp.source]
-            }
-            note={notes(open)}
-            closeLabel={t.close}
-            noPicture={t.noPicture}
-            onClose={() => setReading(null)}
-          >
-            {verbs(open, onShelf, true)}
-          </CartridgeSheet>
-        )}
+          open={open ? open.ref : null}
+        >
+          {open && (
+            <CartridgeSheet
+              reference={open.ref}
+              {...(open.xp?.hue === undefined || open.xp.hue === null
+                ? {}
+                : { hue: open.xp.hue })}
+              name={open.name}
+              blurb={open.blurb}
+              cover={open.xp?.cover ?? null}
+              facts={open.xp === null ? t.notHereAnyMore : describeRules(open.xp, t.rules)}
+              badge={
+                open.xp === null
+                  ? t.goneChip
+                  : open.xp.draft
+                    ? t.draft
+                    : open.xp.sketch
+                      ? // The engine's own name, so no dictionary - beside the
+                        // source, because "p5.js" answers what and not whose.
+                        `p5.js · ${t.sources[open.xp.source]}`
+                      : t.sources[open.xp.source]
+              }
+              note={notes(open)}
+              closeLabel={t.close}
+              noPicture={t.noPicture}
+              onClose={() => setReading(null)}
+            >
+              {verbs(open, onShelf, true)}
+            </CartridgeSheet>
+          )}
+        </CartridgeShelf>
       </>
     )
   }

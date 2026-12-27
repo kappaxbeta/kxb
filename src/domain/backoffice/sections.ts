@@ -66,6 +66,9 @@ export const BACKOFFICE_SECTIONS: readonly BackofficeSection[] = [
   // Beside the codes, because half the job is minting another kind: the shelf
   // of character skins, their words and prices, and the vouchers that buy them.
   { key: 'skins', label: 'Skins', path: '/ovaloffice/skins', group: 'Operations' },
+  // What a second space costs, in the same bucks the skins are priced in. The
+  // key is from when there were plans; it is in people's grants, so it stays.
+  { key: 'pricing', label: 'Extra spaces', path: '/ovaloffice/pricing', group: 'Operations' },
   // The prize draw: its dates, its prizes, and the code that makes entering
   // free. Beside Codes and Skins because it is made of both - the page is
   // mostly a check that one particular promo code still keeps a promise made in
@@ -106,7 +109,6 @@ export const BACKOFFICE_SECTIONS: readonly BackofficeSection[] = [
   { key: 'health', label: 'Health', path: '/ovaloffice/health', group: 'System' },
   { key: 'performance', label: 'Performance', path: '/ovaloffice/performance', group: 'System' },
   { key: 'feature-flags', label: 'Feature flags', path: '/ovaloffice/feature-flags', group: 'System' },
-  { key: 'pricing', label: 'Pricing', path: '/ovaloffice/pricing', group: 'System' },
   { key: 'audit', label: 'Audit log', path: '/ovaloffice/audit', group: 'System' },
   { key: 'admins', label: 'People & roles', path: '/ovaloffice/admins', group: 'System', superadminOnly: true },
 ]

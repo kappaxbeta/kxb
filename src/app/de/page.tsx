@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import { DE } from '@/app/i18n/landing'
 import { landingAlternates } from '@/app/i18n/locales'
 import { Landing, landingTerms } from '@/app/landing'
+import { contestIsLive } from '@/domain/contest/settings'
+import { AppLanding, appLandingTerms } from '@/app/components/app-landing'
+import { isAppShell } from '@/lib/app-shell'
 
 /**
  * The front page in German.
@@ -25,5 +28,18 @@ export const metadata: Metadata = {
 }
 
 export default async function HomeDe() {
-  return <Landing {...(await landingTerms())} dict={DE} locale="de" />
+  /**
+   * The same fork `/` makes, and here for the sake of the one person it
+   * catches: somebody who followed a German link into the app and would
+   * otherwise get the marketing page inside a shell that cannot sell anything.
+   * The locale is not read from the browser on this route - the URL said
+   * German, which is a stronger statement than a header.
+   */
+  if (await isAppShell()) {
+    return (
+      <AppLanding locale="de" {...(await appLandingTerms())} />
+    )
+  }
+
+  return <Landing {...(await landingTerms())} dict={DE} locale="de" contest={await contestIsLive()} />
 }

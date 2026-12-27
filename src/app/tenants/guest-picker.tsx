@@ -62,44 +62,18 @@ export function GuestPicker({
           {registrationOpen ? t.guest.open : t.guest.closed}
         </p>
 
-        {/*
-          The price used to be in the button, and it was the wrong number in the
-          wrong place. "From €5/month" was true when a seat had to be bought
-          before a space could exist; since tiers it is not - `free` is a real
-          tier, `FREE_SPACES_PER_ACCOUNT` is one, and an email and a password
-          get a working space with no card. /g/left already learned this and
-          says "free"; this page was still quoting the old flow, which asks
-          somebody standing in a borrowed room to decide about money before
-          they have anything to spend it on.
-
-          So both doors are named, in the order somebody would take them, and
-          neither carries a number. The prices live on the landing page's
-          pricing band, where they are read from the tiers table and cannot
-          drift from what Checkout charges.
-        */}
         {registrationOpen && (
           <p className="mt-2 text-sm text-ink-muted">{t.guest.freeNote}</p>
         )}
 
         <div className="mt-4 flex flex-wrap gap-3">
           {registrationOpen ? (
-            <>
-              <Link
-                href="/signup"
-                className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition"
-              >
-                {t.guest.startFree}
-              </Link>
-
-              {/* The landing page's pricing band, not a page of our own: it is
-                  already the one place the tiers are rendered from the table. */}
-              <Link
-                href="/#pricing"
-                className="rounded-lg border border-line px-4 py-2 text-sm transition hover:bg-surface"
-              >
-                {t.guest.pickPlan}
-              </Link>
-            </>
+            <Link
+              href="/signup"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition"
+            >
+              {t.guest.startFree}
+            </Link>
           ) : (
             // The same door the landing page's "Request an invite" leads to,
             // and the same branch /g/left picks. A CTA that leads to a closed

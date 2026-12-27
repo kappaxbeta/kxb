@@ -305,6 +305,27 @@ function readAccessor(gltf: Gltf, bin: Buffer, index: number): number[] {
   return out
 }
 
+/**
+ * `COLOR_0`, one linear RGB per vertex, whatever width it was stored at.
+ *
+ * Every kit here paints with an atlas; the critters are the one pack that paints
+ * its vertices, and read as untextured they came out as white silhouettes.
+ */
+function readPaint(gltf: Gltf, bin: Buffer, index: number): (vertex: number) => Vec3 {
+  const { type, componentType } = gltf.accessors[index]
+  const flat = readAccessor(gltf, bin, index)
+  const width = TYPE_COUNT[type]
+  const full = componentType === 5123 ? 65535 : componentType === 5121 ? 255 : 1
+  return (v) => [flat[v * width] / full, flat[v * width + 1] / full, flat[v * width + 2] / full]
+}
+
+/** A surface tinted by the mean of a triangle's corners: at thumbnail size, a triangle is a pixel or two. */
+function painted(surface: Surface, corners: Vec3[]): Surface {
+  const mean = (c: number) => corners.reduce((sum, rgb) => sum + rgb[c], 0) / corners.length
+  const [r, g, b, a] = surface.factor
+  return { ...surface, factor: [r * mean(0), g * mean(1), b * mean(2), a] }
+}
+
 /** How to place a model inside a composition. Matches the catalogs' `extras`. */
 export interface Placement {
   x?: number
@@ -497,6 +518,9 @@ export function loadTriangles(file: string, placement: Placement = {}): Triangle
         const nor = prim.attributes.NORMAL !== undefined
           ? readAccessor(gltf, bin, prim.attributes.NORMAL)
           : null
+        const paint = prim.attributes.COLOR_0 !== undefined
+          ? readPaint(gltf, bin, prim.attributes.COLOR_0)
+          : null
         const idx = prim.indices !== undefined
           ? readAccessor(gltf, bin, prim.indices)
           : pos.map((_, i) => i / 3).filter((n) => Number.isInteger(n))
@@ -512,7 +536,7 @@ export function loadTriangles(file: string, placement: Placement = {}): Triangle
             p: p as [Vec3, Vec3, Vec3],
             n: n as [Vec3, Vec3, Vec3],
             uv: t as [number, number][],
-            surface,
+            surface: paint ? painted(surface, corner.map((v) => paint(v))) : surface,
           })
         }
       }

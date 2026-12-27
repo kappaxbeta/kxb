@@ -553,7 +553,7 @@ export function Animator({
    * decides what a document *is* - its bone names, its presets, its own working
    * file - and switching it starts a different clip. The model only decides what
    * you are looking at while you author: the peeps name their parts identically
-   * across all twenty-four, so posing on a fox and playing on an elephant is the
+   * across all forty-five, so posing on a fox and playing on an elephant is the
    * same clip either way, and swapping animal mid-session throws nothing away.
    *
    * `null` is the rig's own default, which keeps the dummy - one model, no
@@ -2019,7 +2019,7 @@ function BoneList({
   /**
    * The parts the loaded model actually has, or null while nothing is loaded.
    *
-   * The peep table is the union of twenty-four animals - see the note on
+   * The peep table is the union of forty-five animals - see the note on
    * `PEEPZ_BONES` - so listing it unfiltered offers a fish two front legs and a
    * tail it does not have. The viewport already filters its handles the same
    * way; a list that disagreed with the dots on screen would be worse than

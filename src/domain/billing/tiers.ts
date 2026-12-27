@@ -1,5 +1,12 @@
 /**
- * The three things a space can be, and how much of the product each one holds.
+ * What a space holds.
+ *
+ * **Nothing is sold by the tier any more.** Every space is on `EVERY_SPACE`, an
+ * account owns one for free and buys the next with bucks - see `space-price.ts`.
+ * The other rungs survive because old subscriptions, promo codes and billing
+ * events are written in these words, and because the numbers below are still
+ * what keeps one space from filling the box. The rest of this comment is how
+ * the ladder came to be.
  *
  * `xo` and `xp` used to be the whole model: two halves of the product, and the
  * price bought you which half. That is no longer true - every paid tier now
@@ -31,7 +38,10 @@
 
 export type Tier = 'free' | 'xo' | 'xp'
 
-/** A tier somebody can actually buy. `free` is arrived at, not purchased. */
+/** What every space has, whoever owns it and whatever they ever paid. */
+export const EVERY_SPACE: Tier = 'xp'
+
+/** A tier that used to be bought. `free` was arrived at, not purchased. */
 export type PaidTier = Exclude<Tier, 'free'>
 
 export const TIERS = ['free', 'xo', 'xp'] as const
@@ -297,7 +307,9 @@ export const TIER_LIMITS: Record<Tier, TierLimits> = {
     vehicles: 0,
   },
   xp: {
-    seats: 12,
+    // The most `seat_limit` accepts too, so Operations can lower it and never
+    // find this number standing in the way of one it was given.
+    seats: 20,
     guests: 8,
     xoPlaces: 30,
     xpPlaces: 10,
@@ -383,42 +395,12 @@ const UNLIMITED_LIMIT = null
 // ---------------------------------------------------------------------------
 
 /**
- * How many *free* spaces one account may own.
+ * How many spaces one account owns for nothing.
  *
- * The only cap in this file that hangs off a person rather than a space, and it
- * has to: every number above is a property of one tenant, and "how many tenants
- * may you have" cannot be. It resolves against a `user`-scoped override rather
- * than a `tenant`-scoped one - `FeatureScope` in `flags/keys.ts` already has
- * both - which is the whole reason that scope exists.
- *
- * Three rules, and the second and third are what stop this being mean:
- *
- *   - **Owning free spaces is capped at one.** Otherwise the free tier is not a
- *     free tier, it is unmetered hosting for anybody willing to click "new
- *     space" twice.
- *   - **Owning paid spaces is not capped at all.** A subscription is per space -
- *     the note at the top of this file - so a second space is not a loophole,
- *     it is a purchase. "You can buy another one" is a complete answer to
- *     somebody who has hit this, and it needs no new mechanism.
- *   - **Being a *member* of other people's spaces is never capped.** This is the
- *     one worth guarding in review. A cap on membership would mean somebody's
- *     free space stops them being invited to their friends' spaces, which
- *     punishes exactly the people who bring other people here, to save nothing:
- *     a member costs the space that invited them, and that space is already
- *     paying its own seat cap for the privilege.
+ * The next one costs bucks - `space-price.ts`. Being a *member* of other
+ * people's spaces is never capped.
  */
 export const FREE_SPACES_PER_ACCOUNT = 1
-
-/**
- * Does owning a space of this tier count against `FREE_SPACES_PER_ACCOUNT`?
- *
- * A function rather than `tier === 'free'` at four call sites, because the
- * question is "does this one pay for itself" and that is the thing a fourth
- * tier would have to answer too.
- */
-export function countsAgainstFreeSpaces(tier: Tier): boolean {
-  return !isPaidTier(tier)
-}
 
 // ---------------------------------------------------------------------------
 // The copy
@@ -604,36 +586,6 @@ export function asPaidTier(value: unknown): PaidTier | null {
   return tier && isPaidTier(tier) ? tier : null
 }
 
-/**
- * Does this tier include the XP suite at all?
- *
- * Was `tier === 'xp'`, and the change is the whole point of this rewrite: xo
- * now holds four XP places, so the question stopped being *which* tier and
- * became *how many*. Kept as a function because plenty of callers genuinely
- * want the yes/no - a rail deciding whether to draw the tab, a route deciding
- * whether it exists - and they should not each have to remember that zero is
- * the boundary and `null` is not zero.
- */
-export function includesXp(tier: Tier): boolean {
-  const places = tierLimit(tier, 'xpPlaces')
-  return places === null || places > 0
-}
-
-/**
- * Is `candidate` at least as good as `required`?
- *
- * Written as a rank rather than `=== 'xp'` so that a third tier can be added
- * without hunting down every comparison. Callers ask `tierAtLeast(tier, 'xp')`,
- * which stays true when the ladder grows a rung above it - and a third tier is
- * exactly what happened, which is the argument paying off rather than a
- * coincidence.
- */
-const RANK: Record<Tier, number> = { free: 0, xo: 1, xp: 2 }
-
-export function tierAtLeast(candidate: Tier, required: Tier): boolean {
-  return RANK[candidate] >= RANK[required]
-}
-
 /** "€5" - for a button. The full "€5.00 / month" belongs to `formatMoney`. */
 export function tierPrice(tier: Tier): string {
   const cents = TIER_DETAILS[tier].cents
@@ -641,13 +593,3 @@ export function tierPrice(tier: Tier): string {
   return cents % 100 === 0 ? `€${cents / 100}` : `€${(cents / 100).toFixed(2)}`
 }
 
-/**
- * "€5/month", the phrase that appears in most of the copy.
- *
- * Free reads as "free" rather than "free/month". "€0/month" would be worse
- * again - it invites the reader to wonder what happens in month two.
- */
-export function tierPricePerMonth(tier: Tier): string {
-  const price = tierPrice(tier)
-  return TIER_DETAILS[tier].cents === 0 ? price : `${price}/month`
-}

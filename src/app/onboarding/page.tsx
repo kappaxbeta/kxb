@@ -2,11 +2,10 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { ShootingStars } from '@/app/components/shooting-stars'
 import { OnboardingScreen } from '@/app/onboarding/onboarding-screen'
-import { readEntitlementRefreshingIfInactive } from '@/domain/billing/entitlement'
+import { readNextSpace } from '@/domain/billing/spaces'
 import { resolveFeatures } from '@/domain/flags/queries'
 import { landingPath } from '@/domain/tenants/last-space'
 import { listMyInvitations, listMyTenants } from '@/domain/tenants/queries'
-import { createAdminClient } from '@/lib/supabase/admin'
 import { requireUser } from '@/lib/auth'
 import { readLocale } from '@/app/i18n/preference'
 
@@ -26,9 +25,8 @@ export const dynamic = 'force-dynamic'
  * which is the only question a brand new account has.
  *
  * So this is the tour, and the space is created at the end of it rather than
- * before it. Six panels about the six things a space is for, then either the
- * create form or the price - see <OnboardingScreen> for that fork - and a skip on
- * every one of them.
+ * before it. Six panels about the six things a space is for, then the create
+ * form, and a skip on every one of them.
  *
  * Reached through `landingPath`, which sends anybody here who has no space to go
  * back to and has not seen it. Not a wall: the route stays open afterwards, and
@@ -43,26 +41,16 @@ export default async function OnboardingPage() {
    * A visitor is not here to be sold a space.
    *
    * Same guard, and the same reason, as the one at the top of the workspace
-   * picker: everything below reads rows a guest does not have - an entitlement
-   * keyed on an email address they were never asked for, a membership list, a
-   * form that starts a Stripe subscription. `landingPath` puts them back in the
+   * picker: everything below reads rows a guest does not have - a membership list, a
+   * wallet. `landingPath` puts them back in the
    * room they were let into, or on the page that says the visit ended.
    */
   if (user.is_anonymous || !user.email) redirect(await landingPath(supabase, user))
 
-  const [tenants, invitations, entitlement, features] = await Promise.all([
+  const [tenants, invitations, next, features] = await Promise.all([
     listMyTenants(supabase, user.id),
     listMyInvitations(supabase),
-    // Straight back from Stripe is exactly when somebody arrives here with a
-    // seat the mirror has not heard about yet, and this page's whole last panel
-    // is the question "may you create a space" - so refresh before reading it
-    // rather than showing a paying customer the price again.
-    readEntitlementRefreshingIfInactive(
-      supabase,
-      createAdminClient() as unknown as typeof supabase,
-      user.id,
-      user.email,
-    ),
+    readNextSpace(supabase, user.id),
     resolveFeatures(supabase),
   ])
 
@@ -83,18 +71,12 @@ export default async function OnboardingPage() {
   const active = tenants.filter((tenant) => !tenant.archived)
   if (active.length > 0 || invitations.length > 0) redirect('/tenants')
 
-  // Has to agree with the gate in createTenant, which skips its Stripe check on
-  // exactly this condition - see the same line, and the same warning, on the
-  // workspace picker.
-  const canCreate = entitlement.canCreate || !features.billing
-
   return (
     <main className="relative flex min-h-dvh items-center justify-center px-4 py-10">
       <ShootingStars />
       <OnboardingScreen
         features={features}
-        canCreate={canCreate}
-        entitlement={entitlement}
+        next={next}
         // The reader's own, which is the day this comment was waiting for: the
         // saved preference, or their browser's, resolved by `readLocale`.
         locale={await readLocale()}

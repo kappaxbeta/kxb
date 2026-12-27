@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { readGlyph } from './glyphs'
-import { circle, joined, line } from './handwriting'
+import { circle, eight, joined, line } from './handwriting'
 
 /** A d: a bowl with a stem up its right-hand side, drawn in one go. */
 const oneStrokeD = joined(circle(100, 100, 40, 3), line({ x: 140, y: 100 }, { x: 140, y: 20 }, 2))
@@ -99,8 +99,8 @@ describe('readGlyph', () => {
     expect(readGlyph([line({ x: 60, y: 60 }, { x: 96, y: 200 }, 2)])).toBe('i')
   })
 
-  test('a stroke lying down, or lying across, is not', () => {
-    expect(readGlyph([line({ x: 60, y: 60 }, { x: 200, y: 60 })])).toBeNull()
+  test('a stroke lying down is a dash, and one lying across is nothing', () => {
+    expect(readGlyph([line({ x: 60, y: 60 }, { x: 200, y: 60 })])).toBe('dash')
     // The one that matters: half an X is not a letter, or no X could ever be
     // assembled from its two halves. See LEAN_I.
     expect(readGlyph([line({ x: 60, y: 60 }, { x: 200, y: 200 })])).toBeNull()
@@ -125,6 +125,43 @@ describe('readGlyph', () => {
     const there = line({ x: 60, y: 60 }, { x: 140, y: 140 })
     const back = line({ x: 141, y: 139 }, { x: 61, y: 61 })
     expect(readGlyph([there, back])).toBeNull()
+  })
+
+  /** Across, back down, across - in whatever hand. */
+  const zed = (width: number, height: number, shake: number, tilt = 0) =>
+    joined(
+      line({ x: 60, y: 60 }, { x: 60 + width, y: 60 - tilt }, shake),
+      line({ x: 60 + width, y: 60 - tilt }, { x: 58, y: 60 + height }, shake),
+      line({ x: 58, y: 60 + height }, { x: 64 + width, y: 60 + height - tilt }, shake),
+    )
+
+  test('a z is a z, wide or narrow, shaky or tilted, from either end', () => {
+    for (const one of [
+      zed(100, 100, 3),
+      zed(70, 120, 3),
+      zed(140, 90, 4),
+      zed(100, 100, 6, 12),
+      zed(220, 200, 8),
+    ]) {
+      expect(readGlyph([one])).toBe('z')
+      expect(readGlyph([one.slice().reverse()])).toBe('z')
+    }
+  })
+
+  test('a z the other way round is not one', () => {
+    const mirrored = zed(100, 100, 3).map((point) => ({ x: 400 - point.x, y: point.y }))
+    expect(readGlyph([mirrored])).not.toBe('z')
+  })
+
+  test('an eight is an eight from anywhere on it, either way round, or on its side', () => {
+    const figure = eight(200, 200, 50, 4)
+    const from = (at: number) => [...figure.slice(at), ...figure.slice(1, at + 1)]
+    for (const at of [0, 8, 15, 30, 44]) {
+      expect(readGlyph([from(at)])).toBe('eight')
+      expect(readGlyph([from(at).reverse()])).toBe('eight')
+    }
+    expect(readGlyph([figure.map(({ x, y }) => ({ x: y, y: x }))])).toBe('eight')
+    expect(readGlyph([eight(200, 200, 90, 9)])).toBe('eight')
   })
 
   test('a tap is not handwriting', () => {

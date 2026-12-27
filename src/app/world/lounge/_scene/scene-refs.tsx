@@ -108,6 +108,18 @@ export interface SceneRefs {
   headingRef: React.RefObject<THREE.Vector3>
 
   /**
+   * How far below `playerRef` to *draw* the player, in blocks. Zero nearly always.
+   *
+   * Open for a moment after walking up a block, which the physics does in one
+   * frame and nobody should have to watch in one. The camera and everything
+   * under it - the body, the kart - subtract the same number, so they climb
+   * together. Never part of where the player *is*: see `../_sim/step-lag`.
+   *
+   * Written by <PlayerControls>.
+   */
+  stepLagRef: React.RefObject<number>
+
+  /**
    * Seconds since the last kick went out, for the body's lunge.
    *
    * Parked at the end of the curve rather than at zero, so a scene that has just
@@ -378,6 +390,7 @@ const SceneRefsContext = createContext<SceneRefs | null>(null)
 export function useCreateSceneRefs(spawn: [number, number, number]): SceneRefs {
   const playerRef = useRef(new THREE.Vector3(...spawn))
   const headingRef = useRef(new THREE.Vector3(0, 0, -1))
+  const stepLagRef = useRef(0)
   const kickLungeRef = useRef(KICK_LUNGE_DURATION)
   const staminaRef = useRef(1)
   const knockRef = useRef<Knockback>(createKnockback())
@@ -446,6 +459,7 @@ export function useCreateSceneRefs(spawn: [number, number, number]): SceneRefs {
     () => ({
       playerRef,
       headingRef,
+      stepLagRef,
       kickLungeRef,
       staminaRef,
       knockRef,

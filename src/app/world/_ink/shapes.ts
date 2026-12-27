@@ -21,6 +21,7 @@ import {
   straightness,
   type Stroke,
   turning,
+  wrap,
 } from '@/app/world/_ink/points'
 
 /**
@@ -155,4 +156,29 @@ export function loopIn(points: Stroke, minSpan = 8): { from: number; to: number 
   }
 
   return best
+}
+
+/**
+ * How far a stroke turns each way, as the longest run of either.
+ *
+ * Runs rather than totals, so the shake of a hand - left, right, left, right -
+ * does not add up to a lap nobody drew.
+ */
+export function swing(points: Stroke): { left: number; right: number } {
+  let total = 0
+  let low = 0
+  let high = 0
+  let left = 0
+  let right = 0
+
+  for (let i = 2; i < points.length; i++) {
+    const before = Math.atan2(points[i - 1].y - points[i - 2].y, points[i - 1].x - points[i - 2].x)
+    const after = Math.atan2(points[i].y - points[i - 1].y, points[i].x - points[i - 1].x)
+    total += wrap(after - before)
+    low = Math.min(low, total)
+    high = Math.max(high, total)
+    right = Math.max(right, total - low)
+    left = Math.max(left, high - total)
+  }
+  return { left, right }
 }

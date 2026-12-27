@@ -3,6 +3,7 @@ import { type BuilderWorld, parseWorld } from '@/domain/builder/world'
 import { labelsFor, type WorldLabel } from '@/domain/worlds/reports'
 import { isWorldTag } from '@/domain/worlds/tags'
 import type { Client } from '@/es/store'
+import { isUuid } from '@/lib/uuid'
 
 /**
  * Reading the world catalogue.
@@ -205,42 +206,6 @@ export async function listWorldsById(
 }
 
 /**
- * Everything a space may stand up: its own worlds first, then the catalogue.
- *
- * The pickers - the studios' set browser, and anywhere else that offers "choose
- * a world" from inside a space - used to ask `listPublicWorlds` alone. That is
- * the right corpus for *discovery* and the wrong one for *your own space*: a
- * world publishes private by default, so the ordinary sequence of building
- * something in the builder and then going to use it ended at a picker that did
- * not list it. Nothing was broken and nothing said so; the world was simply not
- * there, in every place it might have been used.
- *
- * Own first rather than merged by popularity. A space with four of its own
- * worlds and forty of everybody else's is looking for one of the four - and
- * they have no uses or views yet, so any ranking that mixes the two lists buries
- * them at the bottom by construction.
- *
- * Drafts are only ever *listed* here. Whether the reader may actually read one
- * back is the select policy's question, and the fetch that follows a pick asks
- * it again - see `worldSet`.
- */
-export async function listPickableWorlds(
-  supabase: Client,
-  tenantId: string,
-  limit = 40,
-): Promise<WorldSummary[]> {
-  const [own, catalogue] = await Promise.all([
-    listSpaceWorlds(supabase, tenantId),
-    listPublicWorlds(supabase, { limit }),
-  ])
-
-  // A space's own public world is in both lists, and a picker that shows it
-  // twice looks like the space published it twice.
-  const seen = new Set(own.map((world) => world.id))
-  return [...own, ...catalogue.filter((world) => !seen.has(world.id))].slice(0, limit)
-}
-
-/**
  * A space's own worlds, published or not.
  *
  * Drafts included: this is the list you come back to in order to finish
@@ -283,6 +248,10 @@ export async function listPlatformWorlds(supabase: Client): Promise<WorldSummary
  * an id names a real private world is itself information.
  */
 export async function findWorld(supabase: Client, id: string): Promise<WorldDetail | null> {
+  // The id is whatever was in the address bar. One that cannot be an id names
+  // no world, and asking Postgres anyway is a crash instead of a 404.
+  if (!isUuid(id)) return null
+
   const { data, error } = await supabase
     .from('published_worlds')
     .select(`${COLUMNS}, document`)

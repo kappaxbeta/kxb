@@ -66,7 +66,7 @@ export default async function WorldPreviewPage({
             Reviewing {blocks.length.toLocaleString()} blocks
             {world.banned && <span className="ml-2 text-red-300">· banned</span>}
           </span>
-          <Link href="/backoffice/reports" className="underline hover:text-white/80">
+          <Link href="/ovaloffice/reports" className="underline hover:text-white/80">
             Back to reports
           </Link>
         </div>

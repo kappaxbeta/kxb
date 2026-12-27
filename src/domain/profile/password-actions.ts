@@ -1,11 +1,8 @@
 'use server'
 
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
-import { z } from 'zod'
-import { env } from '@/lib/env'
+import { currentPasswordMatches, passwordSchema as password } from '@/domain/profile/password-write'
 import { requireUser } from '@/lib/auth'
-import type { Database } from '@/lib/supabase/types'
 
 /**
  * Setting and changing the password, from inside the app.
@@ -27,13 +24,6 @@ import type { Database } from '@/lib/supabase/types'
  * taken over, and "knows the old password" is the check that stops the takeover
  * from becoming permanent.
  */
-
-const password = z
-  .string()
-  .min(6, 'Password must be at least 6 characters')
-  // The upper bound is bcrypt's, not ours: it silently truncates past 72 bytes,
-  // so a longer one would appear to be accepted and then not be what was typed.
-  .max(72, 'Password must be at most 72 characters')
 
 /**
  * `savedAt` is a nonce, not information: the panel keys its form off it so a
@@ -113,22 +103,10 @@ export async function changePassword(
     return { ok: false, error: 'This account has no email address to verify against' }
   }
 
-  // Supabase has no "check this password" endpoint, so the check is an actual
-  // sign-in - on a throwaway client with no cookie access and no persistence,
-  // because the session it mints must not land in the browser and replace the
-  // live one. It is discarded the moment it has answered the question.
-  const verifier = createSupabaseClient<Database>(env.supabaseUrl(), env.supabaseAnonKey(), {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  })
-
-  const { error: wrong } = await verifier.auth.signInWithPassword({
-    email: user.email,
-    password: current,
-  })
-  if (wrong) {
+  // An actual sign-in on a throwaway client - see `currentPasswordMatches`.
+  if (!(await currentPasswordMatches(user.email, current))) {
     return { ok: false, error: 'That is not your current password' }
   }
-  await verifier.auth.signOut({ scope: 'local' })
 
   // The real update goes through the request's own client, so it applies to the
   // signed-in session and refreshes its tokens rather than the throwaway's.

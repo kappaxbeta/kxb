@@ -4,6 +4,7 @@ import {
   finishCrossed,
   finishMarks,
   raceReady,
+  startArrival,
   startGrid,
   startMark,
 } from '@/app/world/lounge/_sim/race'
@@ -113,6 +114,17 @@ describe('the grid', () => {
     expect(startGrid(START, [FINISH], { index: 3, total: 6 })).toEqual(
       startGrid(START, [FINISH], { index: 3, total: 6 }),
     )
+  })
+})
+
+describe('arriving at a course', () => {
+  test('with no door, you arrive in the middle of the start line', () => {
+    expect(startArrival([START, FINISH])).toEqual(startGrid(START, [FINISH], { index: 0, total: 1 }))
+  })
+
+  test('a world with no start line has no arrival to offer', () => {
+    expect(startArrival([FINISH])).toBeNull()
+    expect(startArrival([])).toBeNull()
   })
 })
 

@@ -19,7 +19,7 @@ repository. See [docs/assets.md](docs/assets.md).
 bun run test:core
 ```
 
-runs the same suite without those fourteen files. It is what CI runs, and it
+runs the same suite without those fifteen files. It is what CI runs, and it
 must be green — everything else is a regression.
 
 ## Running it
@@ -68,7 +68,7 @@ Beyond that:
 
 ## Migrations
 
-`supabase/migrations/` is append-only in practice: 267 files, each named for
+`supabase/migrations/` is append-only in practice: 270 files, each named for
 what it does. Add a new one rather than editing an old one — someone's database
 has already run it.
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { PhoneFlare as Flare } from '@/app/world/_phone/phone-flare'
+import type { Flare } from '@/app/world/_stores/flare-store'
 import {
   BEAM_LENGTH,
   BEAM_LIFE,

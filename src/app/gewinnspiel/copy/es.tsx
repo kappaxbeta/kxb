@@ -57,7 +57,7 @@ export function esCopy(f: ContestFacts): ContestCopy {
       game: {
         title: '¿Qué es kxb.team?',
         body: [
-          'Una sala en el navegador. Abres un enlace, escribes un nombre, eliges uno de los 24 animales y ya estás dentro: nada que instalar, ninguna cuenta para tus invitados, ninguna contraseña que inventarse.',
+          'Una sala en el navegador. Abres un enlace, escribes un nombre, eliges uno de los 45 animales y ya estás dentro: nada que instalar, ninguna cuenta para tus invitados, ninguna contraseña que inventarse.',
           'La sala es también el editor. Cincuenta y ocho piezas en la paleta, y las colocas de pie dentro del mundo, con todos los demás todavía dentro. Pon dos porterías y es un campo de fútbol. Pon una pista de baile, y ahí es donde transcurre la noche.',
           'Y allí se juega: fútbol, carreras, peleas, turnos en la cafetería. Nada de eso cuenta para una clasificación en ningún sitio. Es el lugar, no la tabla de puntos.',
         ],

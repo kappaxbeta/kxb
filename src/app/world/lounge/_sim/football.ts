@@ -84,21 +84,41 @@ export const BALL_MAX_SPEED = 34
 export const BALL_REST_SPEED = 0.35
 
 /**
- * How much faster than your approach the ball leaves a contact.
+ * How much faster than your approach the ball leaves a *storm* - a dash.
  *
- * This one number is the difference between the old model and this one. A touch
- * used to *set* the ball to a fixed speed, so a creeping nudge and a sprint both
- * fired it off identically and dribbling felt like fouling a pinball. Now the
- * outgoing speed is your closing speed times this, so the ball moves how you
- * moved: walk into it and it rolls a stride ahead, sprint and it runs, dash and
- * it is simply gone - a dash covers 26 blocks a second, and 26 times this is
- * already past the ball's speed cap. The dash needs no special case, which is
- * why there is no longer a constant for it.
- *
- * Above 1 on purpose: the ball has to leave faster than you arrive or you run
- * straight over it and the same contact fires every frame.
+ * Contacts come in two kinds now, told apart by how fast the body is going
+ * (`STORM_SPEED`). Walking or running into the ball is a push: it rolls a few
+ * blocks ahead of you and no further (`DRIBBLE_TRANSFER`, `DRIBBLE_MAX_SPEED`).
+ * A dash into it is a storm, and a storm shoves it like a kick - at least
+ * `BALL_KICK_SPEED`, more the harder you came in. Players asked for exactly
+ * that split: a run into the ball used to send it ten blocks, which made
+ * keeping it impossible, and the dash - the burst button - is the one meant
+ * to hit it hard.
  */
 export const PUSH_TRANSFER = 1.7
+
+/**
+ * Body speed from which a contact is a storm rather than a push, in blocks per
+ * second: above a sprint (13), well under a dash (26), so only the burst counts
+ * - with room for the owner reading somebody else's dash off a smoothed copy.
+ */
+export const STORM_SPEED = 17
+
+/**
+ * How much faster than your approach a *push* sends the ball - a little, so it
+ * rolls a stride ahead of your feet rather than under them.
+ */
+export const DRIBBLE_TRANSFER = 1.15
+
+/**
+ * The fastest a push sends the ball, in blocks per second: a few blocks of roll.
+ *
+ * Below a sprint on purpose. A sprinting player catches the ball again before
+ * it gets away, and each touch puts it back in front of their feet - which is
+ * what carrying the ball at a run should look like. Stop, and it rolls on four
+ * or five blocks and settles.
+ */
+export const DRIBBLE_MAX_SPEED = 8
 
 /**
  * The slowest a real touch sends the ball, in blocks per second.
@@ -727,7 +747,11 @@ export function strike(ball: Ball, striker: Striker): Ball | null {
       oz /= outLength
     }
 
-    const out = Math.max(MIN_DRIBBLE_SPEED, approach * PUSH_TRANSFER)
+    // A storm shoves it like a kick; anything slower pushes it a few blocks.
+    const out =
+      bodySpeed >= STORM_SPEED
+        ? Math.max(BALL_KICK_SPEED, approach * PUSH_TRANSFER)
+        : Math.min(DRIBBLE_MAX_SPEED, Math.max(MIN_DRIBBLE_SPEED, approach * DRIBBLE_TRANSFER))
 
     // Replace the normal component, keep the tangent - see rule 1.
     const tangentX = ball.vx - escape * nx
@@ -761,6 +785,70 @@ export function strike(ball: Ball, striker: Striker): Ball | null {
 
   if (next === ball) return null
   return clampBall(next)
+}
+
+/**
+ * The kick: what the KICK button does to the ball, as opposed to walking into it.
+ *
+ * Walking into the ball is `strike` - a dribble, as fast as the body closing on
+ * it and steered by the heading, which is right for carrying it and useless for
+ * shooting from two blocks out. A kick is the deliberate verb: thrown from
+ * where you stand along where you look, it sends the ball off at a fixed speed
+ * with some lift, whether you were moving or not. The same button shoves a
+ * player (`KICK_IMPULSE` in combat.ts); with the ball in reach it does both.
+ *
+ * Judged by the ball's one author like every other contact. A kick from the
+ * owner is applied in its own frame; anybody else's arrives as a `ball-kick`
+ * message carrying where it was thrown from, and the owner checks that claim
+ * against where it can see that body (`BALL_KICK_TRUST`) - a client may say
+ * which way it kicked, not teleport to the ball to do it.
+ */
+export const BALL_KICK_REACH = PUSH_REACH + 0.9
+/** Blocks per second the ball leaves a kick at - a shot, not a dribble. */
+export const BALL_KICK_SPEED = 19
+/** Upward speed a kick adds, so a shot clears the grass and a low wall. */
+export const BALL_KICK_LIFT = 5
+/**
+ * How far a kicker's claimed position may be from where the owner draws that
+ * body. Generous - the owner sees everybody a packet late, and a dash covers a
+ * lot of ground in one - but not so generous that a kick from across the pitch
+ * lands.
+ */
+export const BALL_KICK_TRUST = 3
+
+/**
+ * A kick, thrown from `origin` (eye height, like every body here) along `dir`
+ * (horizontal, any length). Null when the ball is out of reach, above or below
+ * the kicker, or behind them - a kick goes the way you face.
+ */
+export function kickBall(
+  ball: Ball,
+  origin: Vec3,
+  dir: { x: number; z: number },
+): Ball | null {
+  const length = Math.hypot(dir.x, dir.z)
+  if (length < 1e-6) return null
+  const fx = dir.x / length
+  const fz = dir.z / length
+
+  const dx = ball.x - origin.x
+  const dz = ball.z - origin.z
+  const distance = Math.hypot(dx, dz)
+  if (distance > BALL_KICK_REACH) return null
+
+  const feet = origin.y - EYE_HEIGHT
+  if (ball.y < feet - PUSH_HEIGHT || ball.y > origin.y + PUSH_HEIGHT) return null
+
+  // In front, or close enough to be under your feet. A ball touching you counts
+  // whichever side it is on: there is no turning round to kick one that close.
+  if (distance > CONTACT_DISTANCE + 0.3 && (dx * fx + dz * fz) / distance < 0.2) return null
+
+  return clampBall({
+    ...ball,
+    vx: fx * BALL_KICK_SPEED,
+    vz: fz * BALL_KICK_SPEED,
+    vy: Math.max(ball.vy, BALL_KICK_LIFT),
+  })
 }
 
 /**

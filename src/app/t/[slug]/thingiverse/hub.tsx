@@ -9,6 +9,7 @@ import { CoinPrice } from '@/app/components/coin-price'
 import { drawBlueprint } from '@/domain/thingiverse/actions'
 import { type BlueprintSpec, freshSpec, freshUse } from '@/domain/thingiverse/blueprint'
 import type { DoorId } from '@/app/t/[slug]/thingiverse/doors'
+import { NewFromTemplate } from '@/app/t/[slug]/thingiverse/new-from-template'
 import { freshVehicle } from '@/domain/thingiverse/vehicle'
 
 /**
@@ -324,12 +325,44 @@ function Making({
 
   const vehicle = door === 'vehicles'
   return (
-    <NewBlueprint
-      slug={slug}
-      price={vehicle ? prices.vehicle : prices.blueprint}
-      t={t}
-      vehicle={vehicle}
-    />
+    <div className="flex flex-wrap items-start gap-2">
+      {/* None of the ready-made things is a vehicle, so the button would open
+          onto things that then turn up behind another door. */}
+      {!vehicle && <Templates slug={slug} price={prices.blueprint} t={t} />}
+      <NewBlueprint
+        slug={slug}
+        price={vehicle ? prices.vehicle : prices.blueprint}
+        t={t}
+        vehicle={vehicle}
+      />
+    </div>
+  )
+}
+
+/** Start from something we already made, instead of from a crate. */
+function Templates({
+  slug,
+  price,
+  t,
+}: {
+  slug: string
+  price: number
+  t: WorkspaceDict['thingiverse']
+}) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+        className="font-pixel rounded-full border border-accent/50 px-5 py-2.5 text-sm uppercase text-ink transition hover:bg-accent/10"
+      >
+        {t.templates.open}
+      </button>
+      {open && <NewFromTemplate slug={slug} price={price} t={t} onClose={() => setOpen(false)} />}
+    </>
   )
 }
 

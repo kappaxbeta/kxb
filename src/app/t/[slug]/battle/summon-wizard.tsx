@@ -30,7 +30,6 @@ import {
   type CatalogueWorld,
   findCatalogueWorlds,
 } from '@/domain/worlds/actions'
-import { tierPricePerMonth } from '@/domain/billing/tiers'
 import {
   DEFAULT_TEMPLATE_ID,
   WORLD_TEMPLATES,
@@ -264,18 +263,18 @@ export function SummonWizard({
   xps,
   hidden = 0,
   placeFree,
-  xpOffered,
-  xpOnSale,
+  startMode = 'ffa',
   onClose,
 }: {
   slug: string
+  /** The mode to start on - see `BattleLobby.startMode`. */
+  startMode?: BattleMode
   arenas: BattlefieldView[]
   /**
    * The XPs this space may fight inside, or an empty list when it may not.
    *
-   * Empty covers two different noes - the operator has not shipped XPs here,
-   * and this space is on xo - and deliberately does not distinguish them. That
-   * is `xpOffered`'s job, because only one of the two is worth saying out loud.
+   * Empty collapses the whole first step: a wizard that opens by asking a
+   * question with one answer is a wizard wasting a click.
    */
   xps: XpChoice[]
   /** Projects the picker's cap left out, so the list can say so. */
@@ -289,18 +288,6 @@ export function SummonWizard({
    * arrives after the wizard has finished.
    */
   placeFree: boolean
-  /**
-   * Should the xp card be shown at all, locked or not?
-   *
-   * True when the installation has XPs but this space's plan does not include
-   * them: the card appears with a price on it, because that is a no the reader
-   * can do something about. False when the feature is simply not here, and then
-   * the whole first step collapses - a wizard that opens by asking a question
-   * with one answer is a wizard wasting a click.
-   */
-  xpOffered: boolean
-  /** Whether the xp plan can be bought yet, for the locked card's wording. */
-  xpOnSale: boolean
   onClose: () => void
 }) {
   const refusal = useRefusal()
@@ -344,7 +331,7 @@ export function SummonWizard({
    * with an empty field.
    */
   const [name, setName] = useState(funnyMatchName)
-  const [mode, setMode] = useState<BattleMode>('ffa')
+  const [mode, setMode] = useState<BattleMode>(startMode)
   const [where, setWhere] = useState<Where>(DEFAULT_WHERE)
   const [error, setError] = useState<string | null>(null)
   /** What the button says while a template world is being stood up. */
@@ -452,7 +439,7 @@ export function SummonWizard({
    * conditional here rather than everywhere downstream is what keeps `STEPS`
    * honest: the strip, the counter and the Back button all read this one list.
    */
-  const canFork = xps.length > 0 || xpOffered
+  const canFork = xps.length > 0
   const STEPS = stepsFor(kind, canFork)
 
   const isFootball = mode === 'football'
@@ -695,63 +682,23 @@ export function SummonWizard({
                 <span className="text-sm text-ink-muted">{t.xoBlurb}</span>
               </button>
 
-              {xps.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setKind('xp')
-                    goTo(1)
-                  }}
-                  aria-pressed={kind === 'xp'}
-                  className={`flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition ${
-                    kind === 'xp'
-                      ? 'border-accent bg-accent/10'
-                      : 'border-line hover:border-accent/60 hover:bg-surface-raised'
-                  }`}
-                >
-                  <span className="font-mono text-sm font-semibold">xp</span>
-                  <span className="text-sm font-medium">{t.xpTitle}</span>
-                  <span className="text-sm text-ink-muted">{t.xpBlurb}</span>
-                </button>
-              ) : (
-                /*
-                  Locked, and priced.
-
-                  The one place in the app that renders a tier refusal as an
-                  offer rather than hiding the surface - see `requireTier`. It
-                  earns that because the reader is an owner standing in front of
-                  the exact thing they would be buying, which is the only moment
-                  an upsell is information rather than an advertisement.
-                */
-                <div className="flex flex-col items-start gap-2 rounded-xl border border-dashed border-line p-4 text-left">
-                  <span className="font-mono text-sm font-semibold text-ink-muted">
-                    xp
-                  </span>
-                  <span className="text-sm font-medium text-ink-muted">{t.xpTitle}</span>
-                  <span className="text-sm text-ink-muted">{t.xpLockedBlurb}</span>
-                  {/*
-                    An upsell only while there is something to sell. With xp not
-                    yet on sale, a link to the billing page would send somebody
-                    to a card that says "coming soon" - which is a worse answer
-                    than giving them that answer here.
-                  */}
-                  {xpOnSale ? (
-                    <Link
-                      href={`/t/${slug}/billing`}
-                      // Gone inside the installed app, which sells nothing -
-                      // guideline 3.1.1, and the price in the label is exactly
-                      // what may not be shown there.
-                      className="not-in-app mt-1 text-sm text-accent hover:underline"
-                    >
-                      {fill(t.moveToXp, { price: tierPricePerMonth('xp') })}
-                    </Link>
-                  ) : (
-                    <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted/70">
-                      {t.comingSoon}
-                    </span>
-                  )}
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setKind('xp')
+                  goTo(1)
+                }}
+                aria-pressed={kind === 'xp'}
+                className={`flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition ${
+                  kind === 'xp'
+                    ? 'border-accent bg-accent/10'
+                    : 'border-line hover:border-accent/60 hover:bg-surface-raised'
+                }`}
+              >
+                <span className="font-mono text-sm font-semibold">xp</span>
+                <span className="text-sm font-medium">{t.xpTitle}</span>
+                <span className="text-sm text-ink-muted">{t.xpBlurb}</span>
+              </button>
             </div>
           )}
 

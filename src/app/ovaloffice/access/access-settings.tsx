@@ -79,14 +79,14 @@ const CONSEQUENCE: Partial<Record<FeatureKey, (value: number) => string>> = {
   guest_limit: (n) =>
     `${n} strangers may stand in a space at once. A guest leaving frees a place, and the link that brought them keeps working.`,
   xo_place_limit: (n) =>
-    `No space may hold more than ${n} rooms. The tier already sets this per space — this is the ceiling above whatever they bought.`,
+    `No space may hold more than ${n} rooms. Every space already has a number of its own — this is the ceiling above it.`,
   xp_place_limit: (n) =>
-    `No space may hold more than ${n} XP places. The tier already sets this per space — this is the ceiling above it.`,
+    `No space may hold more than ${n} XP places. Every space already has a number of its own — this is the ceiling above it.`,
   project_limit: (n) => `No space may edit more than ${n} XPs at a time.`,
   match_limit: (n) =>
     `No space may have more than ${n} battles open at once. Concurrency, not a monthly allowance.`,
   free_space_limit: (n) =>
-    `One account may own ${n} spaces it is not paying for, and nobody below can be given more than ${n} — this clamps them. Paid spaces are never capped, and being a member of other people's spaces is never capped either.`,
+    `One account may own ${n} spaces for free, and nobody below can be given more than ${n} — this clamps them. Spaces bought with bucks are not counted, and neither is being a member of somebody else's.`,
 }
 
 /** The reassurance shown when a cap is off. Off means unlimited, nearly everywhere. */
@@ -111,6 +111,10 @@ function unlimitedSentence(unit: string): string {
  * past is how they end up believing they already lifted it.
  */
 const WHEN_OFF: Partial<Record<FeatureKey, { badge: string; sentence: string }>> = {
+  seat_limit: {
+    badge: '20',
+    sentence: 'A space still holds 20 people at most. Switch this on to make it fewer.',
+  },
   free_space_limit: {
     badge: 'no ceiling',
     sentence:

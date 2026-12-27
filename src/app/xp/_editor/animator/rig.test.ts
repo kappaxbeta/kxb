@@ -125,15 +125,18 @@ describe('the dummy', () => {
  * The peeps carry no reserved characters at all, so that half is trivially
  * satisfied - and the interesting question turns out to be the opposite one.
  *
- * `PEEPZ_BONES` is the **union** of twenty-four animals rather than any one of
- * them. There is no single file to check it against: a fish has no legs, a bunny
+ * `PEEPZ_BONES` is the **union** of forty-five animals rather than any one of
+ * them. There is no single file to check it against: a fish has no legs, a pig
  * has no tail, and a table that only listed the parts every animal shares would
  * be a table with `body` in it and nothing else. So what has to hold is a pair
  * of one-way facts - every name here belongs to *some* animal, and every part
  * *any* animal has is named here - and both of them are what breaks silently
  * when the pack is re-exported.
  */
-const PEEPZ_DIR = 'public/xp/packs/peepz'
+/** The nodes that shut and look around, on every animal. */
+const FACE = ['eyes', 'eyes-closed', 'pupil-left', 'pupil-right']
+
+const PEEPZ_DIR = 'public/xp/packs/peepz-3'
 
 /** Every node name in every animal, which is the set the union has to match. */
 async function peepzNodes(): Promise<Map<string, Set<string>>> {
@@ -161,13 +164,17 @@ describe('the peeps', () => {
     /**
      * `Group` is the exception, and it is not a part.
      *
-     * Five of the twenty-four hang an unnamed accessory mesh under the body - a
+     * Some of them hang an unnamed accessory mesh under the body - a
      * beak, a shell, a snout - exported as a node three's own loader would call
      * `Group`. It is drawn and never animated: no clip in any of the files has a
      * channel on it. A handle there would be a dot on a fox's nose that turns a
      * fox's nose.
+     *
+     * The eyes are a face rather than a limb: the clips that shut them slide the
+     * open pair in and the closed pair out, so a handle on one alone is a fox with
+     * four eyes.
      */
-    const known = new Set([...PEEPZ_BONES.map((spec) => spec.glb), ROOT_BONE, 'Group'])
+    const known = new Set([...PEEPZ_BONES.map((spec) => spec.glb), ROOT_BONE, 'Group', ...FACE])
     for (const [file, names] of await peepzNodes()) {
       for (const name of names) {
         // The scene root is the file's own name - `animal-fox` - and is the

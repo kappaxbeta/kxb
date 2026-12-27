@@ -34,6 +34,8 @@ const RINGS: Record<Word, number[]> = {
   beam: [188, 300],
   /* Telly's pink and Kappa's red: somebody is on his way. */
   companion: [320, 0],
+  lightning: [200, 55],
+  fireworks: [30, 210, 140, 340, 270],
 }
 
 export function ringsFor(word: Word): number[] {

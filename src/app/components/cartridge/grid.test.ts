@@ -1,9 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { CART } from '@/app/components/cartridge/model'
 import {
+  columnCentre,
   columnsFor,
+  gapTop,
   placeOnShelf,
   SHELF_MARGIN,
+  sharpness,
   shelfExtent,
 } from '@/app/components/cartridge/grid'
 
@@ -125,6 +128,77 @@ describe('shelfExtent', () => {
     for (let count = 1; count <= 40; count += 1) {
       const { columns, rows } = shelfExtent(count, 4)
       expect(columns * rows).toBeGreaterThanOrEqual(count)
+    }
+  })
+})
+
+describe('a gap under a row', () => {
+  /*
+    The panel a cartridge opens sits *in* the shelf, under the row it came
+    from. Measured from the top of the frame, which is where the element's own
+    top is, the rows above must not move at all - otherwise clicking a
+    cartridge would shift the very thing that was just clicked - and every row
+    below must drop by exactly the gap, or the panel overlaps it.
+  */
+  const columns = 3
+  const rows = 3
+  const height = 1.7
+  const fromTop = (index: number, gap: number, after: number | null) => {
+    const frame = shelfExtent(9, columns, gap)
+    const y = placeOnShelf(index, columns, rows, after === null ? null : { after, height: gap })[1]
+    return frame.height / 2 - y
+  }
+
+  test('keeps the row it opens under, and every row above, where it was', () => {
+    for (const index of [0, 1, 2, 3, 4, 5]) {
+      expect(fromTop(index, height, 1)).toBeCloseTo(fromTop(index, 0, null), 9)
+    }
+  })
+
+  test('drops every row below it by the whole gap', () => {
+    for (const index of [6, 7, 8]) {
+      expect(fromTop(index, height, 1) - fromTop(index, 0, null)).toBeCloseTo(height, 9)
+    }
+  })
+
+  test('starts below the row it opens under and above the next one', () => {
+    const top = gapTop(1)
+    expect(top).toBeGreaterThan(fromTop(3, 0, null))
+    expect(top).toBeLessThan(fromTop(6, 0, null))
+  })
+
+  test('points at the column the cartridge is in', () => {
+    const frame = shelfExtent(9, columns)
+    for (let column = 0; column < columns; column += 1) {
+      const x = placeOnShelf(column, columns, rows)[0]
+      expect(columnCentre(column)).toBeCloseTo(frame.width / 2 + x, 9)
+    }
+  })
+})
+
+/**
+ * A buffer over the browser's cap comes back smaller than three thinks it is,
+ * and the shelf is then drawn somewhere other than where it is pressed.
+ */
+describe('sharpness', () => {
+  test('is the screen, up to two, for a shelf that fits', () => {
+    expect(sharpness(984, 1652, 2)).toBe(2)
+    expect(sharpness(984, 1652, 3)).toBe(2)
+    expect(sharpness(984, 1652, 1)).toBe(1)
+    expect(sharpness(0, 0, 2)).toBe(2)
+  })
+
+  test('never asks for more than a browser gives', () => {
+    for (const [width, height] of [
+      [1100, 7867],
+      [812, 9354],
+      [984, 40_000],
+      [358, 20_000],
+    ] as const) {
+      const ratio = sharpness(width, height, 2)
+      expect(ratio).toBeLessThan(2)
+      expect(width * ratio * height * ratio).toBeLessThanOrEqual(5760 * 5760 + 1)
+      expect(height * ratio).toBeLessThanOrEqual(16384.001)
     }
   })
 })
