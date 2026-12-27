@@ -7,6 +7,7 @@ import {
 import type { Projection } from '@/es/projection'
 import type { Client } from '@/es/store'
 import type { StoredEvent } from '@/es/types'
+import { isUuid } from '@/lib/uuid'
 
 /**
  * Fold the homestead stream into the three read-model tables.
@@ -65,17 +66,32 @@ import type { StoredEvent } from '@/es/types'
  * An event with no owner and no actor cannot be placed at all, so it is skipped
  * rather than written against a null - the same call the avatar projection made.
  *
- * Exported only so `projection.test.ts` can pin this, and it is worth the
+ * ---------------------------------------------------------------------------
+ * An owner that is not an account is nobody
+ * ---------------------------------------------------------------------------
+ * A knockout once paid its coin to `"kappa"` - a display name, because the
+ * lounge reported who hit you by the name on the death screen. Postgres refuses
+ * that in a `uuid` column, this projection threw, and the cursor never moved
+ * past it: every purse in that space froze for seventeen days and the café
+ * would not open. The log is append-only, so the event cannot be taken back out
+ * and this is the only place that can get past it.
+ *
+ * Skipped, and *not* handed to the actor instead: on a knockout the actor is
+ * the one who was knocked out.
+ *
+ * Exported so `projection.test.ts` can pin this, and it is worth the
  * exception: this one function is where a transfer silently stopped arriving,
  * and the rest of the projection needs a database to exercise at all.
  */
-export function ownerOf(event: StoredEvent<HomesteadEvent>): string | null {
+export function ownerOf(
+  event: Pick<StoredEvent<HomesteadEvent>, 'data' | 'actorId'>,
+): string | null {
   // Not `'owner' in event.data`: the union has members without the key, and a
   // narrow here would have to name every one of them and be updated whenever a
   // new event joins. The question is only ever "did this event say whose purse
   // it is", and one lookup answers it for the whole union.
   const owner = (event.data as { owner?: unknown }).owner
-  if (typeof owner === 'string' && owner !== '') return owner
+  if (typeof owner === 'string' && owner !== '') return isUuid(owner) ? owner : null
 
   return event.actorId
 }

@@ -123,7 +123,22 @@ export async function listBoardPosts(
     throw new Error(`Failed to list board posts: ${error.message}`)
   }
 
-  const rows = data ?? []
+  /*
+   * Notices a moderator took down (`hidden_board_posts`, from the reports
+   * queue) are left off here rather than by the read model's select policy:
+   * the projector writes onto that table as the caller, and a row it could no
+   * longer see would be an event it silently failed to apply. This is the one
+   * place the board is listed, for the web and the phone alike.
+   */
+  const listed = data ?? []
+  const { data: takedowns } = listed.length
+    ? await supabase
+        .from('hidden_board_posts')
+        .select('post_id')
+        .in('post_id', listed.map((row) => row.id))
+    : { data: [] as { post_id: string }[] }
+  const hidden = new Set((takedowns ?? []).map((row) => row.post_id))
+  const rows = listed.filter((row) => !hidden.has(row.id))
 
   /**
    * Every pinned scene on this page, in one query.

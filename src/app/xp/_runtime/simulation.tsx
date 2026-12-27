@@ -17,6 +17,7 @@ import {
 } from '@kxb/xp'
 import { markByName, nearestMark } from '@kxb/xp/format'
 import { pressBuffer } from '@/app/xp/_runtime/input/actions'
+import { padHands } from '@/app/xp/_runtime/input/pad'
 import { STILL } from '@/app/xp/_runtime/body/motion'
 import { type Cooling } from '@/app/xp/_runtime/hud/cooling'
 import { LiveEntities } from '@/app/xp/_runtime/world/live'
@@ -2131,6 +2132,8 @@ export function Running({
    * somebody else's object.
    */
   const sawFire = useRef(0)
+  /** Whether a pad's trigger was down last frame, so one pull is one shot. */
+  const heldTrigger = useRef(false)
   /** The same, for the dance button. See where it is read. */
   const sawDance = useRef(0)
   const aim = useRef(new THREE.Vector3())
@@ -3715,6 +3718,12 @@ export function Running({
      */
     const pulls = touch?.current?.fire
     if (pulls !== undefined && isNews(pulls, sawFire)) pulled.current = true
+
+    // And from a pad, whose other buttons are all keys. This one cannot be: a
+    // shot is a click under a pointer lock, and a pad never needed the lock.
+    const trigger = padHands.fire
+    if (trigger && !heldTrigger.current) pulled.current = true
+    heldTrigger.current = trigger
 
     /**
      * And the same toggle, from a thumb.

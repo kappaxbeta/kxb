@@ -1,3 +1,4 @@
+import { resting } from '@kxb/gamepad'
 import { drawHolo, makeHolo } from './draw-holo'
 import { drawLane } from './draw-lane'
 import { drawPieces } from './draw-pieces'
@@ -73,7 +74,7 @@ export function startEngine(
   })
 
   const loop = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 1 / 20)
+    const dt = resting() ? 0 : Math.min((now - last) / 1000, 1 / 20)
     last = now
     clock += dt
 

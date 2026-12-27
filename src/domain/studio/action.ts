@@ -41,6 +41,8 @@ export type ActionKind =
   | 'hit'
   | 'shake'
   | 'dance'
+  | 'sit'
+  | 'use'
   | 'pose'
   | 'hide'
   | 'talk'
@@ -67,6 +69,22 @@ export type Action =
   /** Wobble on the spot, for a no or a shiver. */
   | (Beat & { kind: 'shake' })
   | (Beat & { kind: 'dance' })
+  /**
+   * Sit down, stay down, get up - one beat. `chair` leaves the hips at seat
+   * height rather than on the floor, for a chair prop to go under.
+   *
+   * A rigged body's only: the animals' pack has no seat, so on one of them
+   * this beat does nothing at all. See `@/domain/studio/seat`.
+   */
+  | (Beat & { kind: 'sit'; chair: boolean })
+  /**
+   * Use a thing off the shelf: a prop that is a blueprint, by its index in the
+   * shot's blocks. The thing acts as if used for the beat, and a thing with
+   * seats puts the actor in seat `seat` playing its own clips. See
+   * `@/domain/studio/use`, and `afterRemoving` for why an index survives a
+   * prop being taken out.
+   */
+  | (Beat & { kind: 'use'; prop: number; seat: number })
   /**
    * Play the actor's authored clip - the one keyed in the animator.
    *
@@ -180,6 +198,24 @@ export const ACTION_META: Record<ActionKind, ActionMeta> = {
     tone: 'bg-fuchsia-500/70 border-fuchsia-300/60',
     icon: 'Music',
   },
+  sit: {
+    kind: 'sit',
+    label: 'Sit',
+    // The length is how long they stay seated; going down and getting up are
+    // the pack's and come out of either end.
+    resizable: true,
+    tone: 'bg-teal-500/70 border-teal-300/60',
+    icon: 'Armchair',
+  },
+  use: {
+    kind: 'use',
+    label: 'Use',
+    // How long they are in it. Getting in and out come out of either end, as
+    // a sit's do.
+    resizable: true,
+    tone: 'bg-cyan-500/70 border-cyan-300/60',
+    icon: 'Hand',
+  },
   pose: {
     kind: 'pose',
     label: 'Pose',
@@ -231,6 +267,33 @@ export const ACTION_META: Record<ActionKind, ActionMeta> = {
   },
 }
 
+/**
+ * Which of an actor's two timeline lanes a verb is drawn in.
+ *
+ * `body` is the beats that take over the skeleton - an authored clip, a seat,
+ * a dance - and `do` is everything that happens *alongside* one: a line, a
+ * face, a walk, a turn. They were one row, and a pose under a line of
+ * dialogue is the commonest thing a shot does, so the two blocks sat on top
+ * of each other and neither could be grabbed. Two lanes is what lets somebody
+ * talk while they wave.
+ *
+ * A drawing decision only. The sampler never asked which row a beat is in;
+ * everything already composes the way the lanes now show it does.
+ */
+export type Lane = 'do' | 'body'
+
+export const laneOf = (kind: ActionKind): Lane =>
+  kind === 'pose' || kind === 'sit' || kind === 'use' || kind === 'dance' ? 'body' : 'do'
+
+/**
+ * Whether a body can do a verb at all.
+ *
+ * Everything but `sit` is mimed with the body and so works on any of them; a
+ * seat is a clip, and only the rigged bodies carry one. The menus ask this
+ * rather than offering a beat that would sit on the timeline doing nothing.
+ */
+export const canDo = (kind: ActionKind, rigged: boolean): boolean => kind !== 'sit' || rigged
+
 /** The order the "add" menu offers them in: movement, contact, expression. */
 export const ACTION_KINDS: readonly ActionKind[] = [
   'move',
@@ -240,6 +303,8 @@ export const ACTION_KINDS: readonly ActionKind[] = [
   'hit',
   'shake',
   'dance',
+  'sit',
+  'use',
   'pose',
   'talk',
   'emote',
@@ -275,6 +340,12 @@ export function newAction(
       return { kind, t, duration: SHAKE_CYCLE * 3 }
     case 'dance':
       return { kind, t, duration: 3 }
+    case 'sit':
+      return { kind, t, duration: 4, chair: false }
+    case 'use':
+      // The first prop until the author picks one - the editor aims a fresh
+      // beat at the nearest thing off the shelf before it is ever drawn.
+      return { kind, t, duration: 4, prop: 0, seat: 0 }
     case 'hide':
       return { kind, t, duration: 2 }
     case 'pose':
@@ -299,6 +370,10 @@ export function actionLabel(action: Action): string {
       return action.text.length > 24 ? `${action.text.slice(0, 23)}…` : action.text
     case 'emote':
       return `Emote ${action.emote}`
+    case 'sit':
+      return action.chair ? 'Sit on a chair' : 'Sit'
+    case 'use':
+      return `Use prop ${action.prop + 1}`
     default:
       return ACTION_META[action.kind].label
   }
@@ -308,7 +383,8 @@ export function actionLabel(action: Action): string {
 // Reading one back
 // ---------------------------------------------------------------------------
 
-const MAX_DURATION = 120
+/** The longest any beat may run - the same ceiling a whole shot has. */
+export const MAX_DURATION = 120
 
 function number(value: unknown, fallback: number, min: number, max: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
@@ -360,6 +436,19 @@ export function parseAction(value: unknown): Action | null {
       return { kind: 'shake', t, duration }
     case 'dance':
       return { kind: 'dance', t, duration }
+    case 'sit':
+      return { kind: 'sit', t, duration, chair: raw.chair === true }
+    case 'use':
+      // A prop is the only thing this can point at, and a shot holds at most
+      // 120 of them; a beat aimed past the end is kept and does nothing, the
+      // same as one aimed at a plain model.
+      return {
+        kind: 'use',
+        t,
+        duration,
+        prop: Math.floor(number(raw.prop, 0, 0, 119)),
+        seat: Math.floor(number(raw.seat, 0, 0, 7)),
+      }
     case 'pose':
       return { kind: 'pose', t, duration }
     case 'hide':

@@ -423,13 +423,21 @@ function planLivingRoom(): TemplatePlan {
 // The race course
 // ---------------------------------------------------------------------------
 
-/** How far the run stretches either side of the middle, in cells. */
-const RACE_REACH = 30
-/** Half the width of the water it crosses. */
+/**
+ * How far the run stretches either side of the middle, in cells.
+ *
+ * Forty-eight, up from thirty: twenty-eight pads rather than sixteen, which is
+ * a run of half a minute or so for somebody who lands everything - long enough
+ * that a fall two-thirds of the way along is worth being annoyed about. Tied to
+ * `RACE_GAPS` below: the test checks that the last pad is still a jump from the
+ * far bank, so lengthening one without the other fails there.
+ */
+const RACE_REACH = 48
+/** Half the width of the lava it crosses. */
 const RACE_CHANNEL = 6
 
 const RACE_BANK = 'dirt_with_grass'
-const RACE_WATER = 'water'
+const RACE_LAVA = 'lava'
 const RACE_PAD = 'bricks_A'
 const RACE_CHECKPOINT = 'colored_block_yellow'
 const RACE_START = 'colored_block_green'
@@ -459,6 +467,9 @@ const RACE_FINISH = 'colored_block_red'
  * last and the gaps run three to five - three anybody clears, five wants a
  * run-up. The gaps are written out rather than generated because they are the
  * difficulty curve, and a curve nobody can read is a curve nobody can tune.
+ *
+ * The first pad is two cells off the near bank and the last one at most a
+ * walking jump from the far one, which is what the test asks of `RACE_REACH`.
  */
 export function raceRoute(): { x: number; y: number; z: number }[] {
   const route: { x: number; y: number; z: number }[] = []
@@ -488,20 +499,43 @@ export function raceRoute(): { x: number; y: number; z: number }[] {
  * block higher (see `jumpReach`), so a five is a hop that only a sprinting
  * player makes - from a two-cell pad, which is to say nobody.
  */
-const RACE_GAPS = [3, 3, 4, 3, 4, 4, 3, 3, 4, 3, 4, 3, 3, 4, 4, 3]
+const RACE_GAPS = [
+  3, 3, 4, 3, 4, 4, 3, 3, 4, 3, 4, 3, 3, 4, 4, 3,
+  // The back half, laid when the course was lengthened: the same threes and
+  // fours, a little more often four.
+  4, 3, 4, 4, 3, 3, 4, 4, 4, 4, 3, 4,
+]
+
+/** Where the far bank begins, for the test that the last pad can reach it. */
+export const RACE_FAR_BANK = RACE_REACH
 
 function planRace(): TemplatePlan {
   const blocks: BlockPlacement[] = []
 
-  // The two banks, and the water between them. The water is what makes a missed
-  // jump cost the run and nothing else - lava would make a first attempt a
-  // punishment, and this is a thing people should want to try twice.
+  /*
+   * The two banks, and the lava between them.
+   *
+   * Lava rather than the water this used to cross: a missed jump now costs the
+   * run *and* a few seconds - it burns a fifth of a bar every half second (see
+   * `LAVA_DAMAGE`), and a racer who goes down comes back on the start line,
+   * because that is what `revive` does in a race. That is the point of a lava
+   * course - landing a jump is worth something - and the reason the pads are
+   * still all inside a walking jump: the price of a fall went up, so the
+   * difficulty of each hop must not.
+   *
+   * Outside a match nothing burns at all (`tickLava` is gated on combat), so a
+   * builder walking the course in their own world can still stand in it.
+   *
+   * The banks *include* the gate columns (`<=`, not `<`). The start line stands
+   * at `-RACE_REACH`, and the grid's front row with it: with the lava starting
+   * there, the whole field would be burning before the flag fell.
+   */
   for (let x = -RACE_REACH - 9; x <= RACE_REACH + 9; x++) {
     for (let z = -RACE_CHANNEL - 2; z <= RACE_CHANNEL + 2; z++) {
-      const bank = x < -RACE_REACH || x > RACE_REACH
+      const bank = x <= -RACE_REACH || x >= RACE_REACH
       const edge = Math.abs(z) > RACE_CHANNEL
       if (bank || edge) blocks.push({ x, y: 0, z, model: RACE_BANK })
-      else blocks.push({ x, y: 0, z, model: RACE_WATER })
+      else blocks.push({ x, y: 0, z, model: RACE_LAVA })
     }
   }
 
@@ -566,7 +600,7 @@ export const WORLD_TEMPLATES: readonly WorldTemplate[] = [
   {
     id: 'race',
     name: 'Race course',
-    blurb: 'Sixteen pads over the water, with a start gate and a finish gate.',
+    blurb: 'Twenty-eight pads over the lava, with a start gate and a finish gate.',
     football: false,
     race: true,
     plan: planRace,

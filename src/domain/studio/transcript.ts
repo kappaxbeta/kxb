@@ -134,6 +134,12 @@ function did(action: Action): string | null {
       return 'shakes'
     case 'dance':
       return 'dances'
+    case 'sit':
+      return action.chair ? 'sits on a chair' : 'sits down'
+    case 'use':
+      // By number, for the reason the emote is: the transcript is read beside
+      // the shot, and "prop 3" is the name the Props panel gives it.
+      return `uses prop ${action.prop + 1}`
     case 'pose':
       return 'plays their clip'
     case 'hide':

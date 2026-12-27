@@ -52,6 +52,21 @@ export function ownsSkin(skin: SkinView, owned: Record<string, string>): boolean
   return Boolean(owned[skin.id] ?? (skin.variantOf ? owned[skin.variantOf] : undefined))
 }
 
+/**
+ * The euro price that goes with a price in bucks.
+ *
+ * Nobody edits cents any more, but `claim_free_skin` and the shop only call a
+ * skin free when *both* prices are zero. So a skin set to 0 bucks loses its
+ * cents too, and one that stops being free gets the usual €3 back - otherwise
+ * the old money checkout would be asked to sell it for nothing. A super is
+ * never sold for money, so its cents are left alone.
+ */
+export function centsBesideBucks(tier: SkinView['tier'], bucks: number, cents: number): number {
+  if (tier === 'super') return cents
+  if (bucks === 0) return 0
+  return cents === 0 ? 300 : cents
+}
+
 /** A voucher in your pocket: claimed, unspent. */
 export interface VoucherView {
   id: string
@@ -59,6 +74,15 @@ export interface VoucherView {
   /** `purchase` arrived with bucks: money buys these now, not skins. */
   source: 'backoffice' | 'subscription' | 'gift' | 'purchase'
   createdAt: string
+}
+
+/** A code somebody made to give away. `sent-codes.ts` reads them. */
+export interface SentCode {
+  id: string
+  code: string
+  /** What redeeming it hands over: '1 buck', or a skin's name. */
+  what: string
+  used: boolean
 }
 
 /** What the shop page needs to draw itself for one person. */

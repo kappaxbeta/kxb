@@ -9,7 +9,13 @@ Dates are the day the sync landed. Versions follow the root `package.json`.
 
 ## 0.4.0 — 2026-12-27
 
-Nineteen new games, and fixes from people who ran this version offline.
+Twenty-six new games, a gamepad or a joystick in every one, Kappa, and fixes from
+people who ran this version offline.
+
+**Coming from 0.3.0, run the migrations:** `bun install`, then `bun run db:migrate`.
+There are seventeen new ones, and the app does not work without them. `bun run dev`
+also runs them by itself. For a server, see "Upgrading to a new version" in the
+README.
 
 - **The Pity games.** Asteroid, Bowling, Bowling 2D, Court, Deck, Dungeon,
   Empire, Fishing, Golf, Heist, Huddle, Invasion, King, Picker, Pinball, Racer,
@@ -27,8 +33,55 @@ Nineteen new games, and fixes from people who ran this version offline.
 - **Peep Beat** lasts about a minute, ends on a score card, and takes points off
   for a wrong press. **Neon Pond** keeps the swimmer out from under the clock.
 - **Saves.** Pity Empire keeps a game with your account
-  (`20270313000000_a_war_can_be_put_down_and_picked_up.sql`). Run `bun run setup`
-  after pulling.
+  (`20270313000000_a_war_can_be_put_down_and_picked_up.sql`).
+- **Gamepads and joysticks.** Every game under `packages/`, every level and every
+  sketch, from the cover to the last card. A plain arcade stick counts as much as
+  a controller: `packages/gamepad` reads both.
+- **A Controls button in every game.** It shows what is on which button, drawn as
+  an arcade stick or as a controller, and lets a player move it. The choice stays
+  in the browser.
+- **A mapping of your own.** The backoffice has a Gamepad section: one mapping for
+  every game, and one for a single game. A level can carry its own in a `pad`
+  block, which the editor writes. The player always has the last word.
+- **A sticker in `/browse`** on whatever a gamepad plays.
+- **Any joystick can be wired up.** Boards do not agree on which button is which
+  number. `/ovaloffice/gamepad/wiring` asks you to press each one, once, and every
+  game reads that board correctly from then on.
+- **Two Kappa games.** Kappa Jungle Run and Kappa Digital, with Kappa the dragon,
+  the turtle and the butterfly in twelve colours each (`public/xp/packs/critters`).
+- **Five more games.** Floppy Bird, Conway's Gambit, Squish, Zib's Checkup and the
+  Xoin market.
+- **Pity Asteroid** flies on a stick with one lever: left and right turn, up
+  burns, down warps.
+- **Kappa to wear.** The dragon, the turtle, the butterfly, a cowboy and a cowgirl
+  are on the skin shelf and in the scene studio, in all their colours.
+- **The mobile API** (`/api/m/v1`, with its contract in `packages/api`): spaces,
+  rooms, chat, matches, the board, the studio and the skin shelf, for a native app
+  that signs in with a Supabase token. It is off until somebody opens it: switch on
+  *Mobile API* under feature flags in the backoffice, for one space or for all.
+  Buying bucks through Apple or Google needs keys of your own (`src/lib/env.ts`)
+  and is refused without them. The app itself is not in this repository.
+- **Time-outs.** An admin can keep a member out for a while. The app can do it, and
+  the web shows the member how long is left.
+- **One wrong name no longer freezes a space's coins.** An event that paid a display
+  name instead of an account stopped every purse behind it.
+- **Free play.** A switch in the backoffice that makes getting into a game cost
+  nothing, while the rest of the coin economy keeps running.
+- **The database keeps up by itself.** `bun run dev` applies new migrations before it
+  starts; `bun run db:migrate` does only that. See "Upgrading to a new
+  version" in the README.
+- **Seventeen migrations.** Fourteen catch up with upstream. Two close a hole: nobody
+  can spend, claim or give away somebody else's bucks. One ends an endless retry
+  when two people write at the same moment. Three bring the new characters. Most
+  of the rest are tables the mobile API writes to, such as reports, moderators
+  and time-outs; the web screens for reports are not here yet. The last three are for the backoffice mapping, the wiring
+  and Pity Empire's saves.
+- **Three upstream migrations are left out on purpose**: `20270309000000`, which
+  caps every space at twenty people, and `20270316000000` and `20270317000000`,
+  which sell characters whose art is not in this repository.
+
+A browser may not count a button on a gamepad as a gesture, so the sound can wait
+for the first click or key.
 
 ## 0.3.0 — 2026-09-04
 

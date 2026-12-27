@@ -16,6 +16,20 @@ import { seatAt, type UseSpec } from '@/domain/thingiverse/blueprint'
 import { EYE_HEIGHT } from '@/app/world/lounge/_sim/physics'
 
 /**
+ * Where the body is pinned while it is in something, as the controller reads it.
+ *
+ * `heading` is which way it faces there, across the floor, and is optional for
+ * the one writer that has none: riding along keeps the rider's own yaw, since
+ * the seat moves under them with the driver's. See `seatFacing`.
+ */
+export interface SeatPin {
+  x: number
+  y: number
+  z: number
+  heading?: { x: number; z: number }
+}
+
+/**
  * Where a body stands while using something.
  *
  * The seat offset is authored in the *thing's* frame, so it turns with the
@@ -50,6 +64,31 @@ export function seatOf(
     y: thing.y + seat.y * thing.scale,
     z: thing.z + 0.5 + -x * sin + z * cos,
   }
+}
+
+/**
+ * How far the feet are from the nearest seat of a thing, in cells.
+ *
+ * Reach was measured to the thing's own cell and nothing else, which is right
+ * for a chair and wrong for anything whose seats are not near its origin: a
+ * lamp composed with a couch either side of it has its origin at the lamp, so
+ * somebody standing at a couch was two and a half cells from "the thing" and
+ * never got the prompt - the couch could not be sat on from beside it. So a
+ * thing with seats is also as close as its closest seat, and the caller takes
+ * whichever is nearer. Height counts as it does for the cell: a seat up a
+ * ladder is not in reach from the floor below it.
+ */
+export function seatReach(
+  thing: { x: number; y: number; z: number; facing: number; scale: number },
+  use: UseSpec,
+  feet: { x: number; y: number; z: number },
+): number {
+  let nearest = Infinity
+  for (let index = 0; index < use.seats.length; index += 1) {
+    const at = seatOf(thing, use, index)
+    nearest = Math.min(nearest, Math.hypot(at.x - feet.x, at.y - feet.y, at.z - feet.z))
+  }
+  return nearest
 }
 
 /**

@@ -49,5 +49,6 @@ export default defineConfig({
   timeout: 300_000,
   expect: { timeout: 60_000 },
   reporter: [['list']],
-  use: { trace: 'retain-on-failure' },
+  // The Chrome that is installed, with E2E_CHANNEL=chrome, for whoever has not fetched Playwright's own.
+  use: { trace: 'retain-on-failure', channel: process.env.E2E_CHANNEL },
 })

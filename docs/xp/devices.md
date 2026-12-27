@@ -100,6 +100,41 @@ Movement is a left stick with a right stick that only turns, and turning is
 a preference, and the one thing here that a settings panel will eventually want
 to make optional.
 
+## 6.2 A gamepad on a desk
+
+`packages/gamepad` reads the pad, and `_runtime/input/pad-sheet.ts` says what its
+buttons are in a level and in a sketch. Plug one in, press a button, play.
+
+| | |
+| --- | --- |
+| Left stick, d-pad | move |
+| Right stick | look, behind a `follow` camera |
+| A | jump |
+| X, B, Y, RB, LB | the level's five keys, in the order it binds them |
+| RT | fire |
+| LT | sprint |
+| Click the left stick / the right stick | swap the camera / dance |
+| Start | hold the game and go to the buttons on the screen, or the next round once a match is over |
+| Back | the controls: what is where, and moving it |
+
+- **Buttons are keystrokes.** A button presses the key it stands for, as the
+  HUD's own keycaps do, so tap-versus-hold and every rule about when a key counts
+  is decided once. The sticks are not: they are `Push`, like a thumb.
+- **Any of it can be moved, and the last word is the player's.** The level's own
+  `pad` block goes over the platform's general mapping, what the backoffice sets
+  for one game goes over that, and what a player picks in the panel goes over
+  everything (`packages/gamepad/src/house.ts`).
+- **The panel prints what is on the pad in your hands.** Three makers put three
+  things on the same positions, and Nintendo's A and B are the other way round.
+  A joystick is numbers, on a drawing of an arcade stick.
+- **A joystick with one stick turns with it**, behind a `follow` camera, the way
+  one thumb does on glass. An axis counts only once it has been seen at rest: a
+  throttle may lie at -1, which would spin the camera forever.
+- **A sketch gets the same buttons** and hears the left stick as its own
+  `xp.input`. **A framed game** brings a sheet of its own, in its package.
+
+Voting, chat and the faces still want a keyboard or a pointer.
+
 **What XR still does not have** is hands and rays (everything above is
 controllers), scale as a design surface, and any of §5's *board game as a table
 you stand at* — which remains the best XR case in this backlog and has never

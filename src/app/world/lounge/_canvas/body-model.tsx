@@ -5,7 +5,9 @@ import type * as THREE from 'three'
 import type { GlitchUniforms } from '@/app/world/_canvas/body-shader'
 import { AvatarModel } from '@/app/world/lounge/_canvas/avatar-model'
 import { SkinModel } from '@/app/world/lounge/_canvas/skin-model'
-import { type AvatarClip, type Gait, isSkinLook } from '@/domain/lounge/avatars'
+import { type Gait, isSkinLook } from '@/domain/lounge/avatars'
+import type { BodyClip } from '@/domain/lounge/body-clips'
+import { standIn } from '@/domain/studio/seat'
 
 /**
  * Whichever half of you is standing here.
@@ -22,7 +24,11 @@ import { type AvatarClip, type Gait, isSkinLook } from '@/domain/lounge/avatars'
  */
 export function BodyModel(props: {
   look: string
-  clip?: AvatarClip
+  /**
+   * One of the pack's four, or a seat. A seat is a real clip on a skin and the
+   * idle on an animal - see `standIn`.
+   */
+  clip?: BodyClip
   /**
    * What the legs do while `clip` is the dance - walking or running.
    *
@@ -51,10 +57,10 @@ export function BodyModel(props: {
   /** A bad connection drawn on the body, or null. See `wear` in ../_canvas/body-shader. */
   glitch?: RefObject<GlitchUniforms> | null
 }) {
-  const { look, ...rest } = props
+  const { look, clip, ...rest } = props
   return isSkinLook(look) ? (
-    <SkinModel model={look} {...rest} />
+    <SkinModel model={look} clip={clip} {...rest} />
   ) : (
-    <AvatarModel model={look} {...rest} />
+    <AvatarModel model={look} clip={clip && standIn(clip)} {...rest} />
   )
 }

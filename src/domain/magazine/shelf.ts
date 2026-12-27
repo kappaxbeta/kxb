@@ -4,9 +4,11 @@ import {
   listBuiltinXps,
   listPlayableXps,
   versionFor,
+  type PlayableScope,
   type PlayableXp,
   type SummaryRow,
 } from '@/domain/xps/playable'
+import { featuredFirst } from '@/domain/xps/featured'
 import { parseXpRef } from '@/domain/xps/ref'
 import type { Client } from '@/es/store'
 import type { HostCapability } from '@kxb/xp/host'
@@ -102,7 +104,11 @@ export interface Shelf {
   inMagazine: ShelfRow[]
   /** Everything else this space could take in. */
   catalogue: ShelfRow[]
-  /** Projects the picker's cap left out, passed through from `listPlayableXps`. */
+  /**
+   * Projects the cap left out, passed through from `listPlayableXps`.
+   *
+   * Non-zero means "there is more", not an exact count - see `listProjects`.
+   */
   hidden: number
   /**
    * The shelf takes new versions without asking.
@@ -154,6 +160,18 @@ export function splitShelf(
   for (const entry of entries) {
     const identity = identityOf(entry.xpRef)
     const found = identity ? byIdentity.get(identity) : undefined
+
+    /*
+     * One row per XP, however many versions of it were taken in.
+     *
+     * The stream only refuses the same *reference* twice, so v3 and v4 of a
+     * project can both be on the shelf - two people taking it in either side of
+     * a save is enough. Both resolve to the version this space would play now,
+     * which is two rows with one `ref`: pressing the second cartridge opened
+     * the first. Newest first, so the entry that stays is the latest taken in;
+     * putting that back shows the older one, which is still on the shelf.
+     */
+    if (identity && taken.has(identity)) continue
     if (identity) taken.add(identity)
 
     inMagazine.push({
@@ -197,7 +215,10 @@ export function splitShelf(
     })
   }
 
-  return { inMagazine, catalogue }
+  // The games we lead with, ahead of the rest - see `FEATURED_XPS`. Only the
+  // catalogue: the magazine is the space's own shelf, newest first, and a
+  // level somebody took in should stay where they put it.
+  return { inMagazine, catalogue: featuredFirst(catalogue, (row) => row.ref) }
 }
 
 /**
@@ -300,12 +321,17 @@ export async function readShelf(
   tenantId: string,
   /** `xpOpen()`. False empties both halves, which switches the picker off. */
   enabled: boolean,
+  /**
+   * How many projects to read. The picker's cap unless a page asks for more -
+   * Browse does, a step per "load more". See `PlayableScope`.
+   */
+  limit?: number,
 ): Promise<Shelf> {
   if (!enabled) return { inMagazine: [], catalogue: [], hidden: 0, follow: false }
 
   const [entries, playable, builtins, follow] = await Promise.all([
     listMagazine(supabase, tenantId),
-    listPlayableXps(supabase, tenantId, true),
+    listPlayableXps(supabase, tenantId, true, { limit } satisfies PlayableScope),
     listBuiltinXps(),
     readShelfFollow(supabase, tenantId),
   ])

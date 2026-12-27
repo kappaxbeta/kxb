@@ -23,7 +23,10 @@ import {
 } from '@kxb/xp'
 import type { XpPlayer, XpSocket } from '@kxb/xp/host'
 import { useLocale } from '@/app/i18n/locale-context'
+import { xpDict } from '@/app/i18n/xp'
 import { useIsTouch } from '@/app/xp/_runtime/hud/touch-controls'
+import { sketchSheet } from '@/app/xp/_runtime/input/pad-sheet'
+import { usePadSheet } from '@/app/xp/_runtime/input/use-pad-sheet'
 import { sketchSrcdoc } from '@/app/xp/_sketch/srcdoc'
 
 /**
@@ -421,6 +424,14 @@ export function SketchStage({ xp, socket, me, onLog, touch: forceTouch, match }:
       window.removeEventListener('keyup', onUp)
     }
   }, [post])
+
+  // --- a pad, whose buttons are keys and whose stick is the stick -----------
+  // The buttons reach the forwarder above as ordinary keystrokes. The driver is
+  // silent while the stick is, so an idle pad never talks over a thumb.
+  const push = useCallback((x: number, y: number) => post({ t: 'stick', x, y }), [post])
+  // eslint-disable-next-line react-hooks/refs -- `post` reads the frame when the stick moves, not here
+  const padSheet = useMemo(() => sketchSheet(xp, push, xpDict(locale).controls), [xp, push, locale])
+  usePadSheet(padSheet)
 
   // --- on-screen buttons, because a phone has no keys to forward ------------
   const buttonEdge = useCallback(

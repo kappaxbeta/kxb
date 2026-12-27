@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pity Dungeon: a turn-based roguelike in tiny rooms. Whatever knocks you out leaves a ghost of you behind, and the ghost helps on the next try, up to nine of them, none of them very well. A run is one JSON value.",
   "dependencies": {
+    "@kxb/gamepad": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

@@ -8,7 +8,9 @@ import type { PlacementPatch, Selected, Transform } from '@/app/xp/_editor/stage
 import { fill } from '@/app/i18n/fill'
 import { useLocale } from '@/app/i18n/locale-context'
 import { xpEditorDict } from '@/app/i18n/xp-editor'
-import { MAX_KEY_COOLDOWN, MAX_PLAYER_KEYS, MAX_SIGN_TEXT_LENGTH, RESERVED_KEYS, type EntitySpec, type Mark, type Placement, type PlacementCollider, type PlayerKey, type PlayerRole, type XpDocument,
+import { nameOf } from '@kxb/gamepad'
+import { LEVEL_BUTTONS } from '@/app/xp/_runtime/input/pad-sheet'
+import { isPadPlace, MAX_KEY_COOLDOWN, PAD_PLACES, type PadPlace, MAX_PLAYER_KEYS, MAX_SIGN_TEXT_LENGTH, RESERVED_KEYS, type EntitySpec, type Mark, type Placement, type PlacementCollider, type PlayerKey, type PlayerRole, type XpDocument,
   type PlayerLook,
 } from '@kxb/xp'
 import { PanelLabel, Hint } from '@/app/xp/_editor/chrome'
@@ -82,6 +84,8 @@ export interface InspectorProps {
     acceleration?: number | null
     drag?: number | null
   }) => void
+  /** The gamepad button of one action. `null` hands it back to the host. */
+  onPad: (action: string, place: PadPlace | null) => void
   /** Where a person arrives when no mark says otherwise. */
   onSpawn: (patch: Partial<{ x: number; y: number; z: number; facing: number }>) => void
   pivot: Pivot
@@ -94,6 +98,7 @@ export function Inspector({
   onSelect,
   onAddMark,
   onPlayer,
+  onPad,
   onBlueprintFrom,
   onRemove,
   onRemovePlacement,
@@ -105,6 +110,7 @@ export function Inspector({
   | 'onSelect'
   | 'onAddMark'
   | 'onPlayer'
+  | 'onPad'
   | 'onBlueprintFrom'
   | 'onRemove'
   | 'onRemovePlacement'
@@ -214,6 +220,7 @@ export function Inspector({
       <PlayerRow
         document={document}
         onChange={onPlayer}
+        onPad={onPad}
         selected={selected?.kind === 'player'}
         onSelect={() => onSelect(selected?.kind === 'player' ? null : { kind: 'player' })}
       />
@@ -712,9 +719,11 @@ function MarkForm({
 function Keys({
   document,
   onChange,
+  onPad,
 }: {
   document: XpDocument
   onChange: (patch: { keys?: readonly PlayerKey[] | null }) => void
+  onPad: (action: string, place: PadPlace | null) => void
 }) {
   const t = xpEditorDict(useLocale()).inspector
   const saved = document.player.keys ?? []
@@ -833,6 +842,22 @@ function Keys({
                 }}
                 className="w-12 shrink-0 rounded border border-neutral-800 bg-neutral-900/60 px-1.5 py-1 font-mono text-[11px] text-neutral-200 placeholder:text-neutral-700 focus:border-neutral-600 focus:outline-none"
               />
+              {/* Its button on a gamepad. Left alone, the next free one in the order of this list. */}
+              <select
+                value={document.pad?.[bound.does.trim()] ?? ''}
+                disabled={!complete(bound)}
+                aria-label={t.padTitle}
+                title={t.padTitle}
+                onChange={(event) => onPad(bound.does, isPadPlace(event.target.value) ? event.target.value : null)}
+                className="w-14 shrink-0 rounded border border-neutral-800 bg-neutral-900/60 px-1 py-1 font-mono text-[11px] text-neutral-200 disabled:opacity-40"
+              >
+                <option value="">({LEVEL_BUTTONS[index] ? nameOf(LEVEL_BUTTONS[index], 'xbox') : '-'})</option>
+                {PAD_PLACES.map((place) => (
+                  <option key={place} value={place}>
+                    {nameOf(place, 'xbox')}
+                  </option>
+                ))}
+              </select>
               <button
                 type="button"
                 onClick={() => write(keys.filter((_, i) => i !== index))}
@@ -886,10 +911,12 @@ function PlayerForm({
   document,
   onSpawn,
   onPlayer,
+  onPad,
 }: {
   document: XpDocument
   onSpawn: (patch: Partial<{ x: number; y: number; z: number; facing: number }>) => void
   onPlayer: InspectorProps['onPlayer']
+  onPad: InspectorProps['onPad']
 }) {
   const t = xpEditorDict(useLocale()).inspector
   const marks = document.world.marks.filter((mark) => mark.kind === 'spawn').length
@@ -930,7 +957,7 @@ function PlayerForm({
       </Hint>
 
       <div className="mt-3 border-t border-neutral-900 pt-2">
-        <PlayerRow document={document} onChange={onPlayer} />
+        <PlayerRow document={document} onChange={onPlayer} onPad={onPad} />
       </div>
     </section>
   )
@@ -939,11 +966,13 @@ function PlayerForm({
 function PlayerRow({
   document,
   onChange,
+  onPad,
   selected,
   onSelect,
 }: {
   document: XpDocument
   onChange: InspectorProps['onPlayer']
+  onPad: InspectorProps['onPad']
   /** Whether the player is what the Properties panel is pointed at. */
   selected?: boolean
   /** Absent inside the Properties panel, where the player is already what is open. */
@@ -1051,7 +1080,7 @@ function PlayerRow({
 
       <Movement document={document} onChange={onChange} />
 
-      <Keys document={document} onChange={onChange} />
+      <Keys document={document} onChange={onChange} onPad={onPad} />
 
       {/* Only once there is a body with sockets on it. A picker offering
           nothing is a control that looks broken, and the built-in dummy has no
@@ -2040,6 +2069,7 @@ export function Properties({
   onMark,
   onRemoveMark,
   onPlayer,
+  onPad,
   onSpawn,
   pivot,
   onPivot,
@@ -2072,7 +2102,7 @@ export function Properties({
 
   return (
     <div className="flex flex-col gap-5">
-      {player ? <PlayerForm document={document} onSpawn={onSpawn} onPlayer={onPlayer} /> : null}
+      {player ? <PlayerForm document={document} onSpawn={onSpawn} onPlayer={onPlayer} onPad={onPad} /> : null}
 
       {mark && selected ? (
         <MarkForm index={index} mark={mark} onChange={onMark} onRemove={onRemoveMark} />

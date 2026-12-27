@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { usePad } from '@kxb/gamepad'
 import type { XpHost } from '@kxb/xp/host'
 import { Backdrop } from '../art/backdrop'
 import { ChargeScreen } from './charge-screen'
@@ -16,6 +17,7 @@ import { VerdictScreen } from './verdict-screen'
 import type { View } from './view'
 import { VotingScreen } from './voting-screen'
 import { WritingScreen } from './writing-screen'
+import { PAD } from './gamepad'
 
 /**
  * Pity Court: three to eight people, one silly charge at a time.
@@ -47,6 +49,7 @@ export function PityCourt({ seed, host = null, topic = '', invite = null, onToge
   const [people, setPeople] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   useKeyboard(root)
+  usePad(PAD)
 
   useEffect(() => clerk.open(), [clerk])
   useEffect(() => {

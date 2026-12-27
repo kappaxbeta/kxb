@@ -18,6 +18,8 @@ lounge as somebody:
 | `public/xp/packs/peepz` | Kenney's twenty-four animals as characters, the same cast as the lounge |
 | `public/xp/packs/platformer` | KayKit's platformer kit, all five colourways |
 | `public/xp/packs/proto` | KayKit's prototype kit, which Shooter is built from |
+| `public/xp/packs/critters` | Kappa the dragon, the turtle and the butterfly, twelve colours each — ours |
+| `public/xp/packs/western` | a cowboy and a cowgirl in all their outfits, built by us on KayKit's adventurers |
 | `packages/boxing/assets` | the boxing ring and its two fighters; `bun run boxing:publish` copies them to `public/boxing` |
 
 Every pack in it is **CC0**, and so is everything under `public/xo` that is
@@ -115,10 +117,10 @@ bun test src packages
 ```
 
 Close to seven thousand tests pass with no database and no art. The ones that
-fail all live in thirteen files, and every one is an asset-integrity test —
+fail all live in fourteen files, and every one is an asset-integrity test —
 catalogues checked against disk, rigs read out of `.glb` files, sound files
 resolved by name. They are not broken; they are correctly reporting that the art
 is not here. Fetch the packs, regenerate the catalogue, and they pass.
 
-`bun run test:core` is the same suite with those thirteen files left out, which
+`bun run test:core` is the same suite with those fourteen files left out, which
 is what CI runs.

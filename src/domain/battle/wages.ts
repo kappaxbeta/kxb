@@ -1,4 +1,5 @@
 import 'server-only'
+import { playIsFree } from '@/domain/bank/free-play'
 import {
   BATTLE_KILL,
   BATTLE_LOSS,
@@ -175,6 +176,15 @@ export async function chargeEntry(
   if (!owner) return
 
   if (!(await claim(supabase, tenantId, battleId, 'entry'))) return
+
+  /*
+    After the claim, not before it. This runs again on every command, so a match
+    that started free and left its claim unspent would be charged halfway
+    through the moment somebody switched free play off. Nor is a receipt
+    written: nobody bought the level, and once playing costs coins again it
+    should ask for its price.
+  */
+  if (await playIsFree(supabase, tenantId)) return
 
   const roster = await rosterOf(supabase, battleId)
 

@@ -15,6 +15,8 @@ import type { Client } from '@/es/store'
 export interface GuestLinkView {
   id: string
   token: string
+  /** The six-character spoken form, typed at /join. Null on links minted before codes. */
+  code: string | null
   label: string | null
   /** NULL is the open link. */
   maxUses: number | null
@@ -83,7 +85,7 @@ export async function listGuestLinks(
   const { data, error } = await admin
     .from('guest_links')
     .select(
-      'id, token, label, max_uses, uses, expires_at, revoked_at, created_at, requires_knock, destination',
+      'id, token, code, label, max_uses, uses, expires_at, revoked_at, created_at, requires_knock, destination',
     )
     .eq('tenant_id', tenantId)
     .order('created_at', { ascending: false })
@@ -179,6 +181,7 @@ export async function listGuestLinks(
     return {
       id: row.id,
       token: row.token,
+      code: row.code,
       label: row.label,
       maxUses: row.max_uses,
       uses: row.uses,
@@ -364,7 +367,7 @@ export async function readGuestDestination(
  * outcome than an admin having to open the space to copy a link. So the full
  * token never leaves this function; the preview is computed here, server-side.
  */
-export type AdminGuestLinkRow = Omit<GuestLinkView, 'token'> & {
+export type AdminGuestLinkRow = Omit<GuestLinkView, 'token' | 'code'> & {
   tenantId: string
   /** The first eight characters of the token. Enough to match a row against a
    *  link pasted in a support thread; not enough to open a door. */

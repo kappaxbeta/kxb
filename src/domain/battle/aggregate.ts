@@ -787,7 +787,19 @@ export function decide(state: BattleState, command: BattleCommand): BattleEvent[
 
       const defeated: BattleEvent = {
         type: 'PlayerDefeated',
-        data: { userId: command.userId, by: command.by },
+        /*
+          Only somebody in this match can have done it.
+
+          `by` is still not trusted about *who* - but it is paid a coin, so it
+          has to be an account, and the roster is the list of those. A client
+          once sent a display name here and the coin went to a purse that could
+          not exist. Dropped rather than refused: the defeat is real, and in an
+          elimination match a refused one leaves the match running for ever.
+        */
+        data: {
+          userId: command.userId,
+          by: command.by && state.participants[command.by] ? command.by : undefined,
+        },
       }
       return withEnding(state, defeated)
     }

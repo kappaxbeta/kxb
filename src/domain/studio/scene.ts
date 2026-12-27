@@ -1,6 +1,5 @@
 import {
   AVATAR_CLIPS,
-  type AvatarClip,
   AVATARS,
   avatarShotUrl,
 } from '@/domain/lounge/avatars'
@@ -8,6 +7,7 @@ import { isBuildable } from '@/domain/builder/catalogue'
 import { isKnownModel } from '@/domain/lounge/palette'
 import { EMOTE_COUNT } from '@/domain/world/emotes'
 import { parsePose, type Pose } from '@/domain/animator/clip'
+import { SEAT_CLIPS, type StudioClip } from '@/domain/studio/seat'
 
 /**
  * A composed still, as a document.
@@ -63,7 +63,11 @@ export interface GlowSpec {
 /** One animal on the ground, and optionally a face over it. */
 export interface PeepSpec {
   avatar: string
-  clip: AvatarClip
+  /**
+   * The lounge's four, or a seat - which only a rigged body has, and which an
+   * animal draws as its idle (see `@/domain/studio/seat`).
+   */
+  clip: StudioClip
   /** Seconds into the clip. The clip is posed here and never advances. */
   time: number
   x: number
@@ -331,8 +335,16 @@ export interface BlockSpec {
  * side by side.
  */
 export interface SetSpec {
-  /** The published world to stand in. Resolved by the renderer, not stored. */
+  /** The world to stand in. Resolved by the renderer, not stored. */
   worldId: string
+  /**
+   * The spot in that world this scene's own middle is on. Absent is its middle.
+   *
+   * The world is drawn moved by this much, rather than everybody in the scene
+   * being written somewhere else: a scene carried to the far end of a park keeps
+   * its staging, its keys and its camera, and only what is behind them changes.
+   */
+  from?: Vec3
 }
 
 /** The floor: a rounded island of grass over dirt, or nothing at all. */
@@ -560,7 +572,7 @@ function vec3(value: unknown, fallback: Vec3, limit: number): Vec3 {
   ]
 }
 
-const CLIPS = new Set<string>(Object.values(AVATAR_CLIPS))
+const CLIPS = new Set<string>([...Object.values(AVATAR_CLIPS), ...SEAT_CLIPS])
 
 /** CSS hex, three or six digits. Goal colours go straight into a material. */
 const HEX = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i
@@ -573,7 +585,7 @@ function peep(value: unknown): PeepSpec {
       : DEFAULT_PEEP.avatar
   const clip =
     typeof raw.clip === 'string' && CLIPS.has(raw.clip)
-      ? (raw.clip as AvatarClip)
+      ? (raw.clip as StudioClip)
       : DEFAULT_PEEP.clip
   // `null` is a real answer here - it means no bubble - so an out-of-range
   // index becomes "no bubble" rather than falling back to face number two.
@@ -740,7 +752,15 @@ function set(value: unknown): SetSpec | null {
   // see it, is the row-level policy's answer at the moment it is fetched - not
   // something a parser can know, and not something it should pretend to.
   if (typeof raw.worldId !== 'string' || !UUID.test(raw.worldId)) return null
-  return { worldId: raw.worldId }
+  const at = Array.isArray(raw.from) ? raw.from : []
+  const from: Vec3 = [
+    number(at[0], 0, -256, 256),
+    number(at[1], 0, -64, 64),
+    number(at[2], 0, -256, 256),
+  ]
+  return from.some((value) => value !== 0)
+    ? { worldId: raw.worldId, from }
+    : { worldId: raw.worldId }
 }
 
 /**
@@ -852,7 +872,16 @@ export function decodeScene(encoded: string | undefined): StudioScene {
 
 /** Everything the editor's avatar picker offers. Re-exported so it imports one module. */
 export const STUDIO_AVATARS = AVATARS
-export const STUDIO_CLIPS = Object.values(AVATAR_CLIPS)
+export const STUDIO_CLIPS: readonly StudioClip[] = Object.values(AVATAR_CLIPS)
+
+/**
+ * And what a rigged body's picker offers: the same four, and the two holds.
+ *
+ * Not the transitions - a still of somebody halfway down is the hold's job
+ * with a different `time`, and six more words in a dropdown is how a picker
+ * stops being read.
+ */
+export const RIGGED_STUDIO_CLIPS: readonly StudioClip[] = [...STUDIO_CLIPS, 'sit', 'chair']
 
 /**
  * The rigged half of the cast: every skeleton body the level packs ship.
@@ -861,7 +890,7 @@ export const STUDIO_CLIPS = Object.values(AVATAR_CLIPS)
  * itself was forked from the builder's rather than imported. The catalogue
  * that knows these models is half a megabyte of generated bounds; this module
  * is decoded on every surface that opens a scene link, including the public
- * ones, and fourteen ids is not what half a megabyte is for. The cost is the
+ * ones, and a list of ids is not what half a megabyte is for. The cost is the
  * cost every fork here pays: a new skeleton pack means adding its bodies to
  * this list before the studio can cast them.
  *
@@ -883,12 +912,80 @@ export const STUDIO_RIGGED = [
   'kappa/MonsterCostume',
   'spacenina/CombatMech',
   'spacenina/CombatMech_Olive',
+  'critters/Kappa',
+  'critters/Kappa_Blue',
+  'critters/Kappa_Choco',
+  'critters/Kappa_Frost',
+  'critters/Kappa_Gold',
+  'critters/Kappa_Green',
+  'critters/Kappa_Midnight',
+  'critters/Kappa_Mint',
+  'critters/Kappa_Orange',
+  'critters/Kappa_Pink',
+  'critters/Kappa_Purple',
+  'critters/Kappa_Toxic',
+  'critters/KappaButterfly',
+  'critters/KappaButterfly_Choco',
+  'critters/KappaButterfly_Frost',
+  'critters/KappaButterfly_Gold',
+  'critters/KappaButterfly_Green',
+  'critters/KappaButterfly_Midnight',
+  'critters/KappaButterfly_Mint',
+  'critters/KappaButterfly_Orange',
+  'critters/KappaButterfly_Pink',
+  'critters/KappaButterfly_Purple',
+  'critters/KappaButterfly_Red',
+  'critters/KappaButterfly_Toxic',
+  'critters/KappaTurtle',
+  'critters/KappaTurtle_Blue',
+  'critters/KappaTurtle_Choco',
+  'critters/KappaTurtle_Frost',
+  'critters/KappaTurtle_Gold',
+  'critters/KappaTurtle_Midnight',
+  'critters/KappaTurtle_Mint',
+  'critters/KappaTurtle_Orange',
+  'critters/KappaTurtle_Pink',
+  'critters/KappaTurtle_Purple',
+  'critters/KappaTurtle_Red',
+  'critters/KappaTurtle_Toxic',
+  'western/Cowboy',
+  'western/Cowboy_Black',
+  'western/Cowboy_BlackDeep',
+  'western/Cowboy_Brown',
+  'western/Cowboy_BrownDeep',
+  'western/Cowboy_Choco',
+  'western/Cowboy_Frost',
+  'western/Cowboy_Gold',
+  'western/Cowboy_Green',
+  'western/Cowboy_Midnight',
+  'western/Cowboy_Mint',
+  'western/Cowboy_Orange',
+  'western/Cowboy_Pink',
+  'western/Cowboy_Purple',
+  'western/Cowboy_Red',
+  'western/Cowboy_Toxic',
+  'western/Cowgirl',
+  'western/Cowgirl_Black',
+  'western/Cowgirl_BlackDeep',
+  'western/Cowgirl_Blue',
+  'western/Cowgirl_Brown',
+  'western/Cowgirl_BrownDeep',
+  'western/Cowgirl_Choco',
+  'western/Cowgirl_Frost',
+  'western/Cowgirl_Gold',
+  'western/Cowgirl_Green',
+  'western/Cowgirl_Midnight',
+  'western/Cowgirl_Mint',
+  'western/Cowgirl_Orange',
+  'western/Cowgirl_Pink',
+  'western/Cowgirl_Purple',
+  'western/Cowgirl_Toxic',
 ] as const
 
 /**
  * The whole cast, grouped the way the picker draws it.
  *
- * A flat list of thirty-eight where fourteen wear slashes and twenty-four do not
+ * A flat list of every body and every paint, some with slashes and some without,
  * is a select nobody can scan; the groups are the packs, named what the packs
  * call themselves.
  */
@@ -898,6 +995,8 @@ export const STUDIO_CAST_GROUPS: readonly { name: string; models: readonly strin
   { name: 'Adventurers', models: STUDIO_RIGGED.filter((look) => look.startsWith('adventurers/')) },
   { name: 'Monsters', models: STUDIO_RIGGED.filter((look) => look.startsWith('kappa/')) },
   { name: 'Mech', models: STUDIO_RIGGED.filter((look) => look.startsWith('spacenina/')) },
+  { name: 'Critters', models: STUDIO_RIGGED.filter((look) => look.startsWith('critters/')) },
+  { name: 'Wild West', models: STUDIO_RIGGED.filter((look) => look.startsWith('western/')) },
 ]
 
 const STUDIO_LOOKS: ReadonlySet<string> = new Set<string>([...AVATARS, ...STUDIO_RIGGED])

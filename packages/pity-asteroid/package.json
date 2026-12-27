@@ -5,5 +5,8 @@
   "description": "Pity Asteroid: a neon vaporwave rock shooter in 2D. Turn, thrust, shoot, and leave by one side to come back on the other; lose a ship and the rocks feel sorry for you. Rules that run in a test, and a canvas that draws them.",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kxb/gamepad": "workspace:*"
   }
 }

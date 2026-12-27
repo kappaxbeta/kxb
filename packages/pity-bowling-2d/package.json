@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pity Bowling 2D: ten frames on a rainbow lane in a holographic room. Rules and physics that run in a test, and a canvas that draws them.",
   "dependencies": {
+    "@kxb/gamepad": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

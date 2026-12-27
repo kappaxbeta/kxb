@@ -1,5 +1,13 @@
 import { createHash } from 'node:crypto'
 
+// 8-4-4-4-12 hex, either case: the only shape a namespace may take.
+const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Whether a string can go into a `uuid` column at all. */
+export function isUuid(value: string): boolean {
+  return UUID_SHAPE.test(value)
+}
+
 /**
  * Deterministic UUIDs, for streams whose id must be *derivable* rather than
  * stored.
@@ -12,8 +20,20 @@ import { createHash } from 'node:crypto'
  * UUIDv5 is just "namespaced hash, stamped to look like a UUID". The namespace
  * keeps two different derivations from colliding: subscription("abc") and
  * chunk("abc") hash to different values because they use different namespaces.
+ *
+ * The namespace is checked before it is used, and a malformed one throws.
+ * `Buffer.from(s, 'hex')` stops at the first character that is not hex and
+ * says nothing, so a typo in a namespace constant ("…f4el" for "…f4e1") used
+ * to hash a *shorter* namespace and hand back a different, perfectly valid
+ * looking stream id. A stream id is permanent - events get written under it -
+ * so the only safe answer to a wrong namespace is to fail at the first call,
+ * where the person who typed it is still looking.
  */
 export function uuidv5(name: string, namespace: string): string {
+  if (!UUID_SHAPE.test(namespace)) {
+    throw new Error(`uuidv5: namespace must be a UUID, got ${JSON.stringify(namespace)}`)
+  }
+
   const namespaceBytes = Buffer.from(namespace.replace(/-/g, ''), 'hex')
   const digest = createHash('sha1')
     .update(Buffer.concat([namespaceBytes, Buffer.from(name, 'utf8')]))

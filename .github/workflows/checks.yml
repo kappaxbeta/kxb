@@ -24,7 +24,7 @@ jobs:
           # Pinned rather than `latest`, so a bun release cannot turn a green
           # tree red overnight. Worth bumping deliberately; not worth
           # discovering.
-          bun-version: 1.1.38
+          bun-version: 1.5.0
 
       - name: Cache bun's global install cache
         uses: actions/cache@v5

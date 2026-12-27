@@ -9,6 +9,7 @@ import {
   Clapperboard,
   LayoutDashboard,
   Users,
+  Gamepad,
   Gamepad2,
   Globe,
   Wrench,
@@ -94,6 +95,11 @@ const data = {
           title: 'Our XPs',
           url: '/ovaloffice/xps',
           icon: Joystick,
+        },
+        {
+          title: 'Gamepad',
+          url: '/ovaloffice/gamepad',
+          icon: Gamepad,
         },
         {
           title: 'Studio',

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { bearerToken, clientForToken } from '@/lib/mobile/auth'
 import { createClient } from '@/lib/supabase/server'
 import { isSafeStorageKey, resolveStoredPath, UPLOAD_BUCKET } from '@/lib/uploads'
 
@@ -36,7 +37,7 @@ import { isSafeStorageKey, resolveStoredPath, UPLOAD_BUCKET } from '@/lib/upload
  * decision that deserves to be made on its own, not folded into a move.
  */
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params
@@ -45,7 +46,15 @@ export async function GET(
     return new NextResponse('Not found', { status: 404 })
   }
 
-  const supabase = await createClient()
+  /*
+   * Whose eyes the row check uses: the web's cookie session, or - for the
+   * phone, which has no cookie - the bearer token it sends on every other
+   * request. Either way the client carries that user's JWT and the row policy
+   * on `public.uploads` decides, so a bearer is not a key past it: a forged or
+   * expired token reads as anonymous and gets the same 404 as a stranger.
+   */
+  const token = bearerToken(request)
+  const supabase = token ? clientForToken(token) : await createClient()
 
   const { data, error } = await supabase
     .from('uploads')

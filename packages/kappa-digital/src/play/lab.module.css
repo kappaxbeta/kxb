@@ -1,0 +1,183 @@
+.lab {
+  position: absolute;
+  z-index: 3;
+  right: max(12px, env(safe-area-inset-right));
+  top: 50%;
+  width: 286px;
+  max-height: calc(100cqh - 24px);
+  transform: translateY(-50%);
+}
+.dials {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 9px;
+}
+.dial {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: stretch;
+  border: 2px solid #2a1458;
+  background: #fff;
+}
+.dial span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 17px;
+}
+.dial b {
+  font-weight: 400;
+  color: #a3177a;
+}
+.dial button,
+.keys button {
+  min-height: 38px;
+  border: 0;
+  background: #e9dcff;
+  color: #2a1458;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.dial button:active,
+.keys button:active {
+  background: #fffb96;
+}
+.colours {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  margin: 0 0 9px;
+}
+.colours button {
+  height: 30px;
+  border: 2px solid #2a1458;
+  cursor: pointer;
+}
+.colours button[aria-pressed='true'] {
+  outline: 3px solid #ff4fb0;
+}
+.mix {
+  position: relative;
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 6px 0 10px;
+  border: 2px solid #2a1458;
+  background: linear-gradient(90deg, #ffd9f1, #fffcd0, #d2ffe9, #cdf6ff, #ead8ff);
+  color: #2a1458;
+  font-size: 17px;
+  cursor: pointer;
+}
+.mix[data-on] {
+  outline: 3px solid #ff4fb0;
+}
+/* The browser's own picker, under the whole of the button. */
+.mix input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.mix:focus-within {
+  outline: 3px solid #ff4fb0;
+}
+.mix i {
+  width: 56px;
+  height: 22px;
+  border: 2px solid #2a1458;
+}
+.keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.keys button {
+  border: 2px solid #2a1458;
+  font-size: 17px;
+}
+.keys button[aria-pressed='true'] {
+  background: #2a1458;
+  color: #fff;
+}
+.keys button:disabled {
+  background: #e6d8f7;
+  color: #7a68a0;
+  cursor: default;
+}
+.keys .combine {
+  grid-column: 1 / -1;
+  background: #9ff0c8;
+}
+.keys .done {
+  grid-column: 1 / -1;
+  background: linear-gradient(90deg, #fffb96, #ff9fd2);
+  font-size: 22px;
+}
+.lab button:focus-visible {
+  outline: 3px solid #ff4fb0;
+  outline-offset: 1px;
+}
+
+/* A phone held up: under the picture instead of beside it, and flat, so the shape can be seen. */
+@container (max-width: 720px) {
+  .lab {
+    right: 8px;
+    left: 8px;
+    top: auto;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    transform: none;
+  }
+  .dials {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dial {
+    grid-template-columns: 42px 1fr 42px;
+  }
+  .dial span {
+    flex-direction: column;
+    justify-content: center;
+    padding: 0;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .dial button {
+    min-height: 42px;
+  }
+  .keys {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .keys button {
+    font-size: 15px;
+  }
+}
+/* A phone on its side. */
+@container (max-height: 460px) {
+  .lab {
+    width: 380px;
+  }
+  .dials {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dial {
+    grid-template-columns: 34px 1fr 34px;
+  }
+  .dial span {
+    padding: 0 4px;
+    font-size: 14px;
+  }
+  .keys {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .keys button {
+    font-size: 14px;
+  }
+}

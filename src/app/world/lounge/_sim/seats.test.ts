@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { freeSeat, ridePosition, seatDelta, seatOf } from '@/app/world/lounge/_sim/seats'
+import { freeSeat, ridePosition, seatDelta, seatOf, seatReach } from '@/app/world/lounge/_sim/seats'
 import { EYE_HEIGHT } from '@/app/world/lounge/_sim/physics'
 import { freshUse, type UseSpec } from '@/domain/thingiverse/blueprint'
 
@@ -113,5 +113,36 @@ describe('riding along', () => {
     // Nose along +x: behind is now -x.
     const east = ridePosition({ x: 10, y: EYE_HEIGHT, z: 10, yaw: Math.PI / 2 }, delta)
     expect(at(east)).toEqual({ x: 9, y: 0, z: 10 })
+  })
+})
+
+describe('reaching a seat', () => {
+  // The prod case: a lamp with a couch composed either side of it, two and a
+  // half cells off. From beside a couch the lamp is out of reach; the couch is not.
+  const lamp = { x: 0, y: 0, z: 0, facing: 0, scale: 1 }
+  const couches: UseSpec = {
+    ...freshUse(),
+    seats: [
+      { x: 0.7, y: 0.1, z: -2.2 },
+      { x: 0.8, y: 0.1, z: 2 },
+    ],
+  }
+
+  test('beside a far seat is in reach, though the thing itself is not', () => {
+    // In front of the first couch, whose seat is at (1.2, -1.7).
+    const feet = { x: 1.2, y: 0, z: -2.6 }
+    expect(Math.hypot(0.5 - feet.x, 0.5 - feet.z)).toBeGreaterThan(2.5)
+    expect(seatReach(lamp, couches, feet)).toBeLessThan(1)
+  })
+
+  test('turning the thing turns where its seats are reached from', () => {
+    // A half turn puts the first couch on the other side.
+    const turned = { ...lamp, facing: 2 }
+    expect(seatReach(turned, couches, { x: -0.2, y: 0, z: 2.7 })).toBeLessThan(0.5)
+  })
+
+  test('a seat up out of reach is not reached from under it', () => {
+    const high: UseSpec = { ...freshUse(), seats: [{ x: 0, y: 4, z: 0 }] }
+    expect(seatReach(lamp, high, { x: 0.5, y: 0, z: 0.5 })).toBe(4)
   })
 })

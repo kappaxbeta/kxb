@@ -195,6 +195,12 @@ export async function requireTenant(
     redirect(`${GUEST_LEFT_PATH}?from=${encodeURIComponent(slug)}`)
   }
 
+  // A member kept out for a while: told so, with the time left, rather than
+  // shown a not-found for a space they plainly belong to.
+  if (resolved.reason === 'timed-out') {
+    redirect(`/timed-out/${encodeURIComponent(slug)}`)
+  }
+
   notFound()
 }
 
@@ -208,11 +214,18 @@ export async function requireTenant(
  * a status code and cannot send a login page, and a visit that has just ended
  * is the one case with somewhere better to go than either.
  */
-export type TenantRefusal = 'missing' | 'refused' | 'visit-ended'
+export type TenantRefusal = 'missing' | 'refused' | 'visit-ended' | 'timed-out'
+
+/** A timeout in force - when it ends, and what the person who gave it said. */
+export interface TimeoutInForce {
+  until: string
+  reason: string | null
+}
 
 export type TenantResolution =
   | { ok: true; context: TenantContext }
-  | { ok: false; reason: TenantRefusal }
+  | { ok: false; reason: Exclude<TenantRefusal, 'timed-out'> }
+  | { ok: false; reason: 'timed-out'; timeout: TimeoutInForce }
 
 /**
  * Everything `requireTenant` knows, with the client handed in and no way out
@@ -324,13 +337,24 @@ export async function resolveTenant(
   const tenant = await loadTenantRow(supabase, tenantId)
   if (!tenant) return { ok: false, reason: 'missing' }
 
-  const [subscription, entitled, tier, features, event] = await Promise.all([
+  const [subscription, entitled, tier, features, event, timeout] = await Promise.all([
     getSubscription(supabase, tenantId),
     isTenantEntitled(supabase, tenantId),
     readTenantTier(supabase, tenantId),
     resolveFeatures(supabase, tenantId),
     getEvent(supabase, tenantId),
+    // Only a member or an admin can be timed out - see moderation.ts.
+    role === 'member' || role === 'admin' ? readTimeout(supabase, tenantId, user.id) : null,
   ])
+
+  /**
+   * Timed out: a member, refused at the door until a moment.
+   *
+   * After the loads rather than before them, so the one extra read runs beside
+   * them instead of in front. Its own reason, because unlike `refused` it has
+   * something true to say: how long, and why.
+   */
+  if (timeout) return { ok: false, reason: 'timed-out', timeout }
 
   // ---------------------------------------------------------------------------
   // The guest gate
@@ -903,4 +927,41 @@ export function hasTier(context: TenantContext, required: Tier): boolean {
  */
 export function requireTier(context: TenantContext, required: Tier): void {
   if (!hasTier(context, required)) notFound()
+}
+
+/**
+ * Would the workbench page (`/t/[slug]/browse`) open, with the thingiverse on it?
+ *
+ * The page's own two gates - `requireFeature('worlds')` and `requireProjects` -
+ * and the one its first tab hangs on. Asked by the app's menu and again by the
+ * door it opens, so a row is never drawn over a page that would 404.
+ */
+export function thingiversePageOpen(context: TenantContext): boolean {
+  return context.features.worlds && projectsOpen(context) && thingiverseOpen(context)
+}
+
+/**
+ * This person's timeout in this space, if one is in force.
+ *
+ * The select policy lets somebody read their own row, so this needs no
+ * privilege. An expired row is no timeout - rows are not cleaned up when they
+ * run out, they are only ever read through `until > now()`.
+ */
+async function readTimeout(
+  supabase: Client,
+  tenantId: string,
+  userId: string,
+): Promise<TimeoutInForce | null> {
+  const { data, error } = await supabase
+    .from('tenant_timeouts')
+    .select('until, reason')
+    .eq('tenant_id', tenantId)
+    .eq('user_id', userId)
+    .gt('until', new Date().toISOString())
+    .maybeSingle()
+
+  // Failing open on a read error, and on purpose: a timeout is a moderation
+  // nicety, and a database hiccup must not lock every member out of the space.
+  if (error || !data) return null
+  return { until: data.until, reason: data.reason }
 }

@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePad } from '@kxb/gamepad'
 import { Cover } from './cover'
 import { EndCard } from './end-card'
 import { startEngine, type Engine, type Snapshot } from './engine'
+import { PAD } from './gamepad'
 import { Hud } from './hud'
 import { sorryLine } from './pity'
 import styles from './picker.module.css'
@@ -127,6 +129,7 @@ export function PityPicker({
   }
 
   const playing = !cover && snapshot !== null
+  usePad(PAD, playing && !over)
 
   return (
     <div ref={rootRef} className={`${styles.root} font-pixel`}>

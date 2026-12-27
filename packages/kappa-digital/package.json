@@ -1,0 +1,14 @@
+{
+  "name": "@kxb/kappa-digital",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kappa Digital: a small vaporwave village on a bending digital world. Plant, pick, furnish, raise platforms, form shapes into sculptures, and lie down and look at it. The whole village is one JSON value.",
+  "dependencies": {
+    "@kxb/gamepad": "workspace:*",
+    "@kxb/pity-deck": "workspace:*",
+    "@kxb/xp": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pity Huddle: tilt the room and everybody in it slides at once. Whoever touches holds on, and it is solved when nobody is left alone. Endless numbered rooms, each grown from its number and played through by a solver before anybody sees it.",
   "dependencies": {
+    "@kxb/gamepad": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

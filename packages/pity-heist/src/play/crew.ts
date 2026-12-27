@@ -1,7 +1,9 @@
+import { takePad } from '@kxb/gamepad'
 import type { XpHost } from '@kxb/xp/host'
 import { advance, closeSession, mine, nightOf, openSession, point, putItDown, start, takeJob, type Session } from '../net'
 import { guess, type Cue, type Job } from '../rules'
 import { Stage } from '../scene'
+import { padSheet } from './gamepad'
 import { giveHands } from './hands'
 import { deafSocket, openLine } from './line'
 import { bye, headline, hmm, sorry } from './lines'
@@ -66,10 +68,12 @@ export class Crew {
       drop: () => this.drop(),
       touched: () => this.sound.wake(),
     })
+    const unplug = takePad(padSheet({ over: element, read: this.read, walk: (x, y) => this.walk(x, y), tap: (x, y) => this.tap(x, y) }))
     let gone = false
     void this.join(() => gone)
     return () => {
       gone = true
+      unplug()
       letGo()
       stage.dispose()
       this.stage = null

@@ -7,7 +7,11 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { type GlitchUniforms, wear } from '@/app/world/_canvas/body-shader'
 import { LEGS, splitForFeet, UPPER } from '@/app/world/lounge/_canvas/feet'
 import { lead } from '@/app/world/lounge/_canvas/lead'
-import { type AvatarClip, type Gait } from '@/domain/lounge/avatars'
+import { playAlive } from '@/lib/alive'
+import { type Gait } from '@/domain/lounge/avatars'
+import type { BodyClip } from '@/domain/lounge/body-clips'
+import { RIGGED_CLIPS } from '@/domain/studio/rig'
+import { isSeatClip } from '@/domain/studio/seat'
 
 /**
  * A bought skin, standing in the lounge.
@@ -34,7 +38,7 @@ import { type AvatarClip, type Gait } from '@/domain/lounge/avatars'
 type SkinModelProps = {
   /** A qualified catalogue id: `adventurers/Knight`. */
   model: string
-  clip?: AvatarClip
+  clip?: BodyClip
   /** What the legs do while `clip` is the dance. See `BodyModel.feet`. */
   feet?: Gait
   /** A clip the space made, ready to play. See `BodyModel`. */
@@ -59,11 +63,29 @@ const CLIP_FILES = {
   simulation: '/xp/packs/animation/Rig_Medium/Rig_Medium_Simulation.glb',
 } as const
 
-const RIG_CLIP: Record<AvatarClip, string> = {
+const RIG_CLIP: Record<BodyClip, string> = {
+  // The seats, in the studio's spelling of the pack's names - one table for
+  // the stills and the room, so a sit looks the same in a shot and on a couch.
+  ...RIGGED_CLIPS,
   idle: 'Idle_A',
   walk: 'Walking_A',
   run: 'Running_A',
   dance: 'Cheering',
+}
+
+/**
+ * Getting into a seat and out of it: moments, played once and held.
+ *
+ * The mixer loops everything by default, and a `sit-down` that looped would
+ * sit down, pop up and sit down again for as long as the room waits before
+ * handing over to the hold - see `ENTER_MS` in `use-things`.
+ */
+const isMoment = (clip: BodyClip) => isSeatClip(clip) && clip.includes('-')
+
+/** Play once and stay on the last frame. See `isMoment`. */
+function holdAtEnd(action: THREE.AnimationAction): void {
+  action.setLoop(THREE.LoopOnce, 1)
+  action.clampWhenFinished = true
 }
 
 /**
@@ -84,11 +106,18 @@ const RIG_CLIP: Record<AvatarClip, string> = {
  *   walk  1.067 / 0.5  = 2.13
  *   run   0.8   / 0.25 = 3.2
  */
-const CLIP_RATE: Record<AvatarClip, number> = {
+const CLIP_RATE: Record<BodyClip, number> = {
   idle: 1,
   walk: 2.13,
   run: 3.2,
   dance: 1,
+  // Not tied to going anywhere, so played as authored.
+  sit: 1,
+  'sit-down': 1,
+  'sit-up': 1,
+  chair: 1,
+  'chair-down': 1,
+  'chair-up': 1,
 }
 
 /**
@@ -202,6 +231,12 @@ function SkinBody({
    */
   const { actions, mixer } = useAnimations(animations, group)
 
+  /** The bones the pack has no clip for - a tail, a jaw. See `playAlive`. */
+  useEffect(() => {
+    const root = group.current
+    return root ? playAlive(mixer, dressed.animations, root, Math.random()) : undefined
+  }, [dressed.animations, mixer])
+
   /** What is playing now, so the next thing can fade *from* it. */
   const playing = useRef<THREE.AnimationAction | null>(null)
 
@@ -261,6 +296,7 @@ function SkinBody({
       // Set before playing, so the first frame is already at the right cadence
       // rather than stepping once slowly and then catching up.
       gait.setEffectiveTimeScale(CLIP_RATE[stepping])
+      if (isMoment(stepping)) holdAtEnd(gait)
       lead(gait, playing, fade)
     }
     if (upperPlaying.current !== upper) {

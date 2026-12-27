@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pity Empire: a neon stronghold you build, tax and defend, on planets you fly between and take. The whole war is one JSON value, so it can be saved, sent and played by two people. The lords who beat you feel bad about it.",
   "dependencies": {
+    "@kxb/gamepad": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

@@ -273,3 +273,25 @@ describe('the words change and the keycaps do not', () => {
     expect(rows.flatMap(caps)).toContain('Sprung')
   })
 })
+
+describe('with a pad plugged in', () => {
+  const keys = [bind('KeyE', 'open'), bind('KeyQ', 'dash')]
+  const pads = (row: ReturnType<typeof xpControls>[number] | undefined) =>
+    row?.glyphs.flatMap((g) => (g.kind === 'pad' ? [g.label] : []))
+
+  test('its buttons sit beside the keys they stand in for', () => {
+    const at: Record<string, string> = { Space: 'A', open: 'X', dash: 'B' }
+    const rows = xpControls({ keys, isTouch: false, pad: { stick: 'LS', look: 'RS', of: (id) => at[id] ?? null } })
+    const of = (label: string) => pads(rows.find((r) => r.label === label))
+    expect(of('open')).toEqual(['X'])
+    expect(of('dash')).toEqual(['B'])
+    expect(of('Jump ×2')).toEqual(['A'])
+    expect(of('Look around')).toEqual(['RS'])
+  })
+
+  test('and nothing mentions one without it', () => {
+    for (const isTouch of [true, false]) {
+      expect(xpControls({ keys, isTouch }).flatMap(pads)).toEqual([])
+    }
+  })
+})

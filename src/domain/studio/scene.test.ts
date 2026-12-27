@@ -130,7 +130,7 @@ describe('what parsing refuses', () => {
   })
 
   test('substitutes an unknown avatar and an unknown clip', () => {
-    const [peep] = parseScene({ peeps: [{ avatar: 'dragon', clip: 'backflip' }] }).peeps
+    const [peep] = parseScene({ peeps: [{ avatar: 'wyvern', clip: 'backflip' }] }).peeps
     expect(peep.avatar).toBe('penguin')
     expect(peep.clip).toBe('idle')
   })

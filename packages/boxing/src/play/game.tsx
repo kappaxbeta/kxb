@@ -23,6 +23,8 @@ import {
   useHidden,
   type Readout,
 } from './hud'
+import { usePad } from '@kxb/gamepad'
+import { padSheet } from './gamepad'
 import { pad } from './keys'
 import { TouchControls, useCoarse } from './touch'
 import type { Ears, EarsFor } from './ears'
@@ -256,6 +258,8 @@ function Bout({
    */
   const controller = useMemo(() => pad(), [])
   useEffect(() => controller.listen(), [controller])
+
+  usePad(useMemo(() => padSheet(t.keys), [t]), readout.phase !== 'lobby' && readout.phase !== 'over')
 
   const coarse = useCoarse(forceTouch)
   const hidden = useHidden()

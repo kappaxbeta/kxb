@@ -153,6 +153,8 @@ export function CookieBanner() {
             than the edge of the screen. */}
         <button
           onClick={accept}
+          // It lies over the button most games start with, so a gamepad starts here.
+          data-pad-first
           className="w-full shrink-0 bg-accent text-white px-6 py-2 rounded text-sm font-medium transition-colors hover:brightness-110 cursor-pointer sm:w-auto sm:text-base"
         >
           {t.accept}

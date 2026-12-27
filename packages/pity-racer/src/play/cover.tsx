@@ -95,7 +95,7 @@ export function Cover({
           )}
           {notice && <p className={styles.say}>{notice}</p>}
           <div className={styles.row}>
-            <button type="button" autoFocus className={styles.start} onClick={onPlay} disabled={!view.settled || !view.canStart}>
+            <button type="button" autoFocus className={styles.start} data-pad-first onClick={onPlay} disabled={!view.settled || !view.canStart}>
               {view.asking ? 'ASKING…' : 'START'}
             </button>
             <div className={styles.stepper} role="group" aria-label="Cars on the grid">

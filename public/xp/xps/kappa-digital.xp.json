@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "kappa-digital",
+  "name": "Kappa Digital",
+  "blurb": "A small vaporwave village on a world that bends. Plant flowers, shake trees, sell the fruit to a vending machine and build yourself a house. Form shapes into sculptures, write letters, dance in the cellar club, set off fireworks, and fight your neighbours with cards - losing pays better. Friends can visit with a code, and need no account.",
+  "finish": "hologram",
+  "hue": 285,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "kappa-digital"
+  }
+}

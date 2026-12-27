@@ -6,6 +6,7 @@ import {
   TENANT_STREAM_TYPE,
   type TenantEvent,
 } from '@/domain/tenants/events'
+import { decideLiftTimeout, decideSetModerator, decideTimeOut } from '@/domain/tenants/moderation'
 import { DomainError } from '@/es/errors'
 import type { Decider } from '@/es/types'
 import type { TenantRoleName } from '@/lib/supabase/types'
@@ -26,6 +27,10 @@ import type { TenantRoleName } from '@/lib/supabase/types'
  */
 export interface TenantMember {
   role: TenantRoleName
+  /** The moderator's powers on top of the role - see moderation.ts. */
+  moderator?: boolean
+  /** Kept out until this moment, if somebody said so. A past moment is no timeout. */
+  timedOutUntil?: string
 }
 
 export interface TenantState {
@@ -110,8 +115,27 @@ export function capabilityOn(
   state: TenantState,
   capability: SpaceCapability,
 ): boolean {
-  return state.capabilities[capability] ?? true
+  return state.capabilities[capability] ?? !OFF_UNTIL_ASKED.has(capability)
 }
+
+/**
+ * The capabilities a space has to ask for: absent means *off*.
+ *
+ * Every other capability describes something spaces have always been able to
+ * do, and a missing row must not take it away. These four describe something
+ * no space had until it switched it on, and every reader says so - `?? false`
+ * in `perfDisplayOn`, the layout's stamina and glitch, the spells ladder. The
+ * decider used to apply "absent means on" to them as well, so it read a space
+ * that had never touched glitch as already glitching and refused the first
+ * "switch it on" as a no-op: no event, and the switch flicked back off, on the
+ * web rail and the phone alike.
+ */
+const OFF_UNTIL_ASKED: ReadonlySet<SpaceCapability> = new Set([
+  'perf_display',
+  'stamina',
+  'glitch',
+  'spells_guests',
+])
 
 function withoutKey<T>(record: Readonly<Record<string, T>>, key: string) {
   const next = { ...record }
@@ -235,6 +259,20 @@ export function evolve(state: TenantState, event: TenantEvent): TenantState {
     case 'MemberRemoved':
     case 'MemberLeft':
       return { ...state, members: withoutKey(state.members, event.data.userId) }
+
+    case 'MemberModeratorSet':
+    case 'MemberTimedOut':
+    case 'MemberTimeoutLifted': {
+      const existing = state.members[event.data.userId]
+      if (!existing) return state
+      const next: TenantMember =
+        event.type === 'MemberModeratorSet'
+          ? { ...existing, moderator: event.data.moderator || undefined }
+          : event.type === 'MemberTimedOut'
+            ? { ...existing, timedOutUntil: event.data.until }
+            : { role: existing.role, ...(existing.moderator ? { moderator: true } : {}) }
+      return { ...state, members: { ...state.members, [event.data.userId]: next } }
+    }
 
     case 'LoungePublicitySet':
       return { ...state, isPublicLounge: event.data.isPublic }
@@ -538,6 +576,22 @@ export function decide(state: TenantState, command: TenantCommand): TenantEvent[
       }
 
       return [{ type: 'MemberLeft', data: { userId: command.actorId } }]
+    }
+
+    case 'SetModerator': {
+      assertActive(state)
+      requireRole(state, command, ['owner', 'admin'])
+      return decideSetModerator(state, command)
+    }
+
+    case 'TimeOutMember': {
+      assertActive(state)
+      return decideTimeOut(state, command)
+    }
+
+    case 'LiftTimeout': {
+      assertActive(state)
+      return decideLiftTimeout(state, command)
     }
 
     case 'SetLoungePublicity': {

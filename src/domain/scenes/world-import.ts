@@ -1,4 +1,5 @@
 import type { BuilderWorld } from '@/domain/builder/world'
+import type { BlockPlacement } from '@/domain/lounge/events'
 import type { BlockSpec } from '@/domain/studio/scene'
 import { toBlocks } from '@/domain/worlds/blocks'
 
@@ -64,7 +65,19 @@ export interface ImportedWorld {
 
 export function blocksFromWorld(world: BuilderWorld, cap = SCENE_BLOCK_CAP): ImportedWorld {
   const { blocks, props } = toBlocks(world)
+  return { ...blocksFromPlacements(blocks, cap), props }
+}
 
+/**
+ * The same, for a world that is already blocks.
+ *
+ * A room, the lounge and a ready-made ground never were builder documents, so
+ * there is nothing to convert and no furniture to leave behind.
+ */
+export function blocksFromPlacements(
+  blocks: readonly BlockPlacement[],
+  cap = SET_BLOCK_CAP,
+): ImportedWorld {
   const specs = blocks.map((placement) => ({
     model: placement.model,
     x: placement.x,
@@ -83,7 +96,7 @@ export function blocksFromWorld(world: BuilderWorld, cap = SCENE_BLOCK_CAP): Imp
     roll: 0,
   }))
 
-  if (specs.length <= cap) return { blocks: specs, props, dropped: 0 }
+  if (specs.length <= cap) return { blocks: specs, props: 0, dropped: 0 }
 
   // The centre of what there is, rather than the origin: a world built off to
   // one side is still a world with a middle.
@@ -99,7 +112,7 @@ export function blocksFromWorld(world: BuilderWorld, cap = SCENE_BLOCK_CAP): Imp
 
   return {
     blocks: nearest.slice(0, cap),
-    props,
+    props: 0,
     dropped: specs.length - cap,
   }
 }

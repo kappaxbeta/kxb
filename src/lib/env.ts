@@ -97,6 +97,41 @@ export const env = {
    * accessor, which is why there is no `stripePriceId()` here any more.
    */
   hasLegacyPrice: () => Boolean(process.env.STRIPE_PRICE_ID),
+
+  /**
+   * Selling bucks in the phone app: the App Store Server API and Google Play's
+   * Developer API, asked by the server whether a receipt the phone sent is real.
+   *
+   * All optional. A deployment without them refuses the phone's purchase with
+   * a sentence - the store has already taken the money by then, so the phone
+   * keeps the transaction unfinished and offers it again on the next launch,
+   * which is exactly when a fixed configuration will grant it.
+   *
+   * The Apple key is an *In-App Purchase* key from App Store Connect (Users and
+   * Access → Integrations), the .p8 pasted whole with its BEGIN/END lines; `\n`
+   * escapes are accepted because that is how one survives a .env file.
+   */
+  appleIap: () => {
+    const keyId = process.env.APPLE_IAP_KEY_ID
+    const issuerId = process.env.APPLE_IAP_ISSUER_ID
+    const privateKey = process.env.APPLE_IAP_PRIVATE_KEY?.replace(/\\n/g, '\n')
+    if (!keyId || !issuerId || !privateKey) return null
+    return { keyId, issuerId, privateKey, bundleId: process.env.APPLE_BUNDLE_ID || 'team.kxb.app' }
+  },
+  /**
+   * A Google Cloud service account JSON, as one line, that the Play Console has
+   * been granted "View financial data" and "Manage orders" on.
+   */
+  googlePlay: () => {
+    const raw = process.env.GOOGLE_PLAY_SERVICE_ACCOUNT
+    if (!raw) return null
+    const account = JSON.parse(raw) as { client_email: string; private_key: string }
+    return {
+      clientEmail: account.client_email,
+      privateKey: account.private_key,
+      packageName: process.env.GOOGLE_PLAY_PACKAGE || 'team.kxb.app',
+    }
+  },
   /**
    * Shared secret for the daily entitlement sync endpoint.
    *

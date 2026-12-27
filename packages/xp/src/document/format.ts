@@ -50,6 +50,7 @@ import {
   type XpCapabilities,
 } from './capabilities'
 import { readFrame, type XpFrame } from './frame'
+import { readPad, type XpPad } from './pad'
 import { readSketch, type XpSketch } from './sketch'
 import { type Finish, readFinish, readHue } from './finish'
 import {
@@ -943,6 +944,8 @@ export interface XpDocument {
    * it already knows.
    */
   frame?: XpFrame
+  /** Where the author wants things on a gamepad, when it is not where the host puts them. See ./pad. */
+  pad?: XpPad
   /**
    * Code that draws its own game, instead of a world this document describes.
    *
@@ -5151,6 +5154,7 @@ export function parseXp(raw: unknown): XpParse {
     problems.push({ at: 'sketch', message: 'a document cannot be both a cartridge and a sketch' })
   }
   const worldless = framed || sketch !== undefined
+  const pad = readPad(raw.pad, 'pad', problems)
 
   // --- packs ----------------------------------------------------------------
   const packs: PackRef[] = []
@@ -6436,6 +6440,8 @@ export function parseXp(raw: unknown): XpParse {
       ...(frame ? { frame } : {}),
       // Its sibling, present only on a sketch. See ./sketch.
       ...(sketch ? { sketch } : {}),
+      // For whichever kind it is. See ./pad.
+      ...(pad ? { pad } : {}),
       blueprints,
       player,
       entities,

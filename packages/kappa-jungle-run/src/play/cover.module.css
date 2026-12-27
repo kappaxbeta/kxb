@@ -1,0 +1,300 @@
+/* Sized by the game's own box (a size container), not the window: in a room this is a panel. */
+.cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  color: #fffbe6;
+  text-align: center;
+  animation: arrive 500ms ease-out both;
+}
+
+/* Enough shade behind the words, none behind him. */
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(9 38 26 / 0.62), transparent 30%, transparent 52%, rgb(9 38 26 / 0.86) 82%);
+}
+
+.head {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  display: grid;
+  line-height: 0.86;
+  font-weight: 400;
+}
+
+.name {
+  font-size: clamp(64px, 25cqw, 190px);
+  color: #ffe469;
+  text-shadow:
+    0 0.035em 0 #f08a1d,
+    0 0.07em 0 #b3400f,
+    0 0.1em 0 #10241a,
+    0 0.16em 0.2em rgb(0 0 0 / 0.45);
+}
+
+.run {
+  font-size: clamp(30px, 11.4cqw, 86px);
+  color: #d9ff7a;
+  text-shadow:
+    0 0.05em 0 #3f8f3a,
+    0 0.1em 0 #10241a,
+    0 0.18em 0.25em rgb(0 0 0 / 0.45);
+}
+
+.line {
+  margin: 4px 0 0;
+  max-width: 34ch;
+  font-size: 20px;
+  line-height: 1.25;
+  text-wrap: balance;
+  text-shadow: 0 2px 0 rgb(16 36 26 / 0.8);
+}
+
+.foot {
+  display: grid;
+  gap: 16px;
+}
+
+.eggs {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  width: 100%;
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 19px;
+  text-shadow: 0 2px 0 #10241a;
+}
+
+.legend b,
+.best b {
+  font-weight: 400;
+  color: #ffe469;
+}
+
+.soft {
+  opacity: 0.8;
+}
+
+.nest {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 58px));
+  justify-content: center;
+  gap: 6px;
+}
+
+.egg {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  cursor: pointer;
+  border-radius: 14px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.egg input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.egg svg {
+  height: 78%;
+  filter: drop-shadow(0 3px 0 rgb(16 36 26 / 0.7));
+  transition: transform 160ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.egg:hover svg {
+  transform: translateY(-2px) rotate(-5deg);
+}
+
+.egg:has(input:checked) {
+  background: rgb(255 251 230 / 0.22);
+  box-shadow: inset 0 0 0 3px #ffe469;
+}
+
+.egg:has(input:checked) svg {
+  transform: scale(1.12);
+}
+
+.egg:has(input:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.go {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.start {
+  min-width: min(260px, 70cqw);
+  padding: 8px 40px 12px;
+  font: inherit;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #10241a;
+  background: #ffe469;
+  border: 3px solid #10241a;
+  border-radius: 16px;
+  box-shadow:
+    0 6px 0 #d9731a,
+    0 9px 0 #10241a;
+  cursor: pointer;
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+.start:hover {
+  background: #fff08f;
+}
+
+.start:active {
+  transform: translateY(6px);
+  box-shadow:
+    0 0 0 #d9731a,
+    0 3px 0 #10241a;
+}
+
+.start:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.best {
+  margin: 6px 0 0;
+  font-size: 18px;
+  text-shadow: 0 2px 0 #10241a;
+}
+
+/* Wide: the words take the left, and he has the right to himself. */
+@container (min-aspect-ratio: 105 / 100) {
+  .cover {
+    justify-content: center;
+    gap: clamp(14px, 4cqh, 40px);
+    padding-inline: clamp(24px, 6cqw, 96px);
+    text-align: left;
+  }
+
+  .cover::before {
+    background: linear-gradient(to right, rgb(9 38 26 / 0.86), rgb(9 38 26 / 0.6) 34%, transparent 60%);
+  }
+
+  .head,
+  .go {
+    justify-items: start;
+  }
+
+  .name {
+    font-size: clamp(56px, min(13cqw, 26cqh), 190px);
+  }
+
+  .run {
+    font-size: clamp(26px, min(5.9cqw, 11.8cqh), 86px);
+  }
+
+  .foot {
+    max-width: 400px;
+  }
+
+  .nest {
+    justify-content: start;
+  }
+
+  .go {
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .start {
+    min-width: 0;
+  }
+}
+
+/* A tablet held upright has the width for two lines, and his horns want the third. */
+@container (min-width: 600px) and (max-aspect-ratio: 105 / 100) {
+  .line {
+    max-width: 60ch;
+  }
+}
+
+/* A short phone: the sentence would be written across his face. */
+@container (max-height: 760px) and (max-aspect-ratio: 105 / 100) {
+  .line {
+    display: none;
+  }
+
+  .name {
+    font-size: clamp(56px, 21cqw, 190px);
+  }
+
+  .run {
+    font-size: clamp(26px, 9.6cqw, 86px);
+  }
+}
+
+/* A phone on its side has no height for the sentence. */
+@container (max-height: 460px) {
+  .line {
+    display: none;
+  }
+
+  .cover {
+    gap: 8px;
+    padding-block: 10px;
+  }
+
+  .foot {
+    gap: 8px;
+  }
+
+  .nest {
+    grid-template-columns: repeat(12, minmax(0, 36px));
+    gap: 2px;
+  }
+
+  .start {
+    font-size: 28px;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover,
+  .egg svg {
+    animation: none;
+    transition: none;
+  }
+}

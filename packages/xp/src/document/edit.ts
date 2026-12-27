@@ -26,6 +26,7 @@
  * edit for a whole drag rather than one per cell.
  */
 
+import type { PadPlace, XpPad } from './pad'
 import {
   DEFAULT_MARK_HEIGHT,
   DEFAULT_MARK_WIDTH,
@@ -424,6 +425,26 @@ export function colourDocument(state: EditState, hue: number | null): EditState 
   const document = { ...state.document }
   if (hue === null) delete document.hue
   else document.hue = hue
+
+  return commit(state, document)
+}
+
+/**
+ * Where one action starts out on a gamepad. See ./pad.
+ *
+ * Null hands it back to the host, and so does the last one taken away: no block
+ * says what an empty one would. Two actions never share a button, so whoever had
+ * it is handed back too.
+ */
+export function setPadPlace(state: EditState, action: string, place: PadPlace | null): EditState | null {
+  const name = action.trim()
+  if (!name || (state.document.pad?.[name] ?? null) === place) return null
+  const kept = Object.entries(state.document.pad ?? {}).filter(([other, at]) => other !== name && at !== place)
+  const pad: XpPad = Object.fromEntries(place === null ? kept : [...kept, [name, place]])
+
+  const document = { ...state.document }
+  if (Object.keys(pad).length === 0) delete document.pad
+  else document.pad = pad
 
   return commit(state, document)
 }

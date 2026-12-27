@@ -1,0 +1,75 @@
+.head {
+  margin: 10px 0 0;
+  font-weight: 400;
+  font-size: 20px;
+  color: #a3177a;
+}
+.code {
+  margin: 0 0 10px;
+  padding: 8px;
+  border: 2px dashed #9a5cff;
+  background: #fff;
+  font-size: 34px;
+  letter-spacing: 0.1em;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.row input {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid #2a1458;
+  background: #fff;
+  color: #2a1458;
+  font-size: 20px;
+}
+.row input:focus-visible {
+  outline: 3px solid #ff4fb0;
+}
+.trouble {
+  margin: 4px 0 8px;
+  padding: 8px 12px;
+  border: 2px solid #2a1458;
+  background: #fffb96;
+  font-size: 18px;
+}
+.sayings {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(140px, calc(env(safe-area-inset-bottom) + 126px));
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 6px;
+  transform: translateX(-50%);
+}
+/* What a phone is held up to, and beside it what to do without one. */
+.open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.open > div:last-child {
+  flex: 1 1 240px;
+}
+.scan {
+  flex: none;
+  width: min(176px, 42cqh);
+  margin: 0 auto;
+  border: 2px solid #2a1458;
+  background: #fff;
+  line-height: 0;
+}
+.scan svg {
+  width: 100%;
+  height: auto;
+}

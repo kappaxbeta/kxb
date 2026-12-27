@@ -15,8 +15,8 @@ import { decodeShot, encodeShot, parseShot, sceneAt } from '@/domain/studio/shot
  * went in.
  */
 describe('the shipped templates', () => {
-  test('there are ten of them', () => {
-    expect(TEMPLATES).toHaveLength(10)
+  test('there are eleven of them', () => {
+    expect(TEMPLATES).toHaveLength(11)
   })
 
   test('every id is unique, because it is what a link carries', () => {

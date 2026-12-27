@@ -41,6 +41,7 @@ import {
   describeDocument,
   colourDocument,
   finishDocument,
+  setPadPlace,
   removeBlueprint,
   removeEntity,
   removePart,
@@ -146,6 +147,7 @@ import {
   type Mark,
   type Placement,
   type PlayerKey,
+  type PadPlace,
   type PlayerLook,
   type PlayerRole,
   type Part,
@@ -999,6 +1001,11 @@ export function Editor({
   const onBackground = useCallback(
     (background: string) => write(setWorld(state, { background }, standing)),
     [standing, state, write],
+  )
+
+  const onPad = useCallback(
+    (action: string, place: PadPlace | null) => write(setPadPlace(state, action, place)),
+    [state, write],
   )
 
   /** Who a person arrives as, and what they arrive holding. */
@@ -1953,6 +1960,7 @@ export function Editor({
       onPhrase,
       onLanguageRemove,
       onPlayer,
+      onPad,
       onSpawn,
       onTriggerAdd,
       onTriggerChange,
@@ -2045,6 +2053,7 @@ export function Editor({
       onPhrase,
       onLanguageRemove,
       onPlayer,
+      onPad,
       onSpawn,
       onTriggerAdd,
       onTriggerChange,

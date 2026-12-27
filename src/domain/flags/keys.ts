@@ -549,6 +549,24 @@ export const FEATURES = {
    */
   economy: { label: 'The coin economy', fallback: false },
   /**
+   * Playing costs nothing, while the rest of the economy keeps running.
+   *
+   * `economy` is all or nothing: switching it off to stop charging for a game
+   * also stops the wins, the shop and the bank. This is the narrower switch.
+   * On, nobody pays to start a match, to play a level with a one-time price, or
+   * to walk into a room that is a level. `bank/free-play.ts` is the one place
+   * that asks.
+   *
+   * `false`, so a missing row leaves every price where its owner put it. It
+   * never charges anybody by accident either: a lookup that fails here fails
+   * for `economy` too, and that one falls back to not charging.
+   *
+   * Meant for a space rather than a person. A match is charged once for the
+   * whole roster by whoever started it, so an override on one *account* makes
+   * the matches that account starts free for everybody in them.
+   */
+  free_play: { label: 'Free play', fallback: false },
+  /**
    * The xoin market: the cartridge, and the space's own market behind it.
    *
    * `docs/product/xoin.md`. `false`, like every flag guarding new surface, and

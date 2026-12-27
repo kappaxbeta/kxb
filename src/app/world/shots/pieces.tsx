@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { newGlitch, wear } from '@/app/world/_canvas/body-shader'
 import { useRainbowFor, useRainbowSkin } from '@/app/world/_canvas/rainbow'
-import { type AvatarClip, avatarUrl, isSkinLook } from '@/domain/lounge/avatars'
+import { avatarUrl, isSkinLook } from '@/domain/lounge/avatars'
 import type { Pose } from '@/domain/animator/clip'
 /**
  * From the file rather than the `Addons.js` barrel, for the reason the XP
@@ -24,7 +24,10 @@ import {
   type EmoteId,
   emoteUvOffset,
 } from '@/domain/world/emotes'
+import { RIGGED_CLIP_SOURCES, RIGGED_CLIPS, RIGGED_SCALE } from '@/domain/studio/rig'
+import { standIn, type StudioClip } from '@/domain/studio/seat'
 import type { LightSpec } from '@/domain/studio/scene'
+import { playAlive } from '@/lib/alive'
 import { SAID_BLUE, SAID_BLUE_DEEP, SAID_INK } from '@/domain/world/speech'
 
 /**
@@ -102,7 +105,8 @@ function useModel(url: string): THREE.Object3D {
 
 interface PeepProps {
   model: string
-  clip?: AvatarClip
+  /** A seat is played by a rigged body and stood in for by an animal. */
+  clip?: StudioClip
   /** Seconds into the clip. */
   time?: number
   position: Vec3
@@ -178,44 +182,6 @@ interface PeepProps {
 }
 
 /**
- * Where the rigged bodies' shared clips live.
- *
- * The same two files the XP runtime fetches (see the note on `SOURCES` in
- * `@/app/xp/_runtime/body/skinned`, whose path this deliberately repeats
- * rather than imports - that module is a live-room thing built around a frame
- * loop, and everything in this file is posed by hand). `Idle_A` is in
- * `General`; the walk and run are in `MovementBasic`.
- */
-const RIGGED_CLIP_SOURCES = [
-  '/xp/packs/animation/Rig_Medium/Rig_Medium_MovementBasic.glb',
-  '/xp/packs/animation/Rig_Medium/Rig_Medium_General.glb',
-]
-
-/**
- * The studio's four verbs, in the shared pack's names.
- *
- * `dance` maps to the idle on purpose: the rig has no dance, and the runtime
- * already gives the same honest answer (see `poseFor` in the XP body's motion
- * module). A dancing knight is what the pose track is for.
- */
-const RIGGED_CLIPS: Record<AvatarClip, string> = {
-  idle: 'Idle_A',
-  walk: 'Walking_A',
-  run: 'Running_A',
-  dance: 'Idle_A',
-}
-
-/**
- * What shrinks a dummy-rig body onto the peep's metre grid.
- *
- * The XP runtime's `PLAYER_SCALE`, repeated rather than imported: that
- * constant lives beside the half-megabyte generated catalogue, and this file
- * is in the marketing pages' bundle. A knight drawn at 1 stands a head over
- * the tallest peep and reads as a different product.
- */
-const RIGGED_SCALE = 0.71
-
-/**
  * One body, posed - whichever of the two kinds it is.
  *
  * A component boundary rather than a branch, because the two kinds get their
@@ -233,22 +199,28 @@ export function Peep(props: PeepProps) {
 
 function AnimalPeep(props: PeepProps) {
   const { scene, animations } = useGLTF(avatarUrl(props.model))
-  return <Body {...props} scene={scene} animations={animations} clipName={props.clip ?? 'idle'} />
+  // An animal has no seat clip, so it stands - see `@/domain/studio/seat`.
+  return <Body {...props} scene={scene} animations={animations} clipName={standIn(props.clip ?? 'idle')} />
 }
 
+/** One array for every body that brought no clips, so the effect below sees one identity. */
+const NOTHING_BROUGHT: THREE.AnimationClip[] = []
+
 function RiggedPeep(props: PeepProps) {
-  const { scene } = useGLTF(`/xp/packs/${props.model}.glb`)
+  const { scene, animations: brought } = useGLTF(`/xp/packs/${props.model}.glb`)
   const movement = useGLTF(RIGGED_CLIP_SOURCES[0])
   const general = useGLTF(RIGGED_CLIP_SOURCES[1])
+  const seats = useGLTF(RIGGED_CLIP_SOURCES[2])
   const animations = useMemo(
-    () => [...movement.animations, ...general.animations],
-    [movement.animations, general.animations],
+    () => [...movement.animations, ...general.animations, ...seats.animations],
+    [movement.animations, general.animations, seats.animations],
   )
   return (
     <Body
       {...props}
       scene={scene}
       animations={animations}
+      brought={brought}
       clipName={RIGGED_CLIPS[props.clip ?? 'idle']}
       scale={(props.scale ?? 1) * RIGGED_SCALE}
     />
@@ -258,6 +230,7 @@ function RiggedPeep(props: PeepProps) {
 function Body({
   scene,
   animations,
+  brought = NOTHING_BROUGHT,
   clipName,
   time = 0,
   position,
@@ -274,6 +247,8 @@ function Body({
 }: Omit<PeepProps, 'model' | 'clip'> & {
   scene: THREE.Object3D
   animations: THREE.AnimationClip[]
+  /** The clips in a rigged body's own file, for `playAlive`. */
+  brought?: THREE.AnimationClip[]
   /** The clip's name in `animations`, already translated per body kind. */
   clipName: string
 }) {
@@ -395,7 +370,10 @@ function Body({
     if (!track) return
     mixer.stopAllAction()
     mixer.clipAction(track).play()
-  }, [animations, clipName, mixer])
+    // Beside it rather than instead: a tail and a jaw. `stopAllAction` above
+    // stops this one too, which is why it is started here and not once.
+    playAlive(mixer, brought)
+  }, [animations, brought, clipName, mixer])
 
   /**
    * What the last authored pose touched, so letting go can be surgical.
@@ -962,7 +940,11 @@ export function Block({
     if (!mixer) return
     // The one it stands in, not the one it arrives with: `plop` is a spawn and
     // looping it would make the thing pulse for the whole shot.
-    const standing = clips.find((clip) => clip.name === 'spin' || clip.name === 'idle') ?? clips[0]
+    // Nor is it the fallback, for a thing that has nothing else to do.
+    const standing =
+      clips.find((clip) => clip.name === 'spin' || clip.name === 'idle') ??
+      clips.find((clip) => clip.name !== 'plop')
+    if (!standing) return
     const action = mixer.clipAction(standing)
     action.play()
     // `setTime` rather than `update`: absolute, so a scrubber dragged backwards

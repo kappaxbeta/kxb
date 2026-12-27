@@ -3,7 +3,7 @@
 import { Download, Globe, Search, X } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { Add, Section } from '@/app/ovaloffice/studio/parts'
-import { primeSet } from '@/app/world/shots/world-set'
+import { primeSet } from '@/app/world/shots/set-cache'
 import { worldSet } from '@/domain/scenes/actions'
 import type { BlockSpec } from '@/domain/studio/scene'
 

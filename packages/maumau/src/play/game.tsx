@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { usePad } from '@kxb/gamepad'
 
 import type { XpHost, XpPlayer } from '@kxb/xp/host'
 import { ownerOf } from '@kxb/xp/owning'
@@ -13,6 +14,7 @@ import { joinMaumau, type MaumauSession, type Pending } from '../net/session'
 import type { Watched } from '../net/arbiter'
 import { Banner, Hand, Middle, Seats, Wish } from './table'
 import { EN, WORDS, say, type Tongue, type Words } from './words'
+import { PAD } from './gamepad'
 
 /**
  * Mau-Mau for two to four, over an `XpHost`.
@@ -166,6 +168,7 @@ export function MaumauGame({
   const words = given ?? (tongue ? WORDS[tongue] : EN)
 
   const [session, setSession] = useState<MaumauSession | null>(null)
+  usePad(PAD)
   /**
    * Everything the session holds, copied out on every change.
    *

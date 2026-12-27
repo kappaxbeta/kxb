@@ -4,6 +4,7 @@
   "private": true,
   "description": "Mau-Mau for two to four: the deck, the table, and the authority that is the only thing allowed to see a hand. Integrates @kxb/xp as a host SDK; ships its own art.",
   "dependencies": {
+    "@kxb/gamepad": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

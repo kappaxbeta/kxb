@@ -209,6 +209,28 @@ export interface PlayableXp {
  */
 export const PICKER_LIMIT = 24
 
+/**
+ * How far a page may ask the list to grow.
+ *
+ * Browse pages the store by raising the limit a step at a time - see
+ * `/t/[slug]/browse`, which reads it out of the URL. A number in the address
+ * bar is somebody's to type, so this is the ceiling on what one request may
+ * make the database return, not a rule about how many levels a space may have.
+ */
+export const PLAYABLE_MAX = PICKER_LIMIT * 40
+
+/**
+ * Which slice of the database half to read.
+ *
+ * `limit` is how many projects, newest first; the picker's cap unless a page
+ * asks for more. `xpId` narrows both queries to one project - see
+ * `resolvePlayableXp`, which is why this exists at all.
+ */
+export interface PlayableScope {
+  limit?: number
+  xpId?: string
+}
+
 export interface PlayableList {
   xps: PlayableXp[]
   /** Projects the cap left out. Zero unless the space has more than the cap. */
@@ -347,24 +369,29 @@ export type SummaryRow = {
 async function listProjects(
   supabase: Client,
   tenantId: string,
+  scope: PlayableScope = {},
 ): Promise<{ rows: SummaryRow[]; hidden: number }> {
   const COLUMNS =
     'id, tenant_id, name, blurb, cover_path, state, current_version, published_version, copied_from, updated_at'
 
+  // Whole numbers inside the ceiling, whatever a caller handed in.
+  const limit = Math.min(PLAYABLE_MAX, Math.max(1, Math.floor(scope.limit ?? PICKER_LIMIT)))
+
+  let mineQuery = supabase
+    .from('xps_read_model')
+    .select(COLUMNS)
+    .eq('tenant_id', tenantId)
+    .not('state', 'in', '("archived","removed")')
+  let publishedQuery = supabase.from('xps_read_model').select(COLUMNS).eq('state', 'published')
+
+  if (scope.xpId) {
+    mineQuery = mineQuery.eq('id', scope.xpId)
+    publishedQuery = publishedQuery.eq('id', scope.xpId)
+  }
+
   const [mine, published] = await Promise.all([
-    supabase
-      .from('xps_read_model')
-      .select(COLUMNS)
-      .eq('tenant_id', tenantId)
-      .not('state', 'in', '("archived","removed")')
-      .order('updated_at', { ascending: false })
-      .limit(PICKER_LIMIT + 1),
-    supabase
-      .from('xps_read_model')
-      .select(COLUMNS)
-      .eq('state', 'published')
-      .order('updated_at', { ascending: false })
-      .limit(PICKER_LIMIT + 1),
+    mineQuery.order('updated_at', { ascending: false }).limit(limit + 1),
+    publishedQuery.order('updated_at', { ascending: false }).limit(limit + 1),
   ])
 
   if (mine.error) throw new Error(`Failed to list this space's XPs: ${mine.error.message}`)
@@ -383,7 +410,12 @@ async function listProjects(
 
   rows.sort((a, b) => b.updated_at.localeCompare(a.updated_at))
 
-  return { rows: rows.slice(0, PICKER_LIMIT), hidden: Math.max(0, rows.length - PICKER_LIMIT) }
+  /*
+   * `hidden` is "there is more", not "how many more". Each query fetched one
+   * past the limit, so this can say that something was left out and roughly
+   * nothing about how much - which is all a "load more" needs.
+   */
+  return { rows: rows.slice(0, limit), hidden: Math.max(0, rows.length - limit) }
 }
 
 /**
@@ -415,6 +447,8 @@ export async function listPlayableXps(
   tenantId: string,
   /** `xpOpen()`. False empties the list, which switches the feature off downstream. */
   enabled: boolean,
+  /** The picker's cap unless a page asks for more. See `PlayableScope`. */
+  scope: PlayableScope = {},
 ): Promise<PlayableList> {
   if (!enabled) return { xps: [], hidden: 0 }
 
@@ -422,7 +456,7 @@ export async function listPlayableXps(
 
   const [builtins, projects] = await Promise.all([
     listBuiltinXps(overlays),
-    listProjects(supabase, tenantId),
+    listProjects(supabase, tenantId, scope),
   ])
 
   const wanted = projects.rows
@@ -471,6 +505,40 @@ export async function listPlayableXps(
   })
 
   return { xps: [...fromDatabase, ...builtins], hidden: projects.hidden }
+}
+
+/**
+ * One reference, as the list would have drawn it - or null.
+ *
+ * ---------------------------------------------------------------------------
+ * Why the actions stopped finding a row in the list
+ * ---------------------------------------------------------------------------
+ * `pinXp` and `openXpHere` used to call `listPlayableXps` and look for the
+ * reference in what came back. That was the same answer while the list was
+ * the picker's twenty-four; once Browse could page past them it meant the
+ * twenty-fifth game drew a *Run a battle* button that came back "XP not found".
+ * A cap is right for something somebody scans and wrong as an authorisation
+ * rule - `resolveForMagazine` says the same thing for the magazine.
+ *
+ * So the same function, narrowed to the one project. The version rule, the
+ * dedup and the summary all stay in `listPlayableXps`, which is the point:
+ * this asks the list the question rather than answering it a second time.
+ */
+export async function resolvePlayableXp(
+  supabase: Client,
+  tenantId: string,
+  reference: string,
+): Promise<PlayableXp | null> {
+  const parsed = parseXpRef(reference)
+  if (!parsed) return null
+
+  if (parsed.kind === 'builtin') {
+    const builtins = await listBuiltinXps(await readBuiltinOverlays(supabase))
+    return builtins.find((entry) => entry.ref === reference) ?? null
+  }
+
+  const { xps } = await listPlayableXps(supabase, tenantId, true, { xpId: parsed.xpId })
+  return xps.find((entry) => entry.ref === reference) ?? null
 }
 
 /**

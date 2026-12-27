@@ -65,6 +65,7 @@ import type {
   Mark,
   Part,
   PlayerKey,
+  PadPlace,
   PlayerLook,
   CameraAxis,
   CameraKind,
@@ -251,6 +252,8 @@ export interface EditorApi {
     /** What everybody wears when this level names no body. See `XpPlayer.wears`. */
     wears?: PlayerLook | null
   }) => void
+  /** The gamepad button of one action. `null` hands it back to the host. */
+  onPad: (action: string, place: PadPlace | null) => void
   /** Where a person arrives when no spawn mark says otherwise. */
   onSpawn: (patch: Partial<{ x: number; y: number; z: number; facing: number }>) => void
   /** Which blueprint the Rules panel has open. Above the panel so a drag keeps it. */
@@ -761,6 +764,7 @@ function ScenePanel() {
           onSelect={api.setSelected}
           onAddMark={api.onAddMark}
           onPlayer={api.onPlayer}
+        onPad={api.onPad}
           onBlueprintFrom={api.onBlueprintFrom}
           onRemove={api.onRemove}
           onRemovePlacement={api.onRemovePlacement}
@@ -1373,6 +1377,7 @@ function PropertiesWindow() {
         onMark={api.onMark}
         onRemoveMark={api.onRemoveMark}
         onPlayer={api.onPlayer}
+        onPad={api.onPad}
         onSpawn={api.onSpawn}
         pivot={api.pivot}
         onPivot={api.setPivot}

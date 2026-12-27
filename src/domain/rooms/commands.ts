@@ -48,7 +48,7 @@ export const setRoomModeSchema = z.object({
 /**
  * A level reference, in the shape the read model's check constraint accepts.
  *
- * The same expression `createXpRoom` tests by hand and the same one
+ * The same expression `openLevelRoomFor` tests by hand and the same one
  * 20261015000000_rooms_xp.sql enforces. Written once here now that two commands
  * carry one.
  */

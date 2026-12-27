@@ -1,0 +1,46 @@
+/* A size container: in a room this is a panel and not the window, and the screens measure themselves against it. */
+.frame {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #8f8bff, #ff9fdc 60%, #ffd0a8);
+  container-type: size;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.stick {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border: 3px solid rgb(255 255 255 / 0.75);
+  background: rgb(42 20 88 / 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms;
+}
+.stick::after {
+  content: '';
+  position: absolute;
+  inset: 34px;
+  background: #fffb96;
+  border: 2px solid #2a1458;
+  transform: translate(var(--x, 0), var(--y, 0));
+}
+.lost {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  text-align: center;
+}

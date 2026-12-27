@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pity Shooter: a first-person neon arena on an island grown from a seed. Bots or people, boosters, and stats. Rules and a wire that run in a test, and a three.js scene that draws them. Lose enough and the island feels sorry for you.",
   "dependencies": {
+    "@kxb/gamepad": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

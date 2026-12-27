@@ -5,6 +5,8 @@ import { drawSky, makeSky } from './draw-sky'
 import { drawStick } from './draw-stick'
 import { fieldFor, type Field } from './field'
 import { newGame, pityOf, refit, tick, type Game, type GameEvent } from './game'
+import { resting, takePad } from '@kxb/gamepad'
+import { padSheet } from './gamepad'
 import { attachInput } from './input'
 import { INK, ROCK_INK } from './palette'
 import { burst, drawFx, label, makeFx, moveFx, shard } from './particles'
@@ -94,6 +96,7 @@ export function startEngine(canvas: HTMLCanvasElement, onEvent: (e: GameEvent, g
     },
     enabled: () => mode === 'play',
   })
+  const unplug = takePad(padSheet(input.lean, () => mode === 'play'))
 
   const jolt = (amount: number, light: number) => {
     shake = Math.max(shake, calm ? 0 : amount)
@@ -192,7 +195,7 @@ export function startEngine(canvas: HTMLCanvasElement, onEvent: (e: GameEvent, g
   }
 
   const loop = (now: number) => {
-    const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 20))
+    const dt = resting() ? 0 : Math.max(0, Math.min((now - last) / 1000, 1 / 20))
     last = now
     clock += dt
 
@@ -253,6 +256,7 @@ export function startEngine(canvas: HTMLCanvasElement, onEvent: (e: GameEvent, g
     dispose() {
       cancelAnimationFrame(frame)
       observer.disconnect()
+      unplug()
       input.dispose()
       sound.dispose()
     },

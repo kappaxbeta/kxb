@@ -1,4 +1,5 @@
-import type { AvatarClip } from '@/domain/lounge/avatars'
+import { withBangs } from '@/domain/studio/bang'
+import { type AvatarClip, isSkinLook } from '@/domain/lounge/avatars'
 import { jumpArc } from '@/domain/lounge/jump'
 import { type AnimationDoc, parseAnyDoc, samplePose } from '@/domain/animator/clip'
 import {
@@ -10,6 +11,8 @@ import {
   SHAKE_CYCLE,
 } from '@/domain/studio/action'
 import { parseTracks, sampleTracks, type Tracks } from '@/domain/studio/keys'
+import { seatedAt, type StudioClip } from '@/domain/studio/seat'
+import { propsInUse, seatedFor, type Things, type UsedProp } from '@/domain/studio/use'
 import {
   type BallSpec,
   type BlockSpec,
@@ -804,7 +807,17 @@ export interface LiveMotion {
 }
 
 /** One actor, as the still renderer already understands a peep. */
-export function actorAt(actor: Actor, t: number, live?: LiveMotion): PeepSpec {
+export function actorAt(
+  actor: Actor,
+  t: number,
+  live?: LiveMotion,
+  /**
+   * The shot's props at `t` and the shelf they resolve against, for `use`
+   * beats. Absent, a use beat leaves the body where it is - see
+   * `@/domain/studio/use` for why that is the right way to degrade.
+   */
+  using?: { props: readonly UsedProp[]; things?: Things },
+): PeepSpec {
   /**
    * Sorted here rather than trusted.
    *
@@ -823,7 +836,21 @@ export function actorAt(actor: Actor, t: number, live?: LiveMotion): PeepSpec {
     : travel(actor, actions, t)
 
   const dance = running(actions, 'dance', t)
-  const clip = dance ? 'dance' : clipFor(moved.speed)
+  // A seat beat wins over the gait and the dance alike: somebody sitting is
+  // not also walking. On an animal it is skipped outright - its pack has no
+  // seat, and a sit that played the idle would be a beat that lied.
+  const sitting = isSkinLook(actor.avatar) ? running(actions, 'sit', t) : null
+  // And using a thing wins over a sit, because it is one with a place: the
+  // seat is the thing's, so the body goes there rather than sitting where it
+  // stood. Null when the thing has no seat, which leaves everything below as
+  // it was - see `seatedFor`.
+  const usingBeat = using ? running(actions, 'use', t) : null
+  const inSeat =
+    usingBeat && using
+      ? seatedFor(usingBeat, using.props, using.things, t, isSkinLook(actor.avatar))
+      : null
+  const seated = inSeat ?? (sitting ? seatedAt(sitting, t) : null)
+  const clip: StudioClip = seated ? seated.clip : dance ? 'dance' : clipFor(moved.speed)
   const walking = clip === 'walk' || clip === 'run'
 
   const kick = running(actions, 'kick', t)
@@ -870,6 +897,10 @@ export function actorAt(actor: Actor, t: number, live?: LiveMotion): PeepSpec {
         )
       : undefined
 
+  const placed = inSeat
+    ? { x: inSeat.x, y: inSeat.y, z: inSeat.z, rotation: inSeat.rotation }
+    : { x, y: actor.y + heightAt(actions, t), z, rotation: heading }
+
   const base: PeepSpec = {
     avatar: actor.avatar,
     clip,
@@ -879,17 +910,19 @@ export function actorAt(actor: Actor, t: number, live?: LiveMotion): PeepSpec {
     // dividing by zero.
     time: walking
       ? moved.distance / Math.max(actor.stride, 0.05)
-      : dance
+      : seated
+        ? seated.time
+        : dance
         ? t - dance.t
         : Math.max(0, t),
-    x,
+    x: placed.x,
     // The pack has no jump clip - idle, walk, run and dance is the whole set -
     // so an airborne peep keeps whatever the ground movement implies. Which
     // reads correctly anyway: a walk cycle carried through a hop is roughly
     // what a leap looks like, and it beats freezing them mid-stride.
-    y: actor.y + heightAt(actions, t),
-    z,
-    rotation: heading,
+    y: placed.y,
+    z: placed.z,
+    rotation: placed.rotation,
     tilt,
     scale: actor.scale,
     emote: emote ? emote.emote : null,
@@ -956,7 +989,24 @@ function resolve<T extends object>(node: Animated<T>, t: number): T {
  * pure and total: any `t`, including negative ones and ones past the end,
  * gives a complete scene.
  */
-export function sceneAt(shot: ShotSpec, t: number): StudioScene {
+export function sceneAt(
+  shot: ShotSpec,
+  t: number,
+  /** The shelf, for actors sitting in a thing's seat. See `actorAt`. */
+  things?: Things,
+): StudioScene {
+  // A prop somebody is using at `t` acts as if triggered, for the frame. Only
+  // ever switched *on*, and only on a blueprint: a plain prop has no deeds,
+  // and a key it does not need would follow it into a lifted still.
+  const inUse = propsInUse(shot.cast, t)
+  const blocks = withBangs(shot.blocks).map((block, index) => {
+    const at = resolve(block, t)
+    const used = inUse.has(index) && at.blueprint !== undefined
+    // `+ t` rather than `= t`: the block's own `time` is a phase, so a galaxy
+    // set a second ahead stays a second ahead for the whole shot.
+    return { ...at, time: at.time + t, ...(used ? { triggered: true } : {}) }
+  })
+
   const scene: StudioScene = {
     width: shot.width,
     height: shot.height,
@@ -968,16 +1018,11 @@ export function sceneAt(shot: ShotSpec, t: number): StudioScene {
     // Resolved here rather than carried across, unlike the set: the sweep moves
     // and this function is where moving happens.
     rainbow: rainbowAt(shot.rainbow, t),
-    // `+ t` rather than `= t`: the block's own `time` is a phase, so a galaxy
-    // set a second ahead stays a second ahead for the whole shot.
-    blocks: shot.blocks.map((block) => {
-      const at = resolve(block, t)
-      return { ...at, time: at.time + t }
-    }),
+    blocks,
     goals: shot.goals.map((goal) => resolve(goal, t)),
     balls: shot.balls.map((ball) => resolve(ball, t)),
     light: resolve(shot.light, t),
-    peeps: shot.cast.map((actor) => actorAt(actor, t)),
+    peeps: shot.cast.map((actor) => actorAt(actor, t, undefined, { props: blocks, things })),
   }
 
   // The one place the flag is read. See `ShotSpec.bubbles` for why it is here

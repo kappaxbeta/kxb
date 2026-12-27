@@ -115,3 +115,6 @@ docs/marketing/images/
 # Copied out of the `p5` package by `bun run xp:vendor`, which setup, dev and
 # build all run. Somebody else's file, so it is fetched rather than kept.
 /public/xp/vendor/p5.min.js
+
+# Bundled from `src/app/world/_phone` by `bun run phone:kit`.
+/public/xp/phone

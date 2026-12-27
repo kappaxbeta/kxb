@@ -188,6 +188,23 @@ export async function listPublicWorlds(
 }
 
 /**
+ * These worlds, whichever of them the reader may see.
+ *
+ * For something that already holds ids - a picker drawing what was chosen last
+ * week. Ids that are gone, or were never published worlds, are simply absent.
+ */
+export async function listWorldsById(
+  supabase: Client,
+  ids: readonly string[],
+): Promise<WorldSummary[]> {
+  if (ids.length === 0) return []
+
+  const { data, error } = await supabase.from('published_worlds').select(COLUMNS).in('id', ids)
+  if (error) throw new Error(`Failed to load those worlds: ${error.message}`)
+  return attachSpaces(supabase, (data ?? []).map(toSummary))
+}
+
+/**
  * Everything a space may stand up: its own worlds first, then the catalogue.
  *
  * The pickers - the studios' set browser, and anywhere else that offers "choose

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { HomesteadEvent } from '@/domain/homestead/events'
-import { ownerOf } from '@/domain/homestead/projection'
+import { homesteadProjection, ownerOf } from '@/domain/homestead/projection'
+import type { Client } from '@/es/store'
 import type { StoredEvent } from '@/es/types'
 
 /**
@@ -17,6 +18,9 @@ import type { StoredEvent } from '@/es/types'
  * and the version guard on the wrong row then usually skipped the write
  * entirely. Sender debited, nobody credited, nothing logged.
  */
+
+const RECIPIENT = '11111111-1111-4111-8111-111111111111'
+const WINNER = '22222222-2222-4222-8222-222222222222'
 
 function stored(
   event: HomesteadEvent,
@@ -52,24 +56,24 @@ describe('an event on somebody else s stream', () => {
     const event = stored(
       {
         type: 'CoinsReceived',
-        data: { from: 'sender', amount: 10, transfer: 't', owner: 'recipient' },
+        data: { from: 'sender', amount: 10, transfer: 't', owner: RECIPIENT },
       },
       // The sender is signed in. RLS writes them as the actor even though the
       // event lands on the recipient's stream - this is the whole bug.
       'sender',
     )
-    expect(ownerOf(event)).toBe('recipient')
+    expect(ownerOf(event)).toBe(RECIPIENT)
   })
 
   test('a battle payout credits the winner, not whoever reported the result', () => {
     const event = stored(
       {
         type: 'CoinsEarned',
-        data: { amount: 10, reason: 'battle-win', owner: 'winner', what: 'Coliseum' },
+        data: { amount: 10, reason: 'battle-win', owner: WINNER, what: 'Coliseum' },
       },
       'whoever-ran-the-projection',
     )
-    expect(ownerOf(event)).toBe('winner')
+    expect(ownerOf(event)).toBe(WINNER)
   })
 })
 
@@ -92,6 +96,35 @@ describe('the edges', () => {
       'actor',
     )
     expect(ownerOf(event)).toBe('actor')
+  })
+
+  test('a name is not an owner, and does not fall back to the actor', () => {
+    // Alpha, 2026-12-04, verbatim. The projection threw on this row and every
+    // purse in the space froze behind it. The actor is the one who was knocked
+    // out, so crediting them instead would be a second mistake.
+    const event = stored(
+      {
+        type: 'CoinsEarned',
+        data: { amount: 1, reason: 'battle-kill', owner: 'kappa', what: 'a knockout' },
+      },
+      RECIPIENT,
+    )
+    expect(ownerOf(event)).toBeNull()
+  })
+
+  test('and the projection walks past it without touching the database', async () => {
+    // What matters to the space: `runProjection` only saves its cursor if this
+    // resolves, so a throw here is every later purse event never being folded.
+    const untouchable = new Proxy({} as Client, {
+      get() {
+        throw new Error('invalid input syntax for type uuid: "kappa"')
+      },
+    })
+    const event = stored(
+      { type: 'CoinsEarned', data: { amount: 1, reason: 'battle-kill', owner: 'kappa' } },
+      RECIPIENT,
+    )
+    await expect(homesteadProjection.handle(untouchable, event)).resolves.toBeUndefined()
   })
 
   test('an event with neither cannot be placed', () => {

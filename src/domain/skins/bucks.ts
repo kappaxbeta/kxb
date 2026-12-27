@@ -35,16 +35,34 @@ export interface BuckBundle {
   cents: number
   /** What the shop says under the price. Empty for the plain single. */
   note: string
+  /**
+   * The same bundle in the App Store and Google Play: one consumable product
+   * id, the same in both consoles, and the price it is set to there.
+   *
+   * `storeCents` is a record, not a price this code charges. A store charges
+   * what its console says, in the buyer's own currency, and the phone draws
+   * the localised string StoreKit or Play Billing hands it. The number is
+   * here so the two consoles have one place to be set up from, and so a
+   * mismatch is a diff somebody can read. It is deliberately not `cents`:
+   * the web and the stores are two doors with two prices.
+   */
+  storeProduct: string
+  storeCents: number
 }
 
 export const BUCK_BUNDLES: readonly BuckBundle[] = [
-  { id: 'b1', bucks: 1, cents: 300, note: '' },
-  { id: 'b3', bucks: 3, cents: 800, note: 'save €1' },
-  { id: 'b5', bucks: 5, cents: 1200, note: 'save €3' },
+  { id: 'b1', bucks: 1, cents: 300, note: '', storeProduct: 'bucks_1', storeCents: 199 },
+  { id: 'b3', bucks: 3, cents: 800, note: 'save €1', storeProduct: 'bucks_3', storeCents: 499 },
+  { id: 'b5', bucks: 5, cents: 1200, note: 'save €3', storeProduct: 'bucks_5', storeCents: 799 },
 ] as const
 
 export function bundleById(id: string): BuckBundle | null {
   return BUCK_BUNDLES.find((bundle) => bundle.id === id) ?? null
+}
+
+/** The bundle a store product id stands for, or null for one we never sold. */
+export function bundleByStoreProduct(product: string): BuckBundle | null {
+  return BUCK_BUNDLES.find((bundle) => bundle.storeProduct === product) ?? null
 }
 
 /**

@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { usePad } from '@kxb/gamepad'
 import type { XpHost } from '@kxb/xp/host'
 
 import { useBest } from './best'
 import { Board } from './board'
 import { Card } from './card'
+import { padSheet } from './gamepad'
 import { listen } from './keys'
 import { Preview } from './preview'
 import { createRun } from './run'
@@ -46,6 +48,7 @@ export function PityGame({ host, tongue, transparent = false }: PityProps) {
   const view = useSyncExternalStore(run.subscribe, run.view, run.view)
   const best = useBest(host.persistence, view.score, view.phase === 'over')
   const words = WORDS[tongue]
+  usePad(useMemo(() => padSheet(words), [words]), view.phase === 'playing')
 
   useEffect(() => {
     const toggle = () => (run.view().phase === 'paused' ? run.resume() : run.pause())

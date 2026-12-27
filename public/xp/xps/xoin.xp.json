@@ -1,0 +1,20 @@
+{
+  "format": "xp/1",
+  "id": "xoin",
+  "name": "Xoin",
+  "blurb": "A market with one thing in it. Xoin is mined on a schedule that halves, the mood of the room moves the price whether or not anybody is trading, and a pool this shallow means your own order is most of what happens to it. Buy low, hold, find out. Not a level - this document names a game the host runs, and what a trade costs depends on what the space installed: play money by default, and real coins only where somebody chose that on purpose.",
+  "finish": "shiny",
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 8
+    }
+  },
+  "frame": {
+    "game": "xoin"
+  }
+}

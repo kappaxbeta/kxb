@@ -1,5 +1,3 @@
-'use client'
-
 import { blockKey } from '@/domain/lounge/events'
 
 /**
@@ -11,6 +9,10 @@ import { blockKey } from '@/domain/lounge/events'
  * floor looks like a thing that landed, and a joystick that pushes north when
  * you are facing east looks like a joystick that is broken in a way nobody can
  * describe.
+ *
+ * No `'use client'`, deliberately: the phone's summon route calls `spotFor` on
+ * the server, and under that directive the import would be a client reference
+ * that throws when called.
  */
 
 /**

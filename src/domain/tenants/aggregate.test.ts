@@ -860,6 +860,22 @@ describe('the host switches', () => {
     expect(capabilityOn(given(...created, ...events), 'board')).toBe(false)
   })
 
+  /**
+   * The ones a space has to ask for start off, so switching one on is an event.
+   * It used to be a no-op - the decider thought glitch was already on - and the
+   * switch flicked back to off on every screen.
+   */
+  test('glitch, stamina, perf display and guest spells start off, and switch on', () => {
+    const state = given(...created)
+
+    for (const capability of ['glitch', 'stamina', 'perf_display', 'spells_guests'] as const) {
+      expect(capabilityOn(state, capability)).toBe(false)
+      expect(
+        decide(state, { type: 'SetSpaceCapability', actorId: ALICE, capability, enabled: true }),
+      ).toEqual([{ type: 'SpaceCapabilitySet', data: { capability, enabled: true } }])
+    }
+  })
+
   /** One switch moving must not disturb the others. */
   test('switches are independent', () => {
     const state = given(

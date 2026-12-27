@@ -22,6 +22,7 @@ import { Posing, rigFrom, type RigHandle } from '@/app/ovaloffice/animator/posin
 import type { Pose } from '@/domain/animator/clip'
 import { RIGS, type RigId } from '@/domain/animator/rig'
 import type { BlueprintSpec } from '@/domain/thingiverse/blueprint'
+import { thingFloor } from '@/domain/studio/use'
 import { isRiggedLook, type StudioScene } from '@/domain/studio/scene'
 
 /**
@@ -235,7 +236,9 @@ export function SceneStage({
           {/* Inside the same Suspense boundary as everything else, so a scene
               standing in a world is not "ready" - and not exportable - until the
               world is actually on screen. */}
-          {scene.set && <WorldSet worldId={scene.set.worldId} onReach={onReach} />}
+          {scene.set && (
+            <WorldSet worldId={scene.set.worldId} from={scene.set.from} onReach={onReach} />
+          )}
 
           {scene.blocks.map((block, i) => {
             /*
@@ -252,7 +255,12 @@ export function SceneStage({
                 <BlueprintProp
                   key={`block${i}`}
                   spec={spec}
-                  position={[block.x, blockY(block.top), block.z]}
+                  // On the cell's floor, not its centre: a thing is modelled
+                  // standing on y=0, the same reading `<Block>` gives every
+                  // pack but bb10. At `blockY` every thing in a shot hovered
+                  // half a cell up, and a seat measured from the floor put the
+                  // sitter half a cell above the cushion.
+                  position={[block.x, thingFloor(block.top), block.z]}
                   rotation={rad(block.rotation)}
                   scale={block.scale}
                   time={block.time}

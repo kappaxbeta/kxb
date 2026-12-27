@@ -1,0 +1,201 @@
+.inbox {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inbox button {
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 10px;
+  border: 2px solid #2a1458;
+  background: #e9dcff;
+  color: #2a1458;
+  font-size: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+.inbox button[data-new] {
+  background: #fffb96;
+}
+.inbox b {
+  font-weight: 400;
+  color: #a3177a;
+}
+.inbox span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inbox img {
+  width: 40px;
+  height: 40px;
+}
+
+/* Four papers. The lines are far enough apart to be written on. */
+.sheet,
+.swatch {
+  --paper: #ffe3d3;
+  --mark: rgb(255 113 206 / 0.35);
+  background-color: var(--paper);
+  background-image: linear-gradient(transparent calc(100% - 2px), var(--mark) 0);
+  background-size: 100% 28px;
+}
+.sheet[data-paper='Pool'],
+.swatch[data-paper='Pool'] {
+  --paper: #d6fbff;
+  --mark: rgb(1 160 205 / 0.35);
+}
+.sheet[data-paper='Checker'],
+.swatch[data-paper='Checker'] {
+  --paper: #fff;
+  background-image: conic-gradient(#f3e4ff 25%, transparent 0 50%, #f3e4ff 0 75%, transparent 0);
+  background-size: 28px 28px;
+}
+.sheet[data-paper='Midnight'],
+.swatch[data-paper='Midnight'] {
+  --paper: #2a1458;
+  --mark: rgb(1 230 255 / 0.4);
+}
+.sheet[data-paper='Midnight'] {
+  color: #fff;
+}
+.sheet {
+  display: block;
+  width: 100%;
+  padding: 4px 16px 10px;
+  border: 2px solid #2a1458;
+  color: #2a1458;
+  font-size: 21px;
+  line-height: 28px;
+}
+.sheet p {
+  margin: 0 0 28px;
+  white-space: pre-line;
+}
+.sheet p:last-child {
+  margin-bottom: 0;
+}
+textarea.sheet {
+  resize: none;
+  background-attachment: local;
+}
+textarea.sheet::placeholder {
+  color: inherit;
+  opacity: 0.7;
+}
+textarea.sheet:focus-visible {
+  outline: 3px solid #ff4fb0;
+  outline-offset: 1px;
+}
+
+.write {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.write [aria-pressed='true']:not(.swatch) {
+  background: #2a1458;
+  box-shadow: none;
+  color: #fff;
+}
+.choices {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 16px;
+}
+.papers {
+  display: flex;
+  gap: 6px;
+}
+.swatch {
+  width: 40px;
+  height: 36px;
+  border: 2px solid #2a1458;
+  background-size: 100% 9px;
+  cursor: pointer;
+}
+.swatch[data-paper='Checker'] {
+  background-size: 12px 12px;
+}
+.swatch[aria-pressed='true'] {
+  outline: 3px solid #ff4fb0;
+}
+.gift {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 10px 8px;
+  border: 2px dashed #9a5cff;
+  font-size: 18px;
+}
+.gift img {
+  width: 48px;
+  height: 48px;
+}
+.gift > span {
+  flex: 1 1 150px;
+}
+.parcel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 6px;
+  border: 2px solid #2a1458;
+  background: linear-gradient(90deg, #fffb96, #ff9fd2);
+  color: #2a1458;
+  font-size: 24px;
+  cursor: pointer;
+}
+.parcel img {
+  animation: shake 1.6s ease-in-out infinite;
+}
+.found {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px 0 0;
+  font-size: 22px;
+}
+.found img {
+  animation: jump 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes shake {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  76%,
+  88% {
+    transform: rotate(-9deg);
+  }
+  82%,
+  94% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes jump {
+  from {
+    transform: translateY(26px) scale(0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parcel img,
+  .found img {
+    animation: none;
+  }
+}

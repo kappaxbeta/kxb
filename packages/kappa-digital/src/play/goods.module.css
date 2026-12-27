@@ -1,0 +1,123 @@
+.panel {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: min(620px, calc(100cqw - 24px));
+  max-height: min(560px, calc(100cqh - 32px));
+  transform: translate(-50%, -50%);
+}
+/* The box of shapes stays out of the way of what is being built. */
+.low {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(900px, calc(100cqw - 24px));
+  transform: translateX(-50%);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 6px;
+  overflow: auto hidden;
+}
+.row > .tile {
+  flex: 0 0 84px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 2px solid #2a1458;
+  background: #fff;
+  color: #2a1458;
+  font-size: 15px;
+  line-height: 1.1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tile img,
+.blank {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+.tile:active:not(:disabled) {
+  background: #fffb96;
+}
+.tile:disabled {
+  cursor: default;
+  background: #e6d8f7;
+}
+.tile:disabled img {
+  opacity: 0.45;
+}
+.name {
+  flex: 1;
+  text-align: center;
+}
+.note {
+  color: #a3177a;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.tab,
+.button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid #2a1458;
+  background: #f3e8ff;
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #b99aff;
+  color: #2a1458;
+  font-size: 17px;
+  cursor: pointer;
+}
+.tab[aria-selected='true'] {
+  background: #2a1458;
+  box-shadow: none;
+  color: #fff;
+}
+.button:active:not(:disabled) {
+  box-shadow: inset 2px 2px 0 #b99aff, inset -2px -2px 0 #fff;
+}
+.button:disabled {
+  color: #7a68a0;
+  cursor: default;
+}
+.bits {
+  margin-right: auto;
+  font-size: 22px;
+}
+.hint {
+  flex: 1 1 200px;
+  margin-right: auto;
+  font-size: 16px;
+}
+.say {
+  margin: 8px 0 12px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.panel button:focus-visible,
+.low button:focus-visible {
+  outline: 3px solid #ff4fb0;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .tile:not(:disabled):hover {
+    background: #fdf3ff;
+    border-color: #ff4fb0;
+  }
+}

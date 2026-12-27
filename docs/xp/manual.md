@@ -1308,6 +1308,22 @@ starts in first person when the level gives the player a weapon and in third
 otherwise, and a `fixed` camera ignores it entirely — first person inside a
 camera bolted to the far corner of a room is not a thing anybody means.
 
+### The pad block: where a gamepad's buttons are
+
+Every level can be played with a gamepad without a word about it: the runtime
+puts the body on the usual buttons and the level's keys on X, B, Y, RB and LB.
+Name only what should be somewhere else.
+
+```json
+"pad": { "open": "y", "Space": "rb" }
+```
+
+The left side is the `does` of a key the level binds, or the key of something the
+body does by itself (`Space` is the jump, `Trigger` the shot). The right side is a
+place on a standard pad: `a`, `b`, `x`, `y`, `lb`, `rb`, `lt`, `rt`, `start`,
+`ls`, `rs`, `up`, `down`, `left`, `right`. The editor has it beside the keys. The
+backoffice can overrule it for one game, and the player can overrule both.
+
 ### 6.1c The flow block: the round this level plays
 
 

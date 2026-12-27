@@ -1,0 +1,765 @@
+[
+  {
+    "game": "boxing",
+    "title": "Boxing",
+    "actions": [
+      {
+        "id": "KeyJ",
+        "says": "jab",
+        "on": "x"
+      },
+      {
+        "id": "KeyK",
+        "says": "cross",
+        "on": "y"
+      },
+      {
+        "id": "KeyL",
+        "says": "hook",
+        "on": "a"
+      },
+      {
+        "id": "KeyI",
+        "says": "uppercut",
+        "on": "b"
+      },
+      {
+        "id": "KeyO",
+        "says": "overhand",
+        "on": "rb"
+      },
+      {
+        "id": "Space",
+        "says": "guard",
+        "on": "rt"
+      },
+      {
+        "id": "KeyF",
+        "says": "parry",
+        "on": "lt"
+      },
+      {
+        "id": "KeyQ",
+        "says": "dash ←",
+        "on": "ls"
+      },
+      {
+        "id": "KeyE",
+        "says": "dash →",
+        "on": "rs"
+      }
+    ]
+  },
+  {
+    "game": "dream-restaurant",
+    "title": "The café",
+    "actions": [
+      {
+        "id": "act",
+        "says": "Use it, or put it down when building",
+        "on": "a"
+      },
+      {
+        "id": "Tab",
+        "says": "Build, or stop building",
+        "on": "y"
+      },
+      {
+        "id": "KeyR",
+        "says": "Turn it",
+        "on": "x"
+      },
+      {
+        "id": "KeyX",
+        "says": "Sell it",
+        "on": "b"
+      },
+      {
+        "id": "BracketRight",
+        "says": "Next thing to build",
+        "on": "rb"
+      },
+      {
+        "id": "BracketLeft",
+        "says": "The thing before",
+        "on": "lb"
+      },
+      {
+        "id": "KeyG",
+        "says": "Pick it up and move it",
+        "on": "rt"
+      },
+      {
+        "id": "ShiftLeft",
+        "says": "Run",
+        "on": "lt"
+      },
+      {
+        "id": "KeyT",
+        "says": "Buy floor",
+        "on": "ls"
+      },
+      {
+        "id": "KeyO",
+        "says": "Open or close the café",
+        "on": "rs"
+      }
+    ]
+  },
+  {
+    "game": "kappa-digital",
+    "title": "Kappa Digital",
+    "actions": [
+      {
+        "id": "KeyE",
+        "says": "Do the first thing offered",
+        "on": "a"
+      },
+      {
+        "id": "KeyF",
+        "says": "Do the second",
+        "on": "x"
+      },
+      {
+        "id": "Space",
+        "says": "Jump",
+        "on": "b"
+      },
+      {
+        "id": "KeyR",
+        "says": "Spin",
+        "on": "y"
+      },
+      {
+        "id": "KeyZ",
+        "says": "Sit",
+        "on": "lb"
+      },
+      {
+        "id": "KeyC",
+        "says": "Dance",
+        "on": "rb"
+      },
+      {
+        "id": "KeyX",
+        "says": "Lie down",
+        "on": "lt"
+      },
+      {
+        "id": "KeyI",
+        "says": "Pockets",
+        "on": "up"
+      },
+      {
+        "id": "KeyB",
+        "says": "Workshop",
+        "on": "down"
+      },
+      {
+        "id": "KeyL",
+        "says": "Letters",
+        "on": "left"
+      },
+      {
+        "id": "KeyO",
+        "says": "Friends",
+        "on": "right"
+      }
+    ]
+  },
+  {
+    "game": "kappa-digital-workshop",
+    "title": "Kappa Digital, building",
+    "actions": [
+      {
+        "id": "Enter",
+        "says": "Put it down",
+        "on": "a"
+      },
+      {
+        "id": "KeyR",
+        "says": "Turn it",
+        "on": "x"
+      },
+      {
+        "id": "KeyG",
+        "says": "Join it to what it touches",
+        "on": "b"
+      },
+      {
+        "id": "KeyC",
+        "says": "Copy it",
+        "on": "y"
+      },
+      {
+        "id": "KeyE",
+        "says": "Raise it",
+        "on": "rb"
+      },
+      {
+        "id": "KeyQ",
+        "says": "Lower it",
+        "on": "lb"
+      },
+      {
+        "id": "Equal",
+        "says": "Bigger",
+        "on": "rt"
+      },
+      {
+        "id": "Minus",
+        "says": "Smaller",
+        "on": "lt"
+      },
+      {
+        "id": "Backspace",
+        "says": "Throw it away",
+        "on": "ls"
+      }
+    ]
+  },
+  {
+    "game": "kappa-jungle-run",
+    "title": "Kappa Jungle Run",
+    "actions": [
+      {
+        "id": "Space",
+        "says": "Jump, and hold to glide",
+        "on": "a"
+      },
+      {
+        "id": "KeyS",
+        "says": "Duck",
+        "on": "b"
+      },
+      {
+        "id": "KeyP",
+        "says": "Pause",
+        "on": "start"
+      }
+    ]
+  },
+  {
+    "game": "peepz-world",
+    "title": "The house",
+    "actions": [
+      {
+        "id": "act",
+        "says": "Use it, or put it down when building",
+        "on": "a"
+      },
+      {
+        "id": "Tab",
+        "says": "Build, or stop building",
+        "on": "y"
+      },
+      {
+        "id": "KeyR",
+        "says": "Turn it",
+        "on": "x"
+      },
+      {
+        "id": "KeyX",
+        "says": "Sell it",
+        "on": "b"
+      },
+      {
+        "id": "BracketRight",
+        "says": "Next thing to build",
+        "on": "rb"
+      },
+      {
+        "id": "BracketLeft",
+        "says": "The thing before",
+        "on": "lb"
+      },
+      {
+        "id": "KeyG",
+        "says": "Pick it up and move it",
+        "on": "rt"
+      },
+      {
+        "id": "ShiftLeft",
+        "says": "Run",
+        "on": "lt"
+      },
+      {
+        "id": "KeyZ",
+        "says": "Emotes",
+        "on": "rs"
+      }
+    ]
+  },
+  {
+    "game": "pity",
+    "title": "Pity",
+    "actions": [
+      {
+        "id": "ArrowUp",
+        "says": "turn",
+        "on": "a"
+      },
+      {
+        "id": "KeyZ",
+        "says": "turn ↺",
+        "on": "b"
+      },
+      {
+        "id": "Space",
+        "says": "drop",
+        "on": "x"
+      },
+      {
+        "id": "KeyC",
+        "says": "hold",
+        "on": "y"
+      },
+      {
+        "id": "KeyP",
+        "says": "pause",
+        "on": "start"
+      }
+    ]
+  },
+  {
+    "game": "pity-asteroid",
+    "title": "Pity Asteroid",
+    "actions": [
+      {
+        "id": "Space",
+        "says": "Fire",
+        "on": "a"
+      },
+      {
+        "id": "ArrowUp",
+        "says": "Burn",
+        "on": "rt"
+      },
+      {
+        "id": "ShiftLeft",
+        "says": "Warp",
+        "on": "b"
+      }
+    ]
+  },
+  {
+    "game": "pity-bowling",
+    "title": "Pity Bowling",
+    "actions": [
+      {
+        "id": "Space",
+        "says": "Bowl",
+        "on": "a"
+      },
+      {
+        "id": "KeyA",
+        "says": "Spin left",
+        "on": "lb"
+      },
+      {
+        "id": "KeyD",
+        "says": "Spin right",
+        "on": "rb"
+      }
+    ]
+  },
+  {
+    "game": "pity-bowling-2d",
+    "title": "Pity Bowling 2D",
+    "actions": [
+      {
+        "id": "Space",
+        "says": "Hold for power, let go to bowl",
+        "on": "a"
+      },
+      {
+        "id": "KeyA",
+        "says": "Aim left",
+        "on": "x"
+      },
+      {
+        "id": "KeyD",
+        "says": "Aim right",
+        "on": "b"
+      },
+      {
+        "id": "KeyQ",
+        "says": "Spin left",
+        "on": "lb"
+      },
+      {
+        "id": "KeyE",
+        "says": "Spin right",
+        "on": "rb"
+      }
+    ]
+  },
+  {
+    "game": "pity-deck",
+    "title": "Pity Deck",
+    "actions": [
+      {
+        "id": "KeyE",
+        "says": "End the turn",
+        "on": "y"
+      },
+      {
+        "id": "KeyD",
+        "says": "Look through your deck",
+        "on": "x"
+      }
+    ]
+  },
+  {
+    "game": "pity-dungeon",
+    "title": "Pity Dungeon",
+    "actions": [
+      {
+        "id": "Space",
+        "says": "Wait a turn",
+        "on": "a"
+      },
+      {
+        "id": "Escape",
+        "says": "Menu",
+        "on": "start"
+      }
+    ]
+  },
+  {
+    "game": "pity-empire",
+    "title": "Pity Empire",
+    "actions": [
+      {
+        "id": "press",
+        "says": "Press what is under the cursor. Twice for all of a kind, held to lay a street",
+        "on": "a"
+      },
+      {
+        "id": "order",
+        "says": "Send them there",
+        "on": "x"
+      },
+      {
+        "id": "back",
+        "says": "Never mind",
+        "on": "b"
+      },
+      {
+        "id": "KeyB",
+        "says": "Build",
+        "on": "y"
+      },
+      {
+        "id": "KeyG",
+        "says": "Everybody",
+        "on": "rb"
+      },
+      {
+        "id": "KeyE",
+        "says": "Turn the view",
+        "on": "lb"
+      },
+      {
+        "id": "closer",
+        "says": "Closer",
+        "on": "rt"
+      },
+      {
+        "id": "further",
+        "says": "Further away",
+        "on": "lt"
+      },
+      {
+        "id": "view",
+        "says": "Ground, orbit, galaxy",
+        "on": "rs"
+      },
+      {
+        "id": "Space",
+        "says": "Hold the war still",
+        "on": "ls"
+      },
+      {
+        "id": "menu",
+        "says": "Menu",
+        "on": "start"
+      }
+    ]
+  },
+  {
+    "game": "pity-fishing",
+    "title": "Pity Fishing",
+    "actions": [
+      {
+        "id": "Space",
+        "says": "Cast, hook, and hold to reel in",
+        "on": "a"
+      },
+      {
+        "id": "KeyJ",
+        "says": "The same, on the trigger",
+        "on": "rt"
+      }
+    ]
+  },
+  {
+    "game": "pity-golf",
+    "title": "Pity Golf",
+    "actions": [
+      {
+        "id": "Space",
+        "says": "Putt",
+        "on": "a"
+      },
+      {
+        "id": "KeyM",
+        "says": "Map",
+        "on": "y"
+      }
+    ]
+  },
+  {
+    "game": "pity-heist",
+    "title": "Pity Heist",
+    "actions": [
+      {
+        "id": "KeyE",
+        "says": "Put down what you carry",
+        "on": "b"
+      },
+      {
+        "id": "point",
+        "says": "Point it out to everybody, as Eyes",
+        "on": "a"
+      }
+    ]
+  },
+  {
+    "game": "pity-huddle",
+    "title": "Pity Huddle",
+    "actions": [
+      {
+        "id": "KeyZ",
+        "says": "Take one back",
+        "on": "b"
+      },
+      {
+        "id": "KeyH",
+        "says": "Ask for pity",
+        "on": "x"
+      },
+      {
+        "id": "KeyR",
+        "says": "Start this one over",
+        "on": "y"
+      },
+      {
+        "id": "Escape",
+        "says": "Menu",
+        "on": "start"
+      }
+    ]
+  },
+  {
+    "game": "pity-invasion",
+    "title": "Pity Invasion",
+    "actions": [
+      {
+        "id": "Space",
+        "says": "Fire",
+        "on": "a"
+      }
+    ]
+  },
+  {
+    "game": "pity-king",
+    "title": "Pity King",
+    "actions": [
+      {
+        "id": "Space",
+        "says": "Jump",
+        "on": "a"
+      }
+    ]
+  },
+  {
+    "game": "pity-pinball",
+    "title": "Pity Pinball",
+    "actions": [
+      {
+        "id": "ShiftLeft",
+        "says": "Left flipper",
+        "on": "lb"
+      },
+      {
+        "id": "ShiftRight",
+        "says": "Right flipper",
+        "on": "rb"
+      },
+      {
+        "id": "KeyZ",
+        "says": "Left flipper too",
+        "on": "lt"
+      },
+      {
+        "id": "KeyM",
+        "says": "Right flipper too",
+        "on": "rt"
+      },
+      {
+        "id": "Space",
+        "says": "Pull the plunger, let go to launch",
+        "on": "a"
+      }
+    ]
+  },
+  {
+    "game": "pity-racer",
+    "title": "Pity Racer",
+    "actions": [
+      {
+        "id": "ArrowUp",
+        "says": "Go",
+        "on": "rt"
+      },
+      {
+        "id": "KeyW",
+        "says": "Go too",
+        "on": "a"
+      },
+      {
+        "id": "ArrowDown",
+        "says": "Brake",
+        "on": "lt"
+      },
+      {
+        "id": "KeyS",
+        "says": "Brake too",
+        "on": "b"
+      },
+      {
+        "id": "Space",
+        "says": "Drift",
+        "on": "rb"
+      },
+      {
+        "id": "KeyE",
+        "says": "Use what you found",
+        "on": "x"
+      },
+      {
+        "id": "KeyX",
+        "says": "Use it too",
+        "on": "lb"
+      },
+      {
+        "id": "KeyC",
+        "says": "Look back",
+        "on": "y"
+      },
+      {
+        "id": "KeyP",
+        "says": "Pause",
+        "on": "start"
+      }
+    ]
+  },
+  {
+    "game": "pity-shooter",
+    "title": "Pity Shooter",
+    "actions": [
+      {
+        "id": "fire",
+        "says": "Shoot",
+        "on": "rt"
+      },
+      {
+        "id": "Space",
+        "says": "Jump",
+        "on": "a"
+      },
+      {
+        "id": "ShiftLeft",
+        "says": "Look closer",
+        "on": "lt"
+      },
+      {
+        "id": "KeyQ",
+        "says": "The other gun",
+        "on": "y"
+      },
+      {
+        "id": "Tab",
+        "says": "Scores",
+        "on": "x"
+      },
+      {
+        "id": "pause",
+        "says": "Pause",
+        "on": "start"
+      }
+    ]
+  },
+  {
+    "game": "pity-tower",
+    "title": "Pity Tower",
+    "actions": [
+      {
+        "id": "press",
+        "says": "Put it there, or press what is under the cursor",
+        "on": "a"
+      },
+      {
+        "id": "back",
+        "says": "Never mind",
+        "on": "b"
+      },
+      {
+        "id": "next",
+        "says": "Next tower, or the other gate",
+        "on": "rb"
+      },
+      {
+        "id": "before",
+        "says": "Tower before",
+        "on": "lb"
+      },
+      {
+        "id": "KeyU",
+        "says": "Upgrade this tower",
+        "on": "x"
+      },
+      {
+        "id": "KeyX",
+        "says": "Sell this tower",
+        "on": "ls"
+      },
+      {
+        "id": "KeyR",
+        "says": "Rewind, or glitch",
+        "on": "y"
+      },
+      {
+        "id": "closer",
+        "says": "Closer",
+        "on": "rt"
+      },
+      {
+        "id": "further",
+        "says": "Further away",
+        "on": "lt"
+      },
+      {
+        "id": "Space",
+        "says": "Hold the night still",
+        "on": "rs"
+      },
+      {
+        "id": "menu",
+        "says": "Menu",
+        "on": "start"
+      }
+    ]
+  }
+]

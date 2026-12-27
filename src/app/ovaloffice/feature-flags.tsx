@@ -33,7 +33,9 @@ export function FeatureFlags({ flags }: { flags: FeatureFlagRow[] }) {
       const consequence =
         flag.key === 'billing'
           ? 'Every space becomes free and fully writable, and anyone can create spaces without paying.'
-          : `${flag.label} disappears for everyone without an override.`
+          : flag.key === 'free_play'
+            ? 'Where the coin economy is on, matches, priced levels and game rooms cost coins again.'
+            : `${flag.label} disappears for everyone without an override.`
       if (!confirm(`Turn ${flag.label} off globally?\n\n${consequence}`)) return
     }
 

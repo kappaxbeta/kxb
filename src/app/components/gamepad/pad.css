@@ -1,0 +1,334 @@
+/*
+ * The tab, the panel and the sticker. See dock.tsx, panel.tsx and sticker.tsx.
+ *
+ * The tab sits on top of the latch that leads out of a game, on the same edge,
+ * and moves wherever that one moves: see `.rail-drawer-tab` in globals.css.
+ */
+.pad-tab {
+  --latch: 62%;
+  position: fixed;
+  z-index: 54;
+  left: 0;
+  top: calc(var(--latch) - 4.4rem);
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 3rem;
+  padding-right: 0.15rem;
+  border: 1px solid var(--color-line);
+  border-left: 0;
+  border-radius: 0 1rem 1rem 0;
+  background: var(--color-surface-raised);
+  color: var(--color-ink-muted);
+  backdrop-filter: blur(8px);
+  transition: color 150ms, border-color 150ms;
+}
+.pad-tab:hover,
+.pad-tab:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.pad-tab[data-plugged] {
+  color: var(--color-ink);
+}
+body:has([data-thumbs]) .pad-tab {
+  --latch: 38%;
+}
+@media (orientation: portrait) and (max-width: 47.999rem) {
+  body:has([data-latch='low']) .pad-tab {
+    --latch: 78%;
+  }
+}
+/* Fingers have nothing to look up here until there is a pad. */
+@media (pointer: coarse) {
+  .pad-tab:not([data-plugged]) {
+    display: none;
+  }
+}
+/* In a space the edge of the page is the rail, so the edge of the game is past it. */
+@media (min-width: 48rem) {
+  :root:not([data-rail-left='closed']):has(.rail-panel-left) .pad-tab {
+    left: calc(var(--rail) + var(--rail-gap));
+  }
+}
+
+.pad-panel {
+  width: min(56rem, 100vw - 1.5rem);
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 1.5rem;
+  background: oklch(0.14 0.04 285);
+  color: var(--color-ink);
+}
+.pad-panel::backdrop {
+  background: oklch(0.05 0.03 285 / 0.72);
+}
+.pad-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 1.5rem - 2px);
+}
+.pad-sheet > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 1.5rem 0;
+}
+.pad-sheet h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.pad-sheet header p,
+.pad-how {
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.pad-how {
+  padding: 0.75rem 1.5rem 1rem;
+  text-wrap: pretty;
+}
+.pad-how strong {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+.pad-close,
+.pad-sheet footer button {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  font-size: 0.875rem;
+}
+.pad-close:hover,
+.pad-sheet footer button:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.pad-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.5rem 1.5rem;
+}
+.pad-sheet footer {
+  padding: 0.85rem 1.5rem;
+  border-top: 1px solid var(--color-line);
+}
+.pad-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.pad-body thead th {
+  padding: 0 0.5rem 0.4rem 0;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-align: left;
+}
+.pad-body tbody th {
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  font-weight: 400;
+  text-align: left;
+}
+.pad-body tbody td {
+  padding: 0.4rem 0.5rem 0.4rem 0;
+}
+.pad-body tbody tr {
+  border-top: 1px solid oklch(0.66 0.16 275 / 0.18);
+}
+.pad-body tbody tr[data-lit] {
+  background: oklch(0.88 0.13 95 / 0.14);
+}
+.pad-body .pad-section th {
+  padding-top: 1.25rem;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+/* Square is a key, round is a button. */
+.pad-key,
+.pad-knob {
+  display: inline-block;
+  margin-right: 0.25rem;
+  border: 1px solid var(--color-line);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pad-key {
+  padding: 0.35rem 0.45rem;
+  border-radius: 0.35rem;
+  color: var(--color-ink-muted);
+}
+.pad-knob {
+  min-width: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  text-align: center;
+}
+button.pad-knob {
+  min-height: 2.25rem;
+  border-color: var(--color-accent);
+  background: oklch(0.7 0.27 322 / 0.12);
+}
+button.pad-knob:hover {
+  background: oklch(0.7 0.27 322 / 0.3);
+}
+button.pad-knob[data-waiting] {
+  border-color: #ffe66d;
+  background: #ffe66d;
+  color: oklch(0.16 0.04 285);
+}
+
+.pad-drawing {
+  margin-bottom: 1rem;
+}
+.pad-picture {
+  display: block;
+  width: min(100%, 20rem);
+  margin: 0 auto 0.5rem;
+}
+.pad-shell {
+  fill: oklch(0.2 0.05 285);
+  stroke: var(--color-line);
+  stroke-width: 1.5;
+}
+.pad-spot :is(circle, rect) {
+  fill: oklch(0.12 0.03 285);
+  stroke: oklch(0.66 0.16 275 / 0.4);
+  stroke-width: 1.5;
+}
+.pad-spot text {
+  fill: var(--color-ink-muted);
+  font-size: 10px;
+  text-anchor: middle;
+}
+.pad-spot[data-used] :is(circle, rect) {
+  stroke: var(--color-accent);
+}
+.pad-spot[data-used] text {
+  fill: var(--color-ink);
+}
+.pad-spot[data-lit] :is(circle, rect) {
+  fill: #ffe66d;
+  stroke: #ffe66d;
+}
+.pad-spot[data-lit] text {
+  fill: oklch(0.16 0.04 285);
+}
+/* Four arrows are two by two where there is no room for a row of them. */
+@media (max-width: 47.999rem) {
+  .pad-body tbody td:nth-child(2) {
+    max-width: 6rem;
+  }
+  .pad-key,
+  .pad-knob {
+    margin-block: 0.125rem;
+  }
+}
+@media (min-width: 48rem) {
+  .pad-body tbody td {
+    white-space: nowrap;
+  }
+  .pad-body {
+    grid-template-columns: 19rem 1fr;
+    gap: 1.75rem;
+  }
+  .pad-drawing {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    margin: 0;
+  }
+}
+
+/* The arcade one: candy buttons, a red ball. */
+.pad-plate {
+  fill: oklch(0.12 0.03 285);
+  stroke: var(--color-line);
+}
+.pad-lever {
+  stroke: oklch(0.75 0.02 285);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.pad-ball {
+  fill: oklch(0.62 0.24 25);
+}
+.pad-shine {
+  fill: oklch(1 0 0 / 0.55);
+}
+.pad-arcade .pad-spot[data-used][data-row] circle {
+  fill: oklch(0.45 0.2 322);
+  stroke: oklch(0.3 0.12 322);
+}
+.pad-arcade .pad-spot[data-used][data-row='2'] circle {
+  fill: oklch(0.45 0.1 210);
+  stroke: oklch(0.3 0.07 210);
+}
+.pad-arcade .pad-spot[data-used][data-row='1'] .pad-cap {
+  fill: var(--color-accent);
+}
+.pad-arcade .pad-spot[data-used][data-row='2'] .pad-cap {
+  fill: var(--color-accent-2);
+}
+.pad-arcade .pad-spot[data-used][data-row] text {
+  fill: oklch(0.16 0.04 285);
+  font-weight: 600;
+}
+.pad-arcade .pad-spot[data-lit][data-row] :is(circle, .pad-cap) {
+  fill: #ffe66d;
+  stroke: #ffe66d;
+}
+.pad-arcade .pad-spot path {
+  fill: oklch(0.66 0.16 275 / 0.45);
+}
+.pad-arcade .pad-spot[data-lit] path {
+  fill: #ffe66d;
+}
+.pad-looks {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
+.pad-looks button {
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  color: var(--color-ink-muted);
+  font-size: 0.8rem;
+}
+.pad-looks button:hover {
+  color: var(--color-ink);
+}
+.pad-looks button[aria-pressed='true'] {
+  background: oklch(0.7 0.27 322 / 0.18);
+  color: var(--color-ink);
+}
+
+/* On a game in Browse that a pad can play. */
+.pad-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem 0.25rem 0.45rem;
+  border-radius: 999px;
+  background: oklch(0.12 0.04 285 / 0.86);
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.pad-sticker svg {
+  color: var(--color-accent-2);
+}

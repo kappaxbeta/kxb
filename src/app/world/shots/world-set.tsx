@@ -5,9 +5,11 @@ import { use, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useRainbowFor } from '@/app/world/_canvas/rainbow'
 import { BLOCK_SCALE, blockY } from '@/app/world/shots/pieces'
-import { worldSet } from '@/domain/scenes/actions'
+import { setBlocks, setReach } from '@/app/world/shots/set-cache'
 import { modelUrl } from '@/domain/lounge/palette'
-import type { BlockSpec } from '@/domain/studio/scene'
+import type { BlockSpec, Vec3 } from '@/domain/studio/scene'
+
+const ORIGIN: Vec3 = [0, 0, 0]
 
 /**
  * The world a scene names as its set, drawn.
@@ -29,82 +31,11 @@ import type { BlockSpec } from '@/domain/studio/scene'
  * and for the same reason - twenty-odd draw calls whatever the block count. It
  * is the reason the set has no per-block cap worth speaking of while a
  * hand-placed block still does.
- *
- * ---------------------------------------------------------------------------
- * Fetched once per world, per tab
- * ---------------------------------------------------------------------------
- * The blocks come from a server action, and the promise is cached here by world
- * id. Three things want the same set at once - the viewport, the recorder's
- * second canvas, a shot whose still-link was just opened - and each of them
- * re-renders constantly. Without the cache that is a round trip per render.
- *
- * Suspense does the waiting: `use` on the cached promise suspends the same
- * boundary the glTFs already suspend, so `onReady` in the stage keeps meaning
- * "everything has arrived" and the export button keeps waiting for the truth.
  */
-
-/** What a set resolved to. An unreadable world is an empty set, never a throw. */
-interface Resolved {
-  blocks: BlockSpec[]
-  /** The world's name, for a panel that wants to say what is standing there. */
-  name: string | null
-  /** Blocks that did not fit under the set cap. */
-  dropped: number
-  /** Placements that were furniture rather than blocks. */
-  props: number
-}
-
-const EMPTY: Resolved = { blocks: [], name: null, dropped: 0, props: 0 }
-
-const cache = new Map<string, Promise<Resolved>>()
-
-/**
- * The set for a world, as a promise that is only made once.
- *
- * Never rejects. A world that was deleted, or made private after a scene was
- * saved against it, resolves to no blocks - the scene then draws without its
- * backdrop, which is a scene missing its set rather than a page showing an
- * error boundary to somebody who only wanted to watch eight seconds of animals.
- */
-export function setBlocks(worldId: string): Promise<Resolved> {
-  const held = cache.get(worldId)
-  if (held) return held
-
-  const pending = worldSet(worldId)
-    .then((result) =>
-      result.ok
-        ? { blocks: result.blocks, name: result.name, dropped: result.dropped, props: result.props }
-        : EMPTY,
-    )
-    .catch(() => EMPTY)
-
-  cache.set(worldId, pending)
-  return pending
-}
-
-/**
- * A set that has already been fetched, put in the cache before anything asks.
- *
- * The picker has just been handed every block in the world by the action it
- * called to build its summary. Without this the editor would suspend and fetch
- * the identical list a second time, so the world you just chose would appear a
- * beat after the note saying it had.
- */
-export function primeSet(worldId: string, resolved: Resolved): void {
-  cache.set(worldId, Promise.resolve(resolved))
-}
-
-/** How far the set reaches from the origin, for the shadow camera. */
-export function setReach(blocks: BlockSpec[]): number {
-  let reach = 0
-  for (const block of blocks) {
-    reach = Math.max(reach, Math.abs(block.x), Math.abs(block.z))
-  }
-  return reach
-}
 
 export function WorldSet({
   worldId,
+  from: [x, y, z] = ORIGIN,
   /**
    * How far the set reaches, once it is known.
    *
@@ -117,6 +48,8 @@ export function WorldSet({
   onReach,
 }: {
   worldId: string
+  /** See `SetSpec.from`. */
+  from?: Vec3
   onReach?: (worldId: string, reach: number) => void
 }) {
   const { blocks } = use(setBlocks(worldId))
@@ -133,15 +66,15 @@ export function WorldSet({
   }, [blocks])
 
   useEffect(() => {
-    onReach?.(worldId, setReach(blocks))
-  }, [worldId, blocks, onReach])
+    onReach?.(worldId, setReach(blocks) + Math.max(Math.abs(x), Math.abs(z)))
+  }, [worldId, blocks, onReach, x, z])
 
   return (
-    <>
+    <group position={[-x, -y, -z]}>
       {grouped.map(([model, placements]) => (
         <BlockInstances key={model} model={model} blocks={placements} />
       ))}
-    </>
+    </group>
   )
 }
 

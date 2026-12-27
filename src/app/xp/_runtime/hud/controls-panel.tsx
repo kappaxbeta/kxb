@@ -45,6 +45,10 @@ function GlyphView({ glyph }: { glyph: Glyph }) {
     return <GestureMark motion={glyph.motion} />
   }
 
+  if (glyph.kind === 'pad') {
+    return <span className="hud-key hud-key-pad">{glyph.label}</span>
+  }
+
   if (glyph.kind === 'wasd') {
     return (
       <span aria-hidden className="flex flex-col items-center gap-1">
@@ -136,6 +140,9 @@ function spoken(row: ControlRow, words: XpDict['controls']['spoken']): string {
     if (glyph.kind === 'gesture') {
       return glyph.motion === 'pan' ? words.dragAnywhere : words.theStick
     }
+    // Said, because the round cap is the only thing telling a pad's X from the
+    // key marked X, and it is a thing you see.
+    if (glyph.kind === 'pad') return `${words.gamepad} ${glyph.label}`
     return glyph.label
   })
   return `${parts.join(` ${words.or} `)}: ${row.label}`
@@ -238,13 +245,16 @@ export function ControlsPanel({
               key={row.label}
               className={`flex items-center gap-3 ${row.unreachable ? 'opacity-45' : ''}`}
             >
-              <span aria-hidden className="flex shrink-0 items-center gap-1">
+              {/* The label gives way first and the glyphs wrap after it: a WASD
+                  cross with a stick beside it is wider than half a phone, and
+                  used to push its own label under the next column. */}
+              <span aria-hidden className="flex flex-wrap items-center gap-1">
                 {row.glyphs.map((glyph, index) => (
                   <GlyphView key={index} glyph={glyph} />
                 ))}
               </span>
               <span className="sr-only">{spoken(row, t.controls.spoken)}</span>
-              <span aria-hidden className="text-xs text-[var(--color-ink-muted)]">
+              <span aria-hidden className="shrink-[999] text-xs text-[var(--color-ink-muted)]">
                 {row.label}
               </span>
             </li>

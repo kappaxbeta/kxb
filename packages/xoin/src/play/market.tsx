@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { usePad } from '@kxb/gamepad'
 
 import { EPOCH_MS } from '../market/drift'
 import { OPENING_COINS, OPENING_SPECKS, settle, type Quote, type Reserves } from '../market/pool'
@@ -10,6 +11,7 @@ import { applyFill, openPosition, profitAt, worthAt, type Position } from '../ma
 import { MODE_LABELS, rulesOf, type XoinMode } from '../modes'
 import { Desk } from './desk'
 import { Ticker } from './ticker'
+import { PAD } from './gamepad'
 
 /**
  * The xoin cartridge.
@@ -72,6 +74,7 @@ export function XoinMarket({ id, startedAt, mode, transparent, port }: XoinMarke
    * `Date.now()` and a handful of pure functions, no canvas and no request.
    */
   const [now, setNow] = useState(() => Date.now())
+  usePad(PAD)
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1_000)
     return () => clearInterval(timer)

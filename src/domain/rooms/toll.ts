@@ -1,5 +1,6 @@
 import 'server-only'
 import { payIntoBank } from '@/domain/bank/deposits'
+import { playIsFree } from '@/domain/bank/free-play'
 import { utcDay } from '@/domain/streaks/days'
 import type { Client } from '@/es/store'
 
@@ -54,7 +55,7 @@ const FREE: TollResult = { ok: true, charged: 0 }
 export async function takeToll(
   supabase: Client,
   tenantId: string,
-  room: { id: string; name: string; doorPrice: number },
+  room: { id: string; name: string; doorPrice: number; isGame: boolean },
   visitor: { id: string; ownsSpace: boolean },
 ): Promise<TollResult> {
   if (room.doorPrice <= 0) return FREE
@@ -63,6 +64,10 @@ export async function takeToll(
   // straight into a bank they already control, which is two events that net to
   // nothing and a confusing line on their statement.
   if (visitor.ownsSpace) return FREE
+
+  // A room that is a level is a game, and where playing is free its door is too.
+  // An ordinary room keeps its price: free play is about games, not doors.
+  if (room.isGame && (await playIsFree(supabase, tenantId))) return FREE
 
   /*
     The claim is written *before* the coins move, which is the opposite of every

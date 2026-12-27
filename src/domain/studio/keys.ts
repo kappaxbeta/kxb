@@ -201,7 +201,10 @@ export const ANIMATABLE: Record<NodeKind, readonly Animatable[]> = {
     // galaxy keyed from 0 to 1 over a third of a second plops into the shot,
     // and the same two keys the other way take it out again. The bounds are
     // `MIN`/`MAX_THING_SCALE`, so a size means the same here as in a room.
-    { property: 'scale', label: 'Size', min: 0.1, max: 12, step: 0.05 },
+    // To nothing, unlike the plain size: a prop may leave in the middle of a shot.
+    { property: 'scale', label: 'Size', min: 0, max: 12, step: 0.05 },
+    // A moment rather than a value - see `./bang`.
+    { property: 'explode', label: 'Blows up', min: 1, max: 1, step: 1 },
   ],
   ball: [
     { property: 'x', label: 'X', min: -40, max: 40, step: 0.1 },

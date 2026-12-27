@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { usePad } from '@kxb/gamepad'
 import { Defs } from '../art/defs'
 import { ACTS } from '../rivals'
 import { rivalOf } from '../rules'
@@ -10,6 +11,7 @@ import { Cover } from './cover'
 import { DeckPanel } from './deck-panel'
 import { Desk } from './desk'
 import { EndScreen } from './end-screen'
+import { PAD } from './gamepad'
 import { Hand } from './hand'
 import { HelpPanel } from './help-panel'
 import { Hint } from './hint'
@@ -36,6 +38,7 @@ export function PityDeck() {
   const [desk] = useState(() => new Desk())
   const view = useSyncExternalStore(desk.subscribe, desk.look, desk.first)
   const root = useRef<HTMLDivElement>(null)
+  usePad(PAD)
   const over = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {

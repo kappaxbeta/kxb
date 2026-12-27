@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import {
+  centsBesideBucks,
   claimOutcomeCopy,
   coloursOf,
   ownsSkin,
@@ -45,6 +46,21 @@ describe('the refusals have sentences', () => {
     const sentences = new Set(outcomes.map(claimOutcomeCopy))
     expect(sentences.size).toBe(outcomes.length)
     expect(claimOutcomeCopy('something_new')).toBeTruthy()
+  })
+})
+
+describe('a price of nothing is nothing in both currencies', () => {
+  test('setting a skin to 0 bucks takes its euro price with it', () => {
+    expect(centsBesideBucks('skin', 0, 300)).toBe(0)
+  })
+
+  test('and a skin that stops being free is not left selling for €0', () => {
+    expect(centsBesideBucks('skin', 1, 0)).toBe(300)
+    expect(centsBesideBucks('skin', 2, 500)).toBe(500)
+  })
+
+  test('a super was never sold for money, so nothing moves', () => {
+    expect(centsBesideBucks('super', 2, 0)).toBe(0)
   })
 })
 

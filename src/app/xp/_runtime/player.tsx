@@ -27,6 +27,7 @@ import {
 } from '@/app/xp/_runtime/input/vr'
 import type { Touch } from '@/app/xp/_runtime/hud/touch-controls'
 import { type ThumbKey, tapsSince, thumbKeys } from '@/app/xp/_runtime/input/touch-keys'
+import { NO_PAD, padHands } from '@/app/xp/_runtime/input/pad'
 import { STEER_KEY_TURN_RATE, steerTurn } from '@/lib/controls/steer'
 import { useCameraMode } from '@/lib/controls/use-camera-mode'
 import type { XpCamera } from '@kxb/xp'
@@ -437,6 +438,16 @@ const LOOK_PER_PIXEL = 0.004
  * two call sites and one of them is the pointer lock, which must not change.
  */
 const TOUCH_LOOK_PER_PIXEL = 0.0026
+
+/**
+ * How fast a pad's right stick turns the camera at the rim, in radians a second.
+ *
+ * Half a turn a second, which with the stick's square curve leaves the middle
+ * of the throw slow enough to aim with. Tilting is slower than turning because
+ * there is far less of it to do: a level is mostly around you, not above you.
+ */
+const PAD_TURN_RATE = 3.2
+const PAD_TILT_RATE = 2
 
 
 export function Player({
@@ -980,6 +991,32 @@ export function Player({
       }
     }
 
+    /**
+     * The right stick of a pad, turned into the same look.
+     *
+     * A rate rather than a distance: a stick is held where a drag is spent, so
+     * it is multiplied by the frame. Read off the quaternion through a scratch
+     * euler, as steering does below and for its reason - under a pointer lock
+     * the rotation may be in another order.
+     *
+     * Only behind a `follow` camera. The other two are put back where the
+     * document says at the end of every frame.
+     */
+    const pad = gl.xr.isPresenting === true ? NO_PAD : padHands
+    // A joystick has no second stick. Behind this camera its one turns and walks, as a thumb's does when it steers.
+    const alone = pad.single && shot.kind === 'follow'
+    const turning = alone ? pad.push.inputX : pad.lookX
+    if ((turning !== 0 || pad.lookY !== 0) && shot.kind === 'follow' && filming !== true) {
+      const lens = state.camera
+      steerEuler.current.setFromQuaternion(lens.quaternion)
+      steerEuler.current.y -= turning * PAD_TURN_RATE * delta
+      steerEuler.current.x = Math.max(
+        -Math.PI / 2 + 0.01,
+        Math.min(Math.PI / 2 - 0.01, steerEuler.current.x - pad.lookY * PAD_TILT_RATE * delta),
+      )
+      lens.quaternion.setFromEuler(steerEuler.current)
+    }
+
     // Heading only: taking the camera's full direction would make looking down
     // while walking forward drive you into the floor. The full one is kept,
     // because the chase camera does want the pitch - looking down should raise
@@ -1024,6 +1061,13 @@ export function Player({
     if (thumb && !down) {
       inputX += thumb.push.inputX
       inputZ += thumb.push.inputZ
+    }
+
+    // And a pad's left stick, which is the same `Push` again. Its buttons are
+    // not here: they arrive as keys, see ./input/pad-sheet.
+    if (!down) {
+      if (!alone) inputX += pad.push.inputX
+      inputZ += pad.push.inputZ
     }
 
     /**

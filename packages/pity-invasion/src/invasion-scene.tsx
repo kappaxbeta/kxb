@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePad } from '@kxb/gamepad'
 
 import { keepBest, readBest } from './best'
 import { Cover } from './cover'
 import { startEngine, type Engine } from './engine'
 import { pityOf, START_LIVES } from './game'
+import { PAD } from './gamepad'
 import { Hud } from './hud'
 import styles from './invasion.module.css'
 import { sorryLine, verdict } from './pity'
@@ -55,6 +57,7 @@ export function InvasionScene() {
   const [ending, setEnding] = useState<Ending | null>(null)
   const [muted, setMuted] = useState(false)
   const [played, setPlayed] = useState(false)
+  usePad(PAD, card === null)
 
   useEffect(() => {
     const canvas = canvasRef.current

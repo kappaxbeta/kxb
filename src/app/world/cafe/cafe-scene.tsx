@@ -33,6 +33,7 @@ import {
   walkAxes,
 } from '@/app/world/_sim/rig'
 import { useDeskControls } from '@/app/world/_hooks/desk-controls'
+import { useDeskPad } from '@/app/world/_hooks/desk-pad'
 import { EmoteBubble } from '@/app/world/_canvas/emote-bubble'
 import { EmotePicker } from '@/app/world/_hud/emote-picker'
 import { CreaturePicker } from '@/app/world/_hud/creature-picker'
@@ -725,6 +726,17 @@ export function CafeGame({
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [doInteract, doRemove, doBuyTile, doPickUp, doToggleOpen, cyclePalette, doLeave])
+
+  useDeskPad({
+    place: 'cafe',
+    ready: ready && !pickerOpen,
+    editing: mode === 'build',
+    moveRef,
+    lookRef,
+    onStart: handleStart,
+    onPlace: doPlace,
+    onAct: () => (atDoorRef.current ? doLeave() : doInteract()),
+  })
 
   /**
    * What E would do, worded here rather than in the rules.

@@ -12,5 +12,8 @@
     "./modes": "./src/modes.ts",
     "./play": "./src/play/market.tsx",
     "./position": "./src/market/position.ts"
+  },
+  "dependencies": {
+    "@kxb/gamepad": "workspace:*"
   }
 }

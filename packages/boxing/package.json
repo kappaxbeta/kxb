@@ -4,6 +4,7 @@
   "private": true,
   "description": "A boxing match: the frame data, the fight, and the wire it is played over. Integrates @kxb/xp as a host SDK; ships its own art.",
   "dependencies": {
+    "@kxb/gamepad": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

@@ -1,0 +1,24 @@
+{
+  "name": "@kxb/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "The wire between the app and a phone: one contract, one typed client, no server code. Imported by the route handlers under /api/m, and copied into the phone app by its sync script.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract.ts",
+    "./client": "./src/client.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "dependencies": {
+    "zod": "^4.4.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kappaxbeta/kxbstudio.git",
+    "directory": "packages/api"
+  }
+}

@@ -2,6 +2,7 @@ import {
   freshSpec,
   freshUse,
   type BlueprintSpec,
+  type UseSpec,
 } from '@/domain/thingiverse/blueprint'
 import { freshHold, type HoldSpec } from '@/domain/thingiverse/hold'
 
@@ -60,12 +61,26 @@ import { freshHold, type HoldSpec } from '@/domain/thingiverse/hold'
  * so a bun lands on the board and not inside it, and the two places a guess
  * survives are named where they are made.
  *
- * Clips are `null` throughout, including the seats. Which clips exist is a fact
+ * Clips are `null` throughout - except the seats. Which clips exist is a fact
  * about the *body* (see `BlueprintSpec.clip` on why nothing here checks a clip
- * name), and a starter that shipped `sit` would be a couch that plays nothing
- * on every space that has not posed one. A space that authors a sit at
- * /t/[slug]/thingiverse/clips fills the three fields in the composer, once.
+ * name), but six names need no space to pose them: `sit`, `chair` and their
+ * `-down`/`-up` are the rig's own seats (`RIGGED_CLIPS`), played by every skin
+ * on the web and the phone alike. So the couch and the armchair sit down,
+ * stay sat and get up out of the box, with `chair` - hips back over the
+ * cushion, knees out. An animal body has no seat clip and idles on the
+ * cushion, as it does with any sit. A space that authors its own sit at
+ * /t/[slug]/thingiverse/clips still overrides these in the composer.
+ *
+ * Which way a sitter faces needs no field either: both models are drawn facing
+ * +z, and `seatFacing` turns a seat the way the piece under it faces - here the
+ * root, so the way the thing was placed. Turn the couch, and the people on it
+ * turn with it.
  */
+
+/** Getting into a chair, sitting in it, and getting out: the rig's own three. */
+function chairUse(seats: UseSpec['seats']): UseSpec {
+  return { ...freshUse(), enter: 'chair-down', loop: 'chair', leave: 'chair-up', seats }
+}
 
 /** The tag every starter carries. See the note above. */
 export const KXB_TAG = 'kxb'
@@ -479,25 +494,21 @@ const LOUNGE = 'lounge'
 const lounge: StarterSet = {
   id: LOUNGE,
   title: 'A room, ready',
-  hint: 'A couch you can sit on, a table to put things on, a lamp and a rug.',
+  hint: 'A couch you can sit on, a chill lounge for four, a table to put things on, a lamp and a rug.',
   things: [
     {
       id: 'couch',
       name: 'Couch',
       hint: 'Seats three. G to sit, G to get up.',
       spec: fixture(LOUNGE, 'livingroom/couch_A_blue', {
-        use: {
-          ...freshUse(),
-          // Three places along a 1.5-cell couch, at cushion height. A seat is
-          // where somebody's *feet* go, so this is the cushion rather than the
-          // floor - which is what a sit clip, once a space has posed one, is
-          // authored against.
-          seats: [
-            { x: -0.45, y: 0.3, z: 0.05 },
-            { x: 0, y: 0.3, z: 0.05 },
-            { x: 0.45, y: 0.3, z: 0.05 },
-          ],
-        },
+        // Three places along a 1.5-cell couch, at cushion height. A seat is
+        // where somebody's *feet* go, so this is the cushion rather than the
+        // floor - which is what the chair clip is authored against.
+        use: chairUse([
+          { x: -0.45, y: 0.3, z: 0.05 },
+          { x: 0, y: 0.3, z: 0.05 },
+          { x: 0.45, y: 0.3, z: 0.05 },
+        ]),
       }),
     },
     {
@@ -505,7 +516,54 @@ const lounge: StarterSet = {
       name: 'Armchair',
       hint: 'Seats one.',
       spec: fixture(LOUNGE, 'livingroom/chair_A_white', {
-        use: { ...freshUse(), seats: [{ x: 0, y: 0.3, z: 0.05 }] },
+        use: chairUse([{ x: 0, y: 0.3, z: 0.05 }]),
+      }),
+    },
+    {
+      id: 'chill-lounge',
+      name: 'Chill lounge',
+      hint: 'A party couch for four: two of them face to face beside a lamp.',
+      /*
+        Alpha's own "chilllounge", number for number, except that you run through
+        it. That takes both fields: a thing with a body that does not block is
+        one you knock across the room (`knockable`), so it has none. The boxes
+        are kept for whoever ticks Solid again.
+      */
+      spec: fixture(LOUNGE, 'livingroom/lamp_standing_B_white', {
+        blocking: false,
+        price: 100,
+        parts: [
+          {
+            model: 'xp:furniture/couch_pillows',
+            at: { x: 1.5, y: 0, z: -2.5 },
+            turn: 0,
+            scale: 1,
+            sockets: [],
+          },
+          {
+            model: 'xp:furniture/couch_pillows',
+            at: { x: 1.5, y: 0, z: 2.5 },
+            turn: 2,
+            scale: 1,
+            sockets: [],
+          },
+        ],
+        use: {
+          enter: 'sit-down',
+          loop: 'sit',
+          leave: 'sit-up',
+          seats: [
+            { x: 1, y: 0.5, z: -2.2 },
+            { x: 2, y: 0.5, z: -2.2 },
+            { x: 2, y: 0.5, z: 2.2 },
+            { x: 1, y: 0.5, z: 2.2 },
+          ],
+          inputs: [],
+        },
+        collider: [
+          { x: 0.3, y: 0, z: -2.7, w: 2.51, h: 0.81, d: 1.01 },
+          { x: 0.5, y: 0, z: 1.8, w: 2.31, h: 0.51, d: 1 },
+        ],
       }),
     },
     {
@@ -1031,7 +1089,7 @@ const platformer: StarterSet = {
  * ---------------------------------------------------------------------------
  * Why they come back
  * ---------------------------------------------------------------------------
- * Six seconds after the burst fades a rocket is standing there again, ready.
+ * Two seconds after the burst fades a rocket is standing there again, ready.
  * A firework that is gone for good is honest and it is also a thing somebody
  * has to re-summon every time they want to show a friend - which is the same
  * argument the shooting range's target makes, and the same answer.
@@ -1040,12 +1098,12 @@ const FIREWORKS = 'fireworks'
 
 /** How long a fuse burns, how long the climb takes, and how long a burst hangs. */
 const FUSE_SECONDS = 1.6
-const CLIMB_SECONDS = 1.2
-const BURST_SECONDS = 1.6
-const BACK_SECONDS = 6
+const CLIMB_SECONDS = 1.8
+const BURST_SECONDS = 2.6
+const BACK_SECONDS = 2
 
 /** The word the tube shouts and every rocket listens for. */
-const LIGHT = 'light the fuse'
+export const LIGHT = 'light the fuse'
 
 /**
  * One rocket, in one colour.
@@ -1058,7 +1116,7 @@ function rocket(id: string, name: string, model: string): Starter {
   return {
     id,
     name,
-    hint: 'G lights the fuse, or a tube shouts it. Up it goes, and it comes back.',
+    hint: 'G lights the fuse. Up into the sky, bang, and it is back. Draw a Z to launch them all.',
     spec: item(FIREWORKS, `fireworks/${model}`, {
       // The one action a sequence can have. See the note above.
       actions: [{ when: 'always', deed: 'play', value: 'idle' }],
@@ -1082,15 +1140,15 @@ function rocket(id: string, name: string, model: string): Starter {
           },
           {
             name: 'flying',
-            model: `fireworks/${model}_flying`,
-            // Nothing to walk into: it is seven cells up by the end of this and
+            model: `fireworks/${model}_soaring`,
+            // Nothing to walk into: it is up in the sky by the end of this and
             // its footprint is still on the ground it left.
             blocking: false,
             changes: [{ when: 'after', to: 'boom', seconds: CLIMB_SECONDS }],
           },
           {
             name: 'boom',
-            model: `fireworks/${model.replace('rocket', 'burst')}`,
+            model: `fireworks/${model.replace('rocket', 'skyburst')}`,
             blocking: false,
             emit: 'boom',
             changes: [{ when: 'after', to: 'gone', seconds: BURST_SECONDS }],
@@ -1172,3 +1230,13 @@ export function starterSet(id: string): StarterSet | undefined {
 export function allStarters(): Starter[] {
   return STARTER_SETS.flatMap((set) => set.things)
 }
+
+/**
+ * What the Templates button offers, which is not everything there is.
+ *
+ * One thing, picked by hand. The sets keep their own window for looking through
+ * the rest.
+ */
+export const TEMPLATES: readonly Starter[] = lounge.things.filter(
+  (starter) => starter.id === 'chill-lounge',
+)

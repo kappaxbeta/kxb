@@ -1,10 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePad } from '@kxb/gamepad'
 
 import styles from './bowling.module.css'
 import { Cover, CoverTitle, Emblem } from './cover'
 import { startEngine, type Engine } from './engine'
+import { PAD } from './gamepad'
 import { Scoreboard } from './scoreboard'
 import { toastFor, verdict, type Toast } from './toast'
 
@@ -33,6 +35,7 @@ export function BowlingScene() {
   const [card, setCard] = useState<Card>('cover')
   const [final, setFinal] = useState(0)
   const [thrown, setThrown] = useState(false)
+  usePad(PAD, card === null)
   const [muted, setMuted] = useState(false)
 
   useEffect(() => {

@@ -1,9 +1,12 @@
+import { GROUND_SET_IDS } from '@/domain/scenes/ground-sets'
 import { jumpLength } from '@/domain/studio/action'
+import { explodeAt } from '@/domain/studio/bang'
+import { floorOf, raised } from '@/domain/studio/floor'
 import { DEFAULT_LIGHT } from '@/domain/studio/scene'
 import { DEFAULT_ACTOR, DEFAULT_SHOT, type ShotSpec } from '@/domain/studio/shot'
 
 /**
- * Ten scenes that already work.
+ * Eleven scenes that already work.
  *
  * The empty studio is the hardest thing in it. Everything here can be done from
  * a blank timeline in about four minutes, and knowing *that* is the part nobody
@@ -23,7 +26,7 @@ import { DEFAULT_ACTOR, DEFAULT_SHOT, type ShotSpec } from '@/domain/studio/shot
  * Each one demonstrates one thing
  * ---------------------------------------------------------------------------
  * Deliberately, and it is written on each: the first is dialogue, the second is
- * a keyed prop, the third is the camera. A gallery of ten scenes that all use
+ * a keyed prop, the third is the camera. A gallery of eleven scenes that all use
  * every feature is a gallery where nothing is legible.
  */
 
@@ -56,6 +59,28 @@ const actor = (avatar: string, fields: Partial<(typeof DEFAULT_ACTOR)> = {}) => 
   name: avatar[0].toUpperCase() + avatar.slice(1),
   ...fields,
 })
+
+/** A prop that goes off at `bang`. */
+const prop = (
+  model: string,
+  at: { x: number; z: number; rotation?: number },
+  bang: number,
+): ShotSpec['blocks'][number] => ({
+  model,
+  x: at.x,
+  top: 1,
+  z: at.z,
+  rotation: at.rotation ?? 0,
+  time: 0,
+  scale: 1,
+  tint: null,
+  pitch: 0,
+  roll: 0,
+  tracks: { explode: [explodeAt(bang)] },
+})
+
+/** The ready-made living room, which every space has. */
+const LIVING_ROOM = { worldId: GROUND_SET_IDS['living-room'] }
 
 export const TEMPLATES: readonly Template[] = [
   {
@@ -483,6 +508,55 @@ export const TEMPLATES: readonly Template[] = [
         { t: 9, position: [4.2, 2, 6], target: [1, 1, -0.4], fov: 32 },
       ],
     }),
+  },
+  {
+    id: 'living-room',
+    name: 'Not indoors',
+    teaches: 'A whole room as the set, and a prop that blows up',
+    // Written standing on the grass like the rest, and raised onto the floor of
+    // the room - see `floor.ts`.
+    shot: raised(
+      base({
+        duration: 11,
+        ground: null,
+        set: LIVING_ROOM,
+        cast: [
+          actor('fox', {
+            x: -1.8,
+            z: 0.4,
+            rotation: 60,
+            actions: [
+              { kind: 'talk', t: 0.5, duration: 2, text: 'You cannot light that indoors.' },
+              { kind: 'move', t: 4, duration: 1, x: -3, z: 0.6 },
+              { kind: 'shake', t: 6.2, duration: 1.6 },
+              { kind: 'talk', t: 8.4, duration: 2.2, text: 'That was the good desk.' },
+            ],
+          }),
+          actor('kappa/Monster', {
+            name: 'Monsta',
+            x: 2.6,
+            z: 0.4,
+            rotation: -50,
+            actions: [
+              { kind: 'talk', t: 2.6, duration: 1.4, text: 'Watch me.' },
+              { kind: 'dance', t: 7, duration: 3.6 },
+            ],
+          }),
+        ],
+        blocks: [
+          // One key each, and it is the same key: a rocket has a fuse, so it is lit
+          // first and the desk goes as it opens.
+          prop('fireworks/rocket_jade', { x: 0.6, z: 1 }, 3.8),
+          prop('bedroom/desk_blue', { x: 0.2, z: -0.6, rotation: 180 }, 6.4),
+        ],
+        camera: [
+          { t: 0, position: [0, 3.4, 9.5], target: [0, 1.1, 0], fov: 42 },
+          { t: 3.6, position: [0.2, 2.6, 7.6], target: [0.2, 1.3, 0.2], fov: 38 },
+          { t: 5.6, position: [0, 3.4, 9.5], target: [0, 1.6, 0], fov: 42 },
+        ],
+      }),
+      floorOf(LIVING_ROOM),
+    ),
   },
 ]
 

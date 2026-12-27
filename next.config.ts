@@ -237,7 +237,7 @@ const nextConfig: NextConfig = {
        * scoped.
        */
       {
-        source: '/xp/:dir(packs|thumbs|vendor)/:path*',
+        source: '/xp/:dir(packs|thumbs|vendor|phone)/:path*',
         headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }],
       },
     ]

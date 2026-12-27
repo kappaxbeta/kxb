@@ -186,7 +186,7 @@ export default async function RoomPage({
   const toll = await takeToll(
     supabase,
     tenant.id,
-    { id: room.roomId, name: room.name, doorPrice: room.doorPrice },
+    { id: room.roomId, name: room.name, doorPrice: room.doorPrice, isGame: room.xpRef !== null },
     { id: user.id, ownsSpace: hasRole(context, ['owner']) },
   )
 

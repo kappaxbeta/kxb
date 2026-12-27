@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePad } from '@kxb/gamepad'
 
 import { keepBest, readBest } from './best'
 import { CatchWindow, type Caught } from './catch-window'
@@ -8,6 +9,7 @@ import { Cover } from './cover'
 import { startEngine, type Engine } from './engine'
 import styles from './fishing.module.css'
 import { START_LURES } from './game'
+import { PAD } from './gamepad'
 import { Hud } from './hud'
 import { LastCard, type Ending } from './last-card'
 import { quota } from './night'
@@ -56,6 +58,7 @@ export function FishingScene() {
   const [pity, setPity] = useState(0)
   const [light, setLight] = useState(1)
   const [prompt, setPrompt] = useState<Prompt | null>(null)
+  usePad(PAD, card === null)
   const [caught, setCaught] = useState<Caught | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
   const [ending, setEnding] = useState<Ending | null>(null)

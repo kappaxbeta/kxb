@@ -319,6 +319,8 @@ export interface VoucherAdminRow {
   id: string
   code: string
   source: string
+  /** What the code hands over when redeemed. 1 once it has been. */
+  bucks: number
   claimed: boolean
   spentOn: string | null
   createdAt: string
@@ -346,11 +348,12 @@ export interface VoucherAdminRow {
 export async function listVouchersAdmin(admin: Client, limit = 100): Promise<VoucherAdminRow[]> {
   const { data } = await admin
     .from('skin_vouchers')
-    .select('id, code, source, owner_id, spent_on, created_at')
+    .select('id, code, source, bucks, owner_id, spent_on, created_at')
     // Not `source <> 'promo'`: the half of a promo grant that is a code belongs
     // here. What is filtered is "minted already owned", which is the property
-    // that makes a row uninteresting to a log of codes.
-    .or('promo_redemption_id.is.null,owner_id.is.null')
+    // that makes a row uninteresting to a log of codes. The bucks a
+    // several-buck code split into are the same kind of row (`split_from`).
+    .or('owner_id.is.null,and(promo_redemption_id.is.null,split_from.is.null)')
     .order('created_at', { ascending: false })
     .limit(limit)
 
@@ -358,6 +361,7 @@ export async function listVouchersAdmin(admin: Client, limit = 100): Promise<Vou
     id: v.id,
     code: v.code,
     source: v.source,
+    bucks: v.bucks,
     claimed: v.owner_id !== null,
     spentOn: v.spent_on,
     createdAt: v.created_at,

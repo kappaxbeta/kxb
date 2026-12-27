@@ -203,6 +203,19 @@ describe('the win condition', () => {
     ])
   })
 
+  test('a knockout credited to somebody not in the match names nobody', () => {
+    // A display name once arrived here, and was paid a coin. The defeat still
+    // counts: refusing it would leave the match with a body and no ending.
+    const state = given(created('ffa'), joined(ALICE), joined(BOB), STARTED)
+
+    expect(
+      decide(state, { type: 'ReportDefeat', actorId: BOB, userId: BOB, by: 'kappa' }),
+    ).toEqual([
+      { type: 'PlayerDefeated', data: { userId: BOB, by: undefined } },
+      { type: 'BattleEnded', data: { winner: { type: 'player', id: ALICE } } },
+    ])
+  })
+
   test('a free-for-all does not end while two are standing', () => {
     const state = given(
       created('ffa'),

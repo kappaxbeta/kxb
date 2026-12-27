@@ -5,6 +5,7 @@ import { isKnownModel } from '@/domain/lounge/palette'
 import {
   DEFAULT_TEMPLATE_ID,
   findTemplate,
+  RACE_FAR_BANK,
   raceRoute,
   WORLD_TEMPLATES,
 } from '@/domain/lounge/templates'
@@ -204,6 +205,25 @@ describe('the race course', () => {
       expect(rise).toBeLessThanOrEqual(1)
       expect(distance).toBeLessThanOrEqual(jumpReach(rise))
     }
+  })
+
+  test('starts and ends a jump from a bank', () => {
+    // The near bank runs up to -RACE_FAR_BANK, the far one from +RACE_FAR_BANK.
+    const first = route[0]
+    const last = route[route.length - 1]
+    expect(first.x - -RACE_FAR_BANK).toBeLessThanOrEqual(jumpReach(first.y - 1))
+    expect(RACE_FAR_BANK - last.x).toBeLessThanOrEqual(jumpReach(1 - last.y))
+  })
+
+  test('crosses lava, and nobody lines up in it', () => {
+    const plan = findTemplate('race')!.plan()
+    expect(plan.blocks.some((block) => block.model === 'lava')).toBe(true)
+
+    const start = plan.goals.find((mark) => mark.kind === 'start')!
+    const under = plan.blocks.find(
+      (block) => block.x === start.x && block.z === start.z && block.y === start.y - 1,
+    )
+    expect(under?.model).not.toBe('lava')
   })
 
   test('stands a start and a finish, and they are not the same place', () => {

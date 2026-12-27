@@ -8,7 +8,6 @@ import { worldDict } from '@/app/i18n/world'
 import { listXpCatalogue, type XpSummary } from '@/domain/xps/catalogue'
 import { readXpViewer, type XpViewer } from '@/domain/xps/viewer'
 import { featuredFirst } from '@/domain/xps/featured'
-import { takesJoystick } from '@/domain/xps/joystick'
 import { listPublicWorlds } from '@/domain/worlds/queries'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { fill } from '@/app/i18n/fill'
@@ -247,10 +246,10 @@ function storeCartridge(xp: XpSummary, t: StoreDict, locale: Locale): StoreCartr
     })} · ${fill(xp.things === 1 ? t.thingOne : t.things, {
       n: xp.things.toLocaleString(locale),
     })}${xp.scripted ? ` ${t.scripted}` : ''}`,
-    joystick: takesJoystick(xp.id),
+    joystick: xp.gamepad,
     // The joystick first: it is the one somebody standing at a cabinet looks for.
     chips: [
-      ...(takesJoystick(xp.id) ? [t.joystick] : []),
+      ...(xp.gamepad ? [t.gamepad] : []),
       ...xp.capabilities.map((capability) => CAPABILITY_WORDS[capability] ?? capability),
     ],
   }

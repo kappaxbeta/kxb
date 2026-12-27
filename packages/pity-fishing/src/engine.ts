@@ -1,3 +1,4 @@
+import { resting } from '@kxb/gamepad'
 import { follow, inView, newView, screenSpace, seaSpace } from './camera'
 import { angler, HABITS } from './demo'
 import { drawFish, drawJelly } from './draw-fish'
@@ -151,7 +152,7 @@ export function startEngine(canvas: HTMLCanvasElement, host: EngineHost): Engine
   }
 
   const loop = (now: number) => {
-    const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 20))
+    const dt = resting() ? 0 : Math.max(0, Math.min((now - last) / 1000, 1 / 20))
     last = now
     clock += dt
     paused = Math.max(0, paused - dt)

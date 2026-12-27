@@ -6,6 +6,7 @@ import openDyslexic from './components/fonts/dyslexic'
 import { ContactWidget } from './components/contact-widget'
 import { ConnectionFavicon } from './components/connection-favicon'
 import { CookieBanner } from './components/cookie-banner'
+import { ControlsDock } from './components/gamepad/dock'
 import { TelegramShell } from './components/telegram-shell'
 import './globals.css'
 import { Inter } from "next/font/google";
@@ -158,6 +159,8 @@ export default function RootLayout({
         <div className="corner-dock">
           <ContactWidget />
         </div>
+        {/* A game's controls and the pad that plays it. Draws nothing until a game is on the page. */}
+        <ControlsDock />
         <CookieBanner />
       </body>
     </html>

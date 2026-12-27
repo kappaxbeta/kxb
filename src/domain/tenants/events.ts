@@ -90,6 +90,29 @@ export type MemberRemoved = DomainEvent<
 >
 export type MemberLeft = DomainEvent<'MemberLeft', { userId: string }>
 
+/**
+ * A member given, or relieved of, a moderator's powers: time people out, take
+ * chat lines down. A power on top of `member`, not a fourth role - see
+ * `moderation.ts` for why, and for what it may do.
+ */
+export type MemberModeratorSet = DomainEvent<
+  'MemberModeratorSet',
+  { userId: string; moderator: boolean }
+>
+
+/**
+ * Somebody kept out of the space until a moment. `until` is computed by whoever
+ * issued the command, from one of `TIMEOUT_MINUTES`; the decider has no clock.
+ * `reason` is for the person kept out, shown on the page that tells them.
+ */
+export type MemberTimedOut = DomainEvent<
+  'MemberTimedOut',
+  { userId: string; until: string; reason: string | null }
+>
+
+/** A timeout ended early, by hand. One that runs out needs no event. */
+export type MemberTimeoutLifted = DomainEvent<'MemberTimeoutLifted', { userId: string }>
+
 export type LoungePublicitySet = DomainEvent<'LoungePublicitySet', { isPublic: boolean }>
 
 export type LoungeMode = 'creative' | 'battle'
@@ -245,6 +268,16 @@ export type SpaceCapability =
    */
   | 'glitch'
   /**
+   * Whether plain members may hand out visitor links - into the lounge or into
+   * the room they are standing in - as owners and admins always may.
+   *
+   * Off until an owner or admin says otherwise, like `glitch`: a space that
+   * never thought about it has decided that its door is kept by the people who
+   * run it. Read as `=== true`, never through the "absent means on" default the
+   * surface switches use.
+   */
+  | 'member_invites'
+  /**
    * Whether a word written in the room reaches anybody but its author.
    *
    * The pen (`world/_ink`) reads five words. Two of them - a magic and a dance -
@@ -279,6 +312,7 @@ export const SPACE_CAPABILITIES: SpaceCapability[] = [
   'perf_display',
   'stamina',
   'glitch',
+  'member_invites',
   'spells',
   'spells_guests',
 ]
@@ -291,7 +325,7 @@ export const SPACE_CAPABILITIES: SpaceCapability[] = [
  * screen. Split out rather than filtered at each of the two call sites, so
  * adding a capability makes somebody decide which list it is on.
  */
-type NotAGuestWrite = 'perf_display' | 'stamina' | 'glitch' | 'spells' | 'spells_guests'
+type NotAGuestWrite = 'perf_display' | 'stamina' | 'glitch' | 'member_invites' | 'spells' | 'spells_guests'
 
 export type GuestWriteCapability = Exclude<SpaceCapability, NotAGuestWrite>
 
@@ -327,6 +361,7 @@ export const SPACE_CAPABILITY_LABELS: Record<SpaceCapability, string> = {
   perf_display: 'Performance readout',
   stamina: 'Stamina',
   glitch: 'Glitch',
+  member_invites: 'Members may invite',
   spells: 'Spells reach the room',
   spells_guests: 'Visitors may cast spells',
 }
@@ -355,6 +390,9 @@ export type TenantEvent =
   | MemberRoleChanged
   | MemberRemoved
   | MemberLeft
+  | MemberModeratorSet
+  | MemberTimedOut
+  | MemberTimeoutLifted
   | LoungePublicitySet
   | LoungeModeSet
   | ChatEnabledSet
@@ -391,6 +429,9 @@ export const TENANT_EVENT_LABELS: Record<TenantEvent['type'], string> = {
   MemberRoleChanged: 'role changed',
   MemberRemoved: 'member removed',
   MemberLeft: 'member left',
+  MemberModeratorSet: 'moderator set',
+  MemberTimedOut: 'member timed out',
+  MemberTimeoutLifted: 'timeout lifted',
   LoungePublicitySet: 'lounge publicity changed',
   LoungeModeSet: 'lounge mode changed',
   ChatEnabledSet: 'chat turned on or off',

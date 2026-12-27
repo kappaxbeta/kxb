@@ -74,6 +74,17 @@ function tombstoneEmail(userId: string): string {
 export async function closeAccount(
   supabase: Client,
   user: User,
+  options: {
+    /**
+     * Archive the spaces that would otherwise have to be handed over - the
+     * ones this person is the only owner of with somebody else still in them -
+     * instead of refusing. Off unless the person ticked it: the others in
+     * those spaces lose the space, and that has to be their owner's decision,
+     * said in so many words, not a side effect of closing an account. An
+     * archived space is not gone; it is read-only and can be brought back.
+     */
+    archiveShared?: boolean
+  } = {},
 ): Promise<CloseResult> {
   /*
    * A guest has no account to close. `enterAsGuest` mints one per link and the
@@ -86,6 +97,16 @@ export async function closeAccount(
 
   // ------------------------------------------------------------------ spaces
   const obstacles = await closeObstacles(supabase, user.id)
+  if (options.archiveShared) {
+    for (const space of obstacles.handOver) {
+      const done = await runTenantCommand(supabase, space.slug, (tenantId) => ({
+        tenantId,
+        command: { type: 'ArchiveTenant' as const, actorId: user.id },
+      }))
+      if (!done.ok) return done
+    }
+    obstacles.handOver = []
+  }
   if (obstacles.handOver.length > 0) {
     return {
       ok: false,
@@ -120,11 +141,11 @@ export async function closeAccount(
 
   /*
    * Admin rather than the caller's own client, and not because of permissions -
-   * they may delete all three of these themselves. It is because the next step
+   * they may delete all of these themselves. It is because the next step
    * takes their session away, and a half-scrubbed account whose deletion failed
    * a policy check would be the worst of both. One key, one outcome.
    *
-   * Failures are collected rather than thrown. Three tables that describe
+   * Failures are collected rather than thrown. Tables that describe
    * somebody must not be able to keep an account alive between them; if one
    * refuses, the account is still closed and the stray row is a uuid pointing
    * at a stub.
@@ -133,6 +154,9 @@ export async function closeAccount(
     admin.from('user_profiles').delete().eq('user_id', user.id),
     admin.from('profile_avatars').delete().eq('user_id', user.id),
     admin.from('profile_locales').delete().eq('user_id', user.id),
+    // Saved games, and the chairs in other people's: the second holds their name.
+    admin.from('game_saves').delete().eq('owner_id', user.id),
+    admin.from('game_save_players').delete().eq('account_id', user.id),
   ])
 
   // ----------------------------------------------------------------- account

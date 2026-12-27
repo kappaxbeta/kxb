@@ -182,6 +182,26 @@ export type ChangeMemberRole = {
 }
 export type RemoveMember = { type: 'RemoveMember'; actorId: string; userId: string }
 export type LeaveTenant = { type: 'LeaveTenant'; actorId: string }
+/** Give a member the moderator's powers, or take them away. Owner or admin. */
+export type SetModerator = {
+  type: 'SetModerator'
+  actorId: string
+  userId: string
+  moderator: boolean
+}
+/**
+ * Keep somebody out until `until` (ISO). The caller turns one of
+ * `TIMEOUT_MINUTES` into the moment - the decider has no clock, and a command
+ * carrying a time is replayable where one carrying "now" is not.
+ */
+export type TimeOutMember = {
+  type: 'TimeOutMember'
+  actorId: string
+  userId: string
+  until: string
+  reason: string | null
+}
+export type LiftTimeout = { type: 'LiftTimeout'; actorId: string; userId: string }
 export type SetLoungePublicity = {
   type: 'SetLoungePublicity'
   actorId: string
@@ -250,6 +270,9 @@ export type TenantCommand = (
   | ChangeMemberRole
   | RemoveMember
   | LeaveTenant
+  | SetModerator
+  | TimeOutMember
+  | LiftTimeout
   | SetLoungePublicity
   | SetLoungeMode
   | SetChatEnabled

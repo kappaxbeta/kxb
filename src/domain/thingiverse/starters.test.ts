@@ -4,6 +4,8 @@ import { existsSync } from 'node:fs'
 import { blueprintProblems, socketsOf, MAX_BLUEPRINT_NAME } from '@/domain/thingiverse/blueprint'
 import { sameItem } from '@/domain/thingiverse/craft'
 import { knownModel, modelUrlFor } from '@/domain/thingiverse/models'
+import { seatHeading } from '@/domain/thingiverse/seat-facing'
+import { RIGGED_CLIPS } from '@/domain/studio/rig'
 import { allStarters, KXB_TAG, STARTER_SETS, starterSet } from '@/domain/thingiverse/starters'
 
 /**
@@ -184,5 +186,69 @@ describe('starters', () => {
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ids) expect(starterSet(id)?.id).toBe(id)
     expect(starterSet('nothing')).toBeUndefined()
+  })
+})
+
+/**
+ * The couch and the armchair sit out of the box: the rig's own chair clips,
+ * which every skin plays without a space posing anything, and a sitter facing
+ * the way the thing was placed - turn the couch, the people on it turn too.
+ */
+/**
+ * The chill lounge: two couches face to face, so half its seats face the
+ * other way - the far couch is a part turned half round, and `seatFacing`
+ * turns a seat with its nearest part.
+ */
+describe('the chill lounge', () => {
+  const lounge = allStarters().find((one) => one.id === 'chill-lounge')!
+
+  it('seats four, and you run through it without moving it', () => {
+    const { use, blocking, body } = lounge.spec
+    expect(use!.seats).toHaveLength(4)
+    expect(blocking).toBe(false)
+    // A body that does not block is one you knock across the room.
+    expect(body).toBeNull()
+  })
+
+  it('faces each couch at the other, for every turn of the thing', () => {
+    for (const seat of lounge.spec.use!.seats) {
+      // The near couch (z < 0) faces +z; the far one is turned half round.
+      const own = seat.z < 0 ? 0 : 2
+      for (const facing of [0, 1, 2, 3]) {
+        const angle = ((facing + own) * Math.PI) / 2
+        const heading = seatHeading({ facing }, lounge.spec, seat)
+        expect(heading.x).toBeCloseTo(Math.sin(angle), 9)
+        expect(heading.z).toBeCloseTo(Math.cos(angle), 9)
+      }
+    }
+  })
+})
+
+describe('the lounge seats', () => {
+  const seating = allStarters().filter((one) => one.id === 'couch' || one.id === 'armchair')
+
+  it('are the couch and the armchair', () => {
+    expect(seating.map((one) => one.id).sort()).toEqual(['armchair', 'couch'])
+  })
+
+  it('sit down, stay sat and get up with clips the rig already has', () => {
+    for (const one of seating) {
+      const use = one.spec.use!
+      expect([use.enter, use.loop, use.leave]).toEqual(['chair-down', 'chair', 'chair-up'])
+      for (const name of [use.enter, use.loop, use.leave]) expect(name! in RIGGED_CLIPS).toBe(true)
+    }
+  })
+
+  it('face the way the thing faces, for every seat and every turn', () => {
+    for (const one of seating) {
+      for (const seat of one.spec.use!.seats) {
+        for (const facing of [0, 1, 2, 3]) {
+          const angle = (facing * Math.PI) / 2
+          const heading = seatHeading({ facing }, one.spec, seat)
+          expect(heading.x).toBeCloseTo(Math.sin(angle), 9)
+          expect(heading.z).toBeCloseTo(Math.cos(angle), 9)
+        }
+      }
+    }
   })
 })

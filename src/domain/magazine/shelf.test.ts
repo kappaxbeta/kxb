@@ -102,6 +102,21 @@ describe('the shelf half', () => {
     expect(inMagazine[0]?.ref).toBe(`p-${UUID}-v2`)
   })
 
+  /**
+   * Two rows with one `ref` is a shelf where pressing the second opens the
+   * first, because the picker finds a row by its reference.
+   */
+  test('two versions of one project are one row, the one taken in last', () => {
+    const { inMagazine } = splitShelf(
+      [entry(`p-${UUID}-v4`), entry('sidestep'), entry(`p-${UUID}-v3`)],
+      [xp({ ref: `p-${UUID}-v4`, source: 'space' }), xp()],
+      new Map(),
+    )
+
+    expect(inMagazine.map((row) => row.shelvedAs)).toEqual([`p-${UUID}-v4`, 'sidestep'])
+    expect(new Set(inMagazine.map((row) => row.ref)).size).toBe(inMagazine.length)
+  })
+
   test('the magazine keeps its own order, newest first', () => {
     const { inMagazine } = splitShelf(
       [entry('later'), entry('earlier')],
