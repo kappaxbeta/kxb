@@ -4,9 +4,10 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { recordBackofficeAction } from '@/domain/backoffice/audit'
 import { findScene } from '@/domain/scenes/queries'
-import { blocksFromWorld, SET_BLOCK_CAP } from '@/domain/scenes/world-import'
+import type { PickableWorld } from '@/domain/scenes/pickable-world'
+import { findPickableWorlds } from '@/domain/scenes/pickable-worlds'
+import { resolveSet } from '@/domain/scenes/resolve-set'
 import type { BlockSpec } from '@/domain/studio/scene'
-import { findWorld } from '@/domain/worlds/queries'
 import { encodeShot, parseShot } from '@/domain/studio/shot'
 import type { Client } from '@/es/store'
 import { requireBackofficeSection } from '@/lib/backoffice'
@@ -346,8 +347,9 @@ export async function deleteScene(input: { scope: SceneScope; id: string }): Pro
  * ---------------------------------------------------------------------------
  * Which blocks
  * ---------------------------------------------------------------------------
- * `blocksFromWorld` is `toBlocks` - the same conversion a space uses to walk
- * around somebody's world - under the set's own cap. The furniture that cannot
+ * `resolveSet` finds the world, whichever kind it is, and a built one crosses
+ * over through `toBlocks` - the same conversion a space uses to walk around
+ * somebody's world - under the set's own cap. The furniture that cannot
  * become a block, and the overflow above the cap, travel back as counts: a set
  * that is quietly part of the world is worse than one you were told about.
  */
@@ -358,15 +360,31 @@ export async function worldSet(worldId: string): Promise<
   if (!idSchema.safeParse(worldId).success) return { ok: false, error: 'No such world' }
 
   const supabase = await createClient()
-  const world = await findWorld(supabase as unknown as Client, worldId)
-  if (!world) return { ok: false, error: 'That world is not here' }
-
-  const imported = blocksFromWorld(world.document, SET_BLOCK_CAP)
-  if (imported.blocks.length === 0) {
-    return { ok: false, error: `${world.name} is all furniture — nothing in it is a block` }
+  const set = await resolveSet(supabase as unknown as Client, worldId)
+  if (!set) return { ok: false, error: 'That world is not here' }
+  if (set.blocks.length === 0) {
+    return {
+      ok: false,
+      error:
+        set.props > 0
+          ? `${set.name} is all furniture — nothing in it is a block`
+          : `Nothing has been built in ${set.name} yet`,
+    }
   }
 
-  return { ok: true, name: world.name, ...imported }
+  return { ok: true, ...set }
+}
+
+/**
+ * Everybody's published worlds, by name.
+ *
+ * Unguarded for the reason `worldSet` is: it reads what the discovery page
+ * shows to strangers, through the caller's own session.
+ */
+export async function searchWorlds(term: string): Promise<PickableWorld[]> {
+  const needle = String(term).trim().slice(0, 80)
+  if (needle.length < 2) return []
+  return findPickableWorlds((await createClient()) as unknown as Client, needle)
 }
 
 /**

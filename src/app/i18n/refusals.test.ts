@@ -46,7 +46,9 @@ describe('a refusal in German', () => {
 
   /** A colon inside a sentence is not a seam. */
   test('a sentence with a colon and no head is untouched', () => {
-    expect(de('That is not a price.')).toBe('Das ist kein Preis.')
+    expect(de('You do not have enough bucks for another space.')).toBe(
+      'Ihre Bucks reichen nicht für einen weiteren Space.',
+    )
   })
 })
 

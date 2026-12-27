@@ -34,7 +34,7 @@ import { useRefusal } from '@/app/i18n/use-refusal'
  * to on purpose: one canvas, loading only the animal you are looking at. A rail
  * is not that page. It sits open beside a running world for the whole session,
  * and a second WebGL context alongside a level is a cost nobody asked for -
- * so this is the pre-rendered sheet the pack already ships, twenty-four
+ * so this is the pre-rendered sheet the pack already ships, forty-five
  * pictures that are pictures.
  */
 export function AvatarRail({
@@ -104,7 +104,7 @@ export function AvatarRail({
             }`}
           >
             {/*
-              Plain `img`, not `next/image`: these are twenty-four small static
+              Plain `img`, not `next/image`: these are forty-five small static
               files the pack ships, and routing them through the optimiser buys
               nothing but a request per animal on a panel that draws all of them
               at once.
@@ -123,7 +123,7 @@ export function AvatarRail({
       {/*
         Which of the two questions this picker is answering.
 
-        A switch rather than two grids, because it is the *same* twenty-four
+        A switch rather than two grids, because it is the *same* forty-five
         animals either way and the only thing that changes is how far the answer
         reaches. Turning it off deletes the override rather than writing your
         profile's animal into it - "unset" and "the same animal on purpose" are

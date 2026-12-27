@@ -1,22 +1,13 @@
 'use server'
 
-import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { battlefieldDecider } from '@/domain/battlefields/aggregate'
-import { battlefieldsProjection } from '@/domain/battlefields/projection'
-import { loungeGoalDecider } from '@/domain/lounge/goal-aggregate'
-import { listGoals } from '@/domain/lounge/goal-queries'
 import { deserialiseWorld, serialiseWorld } from '@/domain/builder/world'
-import { clearWorld, MAX_COPY_BLOCKS, writeBlocks } from '@/domain/lounge/copy'
-import { findRoom } from '@/domain/rooms/queries'
-import { countBlockable, toBlocks } from '@/domain/worlds/blocks'
-import { findWorld, listPublicWorlds, recordWorldUse } from '@/domain/worlds/queries'
-import { reportReason } from '@/domain/worlds/reports'
+import { addWorldFor, type AddWorldResult } from '@/domain/worlds/add-world'
+import { countBlockable } from '@/domain/worlds/blocks'
+import { findWorld, listPublicWorlds } from '@/domain/worlds/queries'
+import { reportWorldFor, type WorldReported } from '@/domain/worlds/report'
 import { MAX_WORLD_TAGS, normaliseTags } from '@/domain/worlds/tags'
-import { executeCommand } from '@/es/command'
-import { ConcurrencyError, DomainError } from '@/es/errors'
-import { runProjection } from '@/es/projection'
 import type { Client } from '@/es/store'
 import { requireUser } from '@/lib/auth'
 import { recordBackofficeAction } from '@/domain/backoffice/audit'
@@ -524,40 +515,14 @@ export async function reportWorld(input: {
   id: string
   reason: string
   note?: string
-}): Promise<{ ok: true; moderation: boolean } | { ok: false; error: string }> {
-  if (!idSchema.safeParse(input.id).success) return { ok: false, error: 'No such world' }
-
-  const reason = reportReason(input.reason)
-  if (!reason) return { ok: false, error: 'Pick what is wrong with it' }
-
-  const note = (input.note ?? '').trim().slice(0, 500)
-
+}): Promise<WorldReported> {
   const { user, supabase } = await requireUser()
-
-  // Readable means reportable. If the select policy hides it there is nothing
-  // here to complain about - the same rule `reportWorld` in the moderation
-  // actions follows for a battlefield.
-  const world = await findWorld(supabase, input.id)
-  if (!world) return { ok: false, error: 'No such world' }
-
-  const { error } = await supabase
-    .from('published_world_reports')
-    .upsert(
-      {
-        world_id: input.id,
-        reported_by: user.id,
-        reason: reason.id,
-        note: note || null,
-      },
-      { onConflict: 'world_id,reported_by' },
-    )
-
-  if (error) return { ok: false, error: `Could not send that: ${error.message}` }
+  const result = await reportWorldFor(supabase, user.id, input)
+  if (!result.ok) return result
 
   revalidatePath('/worlds')
   revalidatePath(`/worlds/${input.id}`)
-
-  return { ok: true, moderation: reason.moderation === true }
+  return result
 }
 
 /** Take a report back — yours, or one about a world you own. */
@@ -581,9 +546,6 @@ export async function withdrawWorldReport(
   return { ok: true }
 }
 
-export type AddWorldResult =
-  | { ok: true; worldId: string; blocks: number; props: number; clipped: number }
-  | { ok: false; error: string }
 
 /**
  * Stand a published world up in a space, as a battlefield - or, given a room,
@@ -624,199 +586,10 @@ export async function addWorldToSpace(
   requireFeature(context, 'worlds')
   requireFeature(context, 'battle')
 
-  const blocked = writeBlockedReason(context)
-  if (blocked) return { ok: false, error: blocked }
-
-  // The same pair that may make a battlefield any other way, and the same
-  // pair that manages a room - see `guard` in domain/rooms/actions.ts.
-  if (!hasRole(context, ['owner', 'admin'])) {
-    return { ok: false, error: 'Only an owner or admin can add a world to this space' }
-  }
-
-  const { supabase, tenant, user } = context
-
-  // Proven this tenant's own and open before anything is written - `findRoom`
-  // filters closed rooms out already, so a hit here is both.
-  if (targetRoomId) {
-    const room = await findRoom(supabase, targetRoomId)
-    if (!room || room.tenantId !== tenant.id) {
-      return { ok: false, error: 'Room not found' }
-    }
-  }
-
-  const source = await findWorld(supabase, id)
-  if (!source) return { ok: false, error: 'No such world' }
-
-  const { blocks, props, clipped, lift } = toBlocks(source.document)
-
-  if (blocks.length === 0) {
-    return {
-      ok: false,
-      error:
-        'Nothing in this world can be stood on — it is all props, and a walkable world needs blocks',
-    }
-  }
-  if (blocks.length > MAX_COPY_BLOCKS) {
-    return {
-      ok: false,
-      error: `That is ${blocks.length.toLocaleString()} blocks — too much to copy in one go`,
-    }
-  }
-
-  let worldId: string
-
-  if (targetRoomId) {
-    // The room already exists - nothing to create, and nothing to revert if a
-    // later step fails. Cleared first, unlike a fresh battlefield: a room
-    // already has whatever was built in it, and every other "replace this
-    // world" action here clears before it writes.
-    worldId = targetRoomId
-    await clearWorld(supabase, tenant.id, worldId, user.id)
-
-    /*
-     * And the goals it already had, which `clearWorld` does not touch - they
-     * are a different aggregate, one stream per goal (see `copyGoals`). A
-     * fresh battlefield has none, which is why this never had to happen
-     * before; a room that has been played in does, and leaving them would
-     * strand the old pitch's goalposts in the middle of the new world.
-     * Removed before the source's marks are stood below, so this cannot
-     * delete the ones it is about to place.
-     */
-    for (const goal of await listGoals(supabase, tenant.id, worldId)) {
-      await executeCommand({
-        supabase,
-        decider: loungeGoalDecider,
-        tenantId: tenant.id,
-        streamId: goal.id,
-        command: { type: 'RemoveGoal' },
-        metadata: { actorId: user.id },
-      })
-    }
-  } else {
-    worldId = randomUUID()
-
-    try {
-      await executeCommand({
-        supabase,
-        decider: battlefieldDecider,
-        tenantId: tenant.id,
-        // A battlefield's stream id is its world id.
-        streamId: worldId,
-        command: {
-          type: 'CreateBattlefield',
-          actorId: user.id,
-          name: source.name,
-          visibility: 'space',
-        },
-        metadata: { actorId: user.id },
-      })
-    } catch (error) {
-      if (error instanceof DomainError) return { ok: false, error: error.message }
-      if (error instanceof ConcurrencyError) {
-        return { ok: false, error: 'That world was being added elsewhere. Try again.' }
-      }
-      throw error
-    }
-
-    await runProjection(supabase, battlefieldsProjection, tenant.id)
-  }
-
-  try {
-    await writeBlocks(supabase, tenant.id, worldId, user.id, blocks)
-  } catch (error) {
-    // The destination is left standing rather than unwound - a battlefield is
-    // visible and retirable even empty, and a room mid-copy is a room that was
-    // already cleared, for the reason `saveWorldAsArena` gives: a half-copied
-    // world that deleted itself is a save that vanished.
-    return {
-      ok: false,
-      error: `${targetRoomId ? 'The room was cleared' : 'The battlefield was created'} but copying stopped: ${
-        error instanceof Error ? error.message : 'unknown error'
-      }`,
-    }
-  }
-
-  /*
-   * The goals and race marks, as real goals.
-   *
-   * This is what makes a published race playable rather than decorative: a
-   * `finish` mark is the thing `reportFinish` checks somebody ran through, and
-   * a match that ends on it is what credits the world back in the catalogue.
-   *
-   * One command per mark, which is why the document caps them at a dozen. Best
-   * effort as a group: an arena that arrived without its goals is an arena
-   * somebody can stand goals in, and refusing the whole copy over one of them
-   * would throw away the blocks as well.
-   */
-  for (const mark of source.document.marks) {
-    try {
-      await executeCommand({
-        supabase,
-        decider: loungeGoalDecider,
-        tenantId: tenant.id,
-        // A fresh stream per mark: the copy is a new goal that happens to
-        // match, not the same goal in two worlds - the rule `copyGoals`
-        // follows.
-        streamId: randomUUID(),
-        command: {
-          type: 'PlaceGoal',
-          worldId,
-          kind: mark.kind,
-          // Lifted with the blocks, or a goal ends up buried in the floor of a
-          // world that was raised to sit on y=0.
-          x: mark.x,
-          y: mark.y + lift,
-          z: mark.z,
-          width: mark.width,
-          height: mark.height,
-          facing: mark.facing,
-        },
-        metadata: { actorId: user.id },
-      })
-    } catch (error) {
-      console.warn(
-        `Could not stand a ${mark.kind} mark: ${
-          error instanceof Error ? error.message : 'unknown error'
-        }`,
-      )
-    }
-  }
-
-  /*
-   * Where this copy came from, so a match played on it can credit the world it
-   * was built from. Best-effort like the spawn below: a copy that failed to
-   * record its parent is a copy that never gets approved, not a broken one.
-   */
-  {
-    const { error } = await supabase.from('world_copies').upsert({
-      world_id: worldId,
-      source_world_id: id,
-      tenant_id: tenant.id,
-    })
-    if (error) console.warn(`Could not record where that world came from: ${error.message}`)
-  }
-
-  /*
-   * The door travels with the world.
-   *
-   * After the blocks, and best-effort: a spawn that failed to write is people
-   * arriving in the middle of a world that is otherwise entirely there, which
-   * is the old behaviour rather than a broken copy. Lifted by the same amount
-   * the blocks were, so it still points at the same place in the world.
-   */
-  if (source.document.spawn) {
-    const { error } = await supabase.from('world_spawns').upsert({
-      world_id: worldId,
-      tenant_id: tenant.id,
-      x: source.document.spawn.x,
-      z: source.document.spawn.z,
-    })
-    if (error) console.warn(`Could not carry the spawn point over: ${error.message}`)
-  }
-
-  // Counted after the blocks have landed, so the number is arrivals rather than
-  // attempts - which is what makes it worth sorting the catalogue by.
-  await recordWorldUse(supabase, id)
+  // The rules and the copy itself are in ./add-world.ts, so the phone adds a
+  // world by exactly the same ones.
+  const result = await addWorldFor(context, id, targetRoomId)
+  if (!result.ok) return result
 
   // The layout, not just the list a room's revalidated on - see the note on
   // `run` in domain/rooms/actions.ts for why a page-scoped revalidate leaves
@@ -824,7 +597,7 @@ export async function addWorldToSpace(
   if (targetRoomId) revalidatePath(`/t/${slug}`, 'layout')
   else revalidatePath(`/t/${slug}/battle/battlefields`)
   revalidatePath('/worlds')
-  return { ok: true, worldId, blocks: blocks.length, props, clipped }
+  return result
 }
 
 /**

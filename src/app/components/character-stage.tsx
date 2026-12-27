@@ -13,6 +13,7 @@ import { useAnimations, useGLTF } from '@react-three/drei'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { playAlive } from '@/lib/alive'
 
 /* ---------------------------------------------------------------------------
  * The podium — `scripts/render-stage.ts`, live.
@@ -274,7 +275,7 @@ export function XpBody({ model }: { model: string | null }) {
   const body = useMemo(() => cloneSkinned(dummy.scene), [dummy.scene])
 
   const group = useRef<THREE.Group>(null)
-  const { actions } = useAnimations(clips.animations, group)
+  const { actions, mixer } = useAnimations(clips.animations, group)
 
   useEffect(() => {
     const action = actions['Idle_A']
@@ -284,6 +285,12 @@ export function XpBody({ model }: { model: string | null }) {
       action.fadeOut(0.2)
     }
   }, [actions])
+
+  // A tail and a jaw, for the bodies that have them. See `playAlive`.
+  useEffect(() => {
+    const root = group.current
+    return root ? playAlive(mixer, dummy.animations, root) : undefined
+  }, [dummy.animations, mixer])
 
   return (
     /* 0.75 is BUILT_IN_BODY_SCALE — the dummy at authored size reads a head

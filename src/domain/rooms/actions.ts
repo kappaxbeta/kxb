@@ -2,20 +2,13 @@
 
 import { randomUUID } from 'node:crypto'
 import {
-  createRoomSchema,
-  renameRoomSchema,
-  roomIdSchema,
   setRoomCapSchema,
   setRoomDoorPriceSchema,
   setRoomGuestBuildSchema,
-  setRoomGroupSchema,
-  setRoomIconSchema,
   setRoomModeSchema,
   setRoomPinnedSchema,
-  setRoomTintSchema,
   setRoomVisibilitySchema,
   setRoomXpSchema,
-  xpRefSchema,
 } from '@/domain/rooms/commands'
 import { guestMay } from '@/domain/events/queries'
 import {
@@ -30,14 +23,16 @@ import {
   guardFrom,
   nameTaken,
   openRoomIn,
-  placesFull,
   run,
-  taken,
   type Guarded,
   type RoomResult,
 } from '@/domain/rooms/open'
 import { listRooms } from '@/domain/rooms/queries'
 import { roomSlug } from '@/domain/rooms/slug'
+// These are run by the phone too, on a context from its own door.
+import { closeRoomFor } from '@/domain/rooms/close'
+import { setRoomGroupFor } from '@/domain/rooms/groups'
+import { renameRoomFor, setRoomIconFor, setRoomTintFor } from '@/domain/rooms/settings'
 import { hasRole, requireFeature, requireTenant, writeBlockedReason } from '@/lib/tenant'
 
 /**
@@ -74,10 +69,14 @@ import { hasRole, requireFeature, requireTenant, writeBlockedReason } from '@/li
  */
 
 /** The door, for everything below: the space, then the room rules. */
-async function guard(slug: string): Promise<Guarded> {
+async function roomsContext(slug: string) {
   const context = await requireTenant(slug)
   requireFeature(context, 'lounge')
-  return guardFrom(context)
+  return context
+}
+
+async function guard(slug: string): Promise<Guarded> {
+  return guardFrom(await roomsContext(slug))
 }
 
 /**
@@ -99,80 +98,6 @@ export async function createRoom(
   requireFeature(context, 'lounge')
 
   return openRoomIn(context, name, visibility)
-}
-
-/**
- * Open a room that *is* a level.
- *
- * Everything `createRoom` does, plus the reference - so the room has its own
- * topic, its own chat, its own door and its own row in the sidebar, and draws
- * the XP runtime instead of the lounge scene. docs/xp/backlog.md §11.5.
- *
- * A second exported action rather than an optional argument on the first,
- * because the two are guarded differently in one respect that matters: this one
- * has to prove the caller may *play* that level as well as open a room, and the
- * proof is `listPlayableXps` in `domain/xps/place-actions.ts`, which is where
- * this is called from. Making it a parameter would put a reference on the
- * public surface of the ordinary room action with nothing checking it.
- *
- * The reference is validated here as well, because "the caller checked" is the
- * arrangement that fails the day there are two callers.
- */
-export async function createXpRoom(
-  slug: string,
-  name: string,
-  xpRef: string,
-  /**
-   * Heads at once, from the level's own `players.max`.
-   *
-   * The door is where a declared number has to be read, and this is how it gets
-   * there: a board game for four opens a room capped at four, so the fifth
-   * person meets `admitToRoom` and a sentence rather than a board with no seat.
-   *
-   * Ignored when it is outside what a room may be capped at - a level for one
-   * is below `ROOM_CAP_MIN`, and a room of one is a room nobody can be joined
-   * in. The level still knows it is for one; the room simply does not pretend
-   * to enforce a number it has no shape for.
-   */
-  cap?: number,
-): Promise<RoomResult> {
-  // The same shape `setRoomXp` checks and the read model's constraint enforces,
-  // written once in the schema next door.
-  if (!xpRefSchema.safeParse(xpRef).success) {
-    return { ok: false, error: 'That is not a level' }
-  }
-
-  const parsed = createRoomSchema.safeParse({ name, visibility: 'open' })
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid name' }
-  }
-
-  const guarded = await guard(slug)
-  if (!guarded.ok) return guarded
-
-  const full = await placesFull(guarded, 'xp')
-  if (full) return { ok: false, error: full }
-
-  const roomId = randomUUID()
-  const candidate = roomSlug(parsed.data.name, roomId)
-
-  if (await nameTaken(guarded.supabase, guarded.tenantId, candidate)) {
-    return { ok: false, error: taken(parsed.data.name) }
-  }
-
-  return run(
-    guarded,
-    roomId,
-    {
-      type: 'CreateRoom',
-      actorId: guarded.userId,
-      name: parsed.data.name,
-      visibility: parsed.data.visibility,
-      xpRef,
-      ...(cap !== undefined && cap >= ROOM_CAP_MIN && cap <= ROOM_CAP_MAX ? { cap } : {}),
-    },
-    candidate,
-  )
 }
 
 /**
@@ -375,23 +300,7 @@ export async function setRoomGroup(
   roomId: string,
   group: string | null,
 ): Promise<RoomResult> {
-  const parsed = setRoomGroupSchema.safeParse({ roomId, group })
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid group' }
-  }
-
-  const guarded = await guard(slug)
-  if (!guarded.ok) return guarded
-
-  const owned = await assertOwned(guarded.supabase, guarded.tenantId, parsed.data.roomId)
-  if (!owned.ok) return owned
-
-  return run(
-    guarded,
-    parsed.data.roomId,
-    { type: 'SetRoomGroup', actorId: guarded.userId, group: parsed.data.group },
-    owned.slug,
-  )
+  return setRoomGroupFor(await roomsContext(slug), roomId, group)
 }
 
 /**
@@ -411,23 +320,7 @@ export async function setRoomIcon(
   roomId: string,
   icon: RoomIcon | null,
 ): Promise<RoomResult> {
-  const parsed = setRoomIconSchema.safeParse({ roomId, icon })
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? 'That is not an icon' }
-  }
-
-  const guarded = await guard(slug)
-  if (!guarded.ok) return guarded
-
-  const owned = await assertOwned(guarded.supabase, guarded.tenantId, parsed.data.roomId)
-  if (!owned.ok) return owned
-
-  return run(
-    guarded,
-    parsed.data.roomId,
-    { type: 'SetRoomIcon', actorId: guarded.userId, icon: parsed.data.icon },
-    owned.slug,
-  )
+  return setRoomIconFor(await roomsContext(slug), roomId, icon)
 }
 
 /** And the colour it is drawn in. Same pair, same rules - see `setRoomIcon`. */
@@ -436,23 +329,7 @@ export async function setRoomTint(
   roomId: string,
   tint: RoomTint | null,
 ): Promise<RoomResult> {
-  const parsed = setRoomTintSchema.safeParse({ roomId, tint })
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? 'That is not a colour' }
-  }
-
-  const guarded = await guard(slug)
-  if (!guarded.ok) return guarded
-
-  const owned = await assertOwned(guarded.supabase, guarded.tenantId, parsed.data.roomId)
-  if (!owned.ok) return owned
-
-  return run(
-    guarded,
-    parsed.data.roomId,
-    { type: 'SetRoomTint', actorId: guarded.userId, tint: parsed.data.tint },
-    owned.slug,
-  )
+  return setRoomTintFor(await roomsContext(slug), roomId, tint)
 }
 
 /**
@@ -610,38 +487,7 @@ export async function renameRoom(
   roomId: string,
   name: string,
 ): Promise<RoomResult> {
-  const parsed = renameRoomSchema.safeParse({ roomId, name })
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid name' }
-  }
-
-  const guarded = await guard(slug)
-  if (!guarded.ok) return guarded
-
-  const owned = await assertOwned(guarded.supabase, guarded.tenantId, parsed.data.roomId)
-  if (!owned.ok) return owned
-
-  // The room renaming itself is excluded, so "Workshop" -> "workshop" is a
-  // rename rather than a collision with itself.
-  const candidate = roomSlug(parsed.data.name, parsed.data.roomId)
-  const clash = await nameTaken(
-    guarded.supabase,
-    guarded.tenantId,
-    candidate,
-    parsed.data.roomId,
-  )
-  if (clash) return { ok: false, error: taken(parsed.data.name) }
-
-  return run(
-    guarded,
-    parsed.data.roomId,
-    {
-      type: 'RenameRoom',
-      actorId: guarded.userId,
-      name: parsed.data.name,
-    },
-    candidate,
-  )
+  return renameRoomFor(await roomsContext(slug), roomId, name)
 }
 
 /**
@@ -654,7 +500,7 @@ export async function renameRoom(
  *
  * The reference is checked for shape here and for *existence* by the caller in
  * `domain/xps/place-actions.ts`, which is the only side that can ask what this
- * space may play. That split is the same one `createXpRoom` keeps, and for the
+ * space may play. That split is the same one `openLevelRoomFor` keeps, and for the
  * same reason: a decider cannot read the store, and this action cannot either
  * without becoming a second copy of `listPlayableXps`.
  *
@@ -675,7 +521,7 @@ export async function setRoomXp(
     roomId,
     xpRef,
     // A number outside what a room may be capped at is dropped rather than
-    // refused, exactly as `createXpRoom` drops it: a level for one is below
+    // refused, exactly as `openLevelRoomFor` drops it: a level for one is below
     // ROOM_CAP_MIN, and that is the level's business rather than a reason the
     // swap cannot happen.
     ...(cap !== undefined && cap >= ROOM_CAP_MIN && cap <= ROOM_CAP_MAX ? { cap } : {}),
@@ -713,21 +559,7 @@ export async function setRoomXp(
  * rather than left broadcasting into a place the space has shut.
  */
 export async function closeRoom(slug: string, roomId: string): Promise<RoomResult> {
-  const parsed = roomIdSchema.safeParse({ roomId })
-  if (!parsed.success) return { ok: false, error: 'Invalid room' }
-
-  const guarded = await guard(slug)
-  if (!guarded.ok) return guarded
-
-  const owned = await assertOwned(guarded.supabase, guarded.tenantId, parsed.data.roomId)
-  if (!owned.ok) return owned
-
-  return run(
-    guarded,
-    parsed.data.roomId,
-    { type: 'CloseRoom', actorId: guarded.userId },
-    owned.slug,
-  )
+  return closeRoomFor(await roomsContext(slug), roomId)
 }
 
 /**

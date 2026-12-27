@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  Armchair,
   ArrowBigUp,
   Boxes,
   Camera as CameraIcon,
@@ -10,6 +11,7 @@ import {
   Frame,
   Grid3x3,
   Gamepad2,
+  Hand,
   ImagePlus,
   MousePointerClick,
   Sun,
@@ -25,6 +27,7 @@ import {
   Swords,
   Wind,
   Zap,
+  Bomb,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -44,6 +47,10 @@ import { PickModel } from '@/app/ovaloffice/studio/pick-model'
 import { freeSpot } from '@/domain/studio/spawn'
 import { PosePanel } from '@/app/ovaloffice/studio/pose-panel'
 import type { BlueprintChoice } from '@/app/ovaloffice/studio/scene-stage'
+import { BlueprintShelf } from '@/app/ovaloffice/studio/blueprint-shelf'
+import { UseFields } from '@/app/ovaloffice/studio/use-fields'
+import { propFromBlueprint } from '@/domain/studio/thing-prop'
+import { afterRemoving, nearestUsable } from '@/domain/studio/use'
 import type { RigHandle } from '@/app/ovaloffice/animator/posing'
 import type { Pose } from '@/domain/animator/clip'
 import {
@@ -68,12 +75,14 @@ import {
   ACTION_KINDS,
   ACTION_META,
   type ActionKind,
+  canDo,
   jumpLength,
   MAX_LINE,
   newAction,
   ordered,
   talkDuration,
 } from '@/domain/studio/action'
+import { isSkinLook } from '@/domain/lounge/avatars'
 import {
   ANIMATABLE,
   type Animatable,
@@ -99,6 +108,8 @@ import {
   sceneAt,
   type ShotSpec,
 } from '@/domain/studio/shot'
+import { explodeAt, longEnough } from '@/domain/studio/bang'
+import { floorOf, raised } from '@/domain/studio/floor'
 
 /**
  * The panel beside the timeline.
@@ -204,6 +215,7 @@ export function ShotControls({
         posing={posingIndex}
         onPosing={onPosing}
         poseRig={poseRig}
+        blueprints={blueprints}
       />
       </div>
       <Cast shot={shot} patch={patch} selected={selected} onSelect={onSelect} />
@@ -232,7 +244,15 @@ export function ShotControls({
              * off-camera otherwise reads as an import that did nothing.
              */
             const framed = shot.camera.length === 1
+            const { cast, balls, blocks: props, camera } = raised(
+              shot,
+              floorOf({ worldId }) - floorOf(shot.set),
+            )
             patch({
+              cast,
+              balls,
+              blocks: props,
+              camera,
               set: { worldId },
               // The studio's grass island goes with it: a world brings its own
               // floor, and the two together is a lawn hovering in a town square.
@@ -245,7 +265,13 @@ export function ShotControls({
               ? importNote(blocks.length, counts)
               : `${importNote(blocks.length, counts)} — camera left alone, you have ${shot.camera.length} framings`
           }}
-          onClear={() => patch({ set: null, ground: DEFAULT_SHOT.ground })}
+          onClear={() =>
+            onChange({
+              ...raised(shot, floorOf(null) - floorOf(shot.set)),
+              set: null,
+              ground: DEFAULT_SHOT.ground,
+            })
+          }
         />
       )}
       {/* Under the set, because the commonest thing to turn to glass is the
@@ -476,9 +502,11 @@ function Ground({ shot, patch }: { shot: ShotSpec; patch: Patch }) {
  * the label alone rather than to a broken render.
  */
 const ICONS: Record<string, LucideIcon> = {
+  Armchair,
   ArrowBigUp,
   EyeOff,
   Footprints,
+  Hand,
   MessageCircle,
   Music,
   PersonStanding,
@@ -965,7 +993,20 @@ function Props({
                 <Remove
                   onClick={() => {
                     onSelect({ node: { kind: 'camera', index: 0 }, action: null })
-                    patch({ blocks: shot.blocks.filter((_, i) => i !== index) })
+                    patch({
+                      blocks: shot.blocks.filter((_, i) => i !== index),
+                      // Use beats point at props by index, so every one aimed
+                      // past this prop moves down with it and the ones aimed at
+                      // it go - see `afterRemoving`.
+                      cast: shot.cast.map((actor) => ({
+                        ...actor,
+                        actions: actor.actions.flatMap((action): Action[] => {
+                          if (action.kind !== 'use') return [action]
+                          const prop = afterRemoving(action.prop, index)
+                          return prop === null ? [] : [{ ...action, prop }]
+                        }),
+                      })),
+                    })
                   }}
                 >
                   Remove prop
@@ -988,6 +1029,18 @@ function Props({
           const spot = freeSpot(sceneAt(shot, 0))
           patch({
             blocks: [...shot.blocks, { model, x: spot.x, top: 1, z: spot.z, rotation: 0, time: 0, scale: 1, tint: null, pitch: 0, roll: 0, tracks: {} }],
+          })
+          onSelect({ node: { kind: 'block', index: shot.blocks.length }, action: null })
+        }}
+      />
+      {/* Or a whole thing, straight off the shelf - see `BlueprintShelf`. */}
+      <BlueprintShelf
+        blueprints={blueprints}
+        disabled={shot.blocks.length >= 120}
+        onAdd={(choice) => {
+          const spot = freeSpot(sceneAt(shot, 0))
+          patch({
+            blocks: [...shot.blocks, { ...propFromBlueprint(choice.id, choice.spec, spot), tracks: {} }],
           })
           onSelect({ node: { kind: 'block', index: shot.blocks.length }, action: null })
         }}
@@ -1016,7 +1069,10 @@ function Inspector({
   posing: posingIndex,
   onPosing,
   poseRig,
+  blueprints = [],
 }: {
+  /** The space's shelf, so a use beat can name what it is using. */
+  blueprints?: BlueprintChoice[]
   shot: ShotSpec
   onChange: (next: ShotSpec) => void
   time: number
@@ -1065,6 +1121,7 @@ function Inspector({
         posing={posingIndex}
         onPosing={onPosing}
         poseRig={poseRig}
+        blueprints={blueprints}
       />
     )
   }
@@ -1087,7 +1144,9 @@ function ActorInspector({
   posing: posingIndex,
   onPosing,
   poseRig,
+  blueprints = [],
 }: {
+  blueprints?: BlueprintChoice[]
   shot: ShotSpec
   onChange: (next: ShotSpec) => void
   time: number
@@ -1135,11 +1194,15 @@ function ActorInspector({
     })
 
   const add = (kind: ActionKind) => {
-    const action = newAction(kind, at(time), {
+    const fresh = newAction(kind, at(time), {
       x: Math.round(here.x * 10) / 10,
       z: Math.round(here.z * 10) / 10,
       rotation: Math.round(here.rotation),
     })
+    // A use beat is aimed at the nearest thing off the shelf - see
+    // `nearestUsable`. The button is only offered when there is one.
+    const aimed = fresh.kind === 'use' ? nearestUsable(shot.blocks, here) : null
+    const action: Action = fresh.kind === 'use' && aimed !== null ? { ...fresh, prop: aimed } : fresh
     const actions = ordered([...actor.actions, action])
     set({ actions })
     onSelect({ node: selected.node, action: actions.indexOf(action) })
@@ -1338,7 +1401,12 @@ function ActorInspector({
 
       <p className="mt-3 text-xs font-medium text-foreground">Do something at {time.toFixed(1)}s</p>
       <div className="flex flex-wrap gap-1.5">
-        {ACTION_KINDS.map((kind) => (
+        {ACTION_KINDS.filter(
+          (kind) =>
+            canDo(kind, isSkinLook(actor.avatar)) &&
+            // Use needs something to use: a prop that is a thing off the shelf.
+            (kind !== 'use' || shot.blocks.some((block) => block.blueprint)),
+        ).map((kind) => (
           <button
             key={kind}
             type="button"
@@ -1464,6 +1532,8 @@ function ActorInspector({
       {chosen && selected.action !== null && (
         <ActionFields
           action={chosen}
+          shot={shot}
+          blueprints={blueprints}
           onSeek={onSeek}
           onChange={(fields) =>
             set({
@@ -1541,11 +1611,16 @@ function currentOf(peep: object, property: string): number {
 /** The fields one verb has, and nothing else's. */
 function ActionFields({
   action,
+  shot,
+  blueprints,
   onChange,
   onRemove,
   onSeek,
 }: {
   action: Action
+  /** The shot's props, and the shelf they resolve against, for a use beat. */
+  shot: ShotSpec
+  blueprints: BlueprintChoice[]
   onChange: (fields: Partial<Action>) => void
   onRemove: () => void
   onSeek: (t: number) => void
@@ -1638,6 +1713,34 @@ function ActionFields({
           />
           Double jump
         </label>
+      )}
+
+      {action.kind === 'sit' && (
+        <>
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={action.chair}
+              onChange={(event) => onChange({ chair: event.target.checked })}
+              className="accent-accent"
+            />
+            On a chair
+          </label>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Sits down at the start and gets up at the end. On a chair the hips
+            stay at seat height, so put a chair prop where they are; an animal
+            has no clip for this and stays standing.
+          </p>
+        </>
+      )}
+
+      {action.kind === 'use' && (
+        <UseFields
+          action={action}
+          props={shot.blocks}
+          blueprints={blueprints}
+          onChange={onChange}
+        />
       )}
 
       {action.kind === 'talk' && (
@@ -1814,7 +1917,8 @@ function NodeInspector({
         </div>
       </div>
       {ANIMATABLE[kind]
-        .filter((entry) => !PLACES.has(entry.property))
+        // A moment has no value to slide - see `KeyRow`.
+        .filter((entry) => !PLACES.has(entry.property) && entry.min < entry.max)
         .map((entry) => (
           <Slide
             key={entry.property}
@@ -1846,7 +1950,7 @@ function NodeInspector({
         valueNow={(property) =>
           sampleTracks(target.tracks, property, time, Number(target.values[property] ?? 0))
         }
-        onTracks={(tracks) => onChange(writeTracks(shot, node, tracks))}
+        onTracks={(tracks) => onChange(longEnough(writeTracks(shot, node, tracks)))}
       />
     </Section>
   )
@@ -1974,6 +2078,17 @@ function Keys({
         </button>
       </div>
 
+      {kind === 'block' && !tracks.explode && (
+        <button
+          type="button"
+          onClick={() => onTracks(putTrackKey(tracks, 'explode', explodeAt(at(time))))}
+          className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-secondary px-2 py-1.5 text-xs text-foreground transition hover:border-accent/60"
+        >
+          <Bomb className="size-3.5" aria-hidden />
+          Blow up at {time.toFixed(1)}s
+        </button>
+      )}
+
       {keyed.length === 0 && (
         <p className="text-xs leading-relaxed text-muted-foreground">
           Nothing keyed. A key pins the value it reads now, and applies from its
@@ -2033,29 +2148,34 @@ function KeyRow({
       >
         {value.t.toFixed(2)}s
       </button>
-      <input
-        type="number"
-        value={value.value}
-        min={entry?.min ?? -1000}
-        max={entry?.max ?? 1000}
-        step={entry?.step ?? 0.1}
-        onChange={(event) => {
-          const next = Number(event.target.value)
-          if (Number.isFinite(next)) onChange({ value: next })
-        }}
-        className="w-16 rounded-lg border border-border bg-transparent px-1.5 py-0.5 text-xs text-foreground"
-      />
-      <select
-        value={value.ease}
-        onChange={(event) => onChange({ ease: event.target.value as Ease })}
-        className="rounded-lg border border-border bg-secondary px-1 py-0.5 text-xs text-foreground"
-      >
-        {EASES.map((ease) => (
-          <option key={ease} value={ease}>
-            {ease}
-          </option>
-        ))}
-      </select>
+      {/* Some keys are a moment and nothing else: there is one value it can have. */}
+      {entry && entry.min === entry.max ? null : (
+        <>
+          <input
+            type="number"
+            value={value.value}
+            min={entry?.min ?? -1000}
+            max={entry?.max ?? 1000}
+            step={entry?.step ?? 0.1}
+            onChange={(event) => {
+              const next = Number(event.target.value)
+              if (Number.isFinite(next)) onChange({ value: next })
+            }}
+            className="w-16 rounded-lg border border-border bg-transparent px-1.5 py-0.5 text-xs text-foreground"
+          />
+          <select
+            value={value.ease}
+            onChange={(event) => onChange({ ease: event.target.value as Ease })}
+            className="rounded-lg border border-border bg-secondary px-1 py-0.5 text-xs text-foreground"
+          >
+            {EASES.map((ease) => (
+              <option key={ease} value={ease}>
+                {ease}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
       <button
         type="button"
         onClick={onRemove}

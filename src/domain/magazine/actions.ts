@@ -2,13 +2,18 @@
 
 import { revalidatePath } from 'next/cache'
 import { magazineDecider } from '@/domain/magazine/aggregate'
-import { takeInSchema, xpRefSchema } from '@/domain/magazine/commands'
+import { xpRefSchema } from '@/domain/magazine/commands'
+import {
+  type MagazineResult,
+  putBackXpFor,
+  takeInXpFor,
+  toMagazineResult,
+} from '@/domain/magazine/dispatch'
 import { magazineStreamId } from '@/domain/magazine/events'
 import { magazineProjection } from '@/domain/magazine/projection'
-import { readShelf, resolveForMagazine } from '@/domain/magazine/shelf'
+import { readShelf } from '@/domain/magazine/shelf'
 import { parseXpRef } from '@/domain/xps/ref'
 import { executeCommand } from '@/es/command'
-import { ConcurrencyError, DomainError } from '@/es/errors'
 import { runProjection } from '@/es/projection'
 import { requireTenant, writeBlockedReason, xpOpen } from '@/lib/tenant'
 
@@ -28,85 +33,9 @@ import { requireTenant, writeBlockedReason, xpOpen } from '@/lib/tenant'
  * apart, and the cheapest of them free. `docs/product/pricing.md` §3.
  */
 
-export type MagazineResult = { ok: true } | { ok: false; error: string }
-
-function toResult(error: unknown): MagazineResult {
-  if (error instanceof DomainError) return { ok: false, error: error.message }
-  if (error instanceof ConcurrencyError) {
-    return { ok: false, error: 'The magazine changed elsewhere. Try again.' }
-  }
-  throw error
-}
-
-/**
- * Guests may read the shelf and may not change it.
- *
- * `writeBlockedReason` without `guestsAllowed`, which is the default and is the
- * right one here. A guest is somebody on a link, and what they can do is look
- * around and join a match; deciding what this space collects is the space's own
- * business. Note this is *not* an admin-only action - any member may add to it,
- * because a shelf everybody plays from and only an owner may fill is a shelf
- * that stays empty.
- */
+/** See `takeInXpFor`, which the phone's arcade route runs too. */
 export async function takeInXp(slug: string, xpRef: string): Promise<MagazineResult> {
-  const reference = xpRefSchema.safeParse(xpRef)
-  if (!reference.success) {
-    return { ok: false, error: reference.error.issues[0]?.message ?? 'That is not an XP' }
-  }
-
-  const context = await requireTenant(slug)
-  const blocked = writeBlockedReason(context)
-  if (blocked) return { ok: false, error: blocked }
-
-  const { supabase, tenant, user } = context
-
-  if (!xpOpen(context)) {
-    return { ok: false, error: 'XP is not switched on for this space' }
-  }
-
-  /**
-   * Resolved, rather than taken from the caller.
-   *
-   * The header above says `xpRef` is "validated as a shape here and resolved as
-   * a *thing* in the action", and this is that half - it was written before
-   * there was a surface to call it from. `pinXp` makes the same call for the
-   * same two reasons, and both matter more here because a magazine row is
-   * *shared*: everybody in the space reads this list.
-   *
-   * The reference has to be one this space may actually play, or a member could
-   * shelve a private draft belonging to another space - a row nobody here can
-   * open, naming something they were never shown. And the name has to be the
-   * level's own, or the same member could put any 120 characters they liked on
-   * a shelf everybody sees, under a name the log would then keep forever.
-   *
-   * `resolveForMagazine` rather than the picker's own list, and see its header
-   * for why: the picker's cap is a reading aid, and using it here would refuse
-   * a space its own twenty-fifth project from that project's own page.
-   */
-  const chosen = await resolveForMagazine(supabase, tenant.id, reference.data)
-  if (!chosen) return { ok: false, error: 'That is not an XP this space can take in' }
-
-  const parsed = takeInSchema.safeParse({ xpRef: chosen.ref, name: chosen.name })
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? 'That is not an XP' }
-  }
-
-  try {
-    await executeCommand({
-      supabase,
-      decider: magazineDecider,
-      tenantId: tenant.id,
-      streamId: magazineStreamId(tenant.id),
-      command: { type: 'TakeInXp', xpRef: parsed.data.xpRef, name: parsed.data.name },
-      metadata: { actorId: user.id },
-    })
-  } catch (error) {
-    return toResult(error)
-  }
-
-  await runProjection(supabase, magazineProjection, tenant.id)
-  revalidatePath(`/t/${slug}/browse`)
-  return { ok: true }
+  return takeInXpFor(await requireTenant(slug), xpRef)
 }
 
 /**
@@ -171,42 +100,17 @@ export async function restockXp(slug: string, shelvedAs: string): Promise<Magazi
       metadata: { actorId: user.id },
     })
   } catch (error) {
-    return toResult(error)
+    return toMagazineResult(error)
   }
 
   await runProjection(supabase, magazineProjection, tenant.id)
-  revalidatePath(`/t/${slug}/browse`)
+  revalidatePath(`/t/${slug}/arcade`)
   return { ok: true }
 }
 
+/** See `putBackXpFor`, which the phone's arcade route runs too. */
 export async function putBackXp(slug: string, xpRef: string): Promise<MagazineResult> {
-  const parsed = xpRefSchema.safeParse(xpRef)
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? 'That is not an XP' }
-  }
-
-  const context = await requireTenant(slug)
-  const blocked = writeBlockedReason(context)
-  if (blocked) return { ok: false, error: blocked }
-
-  const { supabase, tenant, user } = context
-
-  try {
-    await executeCommand({
-      supabase,
-      decider: magazineDecider,
-      tenantId: tenant.id,
-      streamId: magazineStreamId(tenant.id),
-      command: { type: 'PutBackXp', xpRef: parsed.data },
-      metadata: { actorId: user.id },
-    })
-  } catch (error) {
-    return toResult(error)
-  }
-
-  await runProjection(supabase, magazineProjection, tenant.id)
-  revalidatePath(`/t/${slug}/browse`)
-  return { ok: true }
+  return putBackXpFor(await requireTenant(slug), xpRef)
 }
 
 /**
@@ -233,11 +137,11 @@ export async function setShelfFollow(slug: string, on: boolean): Promise<Magazin
       metadata: { actorId: user.id },
     })
   } catch (error) {
-    return toResult(error)
+    return toMagazineResult(error)
   }
 
   await runProjection(supabase, magazineProjection, tenant.id)
-  revalidatePath(`/t/${slug}/browse`)
+  revalidatePath(`/t/${slug}/arcade`)
   return { ok: true }
 }
 
@@ -296,12 +200,12 @@ export async function catchUpShelf(slug: string): Promise<MagazineResult> {
        * earlier, which makes this entry's restock a no-op the decider has
        * already refused - and the other five are still behind.
        */
-      const result = toResult(error)
+      const result = toMagazineResult(error)
       if (!result.ok && stale.indexOf(row) === stale.length - 1) return result
     }
   }
 
   await runProjection(supabase, magazineProjection, tenant.id)
-  revalidatePath(`/t/${slug}/browse`)
+  revalidatePath(`/t/${slug}/arcade`)
   return { ok: true }
 }

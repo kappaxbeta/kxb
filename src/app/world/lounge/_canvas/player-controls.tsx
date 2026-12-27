@@ -34,10 +34,14 @@ import {
   stepDrive,
   wallSlow,
 } from '@/app/world/lounge/_sim/drive'
+import { stepLag } from '@/app/world/lounge/_sim/step-lag'
+import { type Stride, stepStride } from '@/app/world/lounge/_sim/stride'
 import { useMediaQuery } from '@/app/world/lounge/_hud/touch-controls'
 import { useSceneRefs } from '@/app/world/lounge/_scene/scene-refs'
 import type { ThingSolids } from '@/app/world/lounge/_sim/thing-solids'
+import type { SeatPin } from '@/app/world/lounge/_sim/seats'
 import { type BlockMap, clamp, MAX_DELTA } from '@/app/world/lounge/_scene/scene-types'
+import { ORBIT_DRAG, ORBIT_FLOOR, ORBIT_TILT, orbitFacing } from '@/lib/controls/orbit'
 import { STEER_KEY_TURN_RATE, steerTurn } from '@/lib/controls/steer'
 import { useCameraMode } from '@/lib/controls/use-camera-mode'
 import { isTyping } from '@/app/world/_sim/typing'
@@ -48,7 +52,7 @@ import {
   type StaminaState,
   stepStamina,
 } from '@/app/world/lounge/_sim/stamina'
-import { isBurning } from '@/domain/lounge/palette'
+import { isBurning, isWalkThrough } from '@/domain/lounge/palette'
 
 /**
  * Scratch objects, allocated once.
@@ -161,6 +165,13 @@ function eased(t: number): number {
 
 /** Scratch for the camera rig and the entry descent, so no frame allocates. */
 const RIG_POSITION = new THREE.Vector3()
+
+/** The player's eye as it is drawn, which is `playerRef` less `stepLagRef`. */
+const DRAWN_EYE = new THREE.Vector3()
+
+/** Which way the third-person boom hangs. The look, except in orbit mode. */
+const BOOM = new THREE.Vector3()
+const BOOM_EULER = new THREE.Euler(0, 0, 0, 'YXZ')
 const ENTRY_DIR = new THREE.Vector3()
 const ENTRY_EULER = new THREE.Euler(0, 0, 0, 'YXZ')
 const ENTRY_TARGET = new THREE.Quaternion()
@@ -207,6 +218,7 @@ export function PlayerControls({
   focus,
   stamina,
   combat,
+  armed,
   dead,
   onDash,
   onKick,
@@ -251,7 +263,7 @@ export function PlayerControls({
    * run any of it. Looking about still works, because the camera is downstream
    * of this and reads the mouse rather than the body.
    */
-  seat?: React.RefObject<{ x: number; y: number; z: number } | null>
+  seat?: React.RefObject<SeatPin | null>
   /**
    * The wheel, while somebody is behind one, or null - which is always,
    * except while driving.
@@ -292,6 +304,14 @@ export function PlayerControls({
   stamina?: boolean
   /** False for solo rooms and the public showcase; the dash does nothing there. */
   combat: boolean
+  /**
+   * Something in hand that fires where you face.
+   *
+   * It puts the body back behind the crosshair in orbit mode. A shot goes out
+   * along the body, so one that faced its feet would shoot wherever it last
+   * walked while the crosshair sat on somebody else.
+   */
+  armed: boolean
   /** Down, and not moving until they choose to come back. */
   dead: boolean
   /** A dash actually started - the HUD wants to run its cooldown. */
@@ -322,7 +342,10 @@ export function PlayerControls({
   const isSolidHere = useCallback(
     (x: number, y: number, z: number): boolean => {
       const key = blockKey(x, y, z)
-      return blocks.has(key) || (solids?.has(key) ?? false)
+      // A couch is a block you walk through - see `isWalkThrough`.
+      const block = blocks.get(key)
+      if (block && !isWalkThrough(block.model)) return true
+      return solids?.has(key) ?? false
     },
     [blocks, solids],
   )
@@ -347,6 +370,7 @@ export function PlayerControls({
     playerRef,
     shotPoseRef,
     headingRef,
+    stepLagRef,
     dashRef,
     kickRef,
     knockRef,
@@ -403,6 +427,17 @@ export function PlayerControls({
   const { mode: cameraMode } = useCameraMode()
 
   /**
+   * Whether the body is free of the camera: the app's controls.
+   *
+   * Only in the view that can show it. First person has no body to see, the
+   * mirror is there to look at your face, and flying has no feet to follow. The
+   * frame loop adds the two it alone knows about - a headset, and something
+   * being placed.
+   */
+  const orbiting =
+    cameraMode === 'orbit' && thirdPerson && !mirror && !fly && !armed && !watching
+
+  /**
    * How far through the drop from the overview to eye level, 0 to 1.
    *
    * Reset to 0 for as long as nobody is in, so leaving and coming back plays it
@@ -419,6 +454,8 @@ export function PlayerControls({
   // Simulation state that must survive a frame but must not cause a re-render.
   const velocityY = useRef(0)
   const grounded = useRef(false)
+  /** How fast the feet are going, catching up with the stick. See `stepStride`. */
+  const stride = useRef<Stride>({ x: 0, z: 0 })
   /** Jumps spent since the last landing. See MAX_JUMPS in physics.ts. */
   const jumps = useRef(0)
   /**
@@ -597,7 +634,7 @@ export function PlayerControls({
     if (!rig && (look.dx !== 0 || look.dy !== 0)) {
       // Accumulated into the heading, not read back off the camera - see the
       // note in `onMouseMove` about why the mirror makes that the wrong way round.
-      euler.current.y -= look.dx * 0.004
+      euler.current.y -= look.dx * (orbiting ? ORBIT_DRAG : 0.004)
       euler.current.x -= look.dy * 0.004
       euler.current.x = Math.max(
         -Math.PI / 2 + 0.01,
@@ -658,7 +695,10 @@ export function PlayerControls({
           (keys.current.Space ? 1 : 0) - (keys.current.ControlLeft ? 1 : 0) + move.vertical,
         )
       : 0
-    const wantsSprint = walking && (keys.current.ShiftLeft || move.sprint)
+    // The rim only runs in the mode whose stick says so, so a thumb that was past
+    // it when the mode changed cannot leave somebody sprinting.
+    const reaching = cameraMode === 'orbit' && move.run === true
+    const wantsSprint = walking && (keys.current.ShiftLeft || move.sprint || reaching)
 
     // Clamped, because a backgrounded tab delivers one enormous frame on return
     // and a single gravity step that size tunnels straight through the floor.
@@ -739,10 +779,22 @@ export function PlayerControls({
      * Staring straight up or down leaves nothing to normalise; the last heading
      * stands, which is what a body does when you look at your own feet.
      */
-    HEADING.copy(FORWARD)
-    HEADING.y = 0
-    if (HEADING.lengthSq() > 1e-6) headingRef.current.copy(HEADING.normalize())
-
+    if (orbiting && !rig && !framing) {
+      // From whatever was last published, not from an angle kept here: getting
+      // out of a chair or a kart should leave you facing the way it faced.
+      const facing = orbitFacing(
+        Math.atan2(headingRef.current.x, headingRef.current.z),
+        euler.current.y,
+        forward,
+        strafe,
+        dt,
+      )
+      headingRef.current.set(Math.sin(facing), 0, Math.cos(facing))
+    } else {
+      HEADING.copy(FORWARD)
+      HEADING.y = 0
+      if (HEADING.lengthSq() > 1e-6) headingRef.current.copy(HEADING.normalize())
+    }
 
     /**
      * Dash timers, ticked before anything reads them and outside the walking
@@ -808,6 +860,12 @@ export function PlayerControls({
     const jumpPressed = jumpDown && !jumpWasDown.current
     jumpWasDown.current = jumpDown
 
+    // Neither flying nor driving is walking, so neither hands its speed over.
+    if (fly || wheelRef?.current) stride.current = { x: 0, z: 0 }
+
+    /** How far the feet stepped up this frame, for the rig below to ease. */
+    let climb = { wasGrounded: false, grounded: false, riding: false, rise: 0 }
+
     if (fly) {
       if (forward !== 0 || strafe !== 0 || vertical !== 0) {
         const speed = (sprint ? 24 : 10) * dt
@@ -862,6 +920,12 @@ export function PlayerControls({
         rides: rides.current,
       })
 
+      climb = {
+        wasGrounded: grounded.current,
+        grounded: result.grounded,
+        riding: result.riding === true,
+        rise: result.position.y - player.y,
+      }
       player.set(result.position.x, result.position.y, result.position.z)
       velocityY.current = result.velocityY
       grounded.current = result.grounded
@@ -908,28 +972,41 @@ export function PlayerControls({
           // The heading is locked in now and not re-read. A charge you can steer
           // is a homing missile - the way you beat one has to be to move, which
           // only works if it commits to where it was pointed.
-          dash.dir.x = WALK_DIR.x
-          dash.dir.z = WALK_DIR.z
+          //
+          // Along the body, which is the look everywhere but in orbit mode.
+          dash.dir.x = headingRef.current.x
+          dash.dir.z = headingRef.current.z
           dash.hits.clear()
           onDash()
         }
 
         if (kicking) {
-          // Aimed from where we are standing, along where we are looking, and
+          // Aimed from where we are standing, along where the body faces, and
           // handed straight to the judge. There is nothing to carry between
           // frames - the whole kick happens in this one.
           kick.cooldown = KICK_COOLDOWN
           kick.origin.x = player.x
           kick.origin.y = player.y
           kick.origin.z = player.z
-          kick.dir.x = WALK_DIR.x
-          kick.dir.z = WALK_DIR.z
+          kick.dir.x = headingRef.current.x
+          kick.dir.z = headingRef.current.z
           kick.thrown = true
           onKick()
         }
 
         const dashing = dash.timers.remaining > 0
-        const pace = (sprint ? SPRINT_PACE : WALK_PACE) * dt
+        const pace = sprint ? SPRINT_PACE : WALK_PACE
+
+        // Kept going through a dash, so coming out of one is the walk you were
+        // already holding rather than a second start from nothing.
+        stride.current = stepStride(
+          stride.current,
+          {
+            x: (WALK_DIR.x * forward + RIGHT.x * strafe) * pace,
+            z: (WALK_DIR.z * forward + RIGHT.z * strafe) * pace,
+          },
+          dt,
+        )
 
         /**
          * The shove we are still carrying, bled off a frame at a time.
@@ -956,15 +1033,9 @@ export function PlayerControls({
         // Knockback is added on top of either: being kicked mid-dash should
         // still move you, or a charging player would be immune to the boot.
         const moveX =
-          (dashing
-            ? dash.dir.x * DASH_SPEED * dt
-            : WALK_DIR.x * pace * forward + RIGHT.x * pace * strafe) +
-          knock.x * dt
+          (dashing ? dash.dir.x * DASH_SPEED : stride.current.x) * dt + knock.x * dt
         const moveZ =
-          (dashing
-            ? dash.dir.z * DASH_SPEED * dt
-            : WALK_DIR.z * pace * forward + RIGHT.z * pace * strafe) +
-          knock.z * dt
+          (dashing ? dash.dir.z * DASH_SPEED : stride.current.z) * dt + knock.z * dt
 
         // Captured before the step, because what the dash swept is exactly the
         // ground the physics is about to carry us over - including the part of
@@ -998,6 +1069,20 @@ export function PlayerControls({
          * about chairs.
          */
         const seated = seat?.current ?? null
+        // Standing up starts from a standstill.
+        if (seated) stride.current = { x: 0, z: 0 }
+
+        /**
+         * And facing out of it.
+         *
+         * Published as the heading, as the wheel publishes the nose: the self
+         * avatar, the presence packet and every peer read `headingRef`, so one
+         * write turns the body for all of them. Looking about is untouched -
+         * the camera reads its own euler, never this ref - so you can sit on
+         * a couch and look over your shoulder without spinning round on it.
+         */
+        if (seated?.heading) headingRef.current.set(seated.heading.x, 0, seated.heading.z)
+
         const result = seated
           ? {
               position: {
@@ -1014,6 +1099,8 @@ export function PlayerControls({
               // carrying you, so standing up starts from the seat rather than
               // from a platform that has since gone somewhere else.
               rides: null,
+              // Being put on a seat is not climbing onto it.
+              riding: true,
             }
           : stepPhysics({
               position: player,
@@ -1033,6 +1120,12 @@ export function PlayerControls({
               rides: rides.current,
             })
 
+        climb = {
+          wasGrounded: grounded.current,
+          grounded: result.grounded,
+          riding: result.riding === true,
+          rise: result.position.y - player.y,
+        }
         player.set(result.position.x, result.position.y, result.position.z)
         velocityY.current = result.velocityY
         grounded.current = result.grounded
@@ -1099,6 +1192,16 @@ export function PlayerControls({
     }
 
     /**
+     * A block climbed in one frame, drawn over several. See `stepLag`.
+     *
+     * Not in a headset, where the rig is the player's own floor: the body under
+     * them has to stay on it.
+     */
+    stepLagRef.current = rig ? 0 : stepLag(stepLagRef.current, climb, dt)
+    DRAWN_EYE.copy(player)
+    DRAWN_EYE.y -= stepLagRef.current
+
+    /**
      * Placed every frame, including the frames with no input. The old version
      * returned early when nothing was pressed, which was free when the camera
      * *was* the player - now it would mean the view stays behind you until you
@@ -1116,15 +1219,21 @@ export function PlayerControls({
        * heading is what drives both - which is what makes this a mirror you
        * can look at yourself in from any side rather than a fixed portrait.
        */
-      RIG_POSITION.copy(player)
+      RIG_POSITION.copy(DRAWN_EYE)
         .addScaledVector(FORWARD, MIRROR_DISTANCE)
         .addScaledVector(UP, MIRROR_RAISE)
     } else if (thirdPerson) {
-      RIG_POSITION.copy(player)
-        .addScaledVector(FORWARD, -THIRD_PERSON_DISTANCE)
+      BOOM.copy(FORWARD)
+      if (orbiting && euler.current.x > ORBIT_FLOOR) {
+        // Looking up, without the camera going down through the floor to do it.
+        BOOM_EULER.set(ORBIT_FLOOR, euler.current.y, 0)
+        BOOM.set(0, 0, -1).applyEuler(BOOM_EULER)
+      }
+      RIG_POSITION.copy(DRAWN_EYE)
+        .addScaledVector(BOOM, -THIRD_PERSON_DISTANCE)
         .addScaledVector(UP, THIRD_PERSON_RAISE)
     } else {
-      RIG_POSITION.copy(player)
+      RIG_POSITION.copy(DRAWN_EYE)
     }
 
     /**
@@ -1263,7 +1372,7 @@ export function PlayerControls({
        * player for the camera, which looks like drift rather than like a move.
        */
       ENTRY_EULER.setFromQuaternion(entryFrom.quaternion)
-      ENTRY_EULER.x = 0
+      ENTRY_EULER.x = orbiting ? ORBIT_TILT : 0
       ENTRY_EULER.z = 0
       ENTRY_TARGET.setFromEuler(ENTRY_EULER)
       camera.quaternion.copy(entryFrom.quaternion).slerp(ENTRY_TARGET, t)
@@ -1369,7 +1478,7 @@ export function PlayerControls({
       // At the head rather than at the eye: the eye *is* the camera's target
       // otherwise, and a portrait framed on the exact point the lens is aimed
       // through puts the face at the top of the screen with the body cut off.
-      camera.lookAt(player.x, player.y - MIRROR_DROP, player.z)
+      camera.lookAt(DRAWN_EYE.x, DRAWN_EYE.y - MIRROR_DROP, DRAWN_EYE.z)
     } else {
       camera.quaternion.setFromEuler(euler.current)
     }

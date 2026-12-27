@@ -68,7 +68,7 @@ function compiled(): TierRow[] {
  * dropped - and those belong somewhere a test can reach them. See
  * `mergeLimits`.
  */
-export async function readTierTable(supabase: Client): Promise<TierRow[]> {
+async function readTierTable(supabase: Client): Promise<TierRow[]> {
   const { data, error } = await supabase
     .from('tiers')
     .select('id, rank, cents, sold, shown_on_landing, limits, label, tagline')
@@ -100,12 +100,6 @@ export async function readTierTable(supabase: Client): Promise<TierRow[]> {
     label: row.label,
     tagline: row.tagline,
   }))
-}
-
-/** One tier's row, or its compiled fallback. */
-export async function readTier(supabase: Client, tier: Tier): Promise<TierRow> {
-  const rows = await readTierTable(supabase)
-  return rows.find((row) => row.tier === tier) ?? compiled().find((row) => row.tier === tier)!
 }
 
 /**
@@ -163,41 +157,4 @@ export async function grantForPrice(
     limits: mergeLimits(base, data.limits),
     note: data.note,
   }
-}
-
-/** The price a new checkout should be built against, or null if none is on sale. */
-export async function sellingPriceFor(
-  supabase: Client,
-  tier: Tier,
-  provider = 'stripe',
-): Promise<string | null> {
-  const { data } = await supabase
-    .from('tier_prices')
-    .select('price_id')
-    .eq('provider', provider)
-    .eq('tier', tier)
-    .eq('sold', true)
-    .maybeSingle()
-
-  return data?.price_id ?? null
-}
-
-/** The tiers somebody may actually buy today, cheapest first. */
-export async function soldTiers(supabase: Client): Promise<TierRow[]> {
-  const rows = await readTierTable(supabase)
-  return rows.filter((row) => row.sold && row.tier !== 'free')
-}
-
-/**
- * The tiers the public pricing table should draw, cheapest first.
- *
- * Free is included where `sold` deliberately excludes it: it has no checkout
- * and every reason to be on the page. The two flags answer different questions
- * and this is the one place the difference is visible - `sold` is "may somebody
- * buy this", `shown_on_landing` is "does it belong in the shop window", and a
- * grandfathered price is false for both while free is false for one.
- */
-export async function landingTiers(supabase: Client): Promise<TierRow[]> {
-  const rows = await readTierTable(supabase)
-  return rows.filter((row) => row.shownOnLanding)
 }

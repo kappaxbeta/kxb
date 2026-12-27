@@ -41,6 +41,7 @@ import type { BlueprintView, ThingView } from '@/domain/thingiverse/queries'
 import { resolveSummon, type SummonMatch, nameForModel } from '@/domain/thingiverse/summon'
 import { drivable } from '@/domain/thingiverse/vehicle'
 import type { ThingTuning } from '@/domain/thingiverse/thing-events'
+import { isSeatBlockId } from '@/domain/lounge/seat-blocks'
 
 /**
  * The thingiverse, as the running world sees it.
@@ -83,6 +84,7 @@ export function useThings({
   clips,
   dict,
   refusal,
+  seats = NO_SEATS,
 }: {
   slug: string
   /** The world these stand in. Null is the lounge, as everywhere else here. */
@@ -138,6 +140,14 @@ export function useThings({
   clips: readonly string[]
   dict: WorldDict
   refusal: (text: string) => string
+  /**
+   * Blocks you can sit on, dressed as things - see `seatThings`.
+   *
+   * Only the seat lookups see these: what you are near, what you are in, and
+   * getting in and out. `things` itself stays the room's own rows, so nothing
+   * that draws, carries, claims or saves a thing ever meets a couch block.
+   */
+  seats?: readonly ThingView[]
 }) {
   const [things, setThings] = useState<ThingView[]>(initial)
   const [shelf, setShelf] = useState<BlueprintView[]>(initialShelf)
@@ -304,14 +314,38 @@ export function useThings({
    */
   const [bodyClip, setBodyClip] = useState<string | null>(null)
 
+  /** Somewhere to sit, of either kind: the room's things and its couch blocks. */
+  const sittable = useMemo(
+    () => (seats.length > 0 ? [...things, ...seats] : things),
+    [things, seats],
+  )
+  const sittableRef = useRef(sittable)
+  useEffect(() => {
+    sittableRef.current = sittable
+  })
+
   const using = useMemo(
-    () => things.find((thing) => thing.id === usingId) ?? null,
-    [things, usingId],
+    () => sittable.find((thing) => thing.id === usingId) ?? null,
+    [sittable, usingId],
   )
   const near = useMemo(
-    () => things.find((thing) => thing.id === nearId) ?? null,
-    [things, nearId],
+    () => sittable.find((thing) => thing.id === nearId) ?? null,
+    [sittable, nearId],
   )
+
+  /**
+   * Broken out from under you.
+   *
+   * A thing that goes is answered by the channel's `gone`; a couch block has no
+   * channel, it just stops being in the block map. Without this the body stays
+   * in the chair clip with nothing under it and G - which only gets you up when
+   * you are *in* something - does nothing at all. Adjusted during render, the
+   * way React asks for state that follows other state.
+   */
+  if (usingId && !using && isSeatBlockId(usingId)) {
+    setUsingId(null)
+    setBodyClip(null)
+  }
 
   const patch = useCallback((id: string, changes: Partial<ThingView>) => {
     setThings((current) =>
@@ -855,7 +889,7 @@ export function useThings({
       // Back to what the seat you are in looks like - not the thing's loop,
       // which is only the answer for a seat that has not said otherwise. See
       // `seatClip`.
-      const use = thingsRef.current.find((one) => one.id === usingId)?.blueprint?.spec.use
+      const use = sittableRef.current.find((one) => one.id === usingId)?.blueprint?.spec.use
       after(use ? seatClip(use, usingSeat) : null)
     },
     [after, usingId, usingSeat],
@@ -927,7 +961,7 @@ export function useThings({
    */
   const enter = useCallback(
     (id: string, seat = 0) => {
-      const thing = thingsRef.current.find((one) => one.id === id)
+      const thing = sittableRef.current.find((one) => one.id === id)
       const spec = thing?.blueprint?.spec
       if (!thing || !spec?.use) return
 
@@ -944,7 +978,7 @@ export function useThings({
   )
 
   const leave = useCallback(() => {
-    const thing = thingsRef.current.find((one) => one.id === usingId)
+    const thing = sittableRef.current.find((one) => one.id === usingId)
     const spec = thing?.blueprint?.spec
 
     /**
@@ -1021,7 +1055,7 @@ export function useThings({
    */
   const press = useCallback(
     (key: string): boolean => {
-      const spec = thingsRef.current.find((one) => one.id === usingId)?.blueprint?.spec
+      const spec = sittableRef.current.find((one) => one.id === usingId)?.blueprint?.spec
       const input = spec?.use?.inputs.find(
         (one) => one.key.toUpperCase() === key.toUpperCase(),
       )
@@ -1557,6 +1591,9 @@ export function useThings({
  * neither is worth a callback threaded out of the render loop.
  */
 const ENTER_MS = 600
+
+/** No couch blocks: one array, so the default is not a new one every render. */
+const NO_SEATS: readonly ThingView[] = []
 
 /**
  * How long the world says what you just put down.

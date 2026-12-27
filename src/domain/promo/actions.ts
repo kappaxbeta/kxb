@@ -14,11 +14,9 @@ import { mintPromoCode } from '@/domain/promo/mint'
 import { recordBackofficeAction } from '@/domain/backoffice/audit'
 import { forgetPromoCode } from '@/domain/promo/cookie'
 import { redeemPromoCode } from '@/domain/promo/redeem'
-import { type ClaimResult, claimFreeMonth as claim } from '@/domain/promo/winback'
 import { requireUser } from '@/lib/auth'
 import { findAccountByEmail } from '@/lib/backoffice'
 import { requireBackofficeSection } from '@/lib/backoffice'
-import { hasRole, requireTenant } from '@/lib/tenant'
 
 /**
  * Redeeming a code, and minting one.
@@ -79,77 +77,10 @@ export async function redeemCode(input: {
    */
   await forgetPromoCode()
 
-  // The picker gates the create-space form on `canCreate`, and the workspace
-  // layout gates writing on the same read. Both have to see the new seat on the
-  // very next render, or the reward for redeeming is a page that still says no.
+  // The picker counts the wallet this may just have filled.
   revalidatePath('/tenants')
   if (input.slug) revalidatePath(`/t/${input.slug}`, 'layout')
 
-  return result
-}
-
-/**
- * Take the free month, with no code to type.
- *
- * Two doors, one rule. The picker calls this with no slug - an account that has
- * just arrived has no space to name - and the paused-space wall calls it with
- * its own, which is recorded as provenance so that "claimed on the way in" and
- * "claimed by somebody coming back" stay tellable apart afterwards.
- *
- * The checks are load-bearing rather than belt-and-braces. Every Server Action
- * is a public POST endpoint - see the note at the top of `billing/actions.ts` -
- * and this one grants a month, so "you were on that screen" cannot be the
- * reason anything is allowed. `requireTenant` resolves the slug against the
- * session's own memberships, and `claim_free_month` re-checks the ownership and
- * the one-per-account rule itself.
- */
-export async function claimFreeMonth(input: {
-  source: RedeemSource
-  slug?: string | null
-} = { source: 'picker' }): Promise<ClaimResult> {
-  const source: RedeemSource = isRedeemSource(input.source) ? input.source : 'picker'
-
-  /**
-   * A slug means the claim names a space, which means the space has to be
-   * resolved as the caller before its id goes anywhere near the grant.
-   * `requireTenant` is what makes the id trustworthy; taking it off the request
-   * would let anybody file their free month against somebody else's space.
-   */
-  if (input.slug) {
-    const context = await requireTenant(input.slug)
-
-    if (!hasRole(context, ['owner'])) {
-      return {
-        ok: false,
-        outcome: 'refused',
-        error: 'Only the space owner can start a free month.',
-      }
-    }
-
-    const result = await claim(context.supabase, context.user.id, {
-      source,
-      tenantId: context.tenant.id,
-    })
-    if (!result.ok) return result
-
-    /**
-     * Both paths that gate on the seat, for the same reason `redeemCode`
-     * revalidates them: the workspace layout decides whether to render the wall
-     * or the space, and the picker gates the create-space form. A grant that
-     * the very next render cannot see is a button that appears to do nothing.
-     */
-    revalidatePath('/tenants')
-    revalidatePath(`/t/${input.slug}`, 'layout')
-
-    return result
-  }
-
-  const { user, supabase } = await requireUser()
-
-  const result = await claim(supabase, user.id, { source })
-  if (!result.ok) return result
-
-  revalidatePath('/tenants')
   return result
 }
 

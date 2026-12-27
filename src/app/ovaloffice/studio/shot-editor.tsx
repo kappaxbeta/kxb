@@ -1,5 +1,7 @@
 'use client'
 
+import { UndoButtons } from '@/app/components/undo-buttons'
+import { useUndoable, useUndoKeys } from '@/app/components/use-undoable'
 import { OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useStore, useThree } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -21,10 +23,13 @@ import {
 } from 'lucide-react'
 import { EmoteSwatch, Stick } from '@/app/ovaloffice/studio/parts'
 import { intentFromKeys, isTyping, useKeys } from '@/app/ovaloffice/studio/drive'
-import { downloadText } from '@/app/ovaloffice/studio/capture'
+import { downloadText, sizeForExport } from '@/app/ovaloffice/studio/capture'
 import { canRecord, captureNote, FFMPEG_HINT, record } from '@/app/ovaloffice/studio/record'
 import { useClientCapability } from '@/lib/use-client-capability'
 import { captureAlpha, type AlphaFormat } from '@/app/ovaloffice/studio/frames'
+import { captureMp4 } from '@/app/ovaloffice/studio/mp4'
+import { useDockedViewport } from '@/app/ovaloffice/studio/dock'
+import { copyText, deliver } from '@/app/ovaloffice/studio/app-bridge'
 import { BACK_PARAM, backSlot } from '@/app/ovaloffice/studio/handoff'
 import { SavePanel } from '@/app/ovaloffice/studio/save-panel'
 import { SendBack } from '@/app/ovaloffice/studio/send-back'
@@ -39,7 +44,7 @@ import type { RigHandle } from '@/app/ovaloffice/animator/posing'
 import type { BlueprintSpec } from '@/domain/thingiverse/blueprint'
 import { emptyDoc, type Pose, putKey, snapTime } from '@/domain/animator/clip'
 import { ShotControls } from '@/app/ovaloffice/studio/shot-controls'
-import { Voice } from '@/app/ovaloffice/studio/speak'
+import { renderVoice, Voice } from '@/app/ovaloffice/studio/speak'
 import { type Selected, Timeline } from '@/app/ovaloffice/studio/timeline'
 import type { SceneScope } from '@/domain/scenes/actions'
 import { encodeScene, type PeepSpec, type StudioScene, type Vec3 } from '@/domain/studio/scene'
@@ -52,6 +57,7 @@ import {
   stepPuppet,
   type Take,
 } from '@/domain/studio/puppet'
+import { asStill } from '@/domain/studio/bang'
 import { actorAt, encodeShot, parseShot, sceneAt, type ShotSpec } from '@/domain/studio/shot'
 import { placeActor } from '@/domain/studio/staging'
 import { transcribe, type TranscriptMode, transcriptFile } from '@/domain/studio/transcript'
@@ -180,7 +186,9 @@ export function ShotEditor({
     canPinTop?: boolean
   }
 }) {
-  const [shot, setShot] = useState(initial)
+  const [shot, setShot, history] = useUndoable(initial)
+  const { restart } = history
+  useUndoKeys(history)
 
   /**
    * The slot somebody is waiting on, and the address that keeps saying so.
@@ -416,8 +424,8 @@ export function ShotEditor({
    */
   useEffect(() => {
     const draft = parked(DRAFT_KEY, written.current)
-    if (draft !== null) setShot(parseShot(draft))
-  }, [])
+    if (draft !== null) restart(parseShot(draft))
+  }, [restart])
 
   /**
    * The link, rewritten as the shot changes. Same debounce as the still editor.
@@ -556,7 +564,7 @@ export function ShotEditor({
     // nothing - the viewport looks identical either way at the moment you press
     // it, and only diverges once the playhead moves.
     setFree(false)
-  }, [])
+  }, [setShot])
 
   /**
    * Roll.
@@ -570,21 +578,14 @@ export function ShotEditor({
   const shoot = async () => {
     const parts = gpu.current
     if (!parts) return
-    const { gl, camera, canvas } = parts
+    const { canvas } = parts
 
     setPlaying(false)
     setNote(null)
     setWarning(false)
     setProgress(0)
 
-    const previousSize = { x: gl.domElement.width, y: gl.domElement.height }
-    const previousRatio = gl.getPixelRatio()
-    const previousAspect = camera.aspect
-
-    gl.setPixelRatio(1)
-    gl.setSize(shot.width, shot.height, false)
-    camera.aspect = shot.width / shot.height
-    camera.updateProjectionMatrix()
+    const putBack = sizeForExport(parts, shot.width, shot.height)
 
     // The graph is opened before the take whether or not anybody speaks, so the
     // file always has an audio track - see `Voice.silence`.
@@ -610,15 +611,8 @@ export function ShotEditor({
         audio: speech.track(),
       })
 
-      const url = URL.createObjectURL(capture.blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `${name || 'shot'}.webm`
-      link.click()
-      // Revoked on a timer rather than immediately: the click is handled
-      // asynchronously, and pulling the blob out from under it cancels the save
-      // on some builds.
-      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      // A download in a browser; Photos, when the studio is open in the app.
+      await deliver(capture.blob, `${name || 'shot'}.webm`)
 
       const outcome = captureNote(capture)
       setWarning(outcome.dropped)
@@ -628,10 +622,61 @@ export function ShotEditor({
       setNote(error instanceof Error ? error.message : 'The recording failed.')
     } finally {
       speech.stop()
-      gl.setPixelRatio(previousRatio)
-      gl.setSize(previousSize.x / previousRatio, previousSize.y / previousRatio, false)
-      camera.aspect = previousAspect
-      camera.updateProjectionMatrix()
+      putBack()
+      setProgress(null)
+      seek(0)
+    }
+  }
+
+  /**
+   * Roll, frame by frame, into an MP4.
+   *
+   * The same resize dance as `shoot`, and the same clock - but driven a frame
+   * at a time rather than in real time, so the film is smooth on any machine
+   * and comes out as the MP4 everything wants, voice and all. See `./mp4`.
+   */
+  const shootMp4 = async () => {
+    const parts = gpu.current
+    if (!parts) return
+    const { canvas } = parts
+
+    setPlaying(false)
+    setNote(null)
+    setWarning(false)
+    setProgress(0)
+
+    const putBack = sizeForExport(parts, shot.width, shot.height)
+
+    try {
+      // The voice, rendered offline from the same blips the preview plays -
+      // the film gets the shot's sound without anybody listening in real time.
+      const voice = await renderVoice(shot)
+      const capture = await captureMp4(canvas, {
+        audio: voice,
+        fps: shot.fps,
+        duration: shot.duration,
+        width: shot.width,
+        height: shot.height,
+        render: (t) => clock.current?.seek(t),
+        onProgress: setProgress,
+      })
+      const file = `${name || 'shot'}.mp4`
+      const where = await deliver(capture.blob, file)
+      const size = (capture.blob.size / 1_000_000).toFixed(1)
+      const sound = capture.sound ? '' : voice ? ', no sound (this browser cannot encode it)' : ''
+      setNote(
+        `${file} — ${capture.frames} frames, ${size} MB${sound}` +
+          (where === 'app' ? ', sent to your photos' : ''),
+      )
+    } catch (error) {
+      setWarning(true)
+      setNote(
+        error instanceof Error
+          ? `MP4: ${error.message}`
+          : 'This browser cannot make an MP4 - use Record for a WebM.',
+      )
+    } finally {
+      putBack()
       setProgress(null)
       seek(0)
     }
@@ -730,7 +775,7 @@ export function ShotEditor({
         }
       })
     },
-    [],
+    [setShot],
   )
 
   /**
@@ -747,9 +792,14 @@ export function ShotEditor({
   }, [])
 
   /** The same, for a prop. Blocks are keyframeable nodes like any other. */
-  const pickBlock = useCallback((index: number) => {
-    setSelected({ node: { kind: 'block', index }, action: null })
-  }, [])
+  const props = shot.blocks.length
+  const pickBlock = useCallback(
+    (index: number) => {
+      // Past the end is a piece of something going off, which is not a prop.
+      if (index < props) setSelected({ node: { kind: 'block', index }, action: null })
+    },
+    [props],
+  )
 
   /** Something discrete, at the moment it was pressed. */
   const perform = useCallback((build: (t: number) => Action) => {
@@ -872,15 +922,7 @@ export function ShotEditor({
         onProgress: setProgress,
       })
 
-      const url = URL.createObjectURL(capture.blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `${name || 'shot'}.${capture.extension}`
-      link.click()
-      // Revoked on a timer rather than immediately, for the reason the recorder
-      // gives: the click is handled asynchronously, and pulling the blob out
-      // from under it cancels the save on some builds.
-      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      await deliver(capture.blob, `${name || 'shot'}.${capture.extension}`)
 
       const size = Math.round(capture.blob.size / 1024)
       setNote(
@@ -903,6 +945,11 @@ export function ShotEditor({
   }
 
   const recording = progress !== null
+
+  // Phones: the picture docks into a corner once the panel scrolls up under it.
+  const viewportBox = useRef<HTMLDivElement>(null)
+  const panelBox = useRef<HTMLElement>(null)
+  const docked = useDockedViewport(viewportBox, panelBox)
 
   /**
    * What the stage needs to put handles on a body, or nothing.
@@ -998,14 +1045,30 @@ export function ShotEditor({
           the shot at a framing it will never be exported at.
         */}
         <div
-          className="sticky top-0 z-20 mx-auto w-full max-w-[var(--shot-cap)] overflow-hidden rounded-2xl border border-border bg-background md:relative md:max-w-none"
+          ref={viewportBox}
+          className={`${
+            docked ? 'relative' : 'sticky top-0'
+          } z-20 mx-auto w-full max-w-[var(--shot-cap)] rounded-2xl md:relative md:max-w-none`}
           style={
             {
               aspectRatio: `${shot.width} / ${shot.height}`,
               '--shot-cap': `calc(45dvh * ${shot.width / shot.height})`,
+              '--dock-w': shot.width < shot.height ? '34vw' : '58vw',
             } as React.CSSProperties
           }
         >
+          {/* The picture, in a layer that can dock into a corner on a phone
+              (see `./dock`). Styles only, never moved in the tree: remounting
+              the canvas would reload every model in the shot. The box above
+              stays in the flow, so the page does not jump. */}
+          <div
+            className={
+              docked
+                ? 'fixed right-2 top-[calc(env(safe-area-inset-top)+0.5rem)] z-40 w-[var(--dock-w)] overflow-hidden rounded-xl border border-white/25 bg-background shadow-2xl shadow-black/60'
+                : 'absolute inset-0 overflow-hidden rounded-2xl border border-border bg-background'
+            }
+            style={docked ? { aspectRatio: `${shot.width} / ${shot.height}` } : undefined}
+          >
           <Canvas
             shadows="percentage"
             dpr={[1, 2]}
@@ -1131,6 +1194,10 @@ export function ShotEditor({
             DOM rather than drawn in the scene, so none of it reaches a
             recording: `captureStream` samples the canvas, and this is over it.
           */}
+          {/* Back and forward, on the picture: on a phone it is the one thing
+              that stays on screen, and the stray tap it undoes was made on it. */}
+          <UndoButtons history={history} onPicture className="absolute top-3 left-3" />
+
           {/*
             The performer's controls, opposite the camera's.
 
@@ -1237,6 +1304,7 @@ export function ShotEditor({
               <span className="hidden sm:inline">Key here</span>
             </button>
           </div>
+          </div>
         </div>
 
         <Transport
@@ -1290,20 +1358,22 @@ export function ShotEditor({
               question the tab was opened to answer. */}
           {slot ? <SendBack slot={slot} shot={shot} /> : null}
 
-          <RecordButton
-            onClick={shoot}
-            ready={ready}
-            progress={progress}
-            supported={supported}
-          />
+          {/* The WebM recorder where the browser has one. Where it does not -
+              Safari, and so the app on an iPhone - the MP4 takes its place and
+              its look, rather than a red button that only says it cannot. */}
+          {supported ? (
+            <RecordButton onClick={shoot} ready={ready} progress={progress} supported={supported} />
+          ) : null}
+          {/* Frame by frame, with the voice. See `shootMp4` and `Mp4Button`. */}
+          <Mp4Button onClick={shootMp4} ready={ready} progress={progress} primary={!supported} />
           {/* "Walk here", "Take control" and "Keep this take" used to be here.
               They are on the viewport now, above - a control that moves what is
               in the picture belongs on the picture. */}
           <button
             type="button"
             onClick={async () => {
-              await navigator.clipboard.writeText(window.location.href)
-              setNote('link copied')
+              const how = await copyText(window.location.href)
+              setNote(how === 'shared' ? 'link ready to share' : 'link copied')
             }}
             className="flex items-center justify-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm transition hover:bg-secondary"
           >
@@ -1314,7 +1384,7 @@ export function ShotEditor({
             href={studioHref(
               'image',
               scene.scope.kind === 'space' ? scene.scope.slug : undefined,
-              encodeScene(sceneAt(shot, time)),
+              encodeScene(asStill(sceneAt(shot, time, byId))),
             )}
             className="col-span-2 flex items-center justify-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground sm:col-span-1"
           >
@@ -1409,7 +1479,7 @@ export function ShotEditor({
         stretches to the row height by default, and a `sticky` element that
         already fills its container has nothing to stick within.
       */}
-      <aside className="min-w-0 md:sticky md:top-4 md:max-h-[calc(100dvh-2rem)] md:self-start md:overflow-y-auto md:pr-1">
+      <aside ref={panelBox} className="min-w-0 md:sticky md:top-4 md:max-h-[calc(100dvh-2rem)] md:self-start md:overflow-y-auto md:pr-1">
         {/*
           The handle, at the top of the thing it opens and closes.
           Sticky within the panel's own scroll, so it is reachable from the
@@ -1644,7 +1714,9 @@ function Playhead({
     setFrame({ t: next, peep: live })
   })
 
-  const scene = sceneAt(shot, time)
+  // The shelf goes in so an actor using a thing is drawn in its seat - see
+  // `@/domain/studio/use`.
+  const scene = sceneAt(shot, time, blueprints)
   // Computed in the loop, drawn here. See the note on `frame`.
   if (driving !== null && frame.peep) scene.peeps[driving] = frame.peep
 
@@ -1680,6 +1752,56 @@ function Playhead({
  *    button has. There are two ways to get there - models still loading, or a
  *    browser with no `MediaRecorder` - and they say different things.
  */
+/**
+ * The MP4 export - frame by frame, smooth on any machine, with the voice.
+ *
+ * Beside the WebM recorder where the browser has one. Where it does not -
+ * Safari, and so the app on an iPhone - this is `primary`: it takes the
+ * recorder's place and its look (the red dot, the fill as it runs), rather
+ * than leaving a red button that only says it cannot record.
+ */
+function Mp4Button({
+  onClick,
+  ready,
+  progress,
+  primary,
+}: {
+  onClick: () => void
+  ready: boolean
+  progress: number | null
+  primary: boolean
+}) {
+  const recording = progress !== null
+  const percent = Math.round((progress ?? 0) * 100)
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!ready || recording}
+      title="Every frame, encoded in order - smooth on any machine, with the voice"
+      className={`relative flex items-center justify-center gap-1.5 overflow-hidden rounded-lg px-4 py-2 text-sm transition disabled:opacity-40 ${
+        primary ? 'bg-primary font-medium text-primary-foreground' : 'border border-border hover:bg-secondary'
+      }`}
+    >
+      {primary && recording ? (
+        <span
+          aria-hidden
+          className="absolute inset-y-0 left-0 bg-red-500/30 transition-[width] duration-150"
+          style={{ width: `${percent}%` }}
+        />
+      ) : null}
+      <span className="relative flex items-center gap-1.5">
+        {primary ? (
+          <span aria-hidden className={`size-2.5 rounded-full bg-red-500 ${recording ? 'animate-pulse' : ''}`} />
+        ) : (
+          <Film className="size-4" aria-hidden />
+        )}
+        {primary ? (recording ? `Recording ${percent}%` : 'Record MP4') : 'MP4'}
+      </span>
+    </button>
+  )
+}
+
 function RecordButton({
   onClick,
   ready,

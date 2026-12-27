@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { TEMPLATES } from '@kxb/xp'
 import { NewProjectForm } from '@/app/t/[slug]/browse/new/new-project-form'
-import { requireFeature, requireTenant, requireTier } from '@/lib/tenant'
+import { requireFeature, requireTenant } from '@/lib/tenant'
 import { browseDict } from '@/app/i18n/browse'
 import { readLocale } from '@/app/i18n/preference'
 
@@ -52,13 +52,6 @@ export default async function NewProjectPage({
 
   const context = await requireTenant(slug)
   requireFeature(context, 'worlds')
-  /*
-    `xo`, matching the shelf this is reached from. How many projects the plan
-    allows is `projectsFull`'s to answer and it answers on submit, with the
-    number in words - which is the right shape for a cap: the form is the wall
-    docs/product/pricing.md §8 names, and a wall says why.
-  */
-  requireTier(context, 'xo')
 
   const t = browseDict(await readLocale()).create
 
@@ -66,7 +59,7 @@ export default async function NewProjectPage({
     <main className="mx-auto w-full max-w-2xl px-5 py-10">
       <p className="text-sm">
         <Link href={`/t/${slug}/browse`} className="text-ink-muted transition hover:text-ink">
-          ← Browse
+          ← Thingiverse
         </Link>
       </p>
 

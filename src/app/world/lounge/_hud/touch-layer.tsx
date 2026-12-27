@@ -12,6 +12,7 @@ import {
   turboAnchor,
 } from '@/app/world/lounge/_hud/touch-controls'
 import type { Hand } from '@/lib/controls/hand'
+import { useCameraMode } from '@/lib/controls/use-camera-mode'
 import type { WorldDict } from '@/app/i18n/world'
 
 /**
@@ -25,13 +26,9 @@ import type { WorldDict } from '@/app/i18n/world'
  *
  * Three of the four groups below are gated, and the reasons are not symmetrical:
  *
- *  - **The pen is not gated at all**, and it stands where the dance button
- *    stood. Building and fighting are the two things the mode chooses between,
- *    and drawing on the room is neither - it is what you do while waiting for
- *    somebody, mid-scrap, or instead of a scrap. It replaced the dance rather
- *    than joining it because the pen *can* dance: write a d, b or p and you do.
- *    Two buttons would have been two ways to one verb, one of which also does
- *    everything else.
+ *  - **The pen and the dance are not gated at all.** Building and fighting are
+ *    the two things the mode chooses between, and these are neither - they are
+ *    what you do while waiting for somebody, mid-scrap, or instead of a scrap.
  *  - **▲ is never gated either**, because it is two things at once: up while
  *    flying, and *jump* while walking - `<PlayerControls>` turns `vertical > 0`
  *    into a jump when your feet are on the ground. It is the only jump control
@@ -134,8 +131,8 @@ export function TouchLayer({
   flying,
   pen,
   onPen,
-  signing,
-  onHand,
+  dancing,
+  onDance,
   action,
   onPlace,
   onRemove,
@@ -156,16 +153,9 @@ export function TouchLayer({
   /** Whether the pen is out. See `world/_ink`. */
   pen: boolean
   onPen: () => void
-  /**
-   * Whether the hand is out. See `world/_hand`.
-   *
-   * Only ever `false` in practice, because the scene takes this whole rig down
-   * while somebody is signing - a joystick and five finger pads cannot share
-   * the bottom of a phone. So this button is the way *in*; the way out is the
-   * one the hand layer draws for itself.
-   */
-  signing: boolean
-  onHand: () => void
+  /** Lit while you dance, because the same press stops it. */
+  dancing: boolean
+  onDance: () => void
   /**
    * What the thing in front of you offers, if anything - use, take, drive,
    * get up. It takes the pen's spot rather than adding a fifth button: the two
@@ -178,6 +168,10 @@ export function TouchLayer({
   onPlace: (cell: Cell, model: string) => void
   onRemove: (cell: Cell) => void
 }) {
+  // The app's stick runs when you reach past it. The other two modes keep the
+  // stick they had.
+  const { mode } = useCameraMode()
+
   return (
     <>
     <Joystick
@@ -186,19 +180,22 @@ export function TouchLayer({
         moveRef.current.strafe = strafe
         moveRef.current.forward = forward
       }}
+      onRun={
+        mode === 'orbit'
+          ? (running) => {
+              moveRef.current.run = running
+            }
+          : undefined
+      }
     />
 
     <TurboButton hand={hand} dict={dict} moveRef={moveRef} />
 
     <div className={actionsAnchor(hand)}>
       {/*
-        The pen, in every mode and on every device.
-
-        Outside both gates below on purpose, for the reason the dance button it
-        replaced was: building and fighting are the two things the mode chooses
-        between, and writing on the room is neither. It is lit while the pen is
-        out, because a mode you cannot see you are in is a mode you get stuck
-        in - and the same press puts it away.
+        The pen and the dance, in every mode and outside both gates below. Each
+        is lit while it is on, because a mode you cannot see you are in is a mode
+        you get stuck in - and the same press puts it away.
       */}
       <div className="flex gap-3">
         {action ? (
@@ -210,16 +207,10 @@ export function TouchLayer({
               tone={pen ? 'pink' : 'cyan'}
               onPress={onPen}
             />
-            {/*
-              And the hand beside the pen, because on a phone there is no `U` to
-              press and a mode nobody can find is a mode nobody has. It gives up
-              its spot to the action for the same reason the pen does: you sign
-              *between* things, not at one.
-            */}
             <TapButton
-              label={signing ? dict.hand.away : dict.hand.hand}
-              tone={signing ? 'pink' : 'cyan'}
-              onPress={onHand}
+              label={dict.softKeys.dance}
+              tone={dancing ? 'pink' : 'cyan'}
+              onPress={onDance}
             />
           </>
         )}

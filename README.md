@@ -54,7 +54,7 @@ arm that threw it is not.
 | To run it | [Getting started](#getting-started), below |
 
 Roughly 200k lines of TypeScript excluding tests, **close to 7,000 tests that
-need no database** and run in seconds, and 267 migrations.
+need no database** and run in seconds, and 270 migrations.
 
 ## Stack
 
@@ -159,7 +159,7 @@ What is in it:
 | | |
 |---|---|
 | **The admin** | `admin@kxb.team` / `test123` — confirmed, email-verified, backoffice superadmin |
-| **The space** | `/t/kxb`, owned by the admin, on the xp tier so every feature is open |
+| **The space** | `/t/kxb`, owned by the admin |
 | **Places** | *Restaurant*, *Village* and *Island*, each a room with a starter world loaded into it, beside the Lounge |
 | **Arenas** | *Lava pit arena*, *Stone keep*, *Football ground* and *Parkour tower*, in the space's Battle hub |
 | **Worlds** | the thirteen starter worlds in the public catalogue at `/worlds` |
@@ -222,13 +222,13 @@ database. That is why step 1 starts from a reset.
 ## The backoffice
 
 `/ovaloffice` is the operator's side: every account and space, the world
-catalogue, codes and tier grants, feature flags, content reports, health and the
+catalogue, codes, the price of another space, feature flags, content reports, health and the
 audit log, plus the studio, world builder and animator the team makes its art
 with. The seeded admin can open all of it; anybody else needs a section granted
 to them under **People & roles**, `view` or `write`.
 
 **[The backoffice guide](docs/ovaloffice.md)** goes through it section by
-section, with recipes — putting a space on xp, turning a feature on for one
+section, with recipes — changing what another space costs, turning a feature on for one
 space, letting somebody help without giving them everything.
 
 ## Tests
@@ -266,7 +266,7 @@ bunx eslint                                 # lint
 | `packages/kappa-*/` | Two games with Kappa in them. |
 | `packages/api/` | What the mobile API says and hears, and a typed client for it. |
 | `packages/gamepad/` | Reads gamepads and joysticks, for every game. |
-| `supabase/migrations/` | 267 migrations. The schema is the log plus its read models. |
+| `supabase/migrations/` | 270 migrations. The schema is the log plus its read models. |
 | `docs/` | Architecture, the XP manuals, and the world notes. |
 
 ## Contributing

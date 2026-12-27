@@ -11,11 +11,12 @@ lounge as somebody:
 
 | | |
 |---|---|
-| `public/xo/` | the whole lounge — the bb10, proto and restaurant kits, the block and pile icons, the cosmos, fireworks, the companions (Telly, kappa and the Gridbots), the twenty-four peeps and their stills |
+| `public/xo/` | the whole lounge — the bb10, proto and restaurant kits, the block and pile icons, the cosmos, fireworks, the companions (Telly, kappa and the Gridbots), the forty-five peeps and their stills |
 | `public/xp/packs/dummy` | KayKit's dummy — the body a player is before they are anybody |
 | `public/xp/packs/animation` | the `Rig_Medium` clips the dummy, Gnash and every rigged skin walk with |
-| `public/xp/packs/kappa` | Gnash and Definitely Gnash (`Monster.glb`, `MonsterCostume.glb`) |
-| `public/xp/packs/peepz` | Kenney's twenty-four animals as characters, the same cast as the lounge |
+| `public/xp/packs/kappa` | Gnash and Definitely Gnash (`Monster.glb`, `MonsterCostume.glb`) in all their colours |
+| `public/xp/packs/skeletons` | KayKit's six skeletons, two paints each |
+| `public/xp/packs/peepz-3` | Kenney's animals as characters, the same cast as the lounge |
 | `public/xp/packs/platformer` | KayKit's platformer kit, all five colourways |
 | `public/xp/packs/proto` | KayKit's prototype kit, which Shooter is built from |
 | `public/xp/packs/critters` | Kappa the dragon, the turtle and the butterfly, twelve colours each — ours |
@@ -42,7 +43,7 @@ and the application reads provenance from there rather than from this file.
 | Author | Get it from | Unpack into |
 |---|---|---|
 | **Kay Lousberg** — KayKit | [kaylousberg.itch.io](https://kaylousberg.itch.io/) | `public/xp/packs/`, `public/xo/bb10`, `public/xo/proto`, `public/xo/restaunt` |
-| **Kenney** | [kenney.nl](https://kenney.nl/) · [kenney.itch.io](https://kenney.itch.io/) | `public/xp/packs/`, `public/xo/peeps`, `public/audio/` |
+| **Kenney** | [kenney.nl](https://kenney.nl/) · [kenney.itch.io](https://kenney.itch.io/) | `public/xp/packs/`, `public/xo/peeps-3`, `public/audio/` |
 | **Isa Lousberg** — Tiny Treats | [tinytreats.itch.io](https://tinytreats.itch.io/) | `public/tinyXO/` |
 | **kxb** | this repository | `public/xp/packs/shapes` — generated, see below |
 
@@ -55,8 +56,8 @@ Thirty-six pack directories, fifty-one packs once colourways are counted.
 `holiday`, `medieval` (4), `platformer` (5), `proto`, `resources`, `space`,
 `tools`, `weapons`. Plus `xo/bb10`, `xo/proto`, `xo/restaunt`.
 
-**Kenney** — `xp/packs/`: `blaster`, `cars`, `minigolf`, `peepz`,
-`proto-kenny`, `space-station`. Plus `xo/peeps` and every pack under
+**Kenney** — `xp/packs/`: `blaster`, `cars`, `minigolf`, `peepz-3`,
+`proto-kenny`, `space-station`. Plus `xo/peeps-3` and every pack under
 `public/audio/`.
 
 **Isa Lousberg** (Tiny Treats) — `public/tinyXO/`: `bakerygoods`, `bathroom`,
@@ -117,10 +118,10 @@ bun test src packages
 ```
 
 Close to seven thousand tests pass with no database and no art. The ones that
-fail all live in fourteen files, and every one is an asset-integrity test —
+fail all live in fifteen files, and every one is an asset-integrity test —
 catalogues checked against disk, rigs read out of `.glb` files, sound files
 resolved by name. They are not broken; they are correctly reporting that the art
 is not here. Fetch the packs, regenerate the catalogue, and they pass.
 
-`bun run test:core` is the same suite with those fourteen files left out, which
+`bun run test:core` is the same suite with those fifteen files left out, which
 is what CI runs.

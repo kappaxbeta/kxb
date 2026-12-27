@@ -255,8 +255,8 @@ async function visibilityFull(
   if (allowed) return null
 
   return limit === 0
-    ? `${context.tenant.name} is on a plan without projects. Upgrade to make one.`
-    : `${context.tenant.name} is using all ${limit} of its projects. Archive one, buy one more, or upgrade.`
+    ? `${context.tenant.name} cannot hold any projects.`
+    : `${context.tenant.name} is using all ${limit} of its projects. Archive one, or buy one more.`
 }
 
 /** The create paths' question: room for one more, at whatever this tier opens them as. */
@@ -550,6 +550,7 @@ export async function rollBackXp(slug: string, formData: FormData): Promise<XpAc
     revalidatePath(`/t/${slug}/browse/${parsed.data.xpId}`)
     // The store serves a different version now, so its pages are stale.
     revalidatePath('/browse')
+    revalidatePath('/arcade')
     revalidatePath(`/browse/xp/${parsed.data.xpId}`)
   }
   return result

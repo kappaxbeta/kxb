@@ -11,6 +11,8 @@
  * under the old name are already in the log.
  */
 
+import { SEAT_BLOCK_IDS, seatBlock } from '@/domain/lounge/seat-blocks'
+
 export const PALETTE_PATH = '/xo/bb10/gltf'
 
 /** Solid, full-cube blocks. These are what building is actually done with. */
@@ -96,6 +98,14 @@ export const PALETTE_GROUPS = [
   { id: 'terrain', name: 'Terrain', models: TERRAIN_BLOCKS },
   { id: 'colour', name: 'Colour', models: COLOR_BLOCKS },
   { id: 'props', name: 'Props', models: PROP_BLOCKS },
+  /*
+    Blueprints you can build with: things from the thingiverse, baked into
+    blocks so they need neither its flag nor a tier - today the four turns of
+    the starter couch, sittable and walked through. See `seat-blocks.ts`. The
+    last shelf, so the phone's picker (which draws these groups in order)
+    shows it under Props as well.
+  */
+  { id: 'blueprints', name: 'Blueprints', models: SEAT_BLOCK_IDS },
 ] as const
 
 /** One of the three shelves, for anything that labels them. */
@@ -105,11 +115,13 @@ export const PALETTE: readonly string[] = [
   ...TERRAIN_BLOCKS,
   ...COLOR_BLOCKS,
   ...PROP_BLOCKS,
+  ...SEAT_BLOCK_IDS,
 ]
 
 const PALETTE_SET = new Set(PALETTE)
 
-const PROP_SET: ReadonlySet<string> = new Set(PROP_BLOCKS)
+// The couches count as furniture: a rainbow couch is a smear, like a rainbow tree.
+const PROP_SET: ReadonlySet<string> = new Set([...PROP_BLOCKS, ...SEAT_BLOCK_IDS])
 
 /**
  * Furniture rather than building material.
@@ -160,6 +172,20 @@ const BURNING_BLOCKS = new Set(['lava'])
 
 export function isBurning(model: string): boolean {
   return BURNING_BLOCKS.has(model)
+}
+
+/**
+ * Blocks a body walks straight through.
+ *
+ * The couches, today. A full-cube wall in the shape of a couch was a couch you
+ * could not walk up to the side of, could not cross a living room past, and got
+ * stuck in when you stood up off it - its seats are inside its own cell. So it
+ * is drawn and sat on and broken like a block, and walked through like air.
+ * Bodies and the ball ask this; building and the crosshair do not, so it can
+ * still be aimed at and broken.
+ */
+export function isWalkThrough(model: string): boolean {
+  return seatBlock(model) !== null
 }
 
 /** What a new player starts holding. */

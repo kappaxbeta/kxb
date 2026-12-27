@@ -1,23 +1,23 @@
 'use client'
 
-import { Download, Globe, Search, X } from 'lucide-react'
+import { Globe, X } from 'lucide-react'
 import { useState, useTransition } from 'react'
+import { WorldChooser } from '@/app/components/chooser/world-chooser'
 import { Add, Section } from '@/app/ovaloffice/studio/parts'
 import { primeSet } from '@/app/world/shots/set-cache'
 import { worldSet } from '@/domain/scenes/actions'
+import type { PickableWorld } from '@/domain/scenes/pickable-world'
 import type { BlockSpec } from '@/domain/studio/scene'
 
 /**
  * Somebody else's world, as this scene's set.
  *
  * ---------------------------------------------------------------------------
- * A browser, not a dropdown
+ * The browsing is somebody else's
  * ---------------------------------------------------------------------------
- * A select carries ids, which are unreadable, and forces a decision about a
- * *place* to be made from its name alone - which is the one thing about a world
- * that does not tell you what it looks like. These are the same stills the
- * discovery page draws, and they came down with the page, so the picture costs
- * nothing to show and is the only thing anybody actually chooses by.
+ * `WorldChooser` is where a world is looked at and picked, here and in a show's
+ * bible both. This is the panel around it: what stands in the scene now, and
+ * what happens to the document when that changes.
  *
  * ---------------------------------------------------------------------------
  * Choosing a world is not copying one
@@ -40,16 +40,7 @@ import type { BlockSpec } from '@/domain/studio/scene'
  * list of them somebody authored. So the picker owns the browsing and each
  * panel decides what a chosen world means for its own document.
  */
-export interface ImportableWorld {
-  id: string
-  name: string
-  blocks: number
-  /** A still of the world, as a data URL, or null for a placeholder. */
-  poster: string | null
-  /** 'platform' is the kxb.team team's own; 'space' is a workspace's. */
-  origin: 'platform' | 'space'
-  spaceName: string | null
-}
+export type ImportableWorld = PickableWorld
 
 export function WorldPicker({
   worlds,
@@ -75,118 +66,61 @@ export function WorldPicker({
   /** Take the world away again, leaving whatever was placed by hand. */
   onClear: () => void
 }) {
-  // Starts on whatever is already standing, so the panel opens describing the
-  // scene rather than describing nothing.
-  const [chosen, setChosen] = useState<string | null>(current)
-  const [term, setTerm] = useState('')
+  const [open, setOpen] = useState(false)
+  // Kept, because one found by searching is not in `worlds`.
+  const [picked, setPicked] = useState<PickableWorld | null>(null)
   const [note, setNote] = useState<string | null>(null)
   const [pending, start] = useTransition()
 
-  const world = worlds.find((candidate) => candidate.id === chosen)
+  const standing =
+    picked?.id === current ? picked : worlds.find((candidate) => candidate.id === current)
 
-  /**
-   * Filtered here rather than on the server.
-   *
-   * Forty worlds arrived with the page and a keystroke should not be a round
-   * trip. When forty becomes four hundred this wants the search the discovery
-   * page already has - and at that point the picker wants to *be* that page in
-   * a dialog rather than growing a second copy of it.
-   */
-  const shown = term.trim()
-    ? worlds.filter((candidate) =>
-        candidate.name.toLowerCase().includes(term.trim().toLowerCase()),
+  function use(world: PickableWorld) {
+    setOpen(false)
+    setPicked(world)
+    setNote(null)
+    start(async () => {
+      const result = await worldSet(world.id)
+      if (!result.ok) {
+        setNote(result.error)
+        return
+      }
+      // Into the cache before the document changes, so the viewport draws the
+      // world it was just handed rather than asking for it again.
+      primeSet(world.id, {
+        blocks: result.blocks,
+        name: result.name,
+        dropped: result.dropped,
+        props: result.props,
+      })
+      setNote(
+        onPick(world.id, result.blocks, { props: result.props, dropped: result.dropped }) ??
+          `${result.blocks.length} blocks`,
       )
-    : worlds
+    })
+  }
 
   return (
     <Section
       title="The set"
-      summary={
-        current
-          ? (worlds.find((candidate) => candidate.id === current)?.name ?? 'a world')
-          : `${worlds.length} to choose from`
-      }
+      summary={current ? (standing?.name ?? 'a world') : `${worlds.length} to choose from`}
       icon={Globe}
     >
-      {worlds.length > 6 && (
-        <div className="flex items-center gap-1.5 rounded-lg border border-line/50 px-2 py-1">
-          <Search className="size-3.5 shrink-0 text-ink-muted" aria-hidden />
-          <input
-            value={term}
-            placeholder="Find a world"
-            onChange={(event) => setTerm(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent text-xs text-ink focus:outline-none"
-          />
-        </div>
-      )}
-
-      <ul className="-mx-1 grid max-h-64 grid-cols-2 gap-1.5 overflow-y-auto px-1 py-0.5">
-        {shown.map((candidate) => (
-          <li key={candidate.id}>
-            <button
-              type="button"
-              onClick={() => setChosen(candidate.id)}
-              title={candidate.name}
-              className={`flex w-full flex-col overflow-hidden rounded-xl border text-left transition ${
-                chosen === candidate.id ? 'border-accent' : 'border-line/40 hover:border-accent/60'
-              }`}
-            >
-              <span className="flex aspect-video w-full items-center justify-center bg-surface-raised/60">
-                {candidate.poster ? (
-                  /* A data URL already in this payload, so a plain <img>:
-                     next/image would ask the optimiser to fetch a URL that
-                     cannot be fetched. */
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={candidate.poster} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  <Globe className="size-5 text-ink-muted" aria-hidden />
-                )}
-              </span>
-              <span className="block truncate px-1.5 pt-1 text-xs">{candidate.name}</span>
-              <span className="flex items-baseline gap-1 px-1.5 pb-1 font-mono text-[10px] text-ink-muted">
-                {candidate.blocks}
-                <span className="truncate opacity-70">
-                  {candidate.origin === 'platform' ? 'ours' : (candidate.spaceName ?? 'a space')}
-                </span>
-              </span>
-            </button>
-          </li>
-        ))}
-        {shown.length === 0 && (
-          <li className="col-span-2 py-4 text-center text-xs text-ink-muted">
-            Nothing by that name.
-          </li>
-        )}
-      </ul>
-
       <Add
-        label={pending ? 'Fetching…' : world ? `Use ${world.name}` : 'Pick one above'}
-        icon={Download}
-        disabled={pending || !world}
-        onClick={() => {
-          if (!world) return
-          setNote(null)
-          start(async () => {
-            const result = await worldSet(world.id)
-            if (!result.ok) {
-              setNote(result.error)
-              return
-            }
-            // Into the cache before the document changes, so the viewport draws
-            // the world it was just handed rather than asking for it again.
-            primeSet(world.id, {
-              blocks: result.blocks,
-              name: result.name,
-              dropped: result.dropped,
-              props: result.props,
-            })
-            setNote(
-              onPick(world.id, result.blocks, { props: result.props, dropped: result.dropped }) ??
-                `${result.blocks.length} blocks`,
-            )
-          })
-        }}
+        label={pending ? 'Fetching…' : current ? 'Choose another world' : 'Choose a world'}
+        icon={Globe}
+        disabled={pending}
+        onClick={() => setOpen(true)}
       />
+
+      {open && (
+        <WorldChooser
+          worlds={worlds}
+          current={current}
+          onPick={use}
+          onClose={() => setOpen(false)}
+        />
+      )}
 
       {current && (
         <button

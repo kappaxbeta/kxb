@@ -1,5 +1,12 @@
 # Pricing
 
+> **Replaced on 2026-12-04. Nothing below is for sale any more.** There are no
+> plans: every space has everything, an account owns one for free, and another
+> one is bought once with bucks. The price is set at `/ovaloffice/pricing`, the
+> member limit (20 at most) at `/ovaloffice/access`, and the rule is
+> `src/domain/billing/space-price.ts`. The rest is kept as the argument behind
+> the numbers in `tiers.ts`.
+
 Three tiers, and the argument for why each cap sits where it does.
 
 This is the document to read before touching `src/domain/billing/tiers.ts`,

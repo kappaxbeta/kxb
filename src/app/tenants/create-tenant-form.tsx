@@ -1,7 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { spacesDict, type SpacesDict } from '@/app/i18n/spaces'
+import { bucksIn } from '@/domain/billing/bucks'
+import { fill } from '@/app/i18n/fill'
+import { spacesDict } from '@/app/i18n/spaces'
+import { SpacePrice } from '@/app/tenants/space-price'
+import type { NextSpace } from '@/domain/billing/space-price'
 import { DEFAULT_LOCALE, type Locale } from '@/domain/i18n/locale'
 import { useFormStatus } from 'react-dom'
 import { createTenant } from '@/domain/tenants/actions'
@@ -17,6 +21,8 @@ import { useRefusal } from '@/app/i18n/use-refusal'
  * change later, would be the wrong kind of convenience.
  */
 export function CreateTenantForm({
+  /** What this account's next space costs. Decided on the server, charged there too. */
+  next,
   /**
    * Without the dashed box and the two lines above it.
    *
@@ -38,11 +44,12 @@ export function CreateTenantForm({
    */
   locale = DEFAULT_LOCALE,
 }: {
+  next: NextSpace
   bare?: boolean
   locale?: Locale
-} = {}) {
+}) {
   const refusal = useRefusal()
-  const t = spacesDict(locale).create
+  const { create: t, price } = spacesDict(locale)
   const [error, setError] = useState<string | null>(null)
   const [slug, setSlug] = useState('')
   const [slugEdited, setSlugEdited] = useState(false)
@@ -52,10 +59,18 @@ export function CreateTenantForm({
     const chosenSlug = String(formData.get('slug') ?? '').trim()
 
     setError(null)
-    const result = await createTenant(name, chosenSlug)
+    const result = await createTenant(
+      name,
+      chosenSlug,
+      next.kind === 'costs' ? next.bucks : undefined,
+    )
     // On success the action redirects, so reaching here means it failed.
     if (!result.ok) setError(refusal(result.error))
   }
+
+  if (next.kind === 'closed') return <p className="text-sm text-ink-muted">{price.closed}</p>
+
+  const short = next.kind === 'costs' && next.held < next.bucks
 
   return (
     <section
@@ -99,27 +114,45 @@ export function CreateTenantForm({
           />
         </div>
 
+        {next.kind === 'costs' && <SpacePrice next={next} locale={locale} />}
+
         {error && (
           <p role="alert" className="text-sm text-red-500">
             {error}
           </p>
         )}
 
-        <SubmitButton labels={t} />
+        <SubmitButton
+          disabled={short}
+          busy={t.creating}
+          label={
+            next.kind === 'costs'
+              ? fill(price.submit, { price: bucksIn(locale, next.bucks) })
+              : t.submit
+          }
+        />
       </form>
     </section>
   )
 }
 
-function SubmitButton({ labels }: { labels: SpacesDict['create'] }) {
+function SubmitButton({
+  label,
+  busy,
+  disabled,
+}: {
+  label: string
+  busy: string
+  disabled: boolean
+}) {
   const { pending } = useFormStatus()
   return (
     <button
       type="submit"
-      disabled={pending}
+      disabled={pending || disabled}
       className="w-full rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
     >
-      {pending ? labels.creating : labels.submit}
+      {pending ? busy : label}
     </button>
   )
 }

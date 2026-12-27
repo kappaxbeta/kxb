@@ -2,6 +2,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { WayOut } from '@/app/xp/[id]/way-out'
 import { requireXpAccess } from '@/app/xp/gate'
 import { roomId } from '@/lib/xp-rooms'
 import { XpScene } from '@/app/xp/_runtime/scene'
@@ -191,6 +192,7 @@ export default async function XpPlayPage({
           <SceneDebug open />
         </div>
       ) : null}
+      <WayOut />
     </main>
   )
 }

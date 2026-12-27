@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { z } from 'zod'
+import { sendAccountInviteMail } from '@/domain/access/invite-mail'
 import { isLocale } from '@/domain/i18n/locale'
 import {
   APPLY_THROTTLE_MAX,
@@ -16,7 +17,6 @@ import {
 } from '@/domain/access/application'
 import { clientIp } from '@/domain/analytics/track'
 import { recordBackofficeAction } from '@/domain/backoffice/audit'
-import { env } from '@/lib/env'
 import { requireBackofficeSection } from '@/lib/backoffice'
 import { createAdminClient } from '@/lib/supabase/admin'
 
@@ -208,7 +208,7 @@ export async function approveApplication(
     return { ok: true, message: `Invite ready for ${application.email}.` }
   }
 
-  const sent = await sendSupabaseInvite(application.email)
+  const sent = await sendAccountInviteMail(application.email)
 
   return sent.ok
     ? { ok: true, message: `Invited ${application.email} by email.` }
@@ -411,7 +411,7 @@ export async function emailInvite(id: string): Promise<AccessResult> {
     }
   }
 
-  const sent = await sendSupabaseInvite(invite.email)
+  const sent = await sendAccountInviteMail(invite.email)
   if (!sent.ok) return { ok: false, error: sent.error }
 
   await recordBackofficeAction({
@@ -426,31 +426,3 @@ export async function emailInvite(id: string): Promise<AccessResult> {
   return { ok: true, message: `Emailed ${invite.email}.` }
 }
 
-/**
- * The mail itself, and the one thing to know before changing it.
- *
- * What arrives is `supabase/templates/invite.html`, not GoTrue's default. The
- * default is actively broken here: its link spends the token at GoTrue's own
- * /verify and hands /auth/confirm a URL with no `token_hash` on it, so the
- * invitee follows a link that looks right and lands on /login?error=invalid_link.
- * Ours passes {{ .TokenHash }} through instead, exactly as the magic link does.
- *
- * Note also what this mail does *not* carry: the `account_invites` token minted
- * beside it. It cannot - GoTrue renders the template, and it knows nothing about
- * our table. Sending one of these creates the account outright, so the invitee
- * never passes through /signup and the token stays unspent; it is the
- * copy-the-link path that redeems it. That is why the mail has to land on
- * /welcome/password: an account nobody signed up for has no password on it.
- */
-async function sendSupabaseInvite(
-  email: string,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const admin = createAdminClient()
-
-  const { error } = await admin.auth.admin.inviteUserByEmail(email, {
-    redirectTo: `${env.appUrl()}/welcome/password`,
-  })
-
-  if (error) return { ok: false, error: error.message }
-  return { ok: true }
-}

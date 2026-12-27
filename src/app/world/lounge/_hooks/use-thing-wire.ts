@@ -1,7 +1,7 @@
 'use client'
 
 import type { RealtimeChannel } from '@supabase/supabase-js'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { Claim, Pulse } from '@/domain/thingiverse/live'
 
@@ -130,10 +130,26 @@ export function useThingWire() {
     (channel: RealtimeChannel) => {
       // Tracked on the way in, so the election has a complete room from the
       // first sync rather than one that fills in as people happen to speak.
-      void channel.track({ c: conn })
+      if (!document.hidden) void channel.track({ c: conn })
     },
     [conn],
   )
+
+  /**
+   * A tab nobody is looking at does not stand for election.
+   *
+   * The browser stops its frame loop, so a room that elected one had nobody
+   * running its machines: every rocket in it stayed on the ground, for everybody.
+   */
+  useEffect(() => {
+    const onVisible = () => {
+      const channel = channelRef.current
+      if (!channel) return
+      void (document.hidden ? channel.untrack() : channel.track({ c: conn }))
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [conn])
 
   /** Let go of the socket, and of the room it described. */
   const leave = useCallback(() => {

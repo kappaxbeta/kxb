@@ -5,7 +5,7 @@ import { decodeHero } from '@/domain/studio/hero'
 import { decodeScene } from '@/domain/studio/scene'
 import { decodeShot } from '@/domain/studio/shot'
 import { findScene } from '@/domain/scenes/queries'
-import { listPublicWorlds } from '@/domain/worlds/queries'
+import { listPlatformPickableWorlds } from '@/domain/scenes/pickable-worlds'
 import { requireBackofficeSection } from '@/lib/backoffice'
 
 export const metadata = { title: 'Scene studio' }
@@ -67,14 +67,7 @@ export default async function StudioPage({
    * likely to want a set a space built as one of ours. What the policy hides is
    * simply absent from the list.
    */
-  const worlds = (await listPublicWorlds(supabase, {})).slice(0, 40).map((world) => ({
-    id: world.id,
-    name: world.name,
-    blocks: world.blocks,
-    poster: world.poster,
-    origin: world.origin,
-    spaceName: world.spaceName,
-  }))
+  const worlds = await listPlatformPickableWorlds(supabase)
 
   if (scene !== undefined) {
     const saved = await findScene(supabase, scene)

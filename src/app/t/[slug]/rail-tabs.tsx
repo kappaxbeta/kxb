@@ -25,6 +25,7 @@ import { useParty } from '@/app/world/_stores/party-store'
 import { GlitchSwitch } from '@/app/t/[slug]/glitch-switch'
 import { StaminaSwitch } from '@/app/t/[slug]/stamina-switch'
 import { useRainbowSwitch } from '@/app/world/_stores/rainbow-store'
+import { useGlowSwitch } from '@/app/world/_stores/glow-store'
 import { useStuck } from '@/lib/stuck-store'
 import type { Knock } from '@/app/world/_presence/room-presence'
 import type { RoomView } from '@/domain/rooms/queries'
@@ -480,6 +481,8 @@ export function RailTabs({
                 reading it is standing right now, and the door below may well
                 belong to a house they are nowhere near. */}
             <PartySwitch />
+            {/* The bodies lit without the room going wild - see glow-store. */}
+            <GlowSwitch />
             <StaminaSwitch slug={slug} on={stamina} canSet={canManageRooms} />
             <GlitchSwitch slug={slug} on={glitch} canSet={canManageRooms} />
             {/*
@@ -603,6 +606,21 @@ function ThingsDoor({
 function PartySwitch() {
   const t = railDict(useLocale()).tabs.party
   const { on, set } = useParty()
+  if (!set) return null
+
+  return (
+    <RoomSwitch label={t.label} on={on} onChange={set} note={on ? t.on : t.off} />
+  )
+}
+
+/**
+ * Light up every body in the room, without the party's rig.
+ *
+ * Shown under the same conditions as the two beside it. See `glow-store`.
+ */
+function GlowSwitch() {
+  const t = railDict(useLocale()).tabs.glow
+  const { on, set } = useGlowSwitch()
   if (!set) return null
 
   return (

@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useSyncExternalStore } from 'react'
-import { type CameraMode, DEFAULT_CAMERA_MODE } from '@/lib/controls/camera-mode'
+import { type CameraMode, DEFAULT_CAMERA_MODE, type DriveMode } from '@/lib/controls/camera-mode'
 import {
   chooseCameraMode,
   getServerCameraMode,
@@ -45,4 +45,21 @@ export function useCameraMode(unset: CameraMode = DEFAULT_CAMERA_MODE): CameraMo
   const choose = useCallback((mode: CameraMode) => chooseCameraMode(mode), [])
 
   return { mode: stored ?? unset, choose }
+}
+
+/**
+ * The same preference, for a scene that owns its own camera.
+ *
+ * An XP level decides where its camera stands, so `'orbit'` is not a thing it
+ * can do - and somebody who chose it in the lounge has said nothing about this
+ * question. They get what they would have had without an answer, rather than a
+ * third word the level falls through.
+ */
+export function useDriveMode(unset: DriveMode): {
+  mode: DriveMode
+  choose: (mode: DriveMode) => void
+} {
+  const { mode, choose } = useCameraMode(unset)
+
+  return { mode: mode === 'orbit' ? unset : mode, choose }
 }

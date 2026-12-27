@@ -5,7 +5,7 @@ import { cancelBattle } from '@/domain/battle/actions'
 import { useRef, useState, useTransition } from 'react'
 import { DoorMark, SparkMark } from '@/app/t/[slug]/battle/marks'
 import { SummonWizard, type XpChoice } from '@/app/t/[slug]/battle/summon-wizard'
-import { MAX_PLAYERS } from '@/domain/battle/events'
+import { MAX_PLAYERS, type BattleMode } from '@/domain/battle/events'
 import type { BattleView } from '@/domain/battle/queries'
 import type { BattlefieldView } from '@/domain/battlefields/queries'
 import { battleDict, type BattleDict } from '@/app/i18n/battle'
@@ -36,14 +36,18 @@ export function BattleLobby({
   xps,
   hidden,
   placeFree,
-  xpOffered,
-  xpOnSale,
   canCreate,
   canClose,
   running,
   matchCap,
+  startMode,
 }: {
   slug: string
+  /**
+   * The mode a new match starts on, when the address names one - the app opens
+   * the lobby on football. Absent, the wizard's own default.
+   */
+  startMode?: BattleMode
   /**
    * Whether this reader may call somebody else's match off.
    *
@@ -62,16 +66,6 @@ export function BattleLobby({
   hidden: number
   /** Is there an XP place free? The store half of the picker says so. */
   placeFree: boolean
-  /**
-   * Show the xp fork with a price on it, rather than not at all.
-   *
-   * True when the installation has XPs but this space is on xo. Passed straight
-   * through to the wizard, which is the only thing that renders it - see
-   * `xpOffered` there.
-   */
-  xpOffered: boolean
-  /** Whether the xp plan can be bought yet. Passed straight to the wizard. */
-  xpOnSale: boolean
   canCreate: boolean
   /**
    * How many matches this space has running, counted the way the cap counts.
@@ -291,8 +285,7 @@ export function BattleLobby({
           xps={xps}
           hidden={hidden}
           placeFree={placeFree}
-          xpOffered={xpOffered}
-          xpOnSale={xpOnSale}
+          startMode={startMode}
           onClose={() => setSummoning(false)}
         />
       )}

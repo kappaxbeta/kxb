@@ -156,7 +156,7 @@ export function makeSparks() {
 }
 
 /** In front of this camera, on the floor the word was written on. */
-export function place(camera: THREE.Camera, flare: Pick<Flare, 'from' | 'towards'>) {
+export function place(camera: THREE.Camera, flare: Flare) {
   const ahead = camera.getWorldDirection(new THREE.Vector3()).setY(0)
   // Looking straight down there is no "ahead", so the writer's will do.
   if (ahead.lengthSq() < 1e-4) ahead.set(flare.towards.x, 0, flare.towards.z)

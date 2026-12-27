@@ -257,7 +257,7 @@ export const DUMMY_URL = '/xo/pda/dummy/Dummy.glb'
  * ---------------------------------------------------------------------------
  * Six rigid parts on a node hierarchy
  * ---------------------------------------------------------------------------
- * `skins` is empty in all twenty-four files. There are no joints, no weights and
+ * `skins` is empty in all forty-five files. There are no joints, no weights and
  * no bind pose - a peep is `root`, a `body` with a `tail` and a pair of `wing`s
  * hung under it, and up to four `leg`s beside it, each a whole mesh that the
  * clips move rigidly. Everything in this editor works on `THREE.Object3D` and
@@ -267,18 +267,18 @@ export const DUMMY_URL = '/xo/pda/dummy/Dummy.glb'
  * ---------------------------------------------------------------------------
  * Which parts exist depends on the animal, and that is deliberately not modelled
  * ---------------------------------------------------------------------------
- * This is the **union** of the twenty-four, not any one of them. A fish has no
+ * This is the **union** of the forty-five, not any one of them. A fish has no
  * legs. A bunny has no tail. A parrot has legs, wings *and* a tail; a fox has
  * legs and a tail and no wings.
  *
- * One table for all of them rather than twenty-four is right for two reasons.
+ * One table for all of them rather than forty-five is right for two reasons.
  * The panel only ever draws a handle for a part the loaded model actually has -
  * it walks `rig.bones`, which comes off the file - so a missing part costs
  * nothing on screen. And a clip is meant to be *portable between animals*: the
  * part names are identical across the pack, so a walk authored on the fox drives
  * a dog, a cow and a bee correctly, and its two `tail` tracks simply bind to
  * nothing on a bunny. That is three.js's own behaviour and it is the behaviour
- * wanted - the alternative is twenty-four near-identical walks.
+ * wanted - the alternative is forty-five near-identical walks.
  *
  * ---------------------------------------------------------------------------
  * The legs hang off `root`, not off `body`
@@ -316,8 +316,8 @@ export const PEEPZ_SPECS: Record<string, BoneSpec> = Object.fromEntries(
 /**
  * The animals, read out of the catalogue rather than listed here.
  *
- * There are twenty-four and the pack could grow, and a hand-written list is a
- * list that is wrong the first time somebody drops a twenty-fifth glb in the
+ * There are forty-five and the pack could grow, and a hand-written list is a
+ * list that is wrong the first time somebody drops a forty-sixth glb in the
  * folder and nobody re-pastes it - the same argument `packPreview` makes about
  * hand-picked previews. `xp:catalogue` walks the disk; this walks the catalogue.
  */
@@ -342,7 +342,7 @@ export interface Rig {
   /**
    * Every model this rig can be posed on, as catalogue ids.
    *
-   * One for the dummy and twenty-four for the peeps. A list rather than a single
+   * One for the dummy and forty-five for the peeps. A list rather than a single
    * url because which animal you pose on is a real choice for the peeps - the
    * parts are named identically across the pack, so it changes what you are
    * looking at and not what you are authoring.

@@ -14,11 +14,12 @@ import { loungeGoalDecider } from '@/domain/lounge/goal-aggregate'
 import { loungeGoalsProjection } from '@/domain/lounge/goal-projection'
 import { listGoals } from '@/domain/lounge/goal-queries'
 import type { Goal } from '@/domain/lounge/goal-events'
-import { findTemplate } from '@/domain/lounge/templates'
-import { clearWorld, copyWorld, countBlocks, MAX_COPY_BLOCKS } from '@/domain/lounge/copy'
+import { clearWorld } from '@/domain/lounge/copy'
 import { DEFAULT_GROUND_MODEL, isKnownModel } from '@/domain/lounge/palette'
 import { loungeProjection } from '@/domain/lounge/projection'
-import { layTemplate, occupiedChunks } from '@/domain/lounge/lay-template'
+import { occupiedChunks } from '@/domain/lounge/lay-template'
+import { layWorldFor } from '@/domain/lounge/lay-world'
+import { loadArenaFor } from '@/domain/lounge/load-arena'
 import { buildMode, resolveWorld } from '@/domain/lounge/world-access'
 import { executeCommand } from '@/es/command'
 import { ConcurrencyError, DomainError } from '@/es/errors'
@@ -281,60 +282,9 @@ export async function loadArenaInto(
 ): Promise<LoungeResult> {
   const context = await requireTenant(slug)
   requireFeature(context, 'battle')
-
-  const blocked = writeBlockedReason(context)
-  if (blocked) return { ok: false, error: blocked }
-
-  const { supabase, tenant, user } = context
-
-  // Owner or admin, the same pair that may rebuild it from a template - see the
-  // note in `prepare`. Replacing a world with a saved arena and replacing it
-  // with a fresh pitch are the same act with a different payload, and they
-  // should not answer to different roles.
-  if (tenant.role !== 'owner' && tenant.role !== 'admin') {
-    return {
-      ok: false,
-      error: `Only an owner or admin can replace ${targetWorldId ? 'this room' : 'the lounge'}`,
-    }
-  }
-
-  // Must be one of this space's own arenas. A public one from elsewhere is
-  // somebody else's world; copying it in would make a silent duplicate of it
-  // under this tenant, outside the reach of its owner's bans and edits.
-  const arena = await resolveWorld(supabase, tenant.id, arenaWorldId)
-  if (!arena.ok) return arena
-
-  // And the destination has to be proven the same way, not merely trusted
-  // because it arrived as `targetWorldId` - this is a public endpoint, and an
-  // unresolved id could name a stream belonging to another tenant entirely.
-  // See the note at the top of ./world-access.ts.
-  const target = await resolveWorld(supabase, tenant.id, targetWorldId)
-  if (!target.ok) return target
-
-  const size = await countBlocks(supabase, tenant.id, arena.worldId)
-  if (size > MAX_COPY_BLOCKS) {
-    return {
-      ok: false,
-      error: `That arena is ${size.toLocaleString()} blocks — too much to copy in one go`,
-    }
-  }
-
-  try {
-    const { applied } = await copyWorld(
-      supabase,
-      tenant.id,
-      user.id,
-      arena.worldId,
-      target.worldId,
-    )
-    await runProjection(supabase, loungeProjection, tenant.id)
-    // The goals came along with the world - see copyGoals - and they render on
-    // the very next load only if their projection has caught up too.
-    await runProjection(supabase, loungeGoalsProjection, tenant.id)
-    return { ok: true, applied }
-  } catch (error) {
-    return toLoungeError(error, 'the arena was loading')
-  }
+  // The rules and the copy are in ./load-arena.ts, so the phone loads a saved
+  // world by exactly the same ones.
+  return loadArenaFor(context, arenaWorldId, targetWorldId)
 }
 
 /**
@@ -507,40 +457,10 @@ export async function applyWorldTemplate(
   /** Omitted means the workspace's own lounge. A battlefield passes its id. */
   worldId?: string,
 ): Promise<LoungeResult> {
-  const template = findTemplate(templateId)
-  if (!template) return { ok: false, error: 'No such world template' }
-
-  // Owner-only for the lounge, admin-or-owner for a battlefield: the same pair
-  // of rules `resetWorld` applies, because this is a reset that happens to leave
-  // something behind.
-  const prepared = await prepare(slug, DEFAULT_GROUND_MODEL, DEFAULT_WORLD_SIZE, !worldId)
-  if (!prepared.ok) return prepared
-
-  const { supabase, tenantId, userId } = prepared
-
-  const world = await resolveWorld(supabase, tenantId, worldId)
-  if (!world.ok) return world
-
-  // A named world - a battlefield or a room - answers to the same pair the
-  // lounge does. `prepare` only asked the question when `worldId` was absent,
-  // so it is asked here for the other branch.
-  if (worldId && !prepared.canModerate) {
-    return { ok: false, error: 'Only an owner or admin can rebuild this world' }
-  }
-
-  // Laying a template is building, so it follows the rule building follows. A
-  // room or the lounge being in battle mode while somebody replaces the floor
-  // everyone is standing on is exactly the interruption the mode exists to
-  // prevent.
-  const blockedByMode = buildMode(world, prepared.loungeMode)
-  if (blockedByMode) return { ok: false, error: blockedByMode }
-
-  try {
-    const laid = await layTemplate(supabase, tenantId, world.worldId, userId, template)
-    return { ok: true, applied: laid.applied, goals: laid.goals }
-  } catch (error) {
-    return toLoungeError(error, `“${template.name}” was being laid`)
-  }
+  // The rules - owner or admin, billing, battle mode, the catalogue as the
+  // allowlist - are in `layWorldFor` (./lay-world.ts), so the phone lays a
+  // ground by exactly the same ones.
+  return layWorldFor(await requireTenant(slug), templateId, worldId)
 }
 
 function toLoungeError(error: unknown, during: string): LoungeResult {

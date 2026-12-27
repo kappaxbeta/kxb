@@ -234,7 +234,7 @@ export const REASON_LABELS: Record<EarnReason | SpendReason, string> = {
   revive: 'revived',
   needs: 'food and healing',
   'room-entry': 'a door charge',
-  quota: 'one more than the plan holds',
+  quota: 'one more than a space holds',
   channel: 'a show, or an episode of one',
   remix: 'a remix',
   accepted: 'accepted into the catalogue',

@@ -1,4 +1,5 @@
 import 'server-only'
+import { hasArt } from '@/domain/skins/shipped'
 import type { Client } from '@/es/store'
 import { resolveFeatures } from '@/domain/flags/queries'
 import { DUMMY_LOOK } from '@/domain/lounge/avatars'
@@ -88,7 +89,7 @@ export async function shopFor(supabase: Client, userId: string | null): Promise<
    */
   const skins = ((skinRows ?? []) as SkinRow[])
     .map(toView)
-    .filter((skin) => skin.active || ownedMap[skin.id] || (skin.variantOf && ownedMap[skin.variantOf]))
+    .filter((skin) => (skin.active && hasArt(skin.id)) || ownedMap[skin.id] || (skin.variantOf && ownedMap[skin.variantOf]))
     .sort(shelfOrder)
 
   return {

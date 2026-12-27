@@ -78,15 +78,6 @@ export interface WorldDict {
     dance: string
     /** The pen's key. Named for the verb, because the pen is a mode. */
     draw: string
-    /**
-     * The hand's key, and its button.
-     *
-     * Named for the thing rather than the verb, unlike `draw` beside it,
-     * because the verb is the wrong word twice over: you are not "signing" in
-     * any language's sense, and half the point of the mode is that it says
-     * things without a word for what it is doing. See `world/_hand`.
-     */
-    sign: string
     view: string
     lookAtYourself: string
     seeTheRoom: string
@@ -172,7 +163,7 @@ export interface WorldDict {
      * says what happens. See `world/_ink/words.ts`.
      */
     spells: Record<
-      'magic' | 'shout' | 'dance' | 'rainbow' | 'beam' | 'companion',
+      'magic' | 'shout' | 'dance' | 'rainbow' | 'beam' | 'companion' | 'fireworks' | 'lightning',
       { name: string; how: string }
     >
   }
@@ -686,7 +677,6 @@ export const WORLD_EN: WorldDict = {
     kick: 'Kick',
     dance: 'Dance',
     draw: 'Pen on / off',
-    sign: 'Hand on / off',
     view: 'View',
     lookAtYourself: 'Look at yourself',
     seeTheRoom: 'See the whole room',
@@ -741,8 +731,13 @@ export const WORLD_EN: WorldDict = {
         how: 'Cross, ring, cross. Everybody here sees it, and whose it was.',
       },
       dance: { name: 'd, b or p', how: 'A bowl with a stem beside it. You dance.' },
-      rainbow: { name: 'OO', how: 'Two rings. A rainbow arcs over the room.' },
+      rainbow: { name: '8', how: 'An eight in one go. A rainbow over the room, for everybody.' },
+      lightning: {
+        name: '-',
+        how: 'A line lying flat. Lightning strikes the nearest opponent. Battles only.',
+      },
       beam: { name: 'OI', how: 'A ring, then a stroke clear of it. Fires a beam. Battles only.' },
+      fireworks: { name: 'Z', how: 'A z in one go. Lightning strikes, and every rocket in the room goes up.' },
       companion: {
         name: 'AI',
         how: 'An a, then an i. Telly comes to your side - write it again to send him home.',
@@ -908,7 +903,7 @@ export const WORLD_EN: WorldDict = {
     dialog: 'Blocks and worlds',
     close: 'Close',
     tabs: { blocks: 'Blocks', goals: 'Goals', spawn: 'Arrival', worlds: 'Worlds' },
-    groups: { terrain: 'Terrain', colour: 'Colour', props: 'Props' },
+    groups: { terrain: 'Terrain', colour: 'Colour', props: 'Props', blueprints: 'Blueprints' },
     blocks: {
       dirt: 'Dirt',
       dirt_with_grass: 'Dirt with grass',
@@ -956,6 +951,10 @@ export const WORLD_EN: WorldDict = {
       battery: 'Battery',
       chest: 'Chest',
       computer: 'Computer',
+      couch: 'Couch',
+      couch_quarter_turn: 'Couch quarter turn',
+      couch_half_turn: 'Couch half turn',
+      couch_three_quarter_turn: 'Couch three quarter turn',
       crate: 'Crate',
       dynamite: 'Dynamite',
       gift: 'Gift',
@@ -981,7 +980,7 @@ export const WORLD_EN: WorldDict = {
       },
       race: {
         name: 'Race course',
-        blurb: 'Sixteen pads over the water, with a start gate and a finish gate.',
+        blurb: 'Twenty-eight pads over the lava, with a start gate and a finish gate.',
       },
       cage: { name: 'Duelling cage', blurb: 'A round walled pit. No goals, nowhere to run.' },
       club: { name: 'The club', blurb: 'A dark hall, a lit dancefloor, a booth and a bar.' },
@@ -1195,7 +1194,6 @@ export const WORLD_DE: WorldDict = {
     kick: 'Treten',
     dance: 'Tanzen',
     draw: 'Stift an / aus',
-    sign: 'Hand an / aus',
     view: 'Ansicht',
     lookAtYourself: 'Sich selbst ansehen',
     seeTheRoom: 'Den ganzen Raum sehen',
@@ -1250,11 +1248,16 @@ export const WORLD_DE: WorldDict = {
         how: 'Kreuz, Kreis, Kreuz. Alle hier sehen es — und von wem es kam.',
       },
       dance: { name: 'd, b oder p', how: 'Ein Bauch mit einem Strich daneben. Du tanzt.' },
-      rainbow: { name: 'OO', how: 'Zwei Kreise. Ein Regenbogen spannt sich über den Raum.' },
+      rainbow: { name: '8', how: 'Eine Acht in einem Zug. Ein Regenbogen über dem Raum, für alle.' },
+      lightning: {
+        name: '-',
+        how: 'Ein liegender Strich. Ein Blitz trifft den nächsten Gegner. Nur im Kampf.',
+      },
       beam: {
         name: 'OI',
         how: 'Ein Kreis, dann ein Strich mit Abstand. Schießt einen Strahl. Nur im Kampf.',
       },
+      fireworks: { name: 'Z', how: 'Ein z in einem Zug. Ein Blitz schlägt ein, und alle Raketen im Raum steigen auf.' },
       companion: {
         name: 'AI',
         how: 'Ein a, dann ein i. Telly kommt an deine Seite - nochmal schreiben schickt ihn heim.',
@@ -1424,7 +1427,7 @@ export const WORLD_DE: WorldDict = {
     dialog: 'Blöcke und Welten',
     close: 'Schließen',
     tabs: { blocks: 'Blöcke', goals: 'Tore', spawn: 'Ankunft', worlds: 'Welten' },
-    groups: { terrain: 'Gelände', colour: 'Farbe', props: 'Objekte' },
+    groups: { terrain: 'Gelände', colour: 'Farbe', props: 'Objekte', blueprints: 'Blueprints' },
     blocks: {
       dirt: 'Erde',
       dirt_with_grass: 'Erde mit Gras',
@@ -1472,6 +1475,10 @@ export const WORLD_DE: WorldDict = {
       battery: 'Batterie',
       chest: 'Truhe',
       computer: 'Computer',
+      couch: 'Sofa',
+      couch_quarter_turn: 'Sofa, Vierteldrehung',
+      couch_half_turn: 'Sofa, halbe Drehung',
+      couch_three_quarter_turn: 'Sofa, Dreivierteldrehung',
       crate: 'Kiste',
       dynamite: 'Dynamit',
       gift: 'Geschenk',
@@ -1497,7 +1504,7 @@ export const WORLD_DE: WorldDict = {
       },
       race: {
         name: 'Rennstrecke',
-        blurb: 'Sechzehn Plattformen über dem Wasser, mit Start- und Zieltor.',
+        blurb: 'Achtundzwanzig Plattformen über der Lava, mit Start- und Zieltor.',
       },
       cage: {
         name: 'Duellkäfig',
@@ -1721,7 +1728,6 @@ export const WORLD_BG: WorldDict = {
     kick: 'Ритник',
     dance: 'Танц',
     draw: 'Писалка вкл. / изкл.',
-    sign: 'Ръка вкл. / изкл.',
     view: 'Изглед',
     lookAtYourself: 'Погледнете себе си',
     seeTheRoom: 'Вижте цялата стая',
@@ -1776,11 +1782,16 @@ export const WORLD_BG: WorldDict = {
         how: 'Кръст, кръг, кръст. Всички тук го виждат — и чие е.',
       },
       dance: { name: 'd, b или p', how: 'Кръгче с чертичка до него. Танцуваш.' },
-      rainbow: { name: 'OO', how: 'Два кръга. Дъга се извива над стаята.' },
+      rainbow: { name: '8', how: 'Осмица наведнъж. Дъга над стаята, за всички.' },
+      lightning: {
+        name: '-',
+        how: 'Легнала черта. Мълния удря най-близкия противник. Само в битка.',
+      },
       beam: {
         name: 'OI',
         how: 'Кръг, после чертичка встрани. Пуска лъч. Само в битка.',
       },
+      fireworks: { name: 'Z', how: 'Едно z наведнъж. Пада мълния и всички ракети в стаята излитат.' },
       companion: {
         name: 'AI',
         how: 'Едно a, после i. Телли идва до теб - напиши го пак, за да го пратиш у дома.',
@@ -1947,7 +1958,7 @@ export const WORLD_BG: WorldDict = {
     dialog: 'Блокове и светове',
     close: 'Затвори',
     tabs: { blocks: 'Блокове', goals: 'Цели', spawn: 'Пристигане', worlds: 'Светове' },
-    groups: { terrain: 'Терен', colour: 'Цвят', props: 'Реквизит' },
+    groups: { terrain: 'Терен', colour: 'Цвят', props: 'Реквизит', blueprints: 'Чертежи' },
     blocks: {
       dirt: 'Пръст',
       dirt_with_grass: 'Пръст с трева',
@@ -1995,6 +2006,10 @@ export const WORLD_BG: WorldDict = {
       battery: 'Батерия',
       chest: 'Сандък',
       computer: 'Компютър',
+      couch: 'Диван',
+      couch_quarter_turn: 'Диван, четвърт оборот',
+      couch_half_turn: 'Диван, половин оборот',
+      couch_three_quarter_turn: 'Диван, три четвърти оборот',
       crate: 'Каса',
       dynamite: 'Динамит',
       gift: 'Подарък',
@@ -2020,7 +2035,7 @@ export const WORLD_BG: WorldDict = {
       },
       race: {
         name: 'Състезателна писта',
-        blurb: 'Шестнайсет платформи над водата, със стартова и финална врата.',
+        blurb: 'Двайсет и осем платформи над лавата, със стартова и финална врата.',
       },
       cage: { name: 'Клетка за дуели', blurb: 'Кръгла оградена яма. Без врати, няма къде да бягаш.' },
       club: { name: 'Клубът', blurb: 'Тъмна зала, осветен дансинг, кабина и бар.' },

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { attempt } from '@/app/components/connection'
 import { fill } from '@/app/i18n/fill'
 import type { WorkspaceDict } from '@/app/i18n/workspace'
+import { NewFromTemplate } from '@/app/t/[slug]/thingiverse/new-from-template'
 import { drawStarterSet } from '@/domain/thingiverse/actions'
 import { thumbnailFor } from '@/domain/thingiverse/models'
 import { KXB_TAG, STARTER_SETS, type StarterSet } from '@/domain/thingiverse/starters'
@@ -33,9 +34,12 @@ import { KXB_TAG, STARTER_SETS, type StarterSet } from '@/domain/thingiverse/sta
  */
 export function SetsPanel({
   slug,
+  price,
   t,
 }: {
   slug: string
+  /** What one more blueprint costs, in coins, for taking a single thing. */
+  price: number
   t: WorkspaceDict['thingiverse']
 }) {
   return (
@@ -44,7 +48,7 @@ export function SetsPanel({
 
       <ul className="grid gap-3 lg:grid-cols-2">
         {STARTER_SETS.map((set) => (
-          <SetCard key={set.id} slug={slug} set={set} t={t} />
+          <SetCard key={set.id} slug={slug} set={set} price={price} t={t} />
         ))}
       </ul>
     </div>
@@ -54,15 +58,18 @@ export function SetsPanel({
 function SetCard({
   slug,
   set,
+  price,
   t,
 }: {
   slug: string
   set: StarterSet
+  price: number
   t: WorkspaceDict['thingiverse']
 }) {
   const router = useRouter()
   const [pending, start] = useTransition()
   const [error, setError] = useState<string | null>(null)
+  const [inside, setInside] = useState(false)
   /**
    * What the last press came to, kept until the page is left.
    *
@@ -128,6 +135,24 @@ function SetCard({
         >
           {pending ? t.sets.adding : t.sets.add}
         </button>
+
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setInside(true)}
+          className="rounded-lg border border-line/60 px-3 py-1.5 text-xs text-ink transition hover:bg-surface-raised"
+        >
+          {t.templates.lookInside}
+        </button>
+        {inside && (
+          <NewFromTemplate
+            slug={slug}
+            sets={set.id}
+            price={price}
+            t={t}
+            onClose={() => setInside(false)}
+          />
+        )}
 
         <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
           {fill(t.sets.tagged, { tag: KXB_TAG })}

@@ -1,5 +1,6 @@
 'use client'
 
+import { copyText } from '@/app/ovaloffice/studio/app-bridge'
 import { Check, ExternalLink, Link2, Loader2, Pin, Save } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { Section } from '@/app/ovaloffice/studio/parts'
@@ -227,8 +228,8 @@ export function SavePanel({
               type="button"
               disabled={visibility !== 'public'}
               onClick={async () => {
-                await navigator.clipboard.writeText(`${window.location.origin}/s/${saved}`)
-                setNote('link copied')
+                const how = await copyText(`${window.location.origin}/s/${saved}`)
+                setNote(how === 'shared' ? 'link ready to share' : 'link copied')
                 setFailed(false)
               }}
               className="flex shrink-0 items-center gap-1 rounded-lg border border-border px-2 py-1 text-xs text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-40"

@@ -96,7 +96,7 @@ export function VerifyEmailBanner({
 
   return (
     <section
-      className="mb-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 shadow-sm backdrop-blur-sm"
+      className="verify-email mb-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 shadow-sm backdrop-blur-sm"
       aria-label={t.label}
     >
       <div className="flex items-start gap-3">

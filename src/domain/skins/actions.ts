@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { recordBackofficeAction } from '@/domain/backoffice/audit'
 import { resolveFeatures } from '@/domain/flags/queries'
 import { mintPromoCode } from '@/domain/promo/mint'
+import { centsBesideBucks } from '@/domain/skins/application'
 import { showSkinInLounge, wearSkin } from '@/domain/profile/looks'
 import { requireUser } from '@/lib/auth'
 import { requireBackofficeSection } from '@/lib/backoffice'
@@ -342,15 +343,20 @@ export async function startSkinCheckout(skinId: string): Promise<SkinActionResul
 // Backoffice
 // ---------------------------------------------------------------------------
 
-const skinSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().trim().min(1, 'A skin needs a name').max(60),
-  tier: z.enum(['skin', 'super']),
-  priceCents: z.number().int().min(0).max(100_000),
-  voucherCost: z.number().int().min(1).max(10),
-  backstory: z.string().trim().max(2000),
-  active: z.boolean(),
-})
+const skinSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().trim().min(1, 'A skin needs a name').max(60),
+    tier: z.enum(['skin', 'super']),
+    priceCents: z.number().int().min(0).max(100_000),
+    voucherCost: z.number().int().min(0).max(10),
+    backstory: z.string().trim().max(2000),
+    active: z.boolean(),
+  })
+  // A super is bought with bucks by definition, so free is a plain skin's price.
+  .refine((skin) => skin.tier !== 'super' || skin.voucherCost > 0, {
+    message: 'A super skin costs at least 1 buck. Make it a regular skin to give it away.',
+  })
 
 /**
  * Rewrite one shelf row: the words, the price, the tier, the availability.
@@ -381,7 +387,11 @@ export async function saveSkin(input: {
     .update({
       name: parsed.data.name,
       tier: parsed.data.tier,
-      price_cents: parsed.data.priceCents,
+      price_cents: centsBesideBucks(
+        parsed.data.tier,
+        parsed.data.voucherCost,
+        parsed.data.priceCents,
+      ),
       voucher_cost: parsed.data.voucherCost,
       backstory: parsed.data.backstory,
       active: parsed.data.active,
@@ -398,9 +408,7 @@ export async function saveSkin(input: {
     section: 'skins',
     action: 'skin.save',
     summary: `${parsed.data.name} (${parsed.data.id}): ${parsed.data.tier}, ${
-      parsed.data.tier === 'super'
-        ? `${parsed.data.voucherCost} vouchers`
-        : `€${(parsed.data.priceCents / 100).toFixed(2)}`
+      parsed.data.voucherCost === 0 ? 'free' : `bucks: ${parsed.data.voucherCost}`
     }, ${parsed.data.active ? 'on sale' : 'retired'}`,
   })
 
@@ -410,17 +418,21 @@ export async function saveSkin(input: {
 }
 
 /**
- * Mint voucher codes, unclaimed, for handing out.
+ * Mint voucher codes, unclaimed, for handing out, each worth `bucks`.
  *
  * Capped per call not because 200 would break anything but because a typo in
  * a count field should produce a refusal, not a drawer of confetti.
  */
 export async function mintSkinVouchers(
   count: number,
+  bucks = 1,
 ): Promise<{ ok: false; error: string } | { ok: true; codes: string[] }> {
   const n = Math.floor(count)
   if (!Number.isFinite(n) || n < 1 || n > 50) {
     return { ok: false, error: 'Mint between 1 and 50 codes at a time.' }
+  }
+  if (!Number.isInteger(bucks) || bucks < 1 || bucks > 50) {
+    return { ok: false, error: 'A code is worth between 1 and 50 bucks.' }
   }
 
   const { user, admin } = await requireBackofficeSection('skins', 'write')
@@ -428,6 +440,7 @@ export async function mintSkinVouchers(
   const rows = Array.from({ length: n }, () => ({
     code: mintPromoCode('SKIN'),
     source: 'backoffice' as const,
+    bucks,
     created_by: user.id,
   }))
 
@@ -441,7 +454,7 @@ export async function mintSkinVouchers(
     actor: user,
     section: 'skins',
     action: 'voucher.mint',
-    summary: `minted ${n} skin voucher${n === 1 ? '' : 's'}`,
+    summary: `minted ${n} voucher${n === 1 ? '' : 's'} worth ${bucks} buck${bucks === 1 ? '' : 's'}${n === 1 ? '' : ' each'}`,
   })
 
   revalidatePath('/ovaloffice/skins')

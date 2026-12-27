@@ -19,7 +19,7 @@ export interface BrowseDict {
   heading: string
   body: string
 
-  tabs: { magazine: string; store: string; projects: string }
+  tabs: { things: string; magazine: string; store: string; projects: string }
   magazineBody: string
   storeBody: string
 
@@ -102,6 +102,13 @@ export interface BrowseDict {
     takeOff: string
     putOn: string
     putOnNote: string
+    /**
+     * Under the store, when there is more of it than one screen read.
+     *
+     * No number in it on purpose: the list only knows that something was left
+     * out, not how much - see `listProjects`.
+     */
+    loadMore: string
   }
 
   /** Starting one. */
@@ -260,11 +267,11 @@ export interface BrowseDict {
 }
 
 export const BROWSE_EN: BrowseDict = {
-  title: 'Browse',
-  heading: 'Browse',
+  title: 'Thingiverse',
+  heading: 'Thingiverse',
   body: 'What this space is building, and the places it gets played in.',
 
-  tabs: { magazine: 'Magazine', store: 'Store', projects: 'Projects' },
+  tabs: { things: 'Things', magazine: 'Magazine', store: 'Store', projects: 'Projects' },
   magazineBody:
     'What this space collected. Taking one in is free and there is no limit on it — the wall is on putting one out into a place.',
   storeBody:
@@ -317,11 +324,12 @@ export const BROWSE_EN: BrowseDict = {
     puttingOut: 'Putting it out…',
     putOut: 'Put it in our place',
     takingCopy: 'Taking a copy…',
+    loadMore: 'Load more',
     remix: 'Remix',
     saveFirst:
       'Save it once in the editor and it can go on this space’s shelf, ready to load into a place.',
     onShelf:
-      'On this space’s shelf. It is in the Play tab and in the picker on Browse, ready to load into a place.',
+      'On this space’s shelf. It is in the Play tab and in the picker in the Arcade, ready to load into a place.',
     takeOff: 'Take it off the shelf',
     putOn: 'Put it in our magazine',
     putOnNote:
@@ -363,7 +371,7 @@ export const BROWSE_EN: BrowseDict = {
 
   project: {
     notFound: 'Not found',
-    back: '← Browse',
+    back: '← Thingiverse',
 
     savedLabel: 'Saved',
     neverSavedNote: 'never saved',
@@ -469,11 +477,11 @@ export const BROWSE_EN: BrowseDict = {
 }
 
 export const BROWSE_DE: BrowseDict = {
-  title: 'Stöbern',
-  heading: 'Stöbern',
+  title: 'Thingiverse',
+  heading: 'Thingiverse',
   body: 'Was dieser Space baut, und die Orte, an denen es gespielt wird.',
 
-  tabs: { magazine: 'Magazin', store: 'Laden', projects: 'Projekte' },
+  tabs: { things: 'Dinge', magazine: 'Magazin', store: 'Laden', projects: 'Projekte' },
   magazineBody:
     'Was dieser Space gesammelt hat. Etwas aufzunehmen ist kostenlos und unbegrenzt — die Grenze liegt beim Aufstellen an einem Ort.',
   storeBody:
@@ -527,11 +535,12 @@ export const BROWSE_DE: BrowseDict = {
     puttingOut: 'Wird aufgestellt …',
     putOut: 'Bei uns aufstellen',
     takingCopy: 'Kopie wird genommen …',
+    loadMore: 'Mehr laden',
     remix: 'Remixen',
     saveFirst:
       'Speichern Sie es einmal im Editor, dann kann es ins Regal dieses Space, bereit zum Laden in einen Raum.',
     onShelf:
-      'Im Regal dieses Space. Es steht im Spielen-Tab und in der Auswahl unter Stöbern, bereit zum Laden in einen Raum.',
+      'Im Regal dieses Space. Es steht im Spielen-Tab und in der Auswahl in der Arcade, bereit zum Laden in einen Raum.',
     takeOff: 'Aus dem Regal nehmen',
     putOn: 'In unser Magazin legen',
     putOnNote:
@@ -599,7 +608,7 @@ export const BROWSE_DE: BrowseDict = {
 
   project: {
     notFound: 'Nicht gefunden',
-    back: '← Stöbern',
+    back: '← Thingiverse',
 
     savedLabel: 'Gespeichert',
     neverSavedNote: 'nie gespeichert',
@@ -711,11 +720,11 @@ export const BROWSE_DE: BrowseDict = {
 }
 
 export const BROWSE_BG: BrowseDict = {
-  title: 'Разглеждане',
-  heading: 'Разглеждане',
+  title: 'Thingiverse',
+  heading: 'Thingiverse',
   body: 'Какво строи този спейс и местата, на които се играе.',
 
-  tabs: { magazine: 'Списание', store: 'Магазин', projects: 'Проекти' },
+  tabs: { things: 'Неща', magazine: 'Списание', store: 'Магазин', projects: 'Проекти' },
   magazineBody:
     'Каквото този спейс е събрал. Прибирането е безплатно и без ограничение — стената е при изнасянето на едно място.',
   storeBody:
@@ -769,11 +778,12 @@ export const BROWSE_BG: BrowseDict = {
     puttingOut: 'Изнася се…',
     putOut: 'Изнеси го при нас',
     takingCopy: 'Взима се копие…',
+    loadMore: 'Зареди още',
     remix: 'Ремикс',
     saveFirst:
       'Запазете го веднъж в редактора и може да отиде на рафта на този спейс, готово за зареждане на място.',
     onShelf:
-      'На рафта на този спейс. Стои в таб Игра и в избора под Разглеждане, готово за зареждане на място.',
+      'На рафта на този спейс. Стои в таб Игра и в избора в Аркада, готово за зареждане на място.',
     takeOff: 'Свали го от рафта',
     putOn: 'Сложи го в нашето списание',
     putOnNote:
@@ -841,7 +851,7 @@ export const BROWSE_BG: BrowseDict = {
 
   project: {
     notFound: 'Не е намерено',
-    back: '← Разглеждане',
+    back: '← Thingiverse',
 
     savedLabel: 'Запазено',
     neverSavedNote: 'никога не е запазвано',

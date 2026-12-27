@@ -319,7 +319,7 @@ describe('switching a body between skeletons', () => {
   })
 
   test('swapping one animal for another keeps the pose, because they share their clips', () => {
-    // All twenty-four ship the same eight, so a fox's `walk` is a bear's `walk`.
+    // All forty-five ship the same clips, so a fox's `walk` is a bear's `walk`.
     // The panel only clears when the *rig* changes, and this is why.
     const fox = setBlueprint(withPlayer(), 'player', { model: 'peepz/fox', pose: '' })!
     const posed = setBlueprint(fox, 'player', { pose: 'walk' })!

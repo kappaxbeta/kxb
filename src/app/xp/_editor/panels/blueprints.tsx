@@ -310,7 +310,7 @@ export const STARTERS: {
        * whose every animation name is now wrong, silently - and a button is a
        * better place to hand somebody a coherent set than a picker is.
        *
-       * `peepz/fox` and not a picker over the twenty-four: the parts and clips
+       * `peepz/fox` and not a picker over the forty-five: the parts and clips
        * are identical across the pack, so this is the animal you get and the
        * model field is where you change your mind about which one.
        */
@@ -703,7 +703,7 @@ function Skeleton({
         Which animal, for the rig that has more than one.
 
         Not a second skeleton switch and it does not clear anything: the parts
-        and the clips are identical across all twenty-four, so this changes what
+        and the clips are identical across all forty-five, so this changes what
         you are looking at and nothing about what the body can do.
       */}
       {rig === 'peepz' ? (

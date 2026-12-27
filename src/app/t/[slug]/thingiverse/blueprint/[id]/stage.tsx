@@ -20,7 +20,10 @@ import {
   seatClip,
   socketsOf,
 } from '@/domain/thingiverse/blueprint'
-import { asAvatarClip } from '@/domain/lounge/avatars'
+import { asBodyClip } from '@/domain/lounge/body-clips'
+import { standIn } from '@/domain/studio/seat'
+import type { SurfaceAt } from '@/domain/thingiverse/sit-on-top'
+import { surfaceUnder } from '@/app/t/[slug]/thingiverse/blueprint/[id]/surface'
 import type { PlacementBox } from '@kxb/xp/blueprints'
 import { modelUrlFor } from '@/domain/thingiverse/models'
 import { PIECE_ORIGIN, pieceTransform } from '@/domain/thingiverse/placement'
@@ -534,6 +537,7 @@ const MIN_DRAWN = 0.05
  */
 export function Stage({
   spec,
+  bare = false,
   selected,
   onPick,
   showSockets,
@@ -544,8 +548,11 @@ export function Stage({
   playClip,
   onClipStatus,
   driver,
+  onSurface,
 }: {
   spec: BlueprintSpec
+  /** The main piece has been taken off and nothing has replaced it yet. */
+  bare?: boolean
   /** The piece being edited: `-1` is the root, `null` is nothing. */
   selected: number | null
   onPick: (index: number | null) => void
@@ -599,6 +606,12 @@ export function Stage({
    * Absent or null draws nothing - most things have no seat to stand one in.
    */
   driver?: { avatar: string; skin: string | null } | null
+  /**
+   * Handed a way to ask how high the thing is under a point, once the pieces
+   * are mounted, and null as they go. See `surfaceUnder` - it is what the
+   * composer's "sit on top" drops seats with.
+   */
+  onSurface?: (surface: SurfaceAt | null) => void
 }) {
   const parts: readonly BlueprintPart[] = spec.parts ?? []
   const sockets = socketsOf(spec)
@@ -620,6 +633,16 @@ export function Stage({
    * becoming a loop upstairs, too.
    */
   const [ledger] = useState(() => ({ boxes: new Map<string, THREE.Box3>(), said: '' }))
+
+  /** The models, and only the models - see `surfaceUnder`. */
+  const pieces = useRef<THREE.Group>(null)
+
+  useEffect(() => {
+    const node = pieces.current
+    if (!node || !onSurface) return
+    onSurface(surfaceUnder(node))
+    return () => onSurface(null)
+  }, [onSurface])
 
   /**
    * One callback per piece, rebuilt only when the pieces change.
@@ -678,48 +701,52 @@ export function Stage({
 
   return (
     <group>
-      <Piece
-        model={spec.model}
-        at={PIECE_ORIGIN}
-        turn={0}
-        scale={spec.scale}
-        dim={selected !== null && selected !== -1}
-        onPick={() => onPick(-1)}
-        onMeasured={report.get('root')}
-        playClip={playClip}
-        onClipStatus={onClipStatus}
-      />
+      <group ref={pieces}>
+        {!bare && (
+          <Piece
+            model={spec.model}
+            at={PIECE_ORIGIN}
+            turn={0}
+            scale={spec.scale}
+            dim={selected !== null && selected !== -1}
+            onPick={() => onPick(-1)}
+            onMeasured={report.get('root')}
+            playClip={playClip}
+            onClipStatus={onClipStatus}
+          />
+        )}
 
-      {parts.map((part, index) => (
-        <Piece
-          key={index}
-          model={part.model}
-          at={part.at}
-          turn={part.turn}
-          scale={part.scale}
-          dim={selected !== null && selected !== index}
-          onPick={() => onPick(index)}
-          onMeasured={report.get(`part:${index}`)}
-        />
-      ))}
+        {parts.map((part, index) => (
+          <Piece
+            key={index}
+            model={part.model}
+            at={part.at}
+            turn={part.turn}
+            scale={part.scale}
+            dim={selected !== null && selected !== index}
+            onPick={() => onPick(index)}
+            onMeasured={report.get(`part:${index}`)}
+          />
+        ))}
 
-      {/*
-        The wheels, so a joint is placed against the body it hangs on rather
-        than by typing numbers and summoning to check. Not pickable - a wheel
-        is edited from its own panel, and a click here should keep selecting
-        the pieces it is bolted to.
-      */}
-      {(spec.vehicle?.wheels ?? []).map((wheel, index) => (
-        <Piece
-          key={`wheel:${index}`}
-          model={wheel.model}
-          at={wheel.at}
-          turn={0}
-          scale={wheel.scale}
-          hub
-          dim={selected !== null}
-        />
-      ))}
+        {/*
+          The wheels, so a joint is placed against the body it hangs on rather
+          than by typing numbers and summoning to check. Not pickable - a wheel
+          is edited from its own panel, and a click here should keep selecting
+          the pieces it is bolted to.
+        */}
+        {(spec.vehicle?.wheels ?? []).map((wheel, index) => (
+          <Piece
+            key={`wheel:${index}`}
+            model={wheel.model}
+            at={wheel.at}
+            turn={0}
+            scale={wheel.scale}
+            hub
+            dim={selected !== null}
+          />
+        ))}
+      </group>
 
       {showSockets &&
         sockets.map((socket) => (
@@ -810,7 +837,7 @@ function Driver({
     the body standing, which is what a seat with a clip nobody made looks like
     in the room too.
   */
-  const named = asAvatarClip(clip) ?? 'idle'
+  const named = asBodyClip(clip) ?? 'idle'
   const made = clip ? (poseFor?.(clip) ?? null) : null
 
   return (
@@ -818,7 +845,8 @@ function Driver({
       {body.skin ? (
         <SkinModel model={body.skin} clip={named} pose={made} />
       ) : (
-        <AvatarModel model={body.avatar} clip={named} pose={made} />
+        // An animal's pack has no seat: it stands where the seat is. See `standIn`.
+        <AvatarModel model={body.avatar} clip={standIn(named)} pose={made} />
       )}
     </group>
   )

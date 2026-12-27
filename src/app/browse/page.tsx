@@ -334,15 +334,6 @@ function destinationFor(
     }
   }
 
-  if (viewer.upgradable) {
-    return {
-      href: `/t/${viewer.upgradable.slug}/billing`,
-      title: t.makeOne,
-      body: fill(t.upgradableBody, { space: viewer.upgradable.name }),
-      action: t.comparePlans,
-    }
-  }
-
   return {
     href: '/create/xp',
     title: t.makeOne,

@@ -1,16 +1,8 @@
 import 'server-only'
 import { randomUUID } from 'node:crypto'
 import type { User } from '@supabase/supabase-js'
-import {
-  countOwnedTenants,
-  entitlementMessage,
-  readLiveGrants,
-  syncUserEntitlement,
-  unpaidSpaces,
-} from '@/domain/billing/entitlement'
-import { withinLimit } from '@/domain/billing/limits'
-import { freeSpaceLimit } from '@/domain/billing/quota'
-import { resolveFeatures } from '@/domain/flags/queries'
+import { bucksIn } from '@/domain/billing/bucks'
+import { readNextSpace } from '@/domain/billing/spaces'
 import { tenantDecider } from '@/domain/tenants/aggregate'
 import { createTenantSchema } from '@/domain/tenants/commands'
 import { executeCommand } from '@/es/command'
@@ -23,21 +15,27 @@ import { createAdminClient } from '@/lib/supabase/admin'
  *
  * All of `createTenant` except the two lines that are about being a browser -
  * the cache revalidation and the redirect into the new space. Everything that
- * decides *whether* a space may exist is here: the visitor-pass refusal, the
- * billing gate and its Stripe round trip, the slug claim that has to happen
- * before the events, and the release if the command then fails.
+ * decides *whether* a space may exist is here: the visitor-pass refusal, what
+ * it costs, the slug claim that has to happen before the events, and giving
+ * both the slug and the bucks back if the command then fails.
  *
  * It moved when the phone learned to make one. There is exactly one copy of
  * this reasoning and it would not have survived two: the ordering between the
- * claim and the log is subtle, the grant arithmetic was already wrong once in
- * exactly the way a second copy goes wrong, and the anonymous refusal is a
+ * claim, the payment and the log is subtle, and the anonymous refusal is a
  * product decision rather than a validation.
  *
  * Not a `'use server'` file: it takes a client and a verified user, and a
  * client the caller can pass is not a thing a browser may name.
  */
 
-export type CreateResult = { ok: true; slug: string } | { ok: false; error: string }
+export type CreateResult =
+  | { ok: true; slug: string }
+  | {
+      ok: false
+      error: string
+      /** Set when the only thing missing is a yes to this many bucks. */
+      price?: number
+    }
 
 /** Postgres unique violation - the slug was claimed while we were deciding. */
 const UNIQUE_VIOLATION = '23505'
@@ -66,7 +64,18 @@ function toResult(error: unknown): CreateResult {
 export async function makeSpace(
   supabase: Client,
   user: User,
-  input: { name: string; slug: string },
+  input: {
+    name: string
+    slug: string
+    /**
+     * The price the person was shown and pressed a button under, in bucks.
+     *
+     * Absent means they were shown none, and then nothing is ever taken: a
+     * caller that cannot print a price gets a refusal naming it instead, with
+     * `price` on it - see `quote.ts` for how the phone then says yes.
+     */
+    bucks?: number | undefined
+  },
 ): Promise<CreateResult> {
   const parsed = createTenantSchema.safeParse(input)
   if (!parsed.success) {
@@ -103,106 +112,22 @@ export async function makeSpace(
     return { ok: false, error: 'Your account has no email address' }
   }
 
-  // Outside any workspace, so only this person's override and the global
-  // default apply.
-  //
-  // Skipping the block below is the whole of "free someone from paying" on this
-  // path, and skipping it *entirely* is the point: with billing off there is
-  // nothing to verify, and the Stripe round trip exists only to answer a
-  // question that no longer has consequences. A comped account should not be
-  // able to fail to create a workspace because Stripe was down.
-  const { billing } = await resolveFeatures(supabase)
+  const next = await readNextSpace(supabase, user.id)
 
-  if (billing) {
-    // Entitlement, checked against Stripe rather than our cached mirror.
-    //
-    // This is the one moment where being a few hours stale actually costs money
-    // - someone who cancelled this morning could still mint workspaces until
-    // the nightly job noticed. So it asks Stripe, and refreshes the mirror on
-    // the way past, which means the check pays for the sync rather than the
-    // reverse.
-    try {
-      const owned = await countOwnedTenants(supabase, user.id)
-
-      /**
-       * The grant, which this gate used to leave out entirely.
-       *
-       * The summary behind the "new space" button counted one - `readEntitlement`
-       * has always added `GRANT_SEATS` - and the button's own action counted
-       * none, so an account comped for every space it owns could be offered a
-       * space and then refused one by the thing the offer led to. Both sides
-       * now call `unpaidSpaces` with the same coverage, and that function is
-       * where the argument about what a grant is worth lives.
-       */
-      const grants = await readLiveGrants(supabase, user.id)
-
-      /*
-       * The number is resolved rather than constant now.
-       *
-       * It was a flat three - a spam guard from before the free tier, when a
-       * space with no plan was read-only and therefore nearly worthless to
-       * hoard. A free space is a working product, so this became a pricing
-       * number: one per account, raisable for one person from the backoffice
-       * without a deploy, and clamped by the installation's own ceiling.
-       *
-       * `withinLimit` rather than a comparison, so "unlimited" needs no
-       * sentinel and the off-by-one is decided in one tested place: `unpaid` is
-       * what they already hold, and this asks whether there is room for one
-       * more.
-       */
-      const freeSpaces = await freeSpaceLimit(supabase)
-
-      /**
-       * The gate is now "too many spaces waiting for a plan", not "out of seats".
-       *
-       * Under tiers a space is free to make and picks xo or xp for itself
-       * afterwards, so there is no seat to spend here - see the note at the top
-       * of `billing/entitlement.ts`. What is left to prevent is somebody
-       * scripting a thousand empty spaces, and the things that legitimately
-       * hold a space up all count against that: its own subscription, a legacy
-       * seat, a granted month.
-       *
-       * Asked without Stripe first, and answered here when the grant alone is
-       * enough. Stripe seats can only ever *reduce* what is left unpaid, so
-       * skipping the round trip can never admit somebody it should have turned
-       * away - and it means a comped account is not one Stripe outage away from
-       * being unable to make the space it was comped for. The mirror misses a
-       * refresh in that case; the nightly job is what keeps it fresh, and this
-       * was only ever paying for it opportunistically.
-       */
-      const onGrantAlone = unpaidSpaces({
-        owned,
-        stripeSeats: 0,
-        grantCovers: grants.covers,
-      })
-
-      if (!withinLimit(onGrantAlone, freeSpaces)) {
-        // Only now is it worth asking - and it is worth asking, because this is
-        // the one moment where a stale mirror actually costs money: someone who
-        // cancelled this morning could otherwise mint spaces until the nightly
-        // job noticed. The sync refreshes the mirror on the way past.
-        const admin = createAdminClient() as unknown as typeof supabase
-        const entitlement = await syncUserEntitlement(admin, user.id, user.email)
-
-        const unpaid = unpaidSpaces({
-          owned,
-          stripeSeats: entitlement.seats,
-          grantCovers: grants.covers,
-        })
-
-        if (!withinLimit(unpaid, freeSpaces)) {
-          return { ok: false, error: entitlementMessage(freeSpaces ?? unpaid) }
-        }
-      }
-    } catch (error) {
-      // A Stripe outage must not silently hand out free workspaces, and must
-      // not pretend the person is unsubscribed either. Say what actually
-      // happened.
-      const message = error instanceof Error ? error.message : 'unknown error'
-      return {
-        ok: false,
-        error: `Could not verify your subscription just now (${message}). Please try again in a moment.`,
-      }
+  if (next.kind === 'closed') {
+    return { ok: false, error: 'An account can own one space, and you have yours.' }
+  }
+  if (next.kind === 'costs' && next.held < next.bucks) {
+    return {
+      ok: false,
+      error: `You have your free space. Another one costs ${bucksIn('en', next.bucks)}, and you have ${next.held}.`,
+    }
+  }
+  if (next.kind === 'costs' && input.bucks !== next.bucks) {
+    return {
+      ok: false,
+      error: `You have your free space. Another one costs ${bucksIn('en', next.bucks)}.`,
+      price: next.bucks,
     }
   }
 
@@ -221,6 +146,16 @@ export async function makeSpace(
     return { ok: false, error: `Could not reserve that URL: ${claimError.message}` }
   }
 
+  // After the URL, so a taken one costs nothing; before the events, so a space
+  // never exists that was not paid for.
+  if (next.kind === 'costs') {
+    const refusal = await payForSpace(user.id, tenantId, next.bucks)
+    if (refusal) {
+      await releaseSlug(supabase, parsed.data.slug)
+      return { ok: false, error: refusal }
+    }
+  }
+
   try {
     await executeCommand({
       supabase,
@@ -236,6 +171,7 @@ export async function makeSpace(
       metadata: { actorId: user.id },
     })
   } catch (error) {
+    if (next.kind === 'costs') await refundSpace(user.id, tenantId)
     await releaseSlug(supabase, parsed.data.slug)
     return toResult(error)
   }
@@ -259,4 +195,38 @@ async function releaseSlug(supabase: Client, slug: string): Promise<void> {
   // The delete policy only permits this while the tenant has no events, so a
   // partially-created workspace keeps its URL rather than being half-freed.
   await supabase.from('tenant_slugs').delete().eq('slug', slug)
+}
+
+/** Take the bucks. A sentence when they could not be taken, null when they were. */
+async function payForSpace(
+  userId: string,
+  tenantId: string,
+  bucks: number,
+): Promise<string | null> {
+  const { data, error } = await createAdminClient().rpc('buy_space', {
+    p_user_id: userId,
+    p_tenant_id: tenantId,
+    p_bucks: bucks,
+  })
+
+  if (error) return 'Your bucks could not be spent just now. Nothing was taken — please try again.'
+
+  switch (data) {
+    case 'ok':
+      return null
+    case 'short':
+      return 'You do not have enough bucks for another space.'
+    default:
+      // `closed` and `changed`: the backoffice moved it while the form was open.
+      return 'The price of a space just changed. Reload the page to see it.'
+  }
+}
+
+/** The bucks back, unless the space turned out to exist after all. */
+async function refundSpace(userId: string, tenantId: string): Promise<void> {
+  const { error } = await createAdminClient().rpc('refund_space', {
+    p_user_id: userId,
+    p_tenant_id: tenantId,
+  })
+  if (error) console.error(`[spaces] refund for ${userId} (${tenantId}) failed: ${error.message}`)
 }

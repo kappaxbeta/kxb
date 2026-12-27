@@ -134,6 +134,30 @@ export interface EmoteMessage {
 }
 
 /**
+ * Somebody placed or broke blocks - the `blocks` field of a `RoomMessage`,
+ * sent the moment it happens by whoever did it, web or phone.
+ *
+ * The lounge had no live block sharing at all: an edit was saved, and every
+ * other client in the room saw it on their next reload (a template or a loaded
+ * world says `room { world }` and reloads; a single block said nothing). This
+ * is the single block saying something. On `room` rather than an event of its
+ * own because `room` is already the reliable one - sequenced and resent on a
+ * gap - and a place followed by a break of the same cell must arrive in that
+ * order, or the cell ends up wrong for everybody who heard them swapped.
+ *
+ * Receivers check every cell: a model off the palette or a cell outside the
+ * world is dropped, so a forged packet can draw nothing the palette could not.
+ * The saved world stays the authority; this only spares everybody the reload.
+ */
+export interface BlocksChange {
+  place?: { x: number; y: number; z: number; m: string }[]
+  remove?: { x: number; y: number; z: number }[]
+}
+
+/** How many cells one message may carry - the web's MAX_BLOCKS_PER_EDIT. */
+export const MAX_BLOCKS_PER_MESSAGE = 256
+
+/**
  * "The room itself changed" - not somebody in it.
  *
  * Its own event for the same reason `EmoteMessage` is: this is a thing that
@@ -156,6 +180,8 @@ export interface EmoteMessage {
 export interface RoomMessage {
   /** Who did it, so the sender can ignore its own echo. */
   u: string
+  /** Blocks placed or broken, as it happened. See `BlocksChange`. */
+  blocks?: BlocksChange
   /** The lounge's new mode, when that is what changed. */
   mode?: 'creative' | 'battle'
   /** The world was replaced wholesale - reset, template, or an arena loaded. */
@@ -191,6 +217,13 @@ export interface RoomMessage {
    */
   rainbow?: boolean
   /**
+   * Every body lit, or not - see `glow-store`. Ephemeral and hostless exactly
+   * like `rainbow`, and re-broadcast on a join for the same reason: the colours
+   * come from who each body *is* (an id, and whether they run the space), not
+   * from who threw the switch.
+   */
+  glow?: boolean
+  /**
    * Somebody wrote a word big enough for the room to see.
    *
    * Ephemeral like the two above, and the only one of the three that carries a
@@ -209,40 +242,15 @@ export interface RoomMessage {
    * would have to guess.
    */
   spell?: {
-    word: 'shout' | 'rainbow' | 'beam'
+    word: 'shout' | 'rainbow' | 'beam' | 'lightning'
     /** Who wrote it, as it should be shown. */
     name?: string
     /** Where they stood, in cells. Absent for a shout. */
     at?: [number, number, number]
     /** Which way they faced, horizontal and normalised. Absent for a shout. */
     towards?: [number, number]
-  }
-  /**
-   * Somebody said something with their hand.
-   *
-   * The **meaning** travels, never the words - `'thanks'`, not "Danke" and not
-   * "Благодаря" - and every screen in the room draws that meaning in whichever
-   * language its own reader has picked. That is the whole of how hand mode
-   * translates, and putting it on the wire this way is what makes it free:
-   * there is no sentence to translate, because a sentence never crossed the
-   * room. See `world/_hand/phrases.ts`.
-   *
-   * The typed union rather than a loose string, so that deleting a phrase from
-   * the book is a compile error here rather than a message nobody can read.
-   *
-   * Ephemeral like the party, the rainbow and the spell above it, and on this
-   * channel rather than in chat for the same reason an emote is: it is
-   * something that *happened* in the room, not a line in a log. Only what the
-   * book has a wording for is ever sent - letters somebody spelled out stay on
-   * their own screen, because nothing else in the room could read them.
-   *
-   * `name` rather than a lookup, exactly as the spell does it: the sender knows
-   * what it is called and the receiver would have to guess.
-   */
-  signed?: {
-    phrase: Phrase
-    /** Who signed it, as it should be shown. */
-    name?: string
+    /** Where a bolt lands. Only the lightning is aimed at anybody. */
+    to?: [number, number, number]
   }
 }
 

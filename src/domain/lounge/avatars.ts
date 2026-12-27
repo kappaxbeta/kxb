@@ -5,18 +5,21 @@
  * ends up in the event log forever, so the action validates against this before
  * writing. Otherwise a crafted request could put an arbitrary string in
  * immutable history, and the renderer would later try to fetch
- * `/xo/peeps/animal-<whatever>.glb`.
+ * `/xo/peeps-3/animal-<whatever>.glb`.
  *
- * Ids match the filenames in public/xo/peeps/, minus the `animal-` prefix.
+ * Ids match the filenames in public/xo/peeps-3/, minus the `animal-` prefix.
  * Renaming a file means renaming it here *and* leaving the old id resolvable,
  * because members who chose it are already recorded under the old name.
  */
 
-export const AVATAR_PATH = '/xo/peeps'
+export const AVATAR_PATH = '/xo/peeps-3'
 
 export const AVATARS = [
+  'axolotl',
   'beaver',
   'bee',
+  'beetle',
+  'buffalo',
   'bunny',
   'cat',
   'caterpillar',
@@ -25,20 +28,38 @@ export const AVATARS = [
   'crab',
   'deer',
   'dog',
+  'donkey',
+  'dragon',
+  'eagle',
   'elephant',
   'fish',
   'fox',
   'giraffe',
+  'goat',
+  'golem',
+  'hamster',
   'hog',
+  'hyena',
+  'jackalope',
   'koala',
   'lion',
+  'mallard',
   'monkey',
+  'mouse',
   'panda',
   'parrot',
   'penguin',
   'pig',
+  'platypus',
   'polar',
+  'raccoon',
+  'skunk',
+  'squirrel',
+  'tapir',
   'tiger',
+  'unicorn',
+  'yeti',
+  'zebra',
 ] as const
 
 export type Avatar = (typeof AVATARS)[number]
@@ -129,7 +150,7 @@ export type AvatarAngle = 'front' | 'back' | 'side' | 'low' | 'three'
  * into `public/xo/shots`, so a thumbnail cannot advertise an animal the product
  * does not have. Any surface outside the 3D scenes wants this one: a form, a
  * roster, a card. Drawing a real model there would mean a WebGL canvas per
- * thumbnail, which for a 36px grid of twenty-four is absurd.
+ * thumbnail, which for a 36px grid of forty-five is absurd.
  */
 export function avatarShotUrl(avatar: string, angle: AvatarAngle = 'front'): string {
   return `${AVATAR_SHOT_PATH}/${avatar}-${angle}.webp`
@@ -200,8 +221,8 @@ export function asAvatarClip(name: string | null): AvatarClip | null {
  * draw one at floor level and it is standing on the floor.
  *
  * The spread is only useful for framing a camera - the crab is 1.43 and the
- * bunny's ears reach 2.01, against an eye height of 1.7. That is the right range
+ * squirrel's tail reaches 2.16, against an eye height of 1.7. That is the right range
  * for the world to read as person-sized, so nothing here is scaled.
  */
 export const AVATAR_MIN_HEIGHT = 1.43
-export const AVATAR_MAX_HEIGHT = 2.01
+export const AVATAR_MAX_HEIGHT = 2.17

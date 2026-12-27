@@ -29,6 +29,7 @@
  * wants that much detail is already heading.
  */
 import type { Locale } from '@/domain/i18n/locale'
+import type { FrontPick } from '@/domain/xps/front'
 import { STANCE } from '@/app/i18n/stance'
 
 /** The three doors under the hero. Each one is a page. */
@@ -141,6 +142,7 @@ export interface LandingDict {
      * of the four that is a place rather than an explanation, so it is the one
      * that stays a destination in the nav.
      */
+    arcade: string
     browse: string
     signIn: string
     join: string
@@ -154,6 +156,20 @@ export interface LandingDict {
     sub: string
     ctaDemo: string
     ctaJoin: string
+  }
+  /**
+   * The phone app, under the hero's buttons and in the footer. "kxb xo" is what
+   * it is called in the App Store, in every language.
+   */
+  app: { link: string; footer: string }
+  /** The games on the front page. `{n}` is how many the Arcade has. */
+  arcade: {
+    title: string
+    body: string
+    play: string
+    browse: string
+    /** One line each for the three picked games. The others are only a poster. */
+    picks: Record<FrontPick, string>
   }
   /** The recording offered under the hero's two buttons. See `<IntroVideo>`. */
   intro: { watch: string; dialogTitle: string; aiNote: string; close: string }
@@ -232,43 +248,27 @@ export interface LandingDict {
       lines: readonly string[]
       cta: string
     }
-    monthly: {
-      per: string
-      unlimitedLine: string
-      /** `{n}` is the seat cap. */
-      cappedLine: string
+    /**
+     * The two ways to have a space, and deliberately no number in either. What
+     * another one costs is an operator's decision and `bucksIn` words it.
+     */
+    spaces: {
+      /** The word where the other card has a price. */
+      free: string
+      once: string
+      /** `{n}` is the member cap. */
+      people: string
       ctaOpen: string
       ctaClosed: string
-      /**
-       * One block per tier, and deliberately no `price` in either.
-       *
-       * The numbers come from `TIER_DETAILS` via `tierPrice()`, so €5 and €10
-       * are written once in the codebase rather than once per language. What
-       * lives here is only the part that actually differs between English and
-       * German - the sentences. A price in a dictionary is a price that gets
-       * changed in one locale and not the other, which is the sort of bug that
-       * gets found by a customer rather than a test.
-       */
-      free: { tag: string; note: string; lines: readonly string[] }
-      xo: { tag: string; note: string; lines: readonly string[] }
-      /**
-       * `soon` lists the parts of xp that are not built yet, and it is a
-       * separate array rather than a marker inside `lines` for one reason: the
-       * landing page is the surface a stranger judges us on, and a mixed list
-       * where three of six items quietly carry a badge is a list most people
-       * read as six. Two headed groups cannot be misread that way.
-       */
-      xp: { tag: string; note: string; lines: readonly string[]; soon: readonly string[] }
-      /** Heading over the not-yet-built group, and the badge on the card. */
-      soonLabel: string
+      first: { tag: string; note: string; lines: readonly string[] }
+      /** `{euro}` is what one buck costs. */
+      another: { tag: string; note: string; lines: readonly string[] }
     }
   }
   /** The numbered strip: how somebody actually gets in. */
   steps: {
     title: string
     items: readonly { title: string; body: string }[]
-    /** The promo code, printed as it is stored. Not translated. */
-    code: string
   }
   faq: {
     title: string
@@ -328,18 +328,6 @@ export interface LandingDict {
   }
 }
 
-/**
- * The invite code, in both languages because it is the same string in both.
- *
- * Stored uppercase - `normaliseCode` uppercases and strips spaces before it
- * looks anything up - so it is printed uppercase too. Somebody reading it off
- * the page and typing it back should be typing the thing that is in the table.
- *
- * It still has to be *minted* before this page is worth reading. See
- * docs/marketing/copy-script.md §5.
- */
-export const BETA_CODE = 'THEMOMENT2026'
-
 export const EN: LandingDict = {
   meta: {
     title: 'Not here to chat <3 here to play.',
@@ -353,7 +341,8 @@ export const EN: LandingDict = {
     bank: 'Bank',
     channels: 'Channels',
     pricing: 'Pricing',
-    browse: 'Browse',
+    arcade: 'Arcade',
+    browse: 'Thingiverse',
     signIn: 'Sign in',
     join: 'Join the beta',
   },
@@ -369,6 +358,21 @@ export const EN: LandingDict = {
     sub: 'The fastest way to hang out online. A virtual arcade for your crew, game jam, or community. Zero downloads — just drop a link and jump straight into the action in seconds.',
     ctaDemo: 'Come and play — free',
     ctaJoin: 'Join the beta',
+  },
+  app: {
+    link: 'kxb xo for iPhone and iPad, in the App Store',
+    footer: 'iPhone app',
+  },
+  arcade: {
+    title: 'Pick a game and press play',
+    body: 'They run right here in the browser. You need no account, and nobody else has to be around.',
+    play: 'Play',
+    browse: 'Browse all {n} games',
+    picks: {
+      'pity-racer': 'Neon karts with loopings and corkscrews. The further back you fall, the better your boxes get.',
+      'kappa-digital': 'A vaporwave village of your own. Plant flowers, sell fruit to a vending machine, build a house.',
+      'pity-golf': 'Nine holes of mini golf over a sunset. Miss often enough and the cup starts to grow.',
+    },
   },
   intro: {
     watch: 'Watch the tour',
@@ -459,7 +463,7 @@ export const EN: LandingDict = {
     link: {
       kicker: 'Doors open',
       title: 'One link, and they’re already inside',
-      body: 'Put the door in the calendar invite, the Discord announcement, the group chat. Whoever opens it types a name, picks one of twenty-four animals, and walks in. Nothing to accept, nothing to install, no password to invent. Set it to knock first if you’d rather be asked.',
+      body: 'Put the door in the calendar invite, the Discord announcement, the group chat. Whoever opens it types a name, picks one of forty-five animals, and walks in. Nothing to accept, nothing to install, no password to invent. Set it to knock first if you’d rather be asked.',
       cta: 'Links, rooms and members',
       alt: 'A panda, a penguin and a fox standing together on a small grass island, each with an emote over their head',
     },
@@ -570,9 +574,9 @@ export const EN: LandingDict = {
       'That’s the end goal: worlds you can link to the way you link to a page. We are at the very start of it, and this is the part where you get to shape it.',
   },
   pricing: {
-    tag: 'And yes, it costs something',
-    title: 'Making a space is free. Keeping one isn’t.',
-    body: 'You can make a space and look around it without paying anything — it just stays read-only until it has a plan. Joining somebody else’s space is always free, forever, for everyone.',
+    tag: 'What it costs',
+    title: 'One space is yours. Free.',
+    body: 'No plans and no subscription: every space has everything. Joining somebody else’s space is always free, for everyone.',
     event: {
       tag: 'Per event',
       price: 'from €200',
@@ -586,44 +590,30 @@ export const EN: LandingDict = {
       ],
       cta: 'Tell us the date',
     },
-    monthly: {
-      per: '/ month',
-      unlimitedLine: 'Invite as many people as you like, and members are free',
-      cappedLine: 'Up to {n} people per space, and members are free',
+    spaces: {
+      free: 'Free',
+      once: 'once',
+      people: 'Up to {n} members, and guests on a link besides',
       ctaOpen: 'Start now',
       ctaClosed: 'Join the beta',
-      free: {
-        tag: 'Try one',
-        note: 'One space of your own, for you and somebody else. Yours, and it stays here.',
+      first: {
+        tag: 'Your space',
+        note: 'Yours, and it stays here.',
         lines: [
-          'The lounge, with emotes and chat',
-          'All against all, and races',
-          '4 XP places, one XP you can edit, and an unlimited magazine',
-          'Joining someone else’s space always costs nothing',
+          'The lounge, matches, football and races',
+          'Your own rooms, worlds, scenes and radio',
+          'XP levels to play, and the editor to build them',
         ],
       },
-      xo: {
-        tag: 'Keep one',
-        note: 'Per space you own. For the room that stays put — a server, a class, a crew that keeps turning up.',
+      another: {
+        tag: 'Another one',
+        note: 'For the second crew. Paid once, yours from then on.',
         lines: [
-          'Enough of you for teams and football',
-          '20 rooms, plus your own worlds, scenes and radio',
-          '4 XP places, and 3 XPs you can edit',
-          '15 matches at once',
+          'The same space, with everything in it',
+          'A buck is {euro}, and buys skins too',
+          'No card on file and nothing that renews',
         ],
       },
-      xp: {
-        tag: 'Build one',
-        note: 'Everything in xo, with room to build without counting.',
-        lines: [
-          'Everything in xo',
-          '10 XP places, and as many XPs as you like to edit',
-          '30 matches at once',
-          'The XP player',
-        ],
-        soon: ['The XP editor', 'XP story', 'XP VR'],
-      },
-      soonLabel: 'Soon',
     },
   },
   steps: {
@@ -635,14 +625,13 @@ export const EN: LandingDict = {
       },
       {
         title: 'Join the beta.',
-        body: 'Use the code below once you’re in, and the first month is on us.',
+        body: 'Make an account and your first space is free, with everything in it.',
       },
       {
         title: 'Send the link.',
         body: 'Bring somebody. It’s not much of an arcade on your own.',
       },
     ],
-    code: BETA_CODE,
   },
   faq: {
     title: 'Questions? Fair enough.',
@@ -656,8 +645,8 @@ export const EN: LandingDict = {
         a: 'No. It’s a browser. Desktop, phone, tablet, headset.',
       },
       {
-        q: 'What happens if I stop paying?',
-        a: 'Nothing is closed. Every space, page and block stays exactly where it is and stays readable forever — only writing stops, and resuming brings it straight back with no migration and no restore step. That isn’t generosity: it falls out of an append-only log, where there is no delete to undo. The room your event happened in is still standing next year.',
+        q: 'What does it cost?',
+        a: 'Your first space costs nothing and has everything in it. Another one is bought once, with bucks. There is no subscription, so there is nothing to stop paying.',
       },
       {
         q: 'How many people fit?',
@@ -679,7 +668,7 @@ export const EN: LandingDict = {
   },
   community: {
     title: 'Run it yourself',
-    body: 'kxb has a community edition: the same world, as a public repository on GitHub. Host it on your own server, read how it is built, or write a country guide for the handbook. The €20 buys you not having to.',
+    body: 'kxb has a community edition: the same world, as a public repository on GitHub. Host it on your own server, read how it is built, or write a country guide for the handbook.',
     ctaHandbook: 'Open the handbook',
     ctaGithub: 'kxb on GitHub',
     summonAlt:
@@ -744,7 +733,8 @@ export const DE: LandingDict = {
     bank: 'Bank',
     channels: 'Kanäle',
     pricing: 'Preise',
-    browse: 'Entdecken',
+    arcade: 'Arcade',
+    browse: 'Thingiverse',
     signIn: 'Anmelden',
     join: 'Beta beitreten',
   },
@@ -756,6 +746,21 @@ export const DE: LandingDict = {
     sub: 'Der schnellste Weg, online zusammen abzuhängen. Eine virtuelle Spielhalle für deine Crew, deinen Game Jam oder deine Community. Keine Downloads – einfach einen Link schicken und in Sekunden mittendrin sein.',
     ctaDemo: 'Komm spielen – kostenlos',
     ctaJoin: 'Beta beitreten',
+  },
+  app: {
+    link: 'kxb xo für iPhone und iPad, im App Store',
+    footer: 'iPhone-App',
+  },
+  arcade: {
+    title: 'Such dir ein Spiel aus und leg los',
+    body: 'Alle laufen direkt hier im Browser. Du brauchst kein Konto, und es muss auch sonst niemand da sein.',
+    play: 'Spielen',
+    browse: 'Alle {n} Spiele ansehen',
+    picks: {
+      'pity-racer': 'Neon-Karts mit Loopings und Korkenziehern. Je weiter du zurückfällst, desto besser werden deine Boxen.',
+      'kappa-digital': 'Dein eigenes Vaporwave-Dorf. Pflanz Blumen, verkauf Obst an einen Automaten, bau dir ein Haus.',
+      'pity-golf': 'Neun Bahnen Minigolf über einem Sonnenuntergang. Triffst du zu oft daneben, wächst das Loch.',
+    },
   },
   intro: {
     watch: 'Tour ansehen',
@@ -847,7 +852,7 @@ export const DE: LandingDict = {
     link: {
       kicker: 'Türen auf',
       title: 'Ein Link, und sie stehen schon drin',
-      body: 'Setz die Tür in die Kalendereinladung, die Discord-Ankündigung, den Gruppenchat. Wer sie öffnet, tippt einen Namen, wählt eines von vierundzwanzig Tieren und geht hinein. Nichts zu akzeptieren, nichts zu installieren, kein Passwort auszudenken. Stell den Link auf Anklopfen, wenn du lieber gefragt wirst.',
+      body: 'Setz die Tür in die Kalendereinladung, die Discord-Ankündigung, den Gruppenchat. Wer sie öffnet, tippt einen Namen, wählt eines von fünfundvierzig Tieren und geht hinein. Nichts zu akzeptieren, nichts zu installieren, kein Passwort auszudenken. Stell den Link auf Anklopfen, wenn du lieber gefragt wirst.',
       cta: 'Links, Räume und Mitglieder',
       alt: 'Ein Panda, ein Pinguin und ein Fuchs stehen zusammen auf einer kleinen Grasinsel, jeder mit einem Emote über dem Kopf',
     },
@@ -958,9 +963,9 @@ export const DE: LandingDict = {
       'Das ist das Ziel: Welten, die man verlinken kann wie eine Seite. Wir stehen ganz am Anfang davon, und das ist der Teil, den du mitgestalten kannst.',
   },
   pricing: {
-    tag: 'Und ja, es kostet etwas',
-    title: 'Einen Space anzulegen ist kostenlos. Ihn zu behalten nicht.',
-    body: 'Du kannst einen Space anlegen und dich darin umsehen, ohne etwas zu zahlen – er bleibt nur schreibgeschützt, bis er einen Tarif hat. Den Space von jemand anderem zu betreten ist immer kostenlos, für alle, für immer.',
+    tag: 'Was es kostet',
+    title: 'Ein Space gehört dir. Kostenlos.',
+    body: 'Keine Tarife und kein Abo: Jeder Space kann alles. Den Space von jemand anderem zu betreten ist immer kostenlos, für alle.',
     event: {
       tag: 'Pro Event',
       price: 'ab 200 €',
@@ -974,44 +979,30 @@ export const DE: LandingDict = {
       ],
       cta: 'Sagt uns das Datum',
     },
-    monthly: {
-      per: '/ Monat',
-      unlimitedLine: 'Lade so viele Leute ein, wie du magst – Mitglieder sind kostenlos',
-      cappedLine: 'Bis zu {n} Leute pro Space – Mitglieder sind kostenlos',
+    spaces: {
+      free: 'Kostenlos',
+      once: 'einmalig',
+      people: 'Bis zu {n} Mitglieder, dazu Gäste mit Link',
       ctaOpen: 'Jetzt starten',
       ctaClosed: 'Beta beitreten',
-      free: {
-        tag: 'Einen ausprobieren',
-        note: 'Ein eigener Space, für dich und noch jemanden. Er gehört dir und er bleibt.',
+      first: {
+        tag: 'Dein Space',
+        note: 'Er gehört dir, und er bleibt.',
         lines: [
-          'Die Lounge, mit Emotes und Chat',
-          'Jeder gegen jeden, und Rennen',
-          '4 XP-Plätze, ein XP zum Bearbeiten, und ein unbegrenztes Magazin',
-          'Der Space von jemand anderem kostet dich nie etwas',
+          'Die Lounge, Matches, Fußball und Rennen',
+          'Eigene Räume, Welten, Szenen und Radio',
+          'XP-Level zum Spielen und der Editor zum Bauen',
         ],
       },
-      xo: {
-        tag: 'Einen behalten',
-        note: 'Pro Space, der dir gehört. Für den Raum, der bleibt: ein Server, eine Klasse, eine Crew, die immer wieder auftaucht.',
+      another: {
+        tag: 'Noch einer',
+        note: 'Für die zweite Crew. Einmal bezahlt, ab dann deiner.',
         lines: [
-          'Genug Leute für Teams und Fußball',
-          '20 Räume, dazu eigene Welten, Szenen und Radio',
-          '4 XP-Plätze und 3 XPs, die du bearbeiten kannst',
-          '15 Matches gleichzeitig',
+          'Derselbe Space, mit allem drin',
+          'Ein Buck kostet {euro} und kauft auch Skins',
+          'Keine hinterlegte Karte und nichts, was sich verlängert',
         ],
       },
-      xp: {
-        tag: 'Einen bauen',
-        note: 'Alles aus xo, mit Platz zum Bauen, ohne zu zählen.',
-        lines: [
-          'Alles aus xo',
-          '10 XP-Plätze und so viele XPs zum Bearbeiten, wie du willst',
-          '30 Matches gleichzeitig',
-          'Der XP-Player',
-        ],
-        soon: ['Der XP-Editor', 'XP Story', 'XP VR'],
-      },
-      soonLabel: 'Bald',
     },
   },
   steps: {
@@ -1023,14 +1014,13 @@ export const DE: LandingDict = {
       },
       {
         title: 'Tritt der Beta bei.',
-        body: 'Nutz den Code unten, sobald du drin bist, dann geht der erste Monat auf uns.',
+        body: 'Leg ein Konto an, und dein erster Space ist kostenlos, mit allem drin.',
       },
       {
         title: 'Schick den Link.',
         body: 'Bring jemanden mit. Allein ist es keine besonders gute Spielhalle.',
       },
     ],
-    code: BETA_CODE,
   },
   faq: {
     title: 'Fragen? Verständlich.',
@@ -1044,8 +1034,8 @@ export const DE: LandingDict = {
         a: 'Nein. Es ist ein Browser. Desktop, Handy, Tablet, Headset.',
       },
       {
-        q: 'Was passiert, wenn ich aufhöre zu zahlen?',
-        a: 'Nichts wird geschlossen. Jeder Space, jede Seite und jeder Block bleibt genau dort, wo er ist, und bleibt für immer lesbar – nur das Schreiben endet, und wer fortsetzt, bekommt alles sofort zurück, ohne Migration und ohne Wiederherstellungsschritt. Das ist keine Großzügigkeit: Es folgt aus einem Append-only-Log, in dem es kein Löschen gibt, das man rückgängig machen müsste. Der Raum, in dem euer Event stattfand, steht nächstes Jahr noch.',
+        q: 'Was kostet das?',
+        a: 'Dein erster Space kostet nichts und kann alles. Einen weiteren kaufst du einmalig mit Bucks. Es gibt kein Abo, also auch nichts zu kündigen.',
       },
       {
         q: 'Wie viele Leute passen rein?',
@@ -1067,7 +1057,7 @@ export const DE: LandingDict = {
   },
   community: {
     title: 'Betreib es selbst',
-    body: 'kxb gibt es als Community Edition: dieselbe Welt, als öffentliches Repository auf GitHub. Betreib sie auf deinem eigenen Server, lies nach, wie sie gebaut ist, oder schreib einen Länderguide fürs Handbuch. Die 20 € kaufen dir, das nicht zu müssen.',
+    body: 'kxb gibt es als Community Edition: dieselbe Welt, als öffentliches Repository auf GitHub. Betreib sie auf deinem eigenen Server, lies nach, wie sie gebaut ist, oder schreib einen Länderguide fürs Handbuch.',
     ctaHandbook: 'Zum Handbuch',
     ctaGithub: 'kxb auf GitHub',
     summonAlt:
@@ -1136,7 +1126,8 @@ export const BG: LandingDict = {
     bank: 'Банка',
     channels: 'Канали',
     pricing: 'Цени',
-    browse: 'Разгледай',
+    arcade: 'Аркада',
+    browse: 'Thingiverse',
     signIn: 'Вход',
     join: 'Влез в бетата',
   },
@@ -1148,6 +1139,21 @@ export const BG: LandingDict = {
     sub: 'Най-бързият начин да се съберете онлайн. Виртуална зала за твоята компания, game jam или общност. Нула сваляне — просто пускаш линк и скачаш право в действието за секунди.',
     ctaDemo: 'Ела да играеш — безплатно',
     ctaJoin: 'Влез в бетата',
+  },
+  app: {
+    link: 'kxb xo за iPhone и iPad, в App Store',
+    footer: 'Приложение за iPhone',
+  },
+  arcade: {
+    title: 'Избери си игра и натисни старт',
+    body: 'Всички вървят направо тук, в браузъра. Не ти трябва акаунт и не е нужно да има друг наоколо.',
+    play: 'Играй',
+    browse: 'Виж всичките {n} игри',
+    picks: {
+      'pity-racer': 'Неонови картове с лупинги и тирбушони. Колкото по-назад изостанеш, толкова по-добри кутии получаваш.',
+      'kappa-digital': 'Твое собствено vaporwave село. Сади цветя, продавай плодове на автомат, построй си къща.',
+      'pity-golf': 'Девет дупки мини голф над залеза. Ако пропускаш достатъчно често, дупката започва да расте.',
+    },
   },
   intro: {
     watch: 'Гледай обиколката',
@@ -1238,7 +1244,7 @@ export const BG: LandingDict = {
     link: {
       kicker: 'Вратите са отворени',
       title: 'Един линк, и вече са вътре',
-      body: 'Сложи вратата в поканата от календара, в обявата в Дискорд, в групата. Който я отвори, пише име, избира едно от двайсет и четири животни и влиза. Няма какво да се приема, няма какво да се инсталира, няма парола за измисляне. Пусни го на „чука се“, ако предпочиташ да те питат.',
+      body: 'Сложи вратата в поканата от календара, в обявата в Дискорд, в групата. Който я отвори, пише име, избира едно от четиресет и пет животни и влиза. Няма какво да се приема, няма какво да се инсталира, няма парола за измисляне. Пусни го на „чука се“, ако предпочиташ да те питат.',
       cta: 'Линкове, стаи и членове',
       alt: 'Панда, пингвин и лисица стоят заедно на малък тревист остров, всеки с жест над главата си',
     },
@@ -1349,9 +1355,9 @@ export const BG: LandingDict = {
       'Това е крайната цел: светове, към които може да сложиш линк така, както слагаш линк към страница. В самото начало сме, и това е частта, в която ти можеш да я оформиш.',
   },
   pricing: {
-    tag: 'И да, струва нещо',
-    title: 'Да направиш спейс е безплатно. Да го задържиш — не.',
-    body: 'Може да направиш спейс и да се огледаш в него, без да плащаш нищо — той просто остава само за четене, докато няма план. Да влезеш в чужд спейс винаги е безплатно, завинаги, за всички.',
+    tag: 'Колко струва',
+    title: 'Един спейс е твой. Безплатно.',
+    body: 'Без планове и без абонамент: всеки спейс има всичко. Да влезеш в чужд спейс винаги е безплатно, за всички.',
     event: {
       tag: 'На събитие',
       price: 'от 200 €',
@@ -1365,44 +1371,30 @@ export const BG: LandingDict = {
       ],
       cta: 'Кажете ни датата',
     },
-    monthly: {
-      per: '/ месец',
-      unlimitedLine: 'Кани колкото души искаш, а членовете са безплатни',
-      cappedLine: 'До {n} души на спейс, а членовете са безплатни',
+    spaces: {
+      free: 'Безплатно',
+      once: 'еднократно',
+      people: 'До {n} членове, а гостите на линк са отделно',
       ctaOpen: 'Започни сега',
       ctaClosed: 'Влез в бетата',
-      free: {
-        tag: 'Пробвай един',
-        note: 'Един собствен спейс, за теб и още някого. Твой е и си остава тук.',
+      first: {
+        tag: 'Твоят спейс',
+        note: 'Твой е и си остава тук.',
         lines: [
-          'Лоунджът, с жестове и чат',
-          'Всеки срещу всеки, и състезания',
-          '4 XP места, едно XP за редактиране, и неограничено списание',
-          'Да влезеш в чужд спейс никога не струва нищо',
+          'Лоунджът, мачове, футбол и състезания',
+          'Собствени стаи, светове, сцени и радио',
+          'XP нива за игра и редакторът, с който се строят',
         ],
       },
-      xo: {
-        tag: 'Задръж един',
-        note: 'На спейс, който притежаваш. За стаята, която си стои — сървър, клас, компания, която продължава да идва.',
+      another: {
+        tag: 'Още един',
+        note: 'За втората компания. Плащаш веднъж и оттам нататък е твой.',
         lines: [
-          'Достатъчно души за отбори и футбол',
-          '20 стаи, плюс свои светове, сцени и радио',
-          '4 XP места, и 3 XP-та, които може да редактираш',
-          '15 мача едновременно',
+          'Същият спейс, с всичко в него',
+          'Един бък струва {euro} и купува и скинове',
+          'Без запазена карта и без нищо, което се подновява',
         ],
       },
-      xp: {
-        tag: 'Построй един',
-        note: 'Всичко от xo, с място да строиш, без да броиш.',
-        lines: [
-          'Всичко от xo',
-          '10 XP места, и колкото XP-та искаш за редактиране',
-          '30 мача едновременно',
-          'Плейърът за XP',
-        ],
-        soon: ['Редакторът за XP', 'XP история', 'XP VR'],
-      },
-      soonLabel: 'Скоро',
     },
   },
   steps: {
@@ -1414,14 +1406,13 @@ export const BG: LandingDict = {
       },
       {
         title: 'Влез в бетата.',
-        body: 'Използвай кода отдолу, щом влезеш, и първият месец е от нас.',
+        body: 'Направи си акаунт и първият ти спейс е безплатен, с всичко в него.',
       },
       {
         title: 'Прати линка.',
         body: 'Доведи някого. Сам не става кой знае каква зала.',
       },
     ],
-    code: BETA_CODE,
   },
   faq: {
     title: 'Въпроси? Логично.',
@@ -1435,8 +1426,8 @@ export const BG: LandingDict = {
         a: 'Не. Браузър е. Десктоп, телефон, таблет, очила.',
       },
       {
-        q: 'Какво става, ако спра да плащам?',
-        a: 'Нищо не се затваря. Всеки спейс, страница и блок си стоят точно където са и остават четими завинаги — спира само писането, а подновяването връща всичко веднага, без миграция и без стъпка по възстановяване. Това не е щедрост: то следва от лог, в който само се добавя и в който няма изтриване за отменяне. Стаята, в която е било събитието ти, още стои и догодина.',
+        q: 'Колко струва?',
+        a: 'Първият ти спейс не струва нищо и има всичко. Още един се купува еднократно, с бъксове. Няма абонамент, така че няма и какво да спираш.',
       },
       {
         q: 'Колко души събира?',
@@ -1458,7 +1449,7 @@ export const BG: LandingDict = {
   },
   community: {
     title: 'Пусни го сам',
-    body: 'kxb има community издание: същият свят, като публично хранилище в GitHub. Пусни го на собствен сървър, виж как е направен, или напиши наръчник за твоята страна. Двайсетте евро купуват това да не се налага.',
+    body: 'kxb има community издание: същият свят, като публично хранилище в GitHub. Пусни го на собствен сървър, виж как е направен, или напиши наръчник за твоята страна.',
     ctaHandbook: 'Отвори наръчника',
     ctaGithub: 'kxb в GitHub',
     summonAlt:

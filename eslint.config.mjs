@@ -36,6 +36,9 @@ const eslintConfig = defineConfig([
      */
     "public/mocap/**",
 
+    // Bundled by `bun run phone:kit`, from source that is linted where it lives.
+    "public/xp/phone/**",
+
     /**
      * Every Next.js build directory this repo has or will have.
      *

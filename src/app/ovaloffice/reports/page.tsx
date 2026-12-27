@@ -1,6 +1,10 @@
 import { ContentQueue } from '@/app/ovaloffice/reports/content-queue'
 import { MessageQueue } from '@/app/ovaloffice/reports/message-queue'
+import { PostQueue } from '@/app/ovaloffice/reports/post-queue'
 import { ReportQueue } from '@/app/ovaloffice/reports/report-queue'
+import { SpaceQueue } from '@/app/ovaloffice/reports/space-queue'
+import { listPostReports } from '@/domain/moderation/post-reports'
+import { listSpaceReports } from '@/domain/moderation/space-reports'
 import {
   listContentReports,
   listMessageReports,
@@ -34,10 +38,12 @@ export default async function ReportsPage({
   const filter =
     status === 'upheld' || status === 'dismissed' || status === 'all' ? status : 'open'
 
-  const [reports, messages, content] = await Promise.all([
+  const [reports, messages, posts, content, spaces] = await Promise.all([
     listWorldReports(admin, filter),
     listMessageReports(admin, filter),
+    listPostReports(admin, filter),
     listContentReports(admin, filter),
+    listSpaceReports(admin, filter),
   ])
 
   return (
@@ -56,6 +62,18 @@ export default async function ReportsPage({
 
       <section className="space-y-6">
         <div>
+          <h2 className="text-lg font-semibold">Reported spaces</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            A lobby, its rooms or its name, reported from inside. Go and look, act
+            where it belongs, then record what you did. Nobody is told who reported it.
+          </p>
+        </div>
+
+        <SpaceQueue reports={spaces} />
+      </section>
+
+      <section className="space-y-6">
+        <div>
           <h2 className="text-lg font-semibold">Reported messages</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Hiding a message takes it out of the room and leaves it here, so the
@@ -67,6 +85,19 @@ export default async function ReportsPage({
             and this queue reads the same value. Two filter strips on one page
             that set the same parameter would be two controls for one setting. */}
         <MessageQueue reports={messages} />
+      </section>
+
+      <section className="space-y-6">
+        <div>
+          <h2 className="text-lg font-semibold">Reported posts</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Notices on a space&rsquo;s pinwall. Hiding one takes it off the board for
+            everybody, on the web and in the app; its author keeps it. Nobody is told
+            who reported it.
+          </p>
+        </div>
+
+        <PostQueue reports={posts} />
       </section>
 
       <section className="space-y-6">

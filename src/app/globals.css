@@ -846,6 +846,26 @@ body::after {
 }
 
 /* ---------------------------------------------------------------------------
+ * The latch, beside a stick
+ * ---------------------------------------------------------------------------
+ * 62% down is inside a thumb's arc, which is right on a page and wrong in a
+ * game whose left thumb is walking: the handle sat on the edge of the stick.
+ * A game says it has one with `data-thumbs`, and the latch goes up out of the
+ * way - the space's and the one on a page of its own, which wear one class.
+ * ------------------------------------------------------------------------- */
+body:has([data-thumbs]) .rail-drawer-tab {
+  top: 38%;
+}
+/* A board that fills the width of a phone held up has tiles under both of those
+   places, and a tab over a tile takes the taps meant for it. Such a game says
+   so with `data-latch='low'`, and keeps the strip under its board free. */
+@media (orientation: portrait) and (max-width: 47.999rem) {
+  body:has([data-latch='low']) .rail-drawer-tab {
+    top: 78%;
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * The editor's fields, on a phone
  * ---------------------------------------------------------------------------
  * DESIGN.md: never below 16px on mobile, because iOS zooms the whole viewport
@@ -2700,11 +2720,15 @@ a.box:active,
  * phone with no link to it has no way in at all.
  *
  * It shortens to "XO" rather than staying "XO Universe". Two characters always
- * fit, and the mark beside it has already said which XO this is. Community and
- * Browse stay hidden: both are reachable from inside the pages, and three
+ * fit, and the mark beside it has already said which XO this is. Community stays
+ * hidden and the Arcade and the Thingiverse move into the menu, because three
  * pixel-face words plus a language menu and a CTA is more than 375px holds. */
+/* What the row drops on a phone, inside the menu that stays. */
+.nav-pill-phone { display: none; }
+
 @media (max-width: 767px) {
   .nav-pill-link { display: none; }
+  .nav-pill-phone { display: block; }
   .nav-pill-quiet { display: inline-flex; }
   .nav-pill-xo-long { display: none; }
   .nav-pill-xo-short { display: inline; }
@@ -4124,98 +4148,6 @@ a.box:active,
   .page-writer .bn-editor {
     padding-inline-start: 1.5rem;
   }
-}
-
-/* ---------------------------------------------------------------------------
- * The scene stage's floor
- * ---------------------------------------------------------------------------
- * `.neon-floor` and `.neon-horizon` are reused rather than redrawn - the design
- * system asks for exactly that, and the payoff is that a scene staged in this
- * box looks like the room it will be played in rather than like a diagram of
- * one. What it does not survive is the change of scale.
- *
- * Those two are tuned for a hero panel several hundred pixels tall: a floor
- * 60% of that height, rotated 68 degrees through a 20rem perspective, and a
- * horizon 38% up. Dropped into a 16:9 block about 300px tall, 60% is 180px,
- * and 68 degrees of rotation compresses that to a band of lines along the
- * bottom edge - present, correct, and unreadable as a floor.
- *
- * So the box gets a taller floor through a tighter perspective, which is the
- * same room seen from closer rather than a different grid. The mask does the
- * rest: the lines still fade out before they reach the top, so the upper half
- * of the stage stays free for the tokens standing in it.
- * ------------------------------------------------------------------------- */
-/*
- * 2D: the plan view, and the default.
- *
- * A flat grid seen from directly above, drawn here rather than borrowed
- * because `.neon-floor` is specifically the product's way of saying "this is a
- * room" and this is deliberately not one - it is the rehearsal-room floor an
- * author blocks a scene on, where two marks a centimetre apart really are a
- * centimetre apart. Borrowing the perspective grid for it would have made
- * every placement a guess about foreshortening.
- *
- * Faint on purpose, and fainter than the first attempt at it: at 0.16 and 0.14
- * the grid read as the subject of the box rather than as the surface under it,
- * which is the failure a rehearsal-room floor cannot have. The tokens standing
- * on it are what somebody is looking at. The centre mark below is the one line
- * allowed to be seen.
- */
-.scene-stage-flat::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    repeating-linear-gradient(
-      to right,
-      oklch(0.72 0.26 var(--box-hue) / 0.09) 0 1px,
-      transparent 1px 2.5rem
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      oklch(0.8 0.15 200 / 0.07) 0 1px,
-      transparent 1px 2.5rem
-    );
-}
-
-/*
- * The centre mark, which is the one line on a plan that is worth seeing.
- *
- * Centre stage is the position every other position is described against, and
- * on an unmarked grid it is somewhere an author has to estimate. Two hairlines
- * crossing at the middle cost nothing and make "slightly left of centre" a
- * thing you can see rather than a thing you nudge towards.
- */
-.scene-stage-flat::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, transparent calc(50% - 0.5px), oklch(0.85 0.15 195 / 0.4) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(to bottom, transparent calc(50% - 0.5px), oklch(0.85 0.15 195 / 0.4) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px));
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, black, transparent 62%);
-  mask-image: radial-gradient(circle at 50% 50%, black, transparent 62%);
-}
-
-.scene-stage .neon-floor {
-  height: 82%;
-  transform: perspective(13rem) rotateX(63deg);
-  /* Lifted from 85%, or a floor this tall fades out halfway up the stage and
-     takes the far edge of the room with it. */
-  -webkit-mask-image: linear-gradient(to top, black, transparent 96%);
-  mask-image: linear-gradient(to top, black, transparent 96%);
-}
-
-.scene-stage .neon-horizon {
-  /* Where the taller floor's rotated top edge actually lands. The two have to
-     agree or they read as a line and a grid rather than as one room. The
-     default 38% is tuned for a hero panel and would cut a 16:9 block in half. */
-  bottom: 62%;
-  box-shadow: 0 0 1.2rem 0.15rem oklch(0.75 0.24 var(--box-hue) / 0.35);
 }
 
 /* Headings inside a page. BlockNote sizes these from its own scale, which is
@@ -9180,8 +9112,40 @@ body:has([data-look='dusk']) {
  * rules, and a thing that must not be shown must not be shown by a specificity
  * accident either.
  */
-[data-shell] .not-in-app {
+/* `data-app` is the kxb app (kxbxo, below), which is in the same store under the
+   same rule: its own shop sells through Apple, so the site's stays out of it. */
+[data-shell] .not-in-app,
+[data-app] .not-in-app {
   display: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Inside the kxb app (kxbxo), as a container
+ * ---------------------------------------------------------------------------
+ * The native app loads pages of this site full-screen - the studio first - and
+ * draws its own menu over them: the same slide-out panel it uses over a world.
+ * It marks <html> with `data-app` before the first paint, and the page then
+ * drops its own rails, so there is one menu rather than two stacked on top of
+ * each other, and the page takes the whole width the rails were holding.
+ *
+ * `data-app`, not `data-shell`: the shell is a different app with a different
+ * job (the whole site, its own rails and all, minus what cannot be sold), and
+ * hiding the rails there would leave it with no menu at all.
+ */
+[data-app] .rail-panel,
+[data-app] .rail-drawer-tab {
+  display: none !important;
+}
+
+/* The app has its own "confirm your email", on its spaces screen. Here it would
+   be said twice, and push the game it sits above half off the screen. */
+[data-app] .verify-email {
+  display: none !important;
+}
+
+[data-app] .rail-shell {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -10545,6 +10509,70 @@ html {
   .lcd-break {
     animation: none;
   }
+}
+
+/* ---------------------------------------------------------------------------
+ * The picture book, for book nine
+ * ---------------------------------------------------------------------------
+ * A drawing with a sentence under it, twenty times - `app/xo-universe/
+ * picture-book/book.tsx`. The drawings are neon on a night sky and bring their
+ * own ground, so they sit the same on either theme and everything else here
+ * comes from the page's tokens.
+ *
+ * The words are larger than the prose measure's and centred, because that is
+ * how the book was set and because each page is one or two sentences: centring
+ * is hard to read over a paragraph and is right for a caption. The serif is the
+ * one `.oasis-prose` uses, for the reasons given there.
+ */
+.pb {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 9vw, 5rem);
+}
+
+.pb-page {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 3vw, 1.5rem);
+}
+
+.pb-picture {
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.pb-words,
+.pb-end {
+  font-family: "Times New Roman", Times, "Liberation Serif", Charter, Georgia,
+    ui-serif, serif;
+  font-size: clamp(1.25rem, 3.6vw, 1.625rem);
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--foreground);
+}
+
+.pb-words {
+  margin-inline: auto;
+  max-width: 34ch;
+}
+
+.pb-cover {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+/* The closing line shares the last page's picture, so it sits closer to it than
+ * one page does to the next. */
+.pb-end {
+  margin: -1.5rem 0 0;
+  font-style: italic;
 }
 
 /* ---------------------------------------------------------------------------

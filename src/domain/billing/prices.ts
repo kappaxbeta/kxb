@@ -1,7 +1,6 @@
 import 'server-only'
-import { env } from '@/lib/env'
-import { FALLBACK_TIER, type PaidTier, type Tier } from '@/domain/billing/tiers'
-import { grantForPrice, sellingPriceFor } from '@/domain/billing/tier-table'
+import { FALLBACK_TIER, type Tier } from '@/domain/billing/tiers'
+import { grantForPrice } from '@/domain/billing/tier-table'
 import type { Client } from '@/es/store'
 
 /**
@@ -32,31 +31,6 @@ import type { Client } from '@/es/store'
  * to them. When the last legacy subscription is gone, delete `legacyPriceId`
  * and this comment with it.
  */
-
-/**
- * The price that sells a tier. Throws if it is not configured.
- *
- * `PaidTier` rather than `Tier`, so that building a checkout for `free` is a
- * compile error rather than a throw in front of somebody trying to pay us.
- * There is no Stripe price for free and there should never be one - a €0
- * subscription is a row that can lapse, and the free tier is what a space falls
- * back to when a subscription lapses.
- */
-export async function priceForTier(supabase: Client, tier: PaidTier): Promise<string> {
-  /*
-   * The table first, the environment second, and never the other way round.
-   *
-   * `tier_prices` is where a price is *changed* now - it is how EUR 12 ships
-   * without a deploy - so a row must win over a variable baked into the image
-   * at build time. The env vars stay as the answer for a deployment that has
-   * not filled the table in yet, which on the day this ships is every one of
-   * them.
-   */
-  const sold = await sellingPriceFor(supabase, tier)
-  if (sold) return sold
-
-  return tier === 'xp' ? env.stripePriceXp() : env.stripePriceXo()
-}
 
 /**
  * Which tier this Stripe price sells, or null if it sells nothing of ours.

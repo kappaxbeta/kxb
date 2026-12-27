@@ -29,6 +29,7 @@ export interface AuthDict {
   blurbSignIn: string
   blurbSignUp: string
   google: string
+  apple: string
   or: string
   emailLabel: string
   passwordLabel: string
@@ -64,30 +65,13 @@ export interface AuthDict {
   codeApplied: string
   /**
    * The standing offers, read off the codes named `SIGNUP…`.
-   *
-   * `offerDays` and `offerForever` are the whole headline of an offer, so they
-   * carry the plan name in them - "30 days of xo, free" says the two things
-   * that decide it, and a separate tier badge beside a generic "free month"
-   * would say them twice.
-   */
-  offerDays: string
-  offerForever: string
-  /**
-   * The second half of an offer that carries bucks, on its own line under the
-   * headline. `{n}` is how many.
-   *
-   * Its own key rather than a suffix baked into `offerDays`, because it is not
-   * always there: most codes are a month and nothing else, and a headline
-   * template with an empty tail in it would leave a dangling "plus" in two
-   * languages the day somebody minted one.
+   * `{n}` is how many the code carries. Never shown at 0.
    */
   offerBucks: string
-  /** `{n}` bearer codes to pass on. Rare, and never shown at 0. */
+  /** `{n}` bearer codes to pass on. */
   offerVouchers: string
   /** `{n}` coins into the wallet. */
   offerCoins: string
-  offerNote: string
-  offerSpaces: string
   offerRemaining: string
   offerCloses: string
   offerUse: string
@@ -129,6 +113,7 @@ export const AUTH_EN: AuthDict = {
   blurbSignIn: 'Your spaces are where you left them.',
   blurbSignUp: 'Free, and it comes with a space of your own.',
   google: 'Continue with Google',
+  apple: 'Continue with Apple',
   or: 'or',
   emailLabel: 'Email',
   passwordLabel: 'Password',
@@ -153,15 +138,11 @@ export const AUTH_EN: AuthDict = {
   invitedTitle: 'You have an invitation.',
   invitedBody: 'Finish signing up below and it will be redeemed.',
   codeLabel: 'Code (optional)',
-  codeHint: 'Got a code? It gets you a month free — no card needed.',
-  codeApplied: 'Your code is ready. Create the account and the free month starts.',
-  offerDays: '{n} days of {tier}, free',
-  offerForever: '{tier}, free, with no end',
-  offerBucks: 'plus {n} bucks to spend on skins',
-  offerVouchers: 'plus {n} voucher codes to give away',
-  offerCoins: 'plus {n} coins',
-  offerNote: 'No card, and nothing is charged when it runs out.',
-  offerSpaces: 'Covers {n} of your spaces.',
+  codeHint: 'Got a code? It can carry bucks, coins or vouchers.',
+  codeApplied: 'Your code is ready. Create the account and it is redeemed.',
+  offerBucks: '{n} bucks to spend',
+  offerVouchers: '{n} voucher codes to give away',
+  offerCoins: '{n} coins',
   offerRemaining: '{n} left',
   offerCloses: 'Until {date}',
   offerUse: 'Use it',
@@ -196,6 +177,7 @@ export const AUTH_DE: AuthDict = {
   blurbSignIn: 'Ihre Räume sind da, wo Sie sie gelassen haben.',
   blurbSignUp: 'Kostenlos, mit einem eigenen Raum dazu.',
   google: 'Weiter mit Google',
+  apple: 'Weiter mit Apple',
   or: 'oder',
   emailLabel: 'E-Mail',
   passwordLabel: 'Passwort',
@@ -221,16 +203,12 @@ export const AUTH_DE: AuthDict = {
   invitedTitle: 'Sie haben eine Einladung.',
   invitedBody: 'Schließen Sie die Anmeldung unten ab, dann wird sie eingelöst.',
   codeLabel: 'Aktionscode (optional)',
-  codeHint: 'Sie haben einen Code? Damit ist der erste Monat frei — ohne Karte.',
+  codeHint: 'Sie haben einen Code? Er kann Bucks, Coins oder Gutscheine enthalten.',
   codeApplied:
-    'Ihr Code liegt bereit. Legen Sie das Konto an, dann startet der Gratismonat.',
-  offerDays: '{n} Tage {tier}, gratis',
-  offerForever: '{tier}, gratis, ohne Ende',
-  offerBucks: 'plus {n} Bucks für Skins',
-  offerVouchers: 'plus {n} Gutscheincodes zum Weitergeben',
-  offerCoins: 'plus {n} Coins',
-  offerNote: 'Ohne Karte, und am Ende wird nichts abgebucht.',
-  offerSpaces: 'Gilt für {n} Ihrer Räume.',
+    'Ihr Code liegt bereit. Legen Sie das Konto an, dann wird er eingelöst.',
+  offerBucks: '{n} Bucks zum Ausgeben',
+  offerVouchers: '{n} Gutscheincodes zum Weitergeben',
+  offerCoins: '{n} Coins',
   offerRemaining: 'noch {n}',
   offerCloses: 'Bis {date}',
   offerUse: 'Nehmen',

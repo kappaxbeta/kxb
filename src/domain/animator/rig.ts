@@ -252,7 +252,7 @@ export const PEEP_SPECS: Record<string, BoneSpec> = Object.fromEntries(
  * the penguin. Which one the editor *draws* is cosmetic, and the fox is the
  * one with a tail long enough to see what a tail key did.
  */
-export const PEEP_URL = '/xo/peeps/animal-fox.glb'
+export const PEEP_URL = '/xo/peeps-3/animal-fox.glb'
 
 /**
  * A body the animator can pose, as one value.

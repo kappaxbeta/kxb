@@ -53,7 +53,7 @@ describe('model ids', () => {
 
   test('the peep prefix lives in the url, not the id', () => {
     expect(isBuildable('peeps/fox')).toBe(true)
-    expect(builderUrl('peeps/fox')).toBe('/xo/peeps/animal-fox.glb')
+    expect(builderUrl('peeps/fox')).toBe('/xo/peeps-3/animal-fox.glb')
   })
 })
 
@@ -83,7 +83,7 @@ describe('search', () => {
   test('a pack filter narrows to one group', () => {
     const groups = searchCatalogue('', 'bb10')
     expect(groups).toHaveLength(1)
-    expect(groups[0].models.length).toBe(58)
+    expect(groups[0].models.length).toBe(62)
   })
 
   test('nothing matching is no groups, not empty groups', () => {

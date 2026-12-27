@@ -7,6 +7,7 @@ import { isBuildable } from '@/domain/builder/catalogue'
 import { isKnownModel } from '@/domain/lounge/palette'
 import { EMOTE_COUNT } from '@/domain/world/emotes'
 import { parsePose, type Pose } from '@/domain/animator/clip'
+import { KAYKIT_CAST } from '@/domain/studio/kaykit-cast'
 import { SEAT_CLIPS, type StudioClip } from '@/domain/studio/seat'
 
 /**
@@ -980,6 +981,7 @@ export const STUDIO_RIGGED = [
   'western/Cowgirl_Pink',
   'western/Cowgirl_Purple',
   'western/Cowgirl_Toxic',
+  ...KAYKIT_CAST,
 ] as const
 
 /**
@@ -995,6 +997,8 @@ export const STUDIO_CAST_GROUPS: readonly { name: string; models: readonly strin
   { name: 'Adventurers', models: STUDIO_RIGGED.filter((look) => look.startsWith('adventurers/')) },
   { name: 'Monsters', models: STUDIO_RIGGED.filter((look) => look.startsWith('kappa/')) },
   { name: 'Mech', models: STUDIO_RIGGED.filter((look) => look.startsWith('spacenina/')) },
+  { name: 'Skeletons', models: STUDIO_RIGGED.filter((look) => look.startsWith('skeletons/')) },
+  { name: 'Kay’s cast', models: STUDIO_RIGGED.filter((look) => look.startsWith('mystery/')) },
   { name: 'Critters', models: STUDIO_RIGGED.filter((look) => look.startsWith('critters/')) },
   { name: 'Wild West', models: STUDIO_RIGGED.filter((look) => look.startsWith('western/')) },
 ]

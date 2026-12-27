@@ -46,6 +46,8 @@ export interface OgWords {
   toSpace: string
   /** The one thing worth promising on an invitation card. */
   noAccount: string
+  /** The button on a game's card. */
+  play: string
 }
 
 const EN: OgWords = {
@@ -57,6 +59,7 @@ const EN: OgWords = {
   toRoom: 'You are invited to a room',
   toSpace: 'You are invited to play',
   noAccount: 'No account needed.',
+  play: 'Play now',
 }
 
 const DE: OgWords = {
@@ -68,6 +71,7 @@ const DE: OgWords = {
   toRoom: 'Du bist in einen Raum eingeladen',
   toSpace: 'Du bist zum Spielen eingeladen',
   noAccount: 'Kein Konto nötig.',
+  play: 'Jetzt spielen',
 }
 
 const BG: OgWords = {
@@ -79,6 +83,7 @@ const BG: OgWords = {
   toRoom: 'Поканен си в стая',
   toSpace: 'Поканен си да играеш',
   noAccount: 'Не е нужен акаунт.',
+  play: 'Играй сега',
 }
 
 const WORDS: Record<Locale, OgWords> = { en: EN, de: DE, bg: BG }

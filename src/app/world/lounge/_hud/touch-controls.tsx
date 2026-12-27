@@ -1,7 +1,10 @@
 'use client'
 
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react'
+import { stickPush } from '@/app/world/lounge/_hud/stick-push'
+import { runsAt } from '@/app/world/lounge/_hud/stick-run'
 import type { Hand } from '@/lib/controls/hand'
+import { useInsideApp } from '@/lib/inside-app'
 
 /**
  * On-screen controls for touch devices.
@@ -32,6 +35,12 @@ export interface MoveInput {
   /** -1 down .. 1 up */
   vertical: number
   sprint: boolean
+  /**
+   * The thumb is past the stick's rim. Its own field rather than `sprint`,
+   * which the turbo button holds for five seconds at a time: one writer each,
+   * or letting go of the stick would cut a burst short.
+   */
+  run?: boolean
 }
 
 export interface LookDelta {
@@ -85,7 +94,11 @@ export function useMediaQuery(query: string): boolean {
  * separate question, asked separately with a width query.
  */
 export function useIsTouch(): boolean {
-  return useMediaQuery(COARSE_POINTER)
+  const coarse = useMediaQuery(COARSE_POINTER)
+  // The café opens inside the app, and on a Mac that is a mouse with no pointer
+  // lock. See `insideApp`.
+  const inApp = useInsideApp()
+  return coarse || inApp
 }
 
 /* -------------------------------------------------------------------------
@@ -216,16 +229,6 @@ export function emoteAnchor(hand: Hand): string {
 }
 
 /**
- * How much of the stick's travel is ignored.
- *
- * A thumb resting on the glass is never exactly centred, and without this the
- * player drifts slowly in whatever direction they happened to put it down. The
- * remaining travel is then rescaled to a full 0..1, so the dead zone costs no
- * top speed - it moves where the ramp starts, not where it ends.
- */
-const DEAD_ZONE = 0.14
-
-/**
  * A thumbstick, fixed in its corner.
  *
  * Writes straight into a ref rather than React state. It updates on every touch
@@ -249,54 +252,64 @@ const DEAD_ZONE = 0.14
  */
 export function Joystick({
   onChange,
+  onRun,
   className,
 }: {
   onChange: (strafe: number, forward: number) => void
+  /**
+   * Reaching past the drawn rim is a run, where the caller has one to give.
+   *
+   * Left out, the ring is only ever a walk - which is what it is to a thing
+   * being nudged about and to the two modes that predate this.
+   */
+  onRun?: (running: boolean) => void
   className?: string
 }) {
   const zoneRef = useRef<HTMLDivElement>(null)
   const [knob, setKnob] = useState({ x: 0, y: 0 })
   /** Whether a thumb is on it, for the lit styling. */
   const [live, setLive] = useState(false)
+  /** Past the rim, which burns the ring pink. Always false without `onRun`. */
+  const [running, setRunning] = useState(false)
+  /** The same, for the next move to read: a run is harder to lose than to get. */
+  const ran = useRef(false)
   const activeId = useRef<number | null>(null)
   /** The ring's centre in client coordinates, measured once per touch. */
   const centre = useRef({ x: 0, y: 0 })
 
   const update = useCallback(
     (clientX: number, clientY: number) => {
-      let dx = (clientX - centre.current.x) / RING_RADIUS
-      let dy = (clientY - centre.current.y) / RING_RADIUS
+      const dx = (clientX - centre.current.x) / RING_RADIUS
+      const dy = (clientY - centre.current.y) / RING_RADIUS
 
-      // Clamp to the unit circle so a diagonal is not faster than an axis -
-      // the classic bug where walking north-east outruns walking north.
-      const length = Math.hypot(dx, dy)
-      if (length > 1) {
-        dx /= length
-        dy /= length
+      const reach = Math.hypot(dx, dy)
+      if (onRun) {
+        // The reach and not the push: past the rim is the only place a run is.
+        ran.current = runsAt(reach, ran.current)
+        setRunning(ran.current)
+        onRun(ran.current)
       }
 
-      setKnob({ x: dx * KNOB_TRAVEL, y: dy * KNOB_TRAVEL })
+      // The knob stops at the rim, whatever the thumb does.
+      const held = Math.max(reach, 1)
+      setKnob({ x: (dx / held) * KNOB_TRAVEL, y: (dy / held) * KNOB_TRAVEL })
 
-      if (length < DEAD_ZONE) {
-        onChange(0, 0)
-        return
-      }
-
-      // Rescale the live band to a full 0..1. Without this the first responsive
-      // input is already at 14% speed, which reads as a jolt.
-      const ramp = Math.min(1, (length - DEAD_ZONE) / (1 - DEAD_ZONE)) / length
+      const push = stickPush(dx, dy)
       // Screen down is positive Y, forward is negative Y.
-      onChange(dx * ramp, -dy * ramp)
+      onChange(push.x, -push.y)
     },
-    [onChange],
+    [onChange, onRun],
   )
 
   const release = useCallback(() => {
     activeId.current = null
     setKnob({ x: 0, y: 0 })
     setLive(false)
+    setRunning(false)
+    ran.current = false
     onChange(0, 0)
-  }, [onChange])
+    onRun?.(false)
+  }, [onChange, onRun])
 
   return (
     <div
@@ -354,7 +367,9 @@ export function Joystick({
           and cannot fight the anchor the caller set. */}
       <div
         aria-hidden
-        className={`hud-stick size-28 ${live ? 'hud-stick-live' : ''}`}
+        className={`hud-stick size-28 ${live ? 'hud-stick-live' : ''} ${
+          running ? 'hud-stick-run' : ''
+        }`}
         style={{
           transition: 'opacity 160ms',
           opacity: live ? 1 : 0.75,

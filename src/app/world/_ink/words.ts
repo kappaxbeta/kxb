@@ -15,7 +15,7 @@
 
 import type { Glyph } from '@/app/world/_ink/glyphs'
 
-export type Word = 'magic' | 'shout' | 'dance' | 'rainbow' | 'beam' | 'companion'
+export type Word = 'magic' | 'shout' | 'dance' | 'rainbow' | 'beam' | 'companion' | 'fireworks' | 'lightning'
 
 export interface Spell {
   word: Word
@@ -36,7 +36,8 @@ export interface Spell {
  */
 export const SPELLS: Spell[] = [
   { word: 'shout', letters: ['x', 'o', 'x'] },
-  { word: 'rainbow', letters: ['o', 'o'] },
+  /* One figure rather than two rings: the first ring kept being read alone. */
+  { word: 'rainbow', letters: ['eight'] },
   { word: 'beam', letters: ['o', 'i'] },
   /*
     "ai": calls the companion to your side, and sends it home again. Not a spell
@@ -48,6 +49,10 @@ export const SPELLS: Spell[] = [
   { word: 'magic', letters: ['o', 'x'] },
   /* The odd one out: one letter, and a family of three. See `glyphs.ts`. */
   { word: 'dance', letters: ['bowl'] },
+  /* Lightning, and every rocket standing in the room. See `cast` in the lounge. */
+  { word: 'fireworks', letters: ['z'] },
+  /* At whoever is nearest and not on your side. Battles only. */
+  { word: 'lightning', letters: ['dash'] },
 ]
 
 /**

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { SceneEditor } from '@/app/ovaloffice/studio/scene-editor'
 import { decodeScene } from '@/domain/studio/scene'
-import { listPickableWorlds } from '@/domain/worlds/queries'
+import { listPickableWorlds } from '@/domain/scenes/pickable-worlds'
+import { listBlueprints } from '@/domain/thingiverse/queries'
 import { canWrite, hasRole, requireFeature, requireTenant } from '@/lib/tenant'
 import { workspaceDict } from '@/app/i18n/workspace'
 import { readLocale } from '@/app/i18n/preference'
@@ -41,16 +42,17 @@ export default async function SpaceImageStudioPage({
   // This space's own worlds and then everybody's shared ones, as sets to compose
   // in. The policy decides which are visible; this only says how many are worth
   // offering, and in which order - see `listPickableWorlds`.
-  const worlds = (await listPickableWorlds(context.supabase, context.tenant.id)).map((world) => ({
-    id: world.id,
-    name: world.name,
-    blocks: world.blocks,
-    poster: world.poster,
-    origin: world.origin,
-    // See the same line in the video studio.
-    spaceName: world.tenantId === context.tenant.id ? context.tenant.name : world.spaceName,
-  }))
+  const worlds = await listPickableWorlds(context.supabase, context.tenant)
 
+  /**
+   * The space's shelf, for props that are whole things - the same list, for
+   * the same reasons, as the video studio's. See the note there.
+   */
+  const blueprints = context.features.thingiverse
+    ? (await listBlueprints(context.supabase, context.tenant.id, context.user.id)).map(
+        (one) => ({ id: one.id, name: one.name, spec: one.spec }),
+      )
+    : []
 
   const t = workspaceDict(await readLocale()).studio
   return (
@@ -76,6 +78,7 @@ export default async function SpaceImageStudioPage({
         initial={decodeScene(s)}
         worlds={worlds}
         space={{ slug, canPin, canPinTop }}
+        blueprints={blueprints}
       />
     </section>
   )

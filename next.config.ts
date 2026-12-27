@@ -109,6 +109,21 @@ const nextConfig: NextConfig = {
   },
 
   /**
+   * The animals' old folders, answered by the new ones.
+   *
+   * They moved so that a returning visitor gets them today rather than when a
+   * month's cache runs out - see `scripts/xp-peepz.ts`. The phone app has
+   * `/xo/peeps/animal-<name>.glb` built into it, so the old address has to go on
+   * working for as long as any copy of the app is installed.
+   */
+  async rewrites() {
+    return [
+      { source: '/xo/peeps/:path*', destination: '/xo/peeps-3/:path*' },
+      { source: '/xp/packs/peepz/:path*', destination: '/xp/packs/peepz-3/:path*' },
+    ]
+  },
+
+  /**
    * The local network, refused out loud, so the browser stops asking.
    *
    * ---------------------------------------------------------------------------

@@ -1,5 +1,6 @@
 'use client'
 
+import { deliverDataUrl, inApp, shareTextFile } from '@/app/ovaloffice/studio/app-bridge'
 import type * as THREE from 'three'
 
 /**
@@ -24,6 +25,38 @@ export interface CaptureParts {
   gl: THREE.WebGLRenderer
   scene: THREE.Scene
   camera: THREE.PerspectiveCamera
+}
+
+/**
+ * The renderer at the delivered size for the length of an export, and a way
+ * back.
+ *
+ * The video exports draw for seconds rather than one frame, so they cannot use
+ * `capturePng`'s draw-and-restore in one go; they size the renderer, run, and
+ * call what this returns when they are done - whether or not they succeeded.
+ * Same three steps as below, for the same reason.
+ */
+export function sizeForExport(
+  parts: Pick<CaptureParts, 'gl' | 'camera'>,
+  width: number,
+  height: number,
+): () => void {
+  const { gl, camera } = parts
+  const previousSize = { x: gl.domElement.width, y: gl.domElement.height }
+  const previousRatio = gl.getPixelRatio()
+  const previousAspect = camera.aspect
+
+  gl.setPixelRatio(1)
+  gl.setSize(width, height, false)
+  camera.aspect = width / height
+  camera.updateProjectionMatrix()
+
+  return () => {
+    gl.setPixelRatio(previousRatio)
+    gl.setSize(previousSize.x / previousRatio, previousSize.y / previousRatio, false)
+    camera.aspect = previousAspect
+    camera.updateProjectionMatrix()
+  }
 }
 
 export function capturePng(parts: CaptureParts, width: number, height: number): string {
@@ -105,6 +138,12 @@ export function capturePoster(parts: CaptureParts, aspect: number): string {
  * mechanism and it works identically in both places.
  */
 export function download(dataUrl: string, filename: string): void {
+  // Inside the app there is nowhere for a download to land; a picture goes
+  // across the WebView's bridge to Photos instead. See `./app-bridge`.
+  if (dataUrl.startsWith('data:') && inApp()) {
+    deliverDataUrl(dataUrl, filename)
+    return
+  }
   const link = document.createElement('a')
   link.href = dataUrl
   link.download = filename
@@ -113,6 +152,9 @@ export function download(dataUrl: string, filename: string): void {
 
 /** The same, for a document rather than a picture. */
 export function downloadText(text: string, filename: string, type = 'application/json'): void {
+  // Inside the app a text file goes to the share sheet - a WebView has no
+  // downloads folder for it to land in. See `./app-bridge`.
+  if (shareTextFile(text, filename)) return
   const url = URL.createObjectURL(new Blob([text], { type }))
   download(url, filename)
   // Revoked on the next turn: revoking synchronously races the click on Safari,

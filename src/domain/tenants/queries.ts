@@ -3,7 +3,7 @@ import { displayNameFrom, readUsernames } from '@/domain/profile/username-querie
 import { TENANT_STREAM_TYPE, type TenantEvent } from '@/domain/tenants/events'
 import type { Client } from '@/es/store'
 import type { StoredEvent } from '@/es/types'
-import { asTier, DEFAULT_TIER, type Tier } from '@/domain/billing/tiers'
+import { EVERY_SPACE, type Tier } from '@/domain/billing/tiers'
 import {
   asInvitableRole,
   asTenantRole,
@@ -25,7 +25,7 @@ export interface TenantSummary {
   name: string
   archived: boolean
   role: TenantRoleName
-  /** What the space is on, so the picker says which plan produced its limits. */
+  /** The same for every space. Still here because the phone's contract names it. */
   tier: Tier
 }
 
@@ -53,33 +53,6 @@ export async function listMyTenants(
 
   const roleByTenant = new Map(memberships.map((row) => [row.tenant_id, row.role]))
 
-  /**
-   * What each space is on, for the picker.
-   *
-   * One query for the set rather than `tenant_tier()` per space, which would be
-   * a round trip per row on the one page that exists to list them all.
-   *
-   * A space with no live subscription row is `free`, which is the same answer
-   * `tenant_tier()` gives by returning NULL - and unlike that function this
-   * cannot see a promo grant, so a comped space reads as its underlying tier
-   * here and as the granted one inside. That is a real inconsistency and the
-   * cheap direction: this is a label on a switcher, and being one word out for
-   * a comped account is worth more than a round trip per space on every load.
-   */
-  const { data: subs } = await supabase
-    .from('subscriptions_read_model')
-    .select('tenant_id, tier, status')
-    .in(
-      'tenant_id',
-      memberships.map((row) => row.tenant_id),
-    )
-
-  const tierByTenant = new Map(
-    (subs ?? [])
-      .filter((row) => ['pending', 'active', 'past_due'].includes(row.status))
-      .map((row) => [row.tenant_id, asTier(row.tier) ?? DEFAULT_TIER]),
-  )
-
   const { data: tenants, error: tenantError } = await supabase
     .from('tenants_read_model')
     .select('id, slug, name, archived')
@@ -105,7 +78,7 @@ export async function listMyTenants(
         name: row.name,
         archived: row.archived,
         role: asTenantRole(role),
-        tier: tierByTenant.get(row.id) ?? DEFAULT_TIER,
+        tier: EVERY_SPACE,
       },
     ]
   })

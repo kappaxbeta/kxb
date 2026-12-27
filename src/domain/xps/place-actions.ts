@@ -5,12 +5,13 @@ import type { BattleMode } from '@/domain/battle/events'
 import { listBattles } from '@/domain/battle/queries'
 import { closeStaleBattles } from '@/domain/battle/sweep'
 import { readShelf, type Shelf } from '@/domain/magazine/shelf'
-import { listPlayableXps } from '@/domain/xps/playable'
+import { keepLevelAsRoom } from '@/domain/xps/keep'
+import { resolvePlayableXp, listPlayableXps } from '@/domain/xps/playable'
 import { duplicateXp, remixXp } from '@/domain/xps/actions'
 import { formatXpRef, parseXpRef } from '@/domain/xps/ref'
-import { closeRoom, createXpRoom, setRoomXp } from '@/domain/rooms/actions'
+import { closeRoom, setRoomXp } from '@/domain/rooms/actions'
 import { listRooms } from '@/domain/rooms/queries'
-import { battleOpen, requireTenant, writeBlockedReason, xpOpen } from '@/lib/tenant'
+import { battleOpen, requireFeature, requireTenant, writeBlockedReason, xpOpen } from '@/lib/tenant'
 
 /**
  * Opening an XP from inside the world, rather than from a page about it.
@@ -169,34 +170,9 @@ export async function pinXp(
   name?: string,
 ): Promise<PinResult> {
   const context = await requireTenant(slug)
+  requireFeature(context, 'lounge')
 
-  if (!xpOpen(context)) {
-    return { ok: false, error: 'XP is not switched on for this space' }
-  }
-
-  const { xps } = await listPlayableXps(context.supabase, context.tenant.id, true)
-  const chosen = xps.find((entry) => entry.ref === reference)
-  if (!chosen) return { ok: false, error: 'XP not found' }
-  // The author's word, honoured at the door as well as in the rail that hides
-  // the button: a level that took `freeplay` off itself is a game and not a
-  // place, and a room of it is a room nobody was meant to be able to keep.
-  if (!chosen.capabilities.includes('freeplay')) {
-    return { ok: false, error: 'This level is set to battles only and cannot be kept as a room' }
-  }
-
-  // Trimmed here as well as by the schema, so a name of spaces is the default
-  // rather than a validation message about something nobody typed.
-  const called = (name ?? '').trim() || chosen.name
-
-  /*
-   * The door takes its number from the level, not from the host.
-   *
-   * §3's argument, and the reason `players` is on the document at all: a board
-   * game for four is for four wherever it is opened, and a room whose capacity
-   * somebody could raise would be handing the fifth player a seat that does not
-   * exist. `createXpRoom` ignores a number a room cannot be capped at.
-   */
-  const result = await createXpRoom(slug, called, chosen.ref, chosen.players.max)
+  const result = await keepLevelAsRoom(context, reference, name)
   return result.ok ? { ok: true } : { ok: false, error: result.error }
 }
 
@@ -251,8 +227,8 @@ export async function swapRoomXp(
     return { ok: false, error: 'XP is not switched on for this space' }
   }
 
-  const { xps } = await listPlayableXps(context.supabase, context.tenant.id, true)
-  const chosen = xps.find((entry) => entry.ref === reference)
+  // One reference, uncapped - see `resolvePlayableXp` for the twenty-fifth game.
+  const chosen = await resolvePlayableXp(context.supabase, context.tenant.id, reference)
   if (!chosen) return { ok: false, error: 'XP not found' }
   // The author's word, honoured at the door as well as in the rail that hides
   // the button: a level that took `freeplay` off itself is a game and not a
@@ -414,7 +390,11 @@ export async function findRoomUpdate(
   const here = parseXpRef(reference)
   if (here === null || here.kind !== 'project') return null
 
-  const { xps } = await listPlayableXps(context.supabase, context.tenant.id, true)
+  // Narrowed to this project, so a room on an old level still hears about
+  // its update when the level has fallen past the picker's cap.
+  const { xps } = await listPlayableXps(context.supabase, context.tenant.id, true, {
+    xpId: here.xpId,
+  })
 
   for (const xp of xps) {
     const theirs = parseXpRef(xp.ref)
@@ -470,8 +450,8 @@ export async function openXpHere(slug: string, reference: string): Promise<OpenX
     return { ok: false, error: 'XP is not switched on for this space' }
   }
 
-  const { xps } = await listPlayableXps(context.supabase, context.tenant.id, true)
-  const chosen = xps.find((entry) => entry.ref === reference)
+  // One reference, uncapped - see `resolvePlayableXp` for the twenty-fifth game.
+  const chosen = await resolvePlayableXp(context.supabase, context.tenant.id, reference)
 
   if (!chosen) return { ok: false, error: 'XP not found' }
 

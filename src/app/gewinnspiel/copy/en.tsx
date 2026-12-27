@@ -53,7 +53,7 @@ export function enCopy(f: ContestFacts): ContestCopy {
       game: {
         title: 'What is kxb.team?',
         body: [
-          'A room in the browser. You open a link, type a name, pick one of 24 animals and you are standing in it — nothing to install, no account for your guests, no password for anyone to invent.',
+          'A room in the browser. You open a link, type a name, pick one of 45 animals and you are standing in it — nothing to install, no account for your guests, no password for anyone to invent.',
           'The room is also the editor. Fifty-eight pieces in the palette, and you place them standing in the world with everyone else still standing in it. Put two goals down and it is a football pitch. Lay a dancefloor, and that is where the evening happens.',
           'And then things get played in it: football, races, scraps, café shifts. None of it counts towards a ranking anywhere. It is the place, not the league table.',
         ],

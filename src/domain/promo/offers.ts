@@ -82,6 +82,8 @@ export async function listSignupOffers(limit = 3): Promise<SignupOffer[]> {
         coins: row.coins ?? 0,
       }),
     )
+    // A code that is only a month of a plan has nothing left to offer.
+    .filter((offer) => offer.bucks + offer.vouchers + offer.coins > 0)
     .sort(compareSignupOffers)
     .slice(0, limit)
 }

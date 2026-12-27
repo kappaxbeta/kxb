@@ -221,7 +221,14 @@ export async function proxy(request: NextRequest) {
   // which is the one place that works out where "in" means for them. Sending
   // them straight to the picker here would be a guess this layer cannot check -
   // the proxy knows there is a session, not which workspaces it belongs to.
-  if (user && (pathname === '/login' || pathname === '/signup')) {
+  //
+  // Only when the page is being *opened*. The form itself is a Server Action,
+  // which is a POST to this same path, and redirecting one answers it with
+  // something that is not an action result: "An unexpected response was
+  // received from the server". Signing in in one tab did that to the form still
+  // open in another.
+  const opening = request.method === 'GET' || request.method === 'HEAD'
+  if (user && opening && (pathname === '/login' || pathname === '/signup')) {
     const url = request.nextUrl.clone()
     url.pathname = '/'
     url.search = ''

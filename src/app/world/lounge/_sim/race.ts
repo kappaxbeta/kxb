@@ -53,6 +53,25 @@ export function raceReady(goals: readonly Goal[]): boolean {
   return startMark(goals) !== null && finishMarks(goals).length > 0
 }
 
+/**
+ * Where somebody walking into a course arrives, when nobody set a door.
+ *
+ * The middle of the start line - the grid's front-row spot for a field of one.
+ * A course is laid along its route rather than around its origin, so the
+ * origin is wherever the route happens to cross it: on the race course
+ * template, the lava. Somebody opening the world to look at it, or to warm up
+ * before the match, should be standing where the run begins, the same as the
+ * field will be at the off.
+ *
+ * Only a fallback: a door somebody set is the world's own answer to "where do
+ * people come in", and outranks this. Null when there is no start line.
+ */
+export function startArrival(goals: readonly Goal[]): { x: number; z: number } | null {
+  const start = startMark(goals)
+  if (!start) return null
+  return startGrid(start, finishMarks(goals), { index: 0, total: 1 })
+}
+
 /** Which axis a mark's plane is crossed along. The same rule `goalBounds` uses. */
 function normalAxis(mark: Goal): 'x' | 'z' {
   return mark.facing % 2 === 0 ? 'z' : 'x'

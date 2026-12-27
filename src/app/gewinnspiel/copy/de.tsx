@@ -61,7 +61,7 @@ export function deCopy(f: ContestFacts): ContestCopy {
       game: {
         title: 'Was ist kxb.team?',
         body: [
-          'Ein Raum im Browser. Du öffnest einen Link, tippst einen Namen ein, suchst dir eines von 24 Tieren aus und stehst drin – nichts zu installieren, kein Konto für die Gäste, kein Passwort, das sich jemand ausdenken muss.',
+          'Ein Raum im Browser. Du öffnest einen Link, tippst einen Namen ein, suchst dir eines von 45 Tieren aus und stehst drin – nichts zu installieren, kein Konto für die Gäste, kein Passwort, das sich jemand ausdenken muss.',
           'Der Raum ist gleichzeitig der Editor. 58 Bauteile liegen in der Palette, und du setzt sie, während alle anderen noch im Raum stehen. Stell zwei Tore hin, und es ist ein Fußballplatz. Leg eine Tanzfläche, und der nächste Abend findet dort statt.',
           'Und darin wird gespielt: Fußball, Rennen, Prügeleien, Café-Schichten. Nichts davon zählt irgendwo eine Rangliste mit. Es ist der Ort, nicht die Punktetabelle.',
         ],

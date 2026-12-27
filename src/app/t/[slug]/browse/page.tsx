@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BrowseTabs } from '@/app/t/[slug]/browse/browse-tabs'
-import { MagazineSection } from '@/app/t/[slug]/browse/magazine-section'
-import { ShelfFollow } from '@/app/t/[slug]/browse/shelf-follow'
 import { ProjectShelf, type ProjectCartridge } from '@/app/t/[slug]/browse/project-shelf'
 import { cartridgeOf } from '@/app/t/[slug]/browse/project-cartridge'
 import { ClipsPanel } from '@/app/t/[slug]/thingiverse/clips-panel'
@@ -15,7 +13,6 @@ import { Shelf } from '@/app/t/[slug]/thingiverse/shelf'
 import { Showcase } from '@/app/t/[slug]/thingiverse/showcase'
 import { PacksPanel } from '@/app/t/[slug]/thingiverse/workbench'
 import { WorldCard } from '@/app/worlds/world-card'
-import { readShelf } from '@/domain/magazine/shelf'
 import { thingiverseProjection } from '@/domain/thingiverse/projection'
 import { readAvatarHere } from '@/domain/profile/avatar-queries'
 import { readXpBody } from '@/domain/skins/queries'
@@ -46,8 +43,6 @@ import {
   requireProjects,
   requireTenant,
   thingiverseOpen,
-  writeBlockedReason,
-  xpOpen,
 } from '@/lib/tenant'
 import { browseDict, type BrowseDict } from '@/app/i18n/browse'
 import { fill } from '@/app/i18n/fill'
@@ -143,16 +138,10 @@ export default async function SpaceBrowsePage({
   // the editor page for the 404 that taught this. A no-op when current.
   await runProjection(supabase, xpsProjection, tenant.id)
 
-  const [projects, owned, worlds, shelf] = await Promise.all([
+  const [projects, owned, worlds] = await Promise.all([
     listSpaceXps(supabase, tenant.id),
     listOwnedXps(supabase, user.id),
     listSpaceWorlds(supabase, tenant.id),
-    /*
-     * What this space took in, and everything it could. Both halves out of one
-     * call - see `readShelf`, which is where the two lists are joined so that
-     * the two surfaces drawing them cannot disagree about which is which.
-     */
-    readShelf(supabase, tenant.id, xpOpen(context)),
   ])
 
   /**
@@ -265,13 +254,8 @@ export default async function SpaceBrowsePage({
       </header>
 
       {/*
-        Three verbs, three tabs.
-
-        The shelf you own, the shelf you could have, and the thing you are
-        building. They used to be stacked in that order with the store in the
-        middle, which is the longest list of the three - so an empty magazine
-        was two lines above eleven rows of catalogue and read as a section that
-        did not work. See `BrowseTabs`.
+        One verb to a tab: what you use, and what you are building. What the
+        space plays - its magazine and the store - is the Arcade's page.
       */}
       <BrowseTabs
         tabs={[
@@ -294,7 +278,7 @@ export default async function SpaceBrowsePage({
             ? [
                 {
                   id: 'thingiverse',
-                  label: thingWords.heading,
+                  label: t.tabs.things,
                   count: things.shelf.length,
                   panel: (
                     /*
@@ -374,7 +358,7 @@ export default async function SpaceBrowsePage({
                               headed={false}
                             />
                           ),
-                          sets: <SetsPanel slug={slug} t={thingWords} />,
+                          sets: <SetsPanel slug={slug} price={things.prices.blueprint} t={thingWords} />,
                           /*
                             The same shelf, filtered the other way. A vehicle
                             *is* a blueprint - one row, one spec, with a
@@ -424,47 +408,6 @@ export default async function SpaceBrowsePage({
                 },
               ]
             : []),
-          {
-            id: 'magazine',
-            label: t.tabs.magazine,
-            count: shelf.inMagazine.length,
-            panel: (
-              <section aria-label={t.tabs.magazine}>
-                <p className="mb-4 max-w-[62ch] text-xs text-ink-muted">{t.magazineBody}</p>
-                <ShelfFollow
-                  slug={slug}
-                  following={shelf.follow}
-                  stale={shelf.inMagazine.filter((row) => row.update).length}
-                />
-                <MagazineSection
-                  slug={slug}
-                  inMagazine={shelf.inMagazine}
-                  catalogue={shelf.catalogue}
-                  hidden={shelf.hidden}
-                  blocked={writeBlockedReason(context)}
-                  show="shelf"
-                />
-              </section>
-            ),
-          },
-          {
-            id: 'store',
-            label: t.tabs.store,
-            count: shelf.catalogue.length,
-            panel: (
-              <section aria-label={t.tabs.store}>
-                <p className="mb-4 max-w-[62ch] text-xs text-ink-muted">{t.storeBody}</p>
-                <MagazineSection
-                  slug={slug}
-                  inMagazine={shelf.inMagazine}
-                  catalogue={shelf.catalogue}
-                  hidden={shelf.hidden}
-                  blocked={writeBlockedReason(context)}
-                  show="catalogue"
-                />
-              </section>
-            ),
-          },
           {
             id: 'projects',
             label: t.tabs.projects,
@@ -626,7 +569,6 @@ function ProjectsPanel({
     </section>
   )
 }
-
 
 /**
  * Where a project opens.

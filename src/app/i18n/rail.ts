@@ -64,7 +64,7 @@ export interface RailDict {
     pages: string
     tasks: string
     battle: string
-    browse: string
+    arcade: string
     worlds: string
     studio: string
     thingiverse: string
@@ -136,6 +136,10 @@ export interface RailDict {
     profile: string
     spaceSettings: string
     switchSpace: string
+    /** Walking out of this space, for anybody who is not a visitor. */
+    leave: string
+    /** The confirm() question before leaving. */
+    leaveConfirm: string
     signOut: string
     /** Under a name where the account has no address to print - a guest. */
     signedIn: string
@@ -589,6 +593,7 @@ export interface RailDict {
     guestLinksNote: string
     party: { label: string; on: string; off: string }
     rainbow: { label: string; on: string; off: string }
+    glow: { label: string; on: string; off: string }
     door: {
       away: string
       /** `{where}` is either this space's name or the space the door is in. */
@@ -728,7 +733,7 @@ export const RAIL_EN: RailDict = {
     pages: 'Pages',
     tasks: 'Tasks',
     battle: 'Battle',
-    browse: 'Browse',
+    arcade: 'Arcade',
     worlds: 'Worlds',
     studio: 'Studio',
     thingiverse: 'Thingiverse',
@@ -783,6 +788,8 @@ export const RAIL_EN: RailDict = {
     profile: 'Your profile',
     spaceSettings: 'Space settings',
     switchSpace: 'Switch space',
+    leave: 'Leave space',
+    leaveConfirm: 'Leave this space? You can only come back with a new invitation.',
     signOut: 'Sign out',
     signedIn: 'Signed in',
     roles: { owner: 'owner', admin: 'admin', member: 'member', guest: 'guest' },
@@ -829,6 +836,11 @@ export const RAIL_EN: RailDict = {
       label: 'Rainbow world',
       on: 'The build is glass. Peeps and furniture are not.',
       off: 'Turn the blocks to rainbow glass. Nothing is saved.',
+    },
+    glow: {
+      label: 'Glow',
+      on: 'Everybody glows. Whoever runs the space shimmers.',
+      off: 'Light up every body, each in its own colour. Nothing is saved.',
     },
     door: {
       away: 'Walk into your own home or garden to set the door. Out here there is no door that is yours to answer.',
@@ -1231,7 +1243,7 @@ export const RAIL_EN: RailDict = {
     notHereAnyMore: 'not here any more',
     inYourMagazine: 'In your magazine',
     updateOut: 'You have v{from}. v{to} is out.',
-    moreInBrowse: '{n} more in Browse',
+    moreInBrowse: '{n} more in the Arcade',
 
     rules: {
       sides: { ffa: 'all vs all', team: 'teams', 'one-vs-all': '1 vs all' },
@@ -1284,7 +1296,7 @@ export const RAIL_DE: RailDict = {
     pages: 'Seiten',
     tasks: 'Aufgaben',
     battle: 'Battle',
-    browse: 'Stöbern',
+    arcade: 'Arcade',
     worlds: 'Welten',
     studio: 'Studio',
     thingiverse: 'Thingiverse',
@@ -1339,6 +1351,8 @@ export const RAIL_DE: RailDict = {
     profile: 'Ihr Profil',
     spaceSettings: 'Space-Einstellungen',
     switchSpace: 'Space wechseln',
+    leave: 'Space verlassen',
+    leaveConfirm: 'Diesen Space verlassen? Zurück kommen Sie nur mit einer neuen Einladung.',
     signOut: 'Abmelden',
     signedIn: 'Angemeldet',
     roles: {
@@ -1390,6 +1404,11 @@ export const RAIL_DE: RailDict = {
       label: 'Regenbogenwelt',
       on: 'Der Bau ist aus Glas. Peeps und Möbel nicht.',
       off: 'Die Blöcke in Regenbogenglas verwandeln. Nichts wird gespeichert.',
+    },
+    glow: {
+      label: 'Leuchten',
+      on: 'Alle leuchten. Wer den Space leitet, schimmert.',
+      off: 'Alle Figuren leuchten lassen, jede in ihrer Farbe. Nichts wird gespeichert.',
     },
     door: {
       away: 'Gehen Sie in Ihr eigenes Zuhause oder Ihren Garten, um die Tür einzustellen. Hier draußen gibt es keine Tür, die Ihnen gehört.',
@@ -1802,7 +1821,7 @@ export const RAIL_DE: RailDict = {
     notHereAnyMore: 'nicht mehr hier',
     inYourMagazine: 'In Ihrem Magazin',
     updateOut: 'Sie haben v{from}. v{to} ist draußen.',
-    moreInBrowse: '{n} weitere in Browse',
+    moreInBrowse: '{n} weitere in der Arcade',
 
     rules: {
       sides: { ffa: 'alle gegen alle', team: 'Teams', 'one-vs-all': '1 gegen alle' },
@@ -1872,7 +1891,7 @@ export const RAIL_BG: RailDict = {
     pages: 'Страници',
     tasks: 'Задачи',
     battle: 'Битка',
-    browse: 'Разглеждане',
+    arcade: 'Аркада',
     worlds: 'Светове',
     studio: 'Студио',
     thingiverse: 'Thingiverse',
@@ -1927,6 +1946,8 @@ export const RAIL_BG: RailDict = {
     profile: 'Вашият профил',
     spaceSettings: 'Настройки на спейса',
     switchSpace: 'Смени спейса',
+    leave: 'Напусни спейса',
+    leaveConfirm: 'Да напуснете ли този спейс? Ще можете да се върнете само с нова покана.',
     signOut: 'Изход',
     signedIn: 'Влезли сте',
     roles: {
@@ -1978,6 +1999,11 @@ export const RAIL_BG: RailDict = {
       label: 'Дъгов свят',
       on: 'Постройката е от стъкло. Пийповете и мебелите не са.',
       off: 'Превърнете блоковете в дъгово стъкло. Нищо не се запазва.',
+    },
+    glow: {
+      label: 'Сияние',
+      on: 'Всички сияят. Който води пространството, блести.',
+      off: 'Накарайте всяка фигура да сияе в свой цвят. Нищо не се запазва.',
     },
     door: {
       away: 'Влезте в собствения си дом или градина, за да настроите вратата. Тук навън няма врата, която да е ваша.',
@@ -2387,7 +2413,7 @@ export const RAIL_BG: RailDict = {
     notHereAnyMore: 'вече не е тук',
     inYourMagazine: 'В списанието ви',
     updateOut: 'Имате v{from}. v{to} е излязла.',
-    moreInBrowse: 'още {n} в Разглеждане',
+    moreInBrowse: 'още {n} в Аркада',
 
     rules: {
       sides: { ffa: 'всеки срещу всеки', team: 'отбори', 'one-vs-all': '1 срещу всички' },

@@ -89,7 +89,8 @@ function SkinCard({
         // Money no longer buys a skin directly - it buys bucks - so the euro
         // price is not edited here any more. It is posted back unchanged
         // because saveSkin is a whole-row write and omitting it would blank
-        // the column for the rows that still carry a historical price.
+        // the column for the rows that still carry a historical price. Free is
+        // the exception, and saveSkin handles it - see `centsBesideBucks`.
         priceCents: skin.priceCents,
         voucherCost: Number(formData.get('voucherCost') ?? 1),
         backstory: String(formData.get('backstory') ?? '').trim(),
@@ -146,7 +147,9 @@ function SkinCard({
             ) : (
               <>
                 <span>
-                  {skin.voucherCost} {skin.voucherCost === 1 ? 'buck' : 'bucks'}
+                  {skin.voucherCost === 0
+                    ? 'free'
+                    : `${skin.voucherCost} ${skin.voucherCost === 1 ? 'buck' : 'bucks'}`}
                 </span>
                 <span>· {skin.owners} owned</span>
               </>
@@ -197,7 +200,8 @@ function SkinCard({
               <input
                 name="voucherCost"
                 type="number"
-                min="1"
+                // 0 is free: the shop hands it over without asking for a buck.
+                min="0"
                 max="10"
                 defaultValue={skin.voucherCost}
                 className={`${FIELD} block w-24`}

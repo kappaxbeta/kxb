@@ -175,34 +175,10 @@ export const FEATURES = {
    */
   xp: { label: 'XP', fallback: false },
   /**
-   * Is the xp tier something anybody can *buy* yet?
-   *
-   * Not the same question as `xp` above, and the two are deliberately not
-   * folded together. `xp` asks whether a space may use the XP suite; this asks
-   * whether we are selling the plan that includes it. A space can perfectly
-   * well have the first and not the second - that is exactly what a comped
-   * account is, and what an xp voucher grants.
-   *
-   * `false`, which means the launch posture is xo only: €5 is on sale, xp shows
-   * as coming soon, and every path that would take money for it refuses. The
-   * fallback agrees with that rather than being merely cautious - selling a
-   * plan whose story and VR halves do not exist yet is a refund, and a resolver
-   * blip must not be what starts doing it.
-   *
-   * It gates *taking money*, not the feature. Three places check it: the
-   * Checkout for a new subscription, the scheduled move up from xo, and the
-   * copy on the three surfaces that quote a price. It deliberately does not
-   * gate `xpOpen()` - a space that already holds xp, by grant or by
-   * grandfathering, keeps working when this is off, because withdrawing the
-   * product from people who already have it is a different decision from
-   * pausing sales and should not be made by the same switch.
-   */
-  xp_sales: { label: 'xp tier on sale', fallback: false },
-  /**
    * The skin shop: the shelf of character skins for the XP body.
    *
-   * `false`, like every flag guarding unfinished surface. The same shape as
-   * `xp_sales` in what it gates: *selling*, not the feature. A skin somebody
+   * `false`, like every flag guarding unfinished surface. What it gates is
+   * *selling*, not the feature. A skin somebody
    * already owns keeps working and stays wearable when this is off, because
    * withdrawing a bought look is a different decision from pausing sales.
    * What closes is the shelf - browsing, Checkout, voucher redemption - and
@@ -395,15 +371,14 @@ export const FEATURES = {
   /**
    * How many people fit in one space.
    *
-   * Off means unlimited - see `valued`. `false` is also the right failure: a
-   * flag lookup that broke must not be what stops somebody joining a space
-   * they were invited to, and an outage that briefly lifts a cap costs a
-   * handful of seats that an admin can see and correct.
+   * Twenty at most, which is also what `TIER_LIMITS` holds: so off, or a lookup
+   * that broke, answers twenty rather than unlimited. This number can only make
+   * a space smaller than that.
    */
   seat_limit: {
     label: 'Seat limit per space',
     fallback: false,
-    valued: { unit: 'people per space', min: 1, max: 10_000 },
+    valued: { unit: 'people per space', min: 1, max: 20 },
   },
   /**
    * How many guests may be in one space at the same time.

@@ -12,7 +12,7 @@ import { AVATARS } from '@/domain/lounge/avatars'
  * the two moments where the opposite is true - the first minute of an account,
  * and the first second inside a workspace - so it uses the same static renders
  * the landing page does: no three.js, no Suspense, no waiting to find out what
- * a beaver looks like. Twenty-four thumbnails also answers "what are my
+ * a beaver looks like. Forty-five thumbnails also answers "what are my
  * options" in one glance, which one big canvas cannot.
  *
  * Presentational and uncontrolled by design: it holds no selection of its own
@@ -34,7 +34,9 @@ export function PeepPicker({
     <div
       role="radiogroup"
       aria-label="Your peep"
-      className="grid grid-cols-4 gap-1.5 sm:grid-cols-6"
+      /* Its own scroll, a few rows tall: the button that goes on from here sits
+         under this grid, and forty-five animals would push it off a phone. */
+      className="-m-1 grid max-h-[24rem] grid-cols-4 gap-1.5 overflow-y-auto p-1 sm:grid-cols-6"
     >
       {AVATARS.map((avatar) => {
         const isCurrent = avatar === selected

@@ -164,6 +164,80 @@ export function XpPicker({
 
   const opened = open === null ? null : (xps.find((entry) => entry.ref === open) ?? null)
 
+  /*
+    The one that was picked up, opened under the shelf.
+
+    Read from `xps` rather than from `visible`, so a panel stays open
+    while somebody types in the search box above it. Closing it because
+    the level fell out of the filter would take the answer away at
+    exactly the moment they were reading it.
+
+    Drawn inside the shelf, under the row it came from - or after the
+    "nothing matches" line when the filter has emptied the shelf, which is
+    the case the paragraph above is about.
+  */
+  const sheet = opened && (
+    <CartridgeSheet
+      reference={opened.ref}
+      {...(opened.hue === null ? {} : { hue: opened.hue })}
+      name={opened.name}
+      blurb={opened.blurb}
+      cover={opened.cover}
+      facts={describeXpRules(opened, t)}
+      badge={
+        opened.shelved
+          ? t.magazineChip
+          : opened.draft
+            ? t.thisSpaceDraft
+            : t.sources[opened.source]
+      }
+      note={
+        fromStore(opened) && !placeFree ? (
+          <p className="text-[11px] leading-relaxed text-amber-200/80">{t.placesFull}</p>
+        ) : null
+      }
+      closeLabel={t.close}
+      noPicture={t.noPicture}
+      onClose={() => setOpen(null)}
+    >
+      {/*
+        Two different noes, and only one of them is a wall.
+
+        Taking a store level in is free and unlimited on every tier, so
+        that control is always live; putting one out costs an XP place,
+        which is the metered act - so `placeFree` gates fighting in it
+        and the note above says which of the two is in the way. §3 of
+        the pricing doc is the whole argument: the wall lands where
+        somebody already wants the level.
+      */}
+      {fromStore(opened) && (
+        <button
+          type="button"
+          onClick={() => onTake(opened)}
+          className="rounded-full border border-accent/60 px-3 py-1 text-sm text-accent transition hover:bg-accent/10"
+        >
+          {taking === opened.ref ? t.taking : t.addToMagazine}
+        </button>
+      )}
+
+      <button
+        type="button"
+        onClick={() => onChoose(opened.ref)}
+        aria-disabled={fromStore(opened) && !placeFree}
+        className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+          chosen === opened.ref
+            ? 'border border-accent bg-accent/15 text-accent'
+            : fromStore(opened) && !placeFree
+              ? 'border border-dashed border-line text-ink-muted'
+              : 'border border-accent bg-accent/10 text-accent hover:bg-accent/20'
+        }`}
+      >
+        {chosen === opened.ref ? t.picked : t.pickThisLevel}
+      </button>
+    </CartridgeSheet>
+  )
+
+
   return (
         <div className="space-y-3">
           {/*
@@ -225,88 +299,28 @@ export function XpPicker({
             which measures the frame - stays right at any offset.
           */}
           <div
-            className={`overflow-y-auto pr-1 ${expanded ? 'max-h-[34rem]' : 'max-h-[21rem]'}`}
+            // An open panel takes the taller frame: it lives in here now, and
+            // two rows plus a panel in 21rem is a panel you scroll to read.
+            className={`overflow-y-auto pr-1 ${expanded || opened ? 'max-h-[34rem]' : 'max-h-[21rem]'}`}
           >
             {matching.length === 0 ? (
-              <p className="text-sm text-ink-muted">{t.nothingMatches}</p>
+              <>
+                <p className="text-sm text-ink-muted">{t.nothingMatches}</p>
+                {sheet}
+              </>
             ) : (
               <CartridgeShelf
                 items={shelf}
                 selected={chosen}
                 onOpen={setOpen}
                 label={t.shelfLabel}
-              />
+                open={opened ? opened.ref : null}
+              >
+                {sheet}
+              </CartridgeShelf>
             )}
           </div>
 
-          {/*
-            The one that was picked up, opened under the shelf.
-
-            Read from `xps` rather than from `visible`, so a panel stays open
-            while somebody types in the search box above it. Closing it because
-            the level fell out of the filter would take the answer away at
-            exactly the moment they were reading it.
-          */}
-          {opened && (
-            <CartridgeSheet
-              reference={opened.ref}
-              {...(opened.hue === null ? {} : { hue: opened.hue })}
-              name={opened.name}
-              blurb={opened.blurb}
-              cover={opened.cover}
-              facts={describeXpRules(opened, t)}
-              badge={
-                opened.shelved
-                  ? t.magazineChip
-                  : opened.draft
-                    ? t.thisSpaceDraft
-                    : t.sources[opened.source]
-              }
-              note={
-                fromStore(opened) && !placeFree ? (
-                  <p className="text-[11px] leading-relaxed text-amber-200/80">{t.placesFull}</p>
-                ) : null
-              }
-              closeLabel={t.close}
-              noPicture={t.noPicture}
-              onClose={() => setOpen(null)}
-            >
-              {/*
-                Two different noes, and only one of them is a wall.
-
-                Taking a store level in is free and unlimited on every tier, so
-                that control is always live; putting one out costs an XP place,
-                which is the metered act - so `placeFree` gates fighting in it
-                and the note above says which of the two is in the way. §3 of
-                the pricing doc is the whole argument: the wall lands where
-                somebody already wants the level.
-              */}
-              {fromStore(opened) && (
-                <button
-                  type="button"
-                  onClick={() => onTake(opened)}
-                  className="rounded-full border border-accent/60 px-3 py-1 text-sm text-accent transition hover:bg-accent/10"
-                >
-                  {taking === opened.ref ? t.taking : t.addToMagazine}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => onChoose(opened.ref)}
-                aria-disabled={fromStore(opened) && !placeFree}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                  chosen === opened.ref
-                    ? 'border border-accent bg-accent/15 text-accent'
-                    : fromStore(opened) && !placeFree
-                      ? 'border border-dashed border-line text-ink-muted'
-                      : 'border border-accent bg-accent/10 text-accent hover:bg-accent/20'
-                }`}
-              >
-                {chosen === opened.ref ? t.picked : t.pickThisLevel}
-              </button>
-            </CartridgeSheet>
-          )}
 
           {/*
             More, a page at a time, rather than a cap with a link out.

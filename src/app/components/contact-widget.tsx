@@ -1,6 +1,7 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
+import { isGamePage } from '@/lib/game-page'
 import { contactDict } from '@/app/i18n/contact'
 import { usePageLocale } from '@/app/i18n/locale-context'
 import { useCallback, useRef, useState } from 'react'
@@ -80,6 +81,9 @@ export function ContactWidget({ variant = 'dock' }: { variant?: 'dock' | 'rail' 
   // the root layout, which is a server component and would have to become a
   // client one to know where it is.
   if (variant === 'dock' && pathname.startsWith('/t/')) return null
+  // And off a page that is only a game: on a phone this corner is where a
+  // right thumb lives, and the pill was sitting on a button.
+  if (variant === 'dock' && isGamePage(pathname)) return null
 
   return (
     <>

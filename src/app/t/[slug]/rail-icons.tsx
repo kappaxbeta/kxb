@@ -31,6 +31,7 @@ export type IconName =
   | 'pages'
   | 'tasks'
   | 'battle'
+  | 'arcade'
   | 'lounge'
   | 'cafe'
   | 'home'
@@ -84,6 +85,16 @@ const ICONS: Record<IconName, React.ReactElement> = {
       <path d="M8 4.4h6" />
       <path d="M2.4 9.5h2.4M8 9.5h6" />
       <path d="M2.4 13h2.4M8 13h6" />
+    </svg>
+  ),
+
+  /** A joystick: a ball on a stick on a box, and one button. */
+  arcade: (
+    <svg {...ICON}>
+      <circle cx="6.4" cy="4" r="2" />
+      <path d="M6.4 6v4" />
+      <path d="M2.4 10h11.2v4H2.4Z" />
+      <path d="M10.4 8.2h1.8" />
     </svg>
   ),
 

@@ -7,7 +7,7 @@ import { encodeShot } from '@/domain/studio/shot'
 import type { WorkspaceDict } from '@/app/i18n/workspace'
 
 /**
- * The ten worked examples, folded away.
+ * The worked examples, folded away.
  *
  * ---------------------------------------------------------------------------
  * Why they stopped being a section

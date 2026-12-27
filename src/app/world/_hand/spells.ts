@@ -33,6 +33,7 @@ const GLYPHS: Partial<Record<Letter, Glyph>> = {
   d: 'bowl',
   b: 'bowl',
   p: 'bowl',
+  z: 'z',
 }
 
 export function glyphOf(letter: Letter): Glyph | null {

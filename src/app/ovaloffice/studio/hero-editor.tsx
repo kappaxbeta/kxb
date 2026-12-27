@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { copyText } from '@/app/ovaloffice/studio/app-bridge'
 import { download } from '@/app/ovaloffice/studio/capture'
 import { HeroControls } from '@/app/ovaloffice/studio/hero-controls'
 import { paintHero } from '@/app/ovaloffice/studio/hero-paint'
@@ -195,7 +196,7 @@ export function HeroEditor({ initial, space }: { initial: StudioHero; space?: He
   }
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(window.location.href)
+    await copyText(window.location.href)
     setNote(
       isSessionImage(hero)
         ? 'link copied — without the imported picture, which cannot travel in a URL'

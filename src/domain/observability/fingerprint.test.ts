@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   fingerprintOf,
   isControlFlow,
+  isRefusedRequest,
   normaliseMessage,
 } from '@/domain/observability/fingerprint'
 
@@ -20,6 +21,24 @@ describe('isControlFlow', () => {
 
   test('a missing digest is not control flow', () => {
     expect(isControlFlow(null)).toBe(false)
+  })
+})
+
+describe('isRefusedRequest', () => {
+  const action =
+    'Failed to find Server Action "60d01f". This request might be from an older or newer deployment.'
+
+  test('a forged server action is not a crash', () => {
+    expect(isRefusedRequest('server', action)).toBe(true)
+    expect(isRefusedRequest('server', 'Failed to parse body as FormData.')).toBe(true)
+  })
+
+  test('the same thing seen by somebody in a browser still counts', () => {
+    expect(isRefusedRequest('client', action)).toBe(false)
+  })
+
+  test('one of our own failures is never swallowed', () => {
+    expect(isRefusedRequest('server', 'Failed to load that world: timeout')).toBe(false)
   })
 })
 

@@ -2,14 +2,7 @@ import 'server-only'
 import type { User } from '@supabase/supabase-js'
 import { notFound, redirect } from 'next/navigation'
 import { getSubscription, type SubscriptionView } from '@/domain/billing/queries'
-import {
-  asTier,
-  DEFAULT_TIER,
-  FALLBACK_TIER,
-  tierAtLeast,
-  tierLimit,
-  type Tier,
-} from '@/domain/billing/tiers'
+import { EVERY_SPACE, tierLimit, type Tier } from '@/domain/billing/tiers'
 import type { EventSurface } from '@/domain/events/presets'
 import { type EventView, getEvent, guestCanReach } from '@/domain/events/queries'
 import { GUEST_LEFT_PATH } from '@/domain/guests/session'
@@ -41,19 +34,6 @@ export interface TenantContext {
      */
     role: TenantRoleName
     /**
-     * May this workspace be used right now, as far as billing is concerned?
-     *
-     * Normally this is "does an owner have a live subscription", answered by a
-     * SECURITY DEFINER function - a member cannot read the owner's entitlement
-     * row, and should not be able to, so all that crosses the boundary is this
-     * boolean.
-     *
-     * It is forced true when the `billing` flag is off for this caller or this
-     * workspace. See the note in requireTenant on why the flag is applied there
-     * rather than at each of the eleven call sites that ask.
-     */
-    entitled: boolean
-    /**
      * Is this space shut?
      *
      * The one gate on writing, and only ever because a person decided so -
@@ -61,34 +41,9 @@ export interface TenantContext {
      * this.** A space that stops paying lands on `free`, open and capped, which
      * is the whole premise of the free tier: no bank's timing and no webhook's
      * ordering can take a space away from the people using it.
-     *
-     * Ask this rather than `entitled` for "may they act". `entitled` means *on
-     * a paid tier* and is for the upgrade offer, not for the door.
      */
     deactivated: boolean
-    /**
-     * Which half of the product this space bought: xo or xp.
-     *
-     * A companion to `entitled` and a different question. `entitled` is "may
-     * this space be written to at all"; this is "how much of it is there". A
-     * space can be entitled and on xo, which is the normal case.
-     *
-     * Answered by the `tenant_tier` SECURITY DEFINER function for the same
-     * reason `entitled` is: a member has no business reading the owner's
-     * subscription row, but does need to know whether the XP section exists.
-     * One word crosses the boundary - not who pays, not how much, not until
-     * when.
-     *
-     * Never null. `tenant_tier()` returns NULL for a space with no tier from
-     * any source, and that is resolved to DEFAULT_TIER here so that no caller
-     * has to invent a policy for it. The argument for which direction that
-     * default runs is on DEFAULT_TIER itself.
-     *
-     * **Never rewritten by the `billing` flag.** It was, and the argument for
-     * it - a comped space that could use the lounge but not the XP editor is a
-     * half-comped support ticket - was a good argument for the wrong lever.
-     * See the note at the assignment for what that cost.
-     */
+    /** What this space holds. `EVERY_SPACE`, for all of them - see `billing/tiers.ts`. */
     tier: Tier
     /** Battle (free sparring, the default) or creative (building, admin-gated). */
     loungeMode: 'creative' | 'battle'
@@ -337,10 +292,8 @@ export async function resolveTenant(
   const tenant = await loadTenantRow(supabase, tenantId)
   if (!tenant) return { ok: false, reason: 'missing' }
 
-  const [subscription, entitled, tier, features, event, timeout] = await Promise.all([
+  const [subscription, features, event, timeout] = await Promise.all([
     getSubscription(supabase, tenantId),
-    isTenantEntitled(supabase, tenantId),
-    readTenantTier(supabase, tenantId),
     resolveFeatures(supabase, tenantId),
     getEvent(supabase, tenantId),
     // Only a member or an admin can be timed out - see moderation.ts.
@@ -351,8 +304,10 @@ export async function resolveTenant(
    * Timed out: a member, refused at the door until a moment.
    *
    * After the loads rather than before them, so the one extra read runs beside
-   * them instead of in front. Its own reason, because unlike `refused` it has
-   * something true to say: how long, and why.
+   * them instead of in front - every page and every phone request comes through
+   * here, and a member who is not timed out (all of them, nearly always) must
+   * not pay a round trip for the few who are. Its own reason, because unlike
+   * `refused` it has something true to say: how long, and why.
    */
   if (timeout) return { ok: false, reason: 'timed-out', timeout }
 
@@ -412,7 +367,6 @@ export async function resolveTenant(
         name: tenant.name,
         archived: tenant.archived,
         role: asTenantRole(role),
-        entitled: billed ? entitled : true,
         /**
          * Is this space shut?
          *
@@ -437,32 +391,7 @@ export async function resolveTenant(
          * joins here and every caller is already right.
          */
         deactivated: tenant.archived,
-        /**
-         * The space's plan, and *not* rewritten by the billing flag.
-         *
-         * This used to be `billed ? tier : 'xp'`, and that line is how an `xo`
-         * space came to hold a match nobody in it could open.
-         *
-         * `billing` resolves user-first - `resolve_features` checks a `user`
-         * override before a `tenant` one - so an account comped this way was the
-         * only person in the room seeing `xp`. They summoned a match inside a
-         * level, which `createBattle` allowed because their context said xp, and
-         * everybody else's context said xo and dropped them in the lounge. One
-         * person was looking at a different space than everybody standing in it.
-         *
-         * A tier is a fact about a *space*; a per-account switch must not be able
-         * to restate one. keys.ts already draws exactly this line for the valued
-         * flags - `tenant_feature_limit()` reads tenant-scope overrides and
-         * ignores user ones - and this is the same rule applied to the most
-         * space-shaped value there is.
-         *
-         * Comping is unaffected and has a mechanism that is already shared:
-         * `/ovaloffice/promos` grants a tier to an owner, it lands in
-         * `promo_redemptions`, and `tenant_tier()` hands the same answer to
-         * everybody in the space. That is what "this space is comped" should
-         * mean, and it is one row rather than one flag per person.
-         */
-        tier,
+        tier: EVERY_SPACE,
         loungeMode: tenant.lounge_mode === 'creative' ? 'creative' : 'battle',
         chatEnabled: tenant.chat_enabled === true,
         capabilities: (tenant.capabilities ?? {}) as Partial<
@@ -474,47 +403,6 @@ export async function resolveTenant(
       event,
     },
   }
-}
-
-/**
- * Which tier this space is on.
- *
- * A failure falls back rather than throwing, matching `resolveFeatures` and for
- * the same reason: this is infrastructure for deciding what to render, and if a
- * lookup outage takes down every page behind a workspace then having tiers has
- * made the app less reliable than not having them.
- *
- * The two ways of not getting a tier take *different* fallbacks, and the split
- * is the point:
- *
- *   - **NULL is an answer.** `tenant_tier()` returns it when no subscription
- *     grants this space anything, which is now a real state with a name -
- *     `free` - rather than a hole. DEFAULT_TIER.
- *   - **An error is the absence of one.** Everybody who reaches that line while
- *     paying us bought at least xo, and resolving a database blip to `free`
- *     would clamp a paying space to two seats and shelve its rooms for the
- *     length of the outage. FALLBACK_TIER.
- *
- * Both constants argue their own direction in `tiers.ts`.
- */
-async function readTenantTier(supabase: Client, tenantId: string): Promise<Tier> {
-  const { data, error } = await supabase.rpc('tenant_tier', { p_tenant_id: tenantId })
-
-  if (error) return FALLBACK_TIER
-  return asTier(data) ?? DEFAULT_TIER
-}
-
-/** Does an owner of this workspace have a live subscription? */
-async function isTenantEntitled(supabase: Client, tenantId: string): Promise<boolean> {
-  const { data, error } = await supabase.rpc('tenant_is_entitled', {
-    p_tenant_id: tenantId,
-  })
-
-  if (error) {
-    throw new Error(`Failed to check entitlement: ${error.message}`)
-  }
-
-  return data === true
 }
 
 /**
@@ -759,6 +647,17 @@ export function thingiverseOpen(context: TenantContext): boolean {
 }
 
 /**
+ * Would the workbench page (`/t/[slug]/browse`) open, with the thingiverse on it?
+ *
+ * The page's own two gates - `requireFeature('worlds')` and `requireProjects` -
+ * and the one its first tab hangs on. Asked by the app's menu and again by the
+ * door it opens, so a row is never drawn over a page that would 404.
+ */
+export function thingiversePageOpen(context: TenantContext): boolean {
+  return context.features.worlds && projectsOpen(context) && thingiverseOpen(context)
+}
+
+/**
  * Refuse a thingiverse surface to a space that has not got one.
  *
  * `notFound()`, matching `requireFeature` and `requireProjects`, and it
@@ -894,50 +793,6 @@ export function hasRole(
  */
 export function requireFeature(context: TenantContext, key: FeatureKey): void {
   if (!context.features[key]) notFound()
-}
-
-/**
- * Is this space on `required` or better?
- *
- * The polite half of the tier check, for hiding a control or rendering it as an
- * upsell. `requireTier` below is the half that refuses.
- *
- * Worth a helper rather than `context.tenant.tier === 'xp'` scattered about,
- * because the comparison is a ladder and not an equality - see `tierAtLeast`.
- * A third tier above xp would otherwise silently lock its owners out of the
- * things xp can do.
- */
-export function hasTier(context: TenantContext, required: Tier): boolean {
-  return tierAtLeast(context.tenant.tier, required)
-}
-
-/**
- * Refuse to render a surface the space's tier does not include.
- *
- * notFound(), matching `requireFeature`, and the argument is *almost* the same
- * one - with one deliberate difference in how the two are used. A flag being
- * off means the feature does not exist for this space and there is nothing to
- * say about it. A tier being too low means the feature exists and is for sale,
- * which is worth saying - so the surfaces that can afford to say it (the match
- * wizard, the battle lobby) render a locked card via `hasTier` instead, and
- * this is reserved for routes somebody reached by typing the URL.
- *
- * Both gates apply where both are relevant, and in that order: a space that has
- * not been given the `xp` flag must not be sold an upgrade to reach it.
- */
-export function requireTier(context: TenantContext, required: Tier): void {
-  if (!hasTier(context, required)) notFound()
-}
-
-/**
- * Would the workbench page (`/t/[slug]/browse`) open, with the thingiverse on it?
- *
- * The page's own two gates - `requireFeature('worlds')` and `requireProjects` -
- * and the one its first tab hangs on. Asked by the app's menu and again by the
- * door it opens, so a row is never drawn over a page that would 404.
- */
-export function thingiversePageOpen(context: TenantContext): boolean {
-  return context.features.worlds && projectsOpen(context) && thingiverseOpen(context)
 }
 
 /**

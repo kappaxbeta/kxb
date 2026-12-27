@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { BG } from '@/app/i18n/landing'
 import { landingAlternates } from '@/app/i18n/locales'
 import { Landing, landingTerms } from '@/app/landing'
+import { contestIsLive } from '@/domain/contest/settings'
 
 /**
  * The front page in Bulgarian.
@@ -24,5 +25,5 @@ export const metadata: Metadata = {
 }
 
 export default async function HomeBg() {
-  return <Landing {...(await landingTerms())} dict={BG} locale="bg" />
+  return <Landing {...(await landingTerms())} dict={BG} locale="bg" contest={await contestIsLive()} />
 }

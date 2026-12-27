@@ -1109,13 +1109,6 @@ function Scene(props: SceneProps) {
       <Shell plan={plan} rooms={game.rooms} />
       <Landmarks plan={plan} />
       <Furniture state={game} hide={moving} />
-      <Resident
-        playerRef={playerRef}
-        rest={rest}
-        avatar={avatar}
-        room={room}
-        driftRef={driftRef}
-      />
 
       <RemotePeeps room={room} />
       <PresenceSender room={room} playerRef={playerRef} />
@@ -1138,6 +1131,16 @@ function Scene(props: SceneProps) {
         playerRef={playerRef}
         rest={rest}
         roamRoom={roamRoom}
+        driftRef={driftRef}
+      />
+
+      {/* Below the controls that move it, or it is drawn a frame behind the
+          camera. See <SelfAvatar> in the lounge. */}
+      <Resident
+        playerRef={playerRef}
+        rest={rest}
+        avatar={avatar}
+        room={room}
         driftRef={driftRef}
       />
     </>

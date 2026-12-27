@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { createReader } from './spell'
-import { circle, line } from './handwriting'
+import { circle, eight, line } from './handwriting'
 
 const slash = () => line({ x: 60, y: 60 }, { x: 140, y: 140 }, 3)
 const backslash = () => line({ x: 140, y: 60 }, { x: 60, y: 140 }, 3)
@@ -11,10 +11,24 @@ const stem = () => line({ x: 280, y: 20 }, { x: 280, y: 140 }, 2)
 const apart = () => line({ x: 420, y: 20 }, { x: 420, y: 140 }, 2)
 
 describe('createReader', () => {
-  test('two rings are a rainbow', () => {
+  test('an eight is a rainbow, in one go or as two stacked rings', () => {
+    expect(createReader().add(eight(200, 200, 50, 4), 0)).toBe('rainbow')
+
+    const reader = createReader()
+    expect(reader.add(circle(200, 100, 45, 4), 0)).toBeNull()
+    expect(reader.add(circle(204, 190, 50, 4), 400)).toBe('rainbow')
+  })
+
+  test('two rings side by side are not', () => {
     const reader = createReader()
     expect(reader.add(ring(), 0)).toBeNull()
-    expect(reader.add(circle(420, 100, 50, 5), 400)).toBe('rainbow')
+    expect(reader.add(circle(420, 100, 50, 5), 400)).toBeNull()
+  })
+
+  test('a flat line is lightning, and only where the room allows it', () => {
+    const flat = line({ x: 60, y: 100 }, { x: 200, y: 108 }, 3)
+    expect(createReader().add(flat, 0)).toBe('lightning')
+    expect(createReader({ allowed: ['magic'] }).add(flat, 0)).toBeNull()
   })
 
   test('a ring and a stroke standing clear of it is the beam', () => {

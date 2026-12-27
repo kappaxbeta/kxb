@@ -90,47 +90,53 @@ export function ProjectShelf({
 
   return (
     <>
-      <CartridgeShelf items={items} selected={open} onOpen={setOpen} label={label} />
-
-      {opened && (
-        <CartridgeSheet
-          reference={opened.id}
-          {...(opened.hue === null ? {} : { hue: opened.hue })}
-          name={opened.name}
-          blurb={opened.blurb}
-          cover={opened.cover}
-          facts={opened.facts}
-          badge={opened.badge}
-          note={
-            opened.needs.length > 0 ? (
-              <p className="text-[11px] leading-relaxed text-ink-muted">{opened.needs}</p>
-            ) : null
-          }
-          closeLabel={closeLabel}
-          noPicture={noPicture}
-          onClose={() => setOpen(null)}
-        >
-          {/*
-            An anchor rather than a button that pushes, so a middle click opens
-            a tab and the context menu has something to copy. The prefetch on
-            hover is the router's own; nothing here needs to ask for it.
-          */}
-          <a
-            href={opened.href}
-            onClick={(event) => {
-              // Left click with no modifier is a client navigation; everything
-              // else is the browser's to handle, and intercepting it is how a
-              // link stops behaving like one.
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
-              event.preventDefault()
-              router.push(opened.href)
-            }}
-            className="rounded-full border border-accent bg-accent/10 px-4 py-1.5 text-sm font-medium text-accent transition hover:bg-accent/20"
+      <CartridgeShelf
+        items={items}
+        selected={open}
+        onOpen={setOpen}
+        label={label}
+        open={opened ? opened.id : null}
+      >
+        {opened && (
+          <CartridgeSheet
+            reference={opened.id}
+            {...(opened.hue === null ? {} : { hue: opened.hue })}
+            name={opened.name}
+            blurb={opened.blurb}
+            cover={opened.cover}
+            facts={opened.facts}
+            badge={opened.badge}
+            note={
+              opened.needs.length > 0 ? (
+                <p className="text-[11px] leading-relaxed text-ink-muted">{opened.needs}</p>
+              ) : null
+            }
+            closeLabel={closeLabel}
+            noPicture={noPicture}
+            onClose={() => setOpen(null)}
           >
-            {openIt}
-          </a>
-        </CartridgeSheet>
-      )}
+            {/*
+              An anchor rather than a button that pushes, so a middle click opens
+              a tab and the context menu has something to copy. The prefetch on
+              hover is the router's own; nothing here needs to ask for it.
+            */}
+            <a
+              href={opened.href}
+              onClick={(event) => {
+                // Left click with no modifier is a client navigation; everything
+                // else is the browser's to handle, and intercepting it is how a
+                // link stops behaving like one.
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+                event.preventDefault()
+                router.push(opened.href)
+              }}
+              className="rounded-full border border-accent bg-accent/10 px-4 py-1.5 text-sm font-medium text-accent transition hover:bg-accent/20"
+            >
+              {openIt}
+            </a>
+          </CartridgeSheet>
+        )}
+      </CartridgeShelf>
     </>
   )
 }

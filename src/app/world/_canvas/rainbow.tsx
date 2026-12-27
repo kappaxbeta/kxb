@@ -267,9 +267,28 @@ export function Rainbow({
  */
 export function useRainbowFor(model: string): THREE.ShaderMaterial | null {
   const skin = useContext(RainbowContext)
-  if (!skin) return null
+  if (!skin || KEEPS_OWN_COLOURS.has(model)) return null
   return (isPropModel(model) ? skin.props : skin.world) ? skin.material : null
 }
+
+/**
+ * Blocks that keep their own colours whatever the switches say.
+ *
+ * Things you read by their picture - a present, a computer, a crate, a barrel
+ * - and steel. Glass over a computer is a glowing box nobody can name, and a
+ * metal frame turned clear loses the one thing it is for. Asked for by name
+ * (2026-12-01), and the phone's world page carries the same list
+ * (`RAINBOW_KEEPS_OWN` in kxbxo's world-rainbow.ts) so a room looks the same
+ * from both.
+ */
+const KEEPS_OWN_COLOURS: ReadonlySet<string> = new Set([
+  'gift',
+  'computer',
+  'crate',
+  'barrel',
+  'metal',
+  'metalframe',
+])
 
 /**
  * The skin for something that is not a block - a picture frame, a marker.

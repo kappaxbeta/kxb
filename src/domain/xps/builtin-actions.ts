@@ -43,6 +43,7 @@ export type BuiltinResult = { ok: true } | { ok: false; error: string }
  */
 function revalidateShelves(id: string): void {
   revalidatePath('/browse')
+  revalidatePath('/arcade')
   revalidatePath(`/browse/xp/${id}`)
   revalidatePath('/ovaloffice/xps')
   revalidatePath('/t/[slug]', 'layout')

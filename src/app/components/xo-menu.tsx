@@ -69,6 +69,15 @@ const INSIDE = [
   { key: 'bank', href: '/xo-universe/coins' },
 ] as const
 
+/**
+ * The header's own two links, for a phone. Under 768px the row drops them (see
+ * `.nav-pill-link`) and this is the only menu left standing, so they are in it.
+ */
+const ON_A_PHONE = [
+  { key: 'arcade', href: '/arcade' },
+  { key: 'browse', href: '/browse' },
+] as const
+
 export function XoMenu({
   locale,
   channels = false,
@@ -106,6 +115,13 @@ export function XoMenu({
       </summary>
 
       <ul className="menu-panel">
+        {ON_A_PHONE.map((page) => (
+          <li key={page.href} className="nav-pill-phone">
+            <Link href={page.href} className="menu-item">
+              {nav[page.key]}
+            </Link>
+          </li>
+        ))}
         <li>
           {/* The channel itself, and the only item that is a place rather than
               a page: it is where the episodes are listed. */}

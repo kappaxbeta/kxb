@@ -32,6 +32,7 @@ import { chromium } from '@playwright/test'
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
+import sharp from 'sharp'
 import { DEVICES, slotRects } from '@/domain/banners/devices'
 import type { DeviceKey } from '@/domain/banners/spec'
 import { PANELS } from '@/domain/banners/panels'
@@ -143,7 +144,15 @@ for (const panel of panels) {
         ({ id, loc, dev, shots: s }) => window.paint(id as string, loc as Locale, dev as DeviceKey, s),
         { id: panel.id, loc: locale, dev: device, shots },
       )
-      writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'))
+      // Flattened, because a canvas always hands back RGBA and App Store Connect
+      // refuses a screenshot with an alpha channel - even one where every pixel
+      // is opaque. The backing is the harness's own background, so nothing that
+      // was drawn changes colour.
+      const png = await sharp(Buffer.from(dataUrl.split(',')[1], 'base64'))
+        .flatten({ background: '#0d0819' })
+        .png()
+        .toBuffer()
+      writeFileSync(path.join(OUT, `${name}.png`), png)
       const d = DEVICES[device]
       manifest.push({
         file: `${name}.png`,

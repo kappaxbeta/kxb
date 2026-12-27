@@ -17,6 +17,7 @@ import { fill } from '@/app/i18n/fill'
 import { useLocale } from '@/app/i18n/locale-context'
 import { railDict, type RailDict } from '@/app/i18n/rail'
 import { GuestExit } from '@/app/t/[slug]/guest-exit'
+import { LeaveSpaceRow } from '@/app/t/[slug]/leave-space-row'
 import { ContactWidget } from '@/app/components/contact-widget'
 import { TourWidget } from '@/app/components/tour-widget'
 import Logo from '@/app/components/logo'
@@ -41,7 +42,6 @@ import { pinRoomForMe } from '@/domain/rooms/mark-actions'
 import { orderPlaces, PIN_PENDING, type RoomMarks } from '@/domain/rooms/places'
 import { RoomGlyph, tintClass } from '@/app/t/[slug]/room-icons'
 import { hrefFor } from '@kxb/peepz-world/places'
-import { type Tier, tierLimit } from '@/domain/billing/tiers'
 import type { TenantRoleName } from '@/lib/supabase/types'
 import { useRefusal } from '@/app/i18n/use-refusal'
 
@@ -83,15 +83,6 @@ export interface SidebarFeatures {
   battle: boolean
   worlds: boolean
   scenes: boolean
-  /**
-   * Does this space have the XP suite?
-   *
-   * Not a flag — the tier, resolved in the layout. It is here rather than being
-   * read from a context because the rail is a client component, and it changes
-   * exactly one thing: whether the world catalogue entry is the catalogue or the
-   * library that has it as a section.
-   */
-  xp: boolean
   /**
    * Is the skin shop open?
    *
@@ -221,19 +212,6 @@ export function Sidebar(props: {
   username: string
   email: string
   role: TenantRoleName
-  /**
-   * What this space is on, shown beside the role.
-   *
-   * The tier and the role answer the two halves of "what am I allowed to do
-   * here" - one is what the space bought, the other is what you are in it - and
-   * until now only the second was on screen. Somebody hitting a cap had no way
-   * to see which plan produced it without opening billing.
-   *
-   * A comped space reads `xp`, which is correct rather than a leak: the
-   * `billing` flag resolves to the top tier where the context is built, so what
-   * this prints is genuinely what the space has.
-   */
-  tier: Tier
   /** What this event lets its guests reach. Empty for everybody else. */
   guestSurfaces: GuestSurfaces
   /** Guest links, for an owner or admin. Null for everybody else. */
@@ -860,13 +838,11 @@ function inMatch(pathname: string, slug: string): boolean {
 function Surfaces({
   slug,
   features,
-  tier,
   role,
   guestSurfaces,
 }: {
   slug: string
   features: SidebarFeatures
-  tier: Tier
   role: TenantRoleName
   guestSurfaces: GuestSurfaces
 }) {
@@ -1008,50 +984,18 @@ function Surfaces({
       The builder and the space's saved worlds. `garden` rather than a new
       glyph: it is the one icon here that reads as a place rather than as an
       activity, which is what a world is.
-
-      From `xo` up this entry becomes the library, which has the worlds inside
-      it as a section. A replacement rather than a sixth row: a space with
-      projects has one place its work lives, and two rows called Worlds and
-      Browse would make somebody guess which one their level is in. A free
-      space has no projects to put above its worlds, so it keeps exactly the
-      page it had.
     */
+    // Playing, in one press - and the games this space keeps, and could.
+    { href: `/t/${slug}/arcade`, label: t.surfaces.arcade, icon: 'arcade', show: features.worlds },
+    { href: `/t/${slug}/browse`, label: t.surfaces.thingiverse, icon: 'world', show: features.worlds },
     /*
-      The plan's project allowance, not `features.xp`, and not the rung either.
+      One Thingiverse row, and it is the whole of what Browse was.
 
-      Keying this row on the installation flag put a Browse row in the rail of
-      every free space on an installation that *has* the xp product - a link to
-      a 404 - and hid the Worlds page those spaces can actually open.
-      `requireTier`'s own note is the rule this follows: a link is not a
-      permission.
+      The space's own things and its projects are both answers to "what is this
+      space made of", so they share a page and the page has the name. The
+      magazine and the store are games, and went to the row above. The address is still `/browse`. See `ThingiverseWorkbench`.
 
-      It read `tierAtLeast(tier, 'xo')` after that, which was right while
-      `/browse` opened with `requireTier(context, 'xo')`. That page asks
-      `requireProjects` now - a quantity, not a rung - and free holds one, so
-      the rung sent free spaces to Worlds while the page they were being kept
-      off was already open to them by URL. Worse once the thingiverse moved to
-      free: its shelf is the first tab of Browse, so the rail had no way into a
-      feature the space had.
-
-      So the row asks the number `/browse` asks, and must stay whatever that is.
-      `!== 0` rather than `> 0` because `null` there is unlimited - the same
-      shape as `projectsOpen`, which is the server-side spelling of this line.
-      The offer to upgrade lives in the battle wizard, where somebody is
-      standing in front of the thing they would be buying.
-    */
-    tierLimit(tier, 'projects') !== 0
-      ? { href: `/t/${slug}/browse`, label: t.surfaces.browse, icon: 'world', show: features.worlds }
-      : { href: `/t/${slug}/worlds`, label: t.surfaces.worlds, icon: 'world', show: features.worlds },
-    /*
-      No Thingiverse row, and its absence is the decision.
-
-      It had one, directly under the worlds, and it did not earn a permanent
-      line in a six-item list: what is behind it is a shelf and a model browser,
-      which is the same kind of answer to "what is this space made of" that the
-      magazine and the store are - so it is the first tab of Browse now, and the
-      row above is the way in. See `ThingiverseWorkbench`.
-
-      The thing somebody actually reaches for mid-session was never this row
+      The thing somebody actually reaches for mid-session is not this row
       anyway. It is the green door in the rail, which summons into the room they
       are standing in without leaving it.
     */
@@ -2075,7 +2019,6 @@ function Account({
   username,
   email,
   role,
-  tier,
   features,
 }: {
   slug: string
@@ -2083,7 +2026,6 @@ function Account({
   email: string
   role: TenantRoleName
   /** What the space is on. See the note on the Sidebar prop of the same name. */
-  tier: Tier
   /** For the tour, which must not describe surface this space has switched off. */
   features: SidebarFeatures
 }) {
@@ -2152,19 +2094,8 @@ function Account({
           <span className="block truncate text-sm font-medium" title={username}>
             {username}
           </span>
-          {/*
-            Role and tier on one line, in that order.
-            
-            What you are here, then what the space is on. Both are needed to
-            answer "why can I not do this" - a member in an xp space and an
-            owner in a free one are refused by completely different rules - and
-            the line had only ever carried the first half.
-            
-            The tier is dimmer, because it is a fact about the space rather than
-            about you, and the reader is looking at their own account block.
-          */}
           <span className="block truncate text-[11px] text-ink-muted" title={email}>
-            {t.account.roles[role]} <span className="text-ink-muted/60">· {tier}</span>
+            {t.account.roles[role]}
           </span>
         </span>
         <span
@@ -2246,6 +2177,16 @@ function Account({
           <TourWidget variant="rail" features={features} />
 
           <ContactWidget variant="rail" />
+
+          {/*
+            Leaving, for everybody but a visitor - who has the exit below
+            instead. It used to live only on the Members page, which this menu
+            links for owners alone, so a member could not find it. See
+            <LeaveSpaceRow>.
+          */}
+          {role === 'guest' ? null : (
+            <LeaveSpaceRow slug={slug} label={t.account.leave} question={t.account.leaveConfirm} />
+          )}
 
           {/*
             A visitor gets the exit, not the sign-out.

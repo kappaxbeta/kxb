@@ -203,6 +203,25 @@ export interface WorkspaceDict {
       setsNote: string
     }
 
+    /** The window over every ready-made thing. */
+    templates: {
+      /** The button that opens it. */
+      open: string
+      title: string
+      /** The same window over every set. */
+      setsTitle: string
+      search: string
+      all: string
+      use: string
+      using: string
+      nothing: string
+      close: string
+      /** On a set's card: opens the window on that set. */
+      lookInside: string
+      /** At the workbench, once one is on it. */
+      onTheBench: string
+    }
+
     /**
      * Sets of things we already made, added to a shelf whole.
      *
@@ -283,6 +302,13 @@ export interface WorkspaceDict {
       bigger: string
       smaller: string
       removePiece: string
+      /** Every piece has been taken off. */
+      empty: string
+      deleteBlueprint: string
+      deleteSure: string
+      deleteYes: string
+      deleteNo: string
+      deleting: string
       addPiece: string
       /** Changing what the selected piece is. `{where}` is what it is now. */
       swapFor: string
@@ -336,6 +362,9 @@ export interface WorkspaceDict {
       seatClip: string
       noClip: string
       inheritClip: string
+      /** The one-press "sit on it": the built-in floor sit, every seat dropped on top. */
+      sitOnTop: string
+      sitOnTopHint: string
       blocks: string
       blocksHint: string
       addBox: string
@@ -736,6 +765,10 @@ export interface WorkspaceDict {
      * a door straight to the new-project form with the engine pre-chosen.
      */
     doors: Record<'video' | 'banner' | 'game' | 'sketch', { title: string; blurb: string }>
+    /** The suite's door in the phone app, which has no XP doors beside it. */
+    xoStudio: string
+    /** Pages, as a door in the app's studio. */
+    pagesDoor: { title: string; blurb: string }
     startFrom: string
     /**
      * The recents strip, and the filter over it.
@@ -826,24 +859,11 @@ export interface WorkspaceDict {
     touchNote: string
   }
 
-  /** The wall a space goes behind when its plan lapses. */
+  /** The wall an archived space goes behind. */
   paused: {
     /** `{name}` is the space. */
     heading: string
     body: string
-    /** `{date}` is what it was paid through. */
-    paidThrough: string
-    nothingDeleted: string
-    nothingDeletedRest: string
-    /** `{name}` is the space, `{date}` when the free month runs to. */
-    welcomeBack: string
-    claiming: string
-    claim: string
-    claimNote: string
-    openingStripe: string
-    /** `{tier}` and `{price}` come from the tiers table, never from here. */
-    restart: string
-    ownerOnly: string
     backToSpaces: string
   }
 
@@ -910,6 +930,8 @@ export interface WorkspaceDict {
   /** The wiki half: nested documents with a sidebar. */
   pages: {
     heading: string
+    undo: string
+    redo: string
     /** `{space}` is the space's own name. */
     welcome: string
     body: string
@@ -1238,6 +1260,19 @@ export const WORKSPACE_EN: WorkspaceDict = {
       sets: 'Sets',
       setsNote: 'Things we already made, by theme.',
     },
+    templates: {
+      open: 'Templates',
+      title: 'Templates',
+      setsTitle: 'Sets',
+      search: 'Search',
+      all: 'Everything',
+      use: 'Use this',
+      using: 'Getting it…',
+      nothing: 'Nothing by that name.',
+      close: 'Close',
+      lookInside: 'Look inside',
+      onTheBench: 'It is on the bench. Save to keep it.',
+    },
     sets: {
       intro: 'Things that are already something. A set lands on your shelf as ordinary blueprints — open any of them at the bench and change what you like.',
       count: '{n} things',
@@ -1283,6 +1318,12 @@ export const WORKSPACE_EN: WorkspaceDict = {
       bigger: 'Bigger',
       smaller: 'Smaller',
       removePiece: 'Take this piece off',
+      empty: 'Nothing on the bench. Add a piece to start.',
+      deleteBlueprint: 'Delete this blueprint',
+      deleteSure: 'It is gone for good. Copies already standing in a room stay there.',
+      deleteYes: 'Delete it',
+      deleteNo: 'Keep it',
+      deleting: 'Deleting…',
       addPiece: 'Add a piece',
       swapFor: 'Use a different model for {where}',
       searchPieces: 'crate, lamp, wheel',
@@ -1309,6 +1350,9 @@ export const WORKSPACE_EN: WorkspaceDict = {
       collideHint:
         'Left alone, a thing stops you wherever its model measures - which is a box, and a model is rarely a box. Draw the boxes yourself for an arch you should be able to walk through, or a table you should be able to walk under.',
       seatClip: 'In this seat',
+      sitOnTop: 'Sit on top',
+      sitOnTopHint:
+        'Sits down, stays sitting and gets up with the built-in sit, and puts every seat on top of the thing. Characters sit; animals stand on it.',
       noClip: 'Nothing',
       inheritClip: 'Same as the thing',
       blocks: 'Solid',
@@ -1692,6 +1736,8 @@ export const WORKSPACE_EN: WorkspaceDict = {
     templates: { news: 'News broadcast' },
     startFrom: 'or start from',
     heading: 'Pages',
+    undo: 'Undo',
+    redo: 'Redo',
     welcome: 'Welcome to {space}’s pages',
     body: 'Every project this space is making. Pick one on the left, or start one below.',
     recent: 'Recently worked on',
@@ -1806,22 +1852,8 @@ export const WORKSPACE_EN: WorkspaceDict = {
   },
 
   paused: {
-    heading: '{name} is paused',
-    body: 'The subscription for this space is no longer active, so it has stopped accepting changes.',
-    paidThrough: ' It was paid through {date}.',
-    nothingDeleted: 'Nothing has been deleted.',
-    nothingDeletedRest:
-      ' Every task, every event and every block is still here. Renewing brings it all back exactly as it was — there is no restore step.',
-    welcomeBack:
-      'Welcome back — {name} is open again until {date}. No card, and nothing is charged when it ends.',
-    claiming: 'Opening it back up…',
-    claim: 'Try a month of xo, free',
-    claimNote:
-      '30 days of xo, no card, nothing charged when it ends — it just pauses again. One free month per account.',
-    openingStripe: 'Opening Stripe…',
-    restart: 'Restart on {tier} — {price}',
-    ownerOnly:
-      'Only the space owner can renew it. Ask them to sign in and restart the subscription.',
+    heading: '{name} is archived',
+    body: 'It takes no more changes. Nothing has been deleted.',
     backToSpaces: 'Back to your spaces',
   },
 
@@ -1897,6 +1929,8 @@ export const WORKSPACE_EN: WorkspaceDict = {
         blurb: 'A game that is code, drawn on its own canvas. Opens a fresh sketch project.',
       },
     },
+    xoStudio: 'XO Studio',
+    pagesDoor: { title: 'Pages', blurb: 'Write a show: seasons, episodes and the scenes in them.' },
     startFrom: 'Start from one of these',
     recent: 'Where you left off',
     recentFilters: { all: 'all', game: 'games', movie: 'movies' },
@@ -1945,6 +1979,10 @@ export const WORKSPACE_EN: WorkspaceDict = {
       'night-shift': {
         name: 'Night shift',
         teaches: 'A dark rig, a backdrop, and one animal alone',
+      },
+      'living-room': {
+        name: 'Not indoors',
+        teaches: 'A whole room as the set, and a prop that blows up',
       },
     },
 
@@ -2106,6 +2144,19 @@ export const WORKSPACE_DE: WorkspaceDict = {
       sets: 'Sets',
       setsNote: 'Fertige Dinge, nach Thema.',
     },
+    templates: {
+      open: 'Vorlagen',
+      title: 'Vorlagen',
+      setsTitle: 'Sets',
+      search: 'Suchen',
+      all: 'Alles',
+      use: 'Nehmen',
+      using: 'Wird geholt …',
+      nothing: 'Nichts mit diesem Namen.',
+      close: 'Schließen',
+      lookInside: 'Hineinschauen',
+      onTheBench: 'Liegt auf der Werkbank. Speichern, um es zu behalten.',
+    },
     sets: {
       intro: 'Dinge, die schon etwas sind. Ein Set landet als gewöhnliche Blaupausen in Ihrem Regal — öffnen Sie jede davon an der Werkbank und ändern Sie, was Sie möchten.',
       count: '{n} Dinge',
@@ -2151,6 +2202,12 @@ export const WORKSPACE_DE: WorkspaceDict = {
       bigger: 'Größer',
       smaller: 'Kleiner',
       removePiece: 'Teil abnehmen',
+      empty: 'Die Werkbank ist leer. Fügen Sie ein Teil hinzu.',
+      deleteBlueprint: 'Diese Blaupause löschen',
+      deleteSure: 'Sie ist dann endgültig weg. Was schon in einem Raum steht, bleibt stehen.',
+      deleteYes: 'Löschen',
+      deleteNo: 'Behalten',
+      deleting: 'Wird gelöscht …',
       addPiece: 'Teil hinzufügen',
       swapFor: 'Anderes Modell für {where}',
       searchPieces: 'Kiste, Lampe, Rad',
@@ -2177,6 +2234,9 @@ export const WORKSPACE_DE: WorkspaceDict = {
       collideHint:
         'Ohne Zutun stoppt dich ein Ding dort, wo sein Modell misst - und das ist ein Quader, ein Modell aber selten. Zeichne die Quader selbst: für einen Torbogen, durch den man gehen soll, oder einen Tisch, unter den man passt.',
       seatClip: 'Auf diesem Platz',
+      sitOnTop: 'Obendrauf sitzen',
+      sitOnTopHint:
+        'Hinsetzen, sitzen bleiben und aufstehen mit dem eingebauten Sitzen – und jeder Platz kommt oben auf das Ding. Figuren sitzen, Tiere stehen darauf.',
       noClip: 'Nichts',
       inheritClip: 'Wie das Ding',
       blocks: 'Fest',
@@ -2575,6 +2635,8 @@ export const WORKSPACE_DE: WorkspaceDict = {
     templates: { news: 'Nachrichtensendung' },
     startFrom: 'oder anfangen mit',
     heading: 'Seiten',
+    undo: 'Rückgängig',
+    redo: 'Wiederholen',
     welcome: 'Willkommen bei den Seiten von {space}',
     body: 'Alle Projekte dieses Space. Links eines wählen — oder unten eines anlegen.',
     recent: 'Zuletzt bearbeitet',
@@ -2692,22 +2754,8 @@ export const WORKSPACE_DE: WorkspaceDict = {
   },
 
   paused: {
-    heading: '{name} ist pausiert',
-    body: 'Das Abo für diesen Space ist nicht mehr aktiv, deshalb nimmt er keine Änderungen mehr an.',
-    paidThrough: ' Bezahlt war er bis {date}.',
-    nothingDeleted: 'Es wurde nichts gelöscht.',
-    nothingDeletedRest:
-      ' Jede Aufgabe, jedes Ereignis und jeder Block ist noch da. Eine Verlängerung bringt alles genau so zurück — es gibt keinen Wiederherstellungsschritt.',
-    welcomeBack:
-      'Willkommen zurück — {name} ist wieder offen bis {date}. Keine Karte, und am Ende wird nichts abgebucht.',
-    claiming: 'Wird wieder geöffnet …',
-    claim: 'Einen Monat xo gratis testen',
-    claimNote:
-      '30 Tage xo, keine Karte, am Ende wird nichts abgebucht — es pausiert einfach wieder. Ein Gratismonat pro Konto.',
-    openingStripe: 'Stripe wird geöffnet …',
-    restart: 'Mit {tier} neu starten — {price}',
-    ownerOnly:
-      'Nur der Inhaber des Space kann verlängern. Bitten Sie ihn, sich anzumelden und das Abo neu zu starten.',
+    heading: '{name} ist archiviert',
+    body: 'Er nimmt keine Änderungen mehr an. Es wurde nichts gelöscht.',
     backToSpaces: 'Zurück zu Ihren Spaces',
   },
 
@@ -2785,6 +2833,8 @@ export const WORKSPACE_DE: WorkspaceDict = {
         blurb: 'Ein Spiel als Code, auf eigener Leinwand gezeichnet. Öffnet ein neues Sketch-Projekt.',
       },
     },
+    xoStudio: 'XO Studio',
+    pagesDoor: { title: 'Seiten', blurb: 'Eine Serie schreiben: Staffeln, Folgen und die Szenen darin.' },
     startFrom: 'Mit einer davon anfangen',
     recent: 'Wo Sie aufgehört haben',
     recentFilters: { all: 'alle', game: 'Spiele', movie: 'Filme' },
@@ -2836,6 +2886,10 @@ export const WORKSPACE_DE: WorkspaceDict = {
       'night-shift': {
         name: 'Nachtschicht',
         teaches: 'Ein dunkles Licht, ein Hintergrund, und ein Tier allein',
+      },
+      'living-room': {
+        name: 'Nicht im Haus',
+        teaches: 'Ein ganzer Raum als Kulisse und eine Requisite, die explodiert',
       },
     },
 
@@ -2998,6 +3052,19 @@ export const WORKSPACE_BG: WorkspaceDict = {
       sets: 'Комплекти',
       setsNote: 'Готови неща, по теми.',
     },
+    templates: {
+      open: 'Шаблони',
+      title: 'Шаблони',
+      setsTitle: 'Комплекти',
+      search: 'Търсене',
+      all: 'Всичко',
+      use: 'Вземи',
+      using: 'Взима се…',
+      nothing: 'Няма нищо с това име.',
+      close: 'Затвори',
+      lookInside: 'Виж вътре',
+      onTheBench: 'На работната маса е. Запазете, за да остане.',
+    },
     sets: {
       intro: 'Неща, които вече са нещо. Комплектът влиза в рафта ви като обикновени чертежи — отворете който и да е на работната маса и променете каквото искате.',
       count: '{n} неща',
@@ -3043,6 +3110,12 @@ export const WORKSPACE_BG: WorkspaceDict = {
       bigger: 'По-голямо',
       smaller: 'По-малко',
       removePiece: 'Махни тази част',
+      empty: 'Работната маса е празна. Добавете част.',
+      deleteBlueprint: 'Изтрий този чертеж',
+      deleteSure: 'Изтрива се завинаги. Каквото вече стои в някоя стая, остава там.',
+      deleteYes: 'Изтрий',
+      deleteNo: 'Задръж',
+      deleting: 'Изтрива се…',
       addPiece: 'Добави част',
       swapFor: 'Друг модел за {where}',
       searchPieces: 'щайга, лампа, колело',
@@ -3069,6 +3142,9 @@ export const WORKSPACE_BG: WorkspaceDict = {
       collideHint:
         'Само по себе си нещото те спира там, където моделът му се измерва - а това е кутия, докато моделът рядко е кутия. Начертай кутиите сам: за арка, през която трябва да се минава, или маса, под която трябва да се провираш.',
       seatClip: 'На това място',
+      sitOnTop: 'Седни отгоре',
+      sitOnTopHint:
+        'Сяда, седи и става с вграденото сядане и слага всяко място отгоре на предмета. Героите сядат, животните стоят върху него.',
       noClip: 'Нищо',
       inheritClip: 'Като нещото',
       blocks: 'Плътно',
@@ -3452,6 +3528,8 @@ export const WORKSPACE_BG: WorkspaceDict = {
     templates: { news: 'Новинарска емисия' },
     startFrom: 'или започнете от',
     heading: 'Страници',
+    undo: 'Отмяна',
+    redo: 'Повтори',
     welcome: 'Добре дошли в страниците на {space}',
     body: 'Всички проекти на този спейс. Изберете един вляво — или започнете отдолу.',
     recent: 'Наскоро работено',
@@ -3571,22 +3649,8 @@ export const WORKSPACE_BG: WorkspaceDict = {
   },
 
   paused: {
-    heading: '{name} е на пауза',
-    body: 'Абонаментът за този спейс вече не е активен, затова той спря да приема промени.',
-    paidThrough: ' Беше платен до {date}.',
-    nothingDeleted: 'Нищо не е изтрито.',
-    nothingDeletedRest:
-      ' Всяка задача, всяко събитие и всеки блок са още тук. Подновяването връща всичко точно както си беше — няма стъпка по възстановяване.',
-    welcomeBack:
-      'Добре дошли отново — {name} е отворен пак до {date}. Без карта, и в края нищо не се таксува.',
-    claiming: 'Отваря се пак…',
-    claim: 'Пробвайте един месец xo, безплатно',
-    claimNote:
-      '30 дни xo, без карта, в края нищо не се таксува — просто пак застава на пауза. По един безплатен месец на акаунт.',
-    openingStripe: 'Stripe се отваря…',
-    restart: 'Започни отново на {tier} — {price}',
-    ownerOnly:
-      'Само собственикът на спейса може да го поднови. Помолете го да влезе и да рестартира абонамента.',
+    heading: '{name} е архивиран',
+    body: 'Той вече не приема промени. Нищо не е изтрито.',
     backToSpaces: 'Обратно към спейсовете ви',
   },
 
@@ -3663,6 +3727,8 @@ export const WORKSPACE_BG: WorkspaceDict = {
         blurb: 'Игра, която е код, върху собствено платно. Отваря нов скеч проект.',
       },
     },
+    xoStudio: 'XO Studio',
+    pagesDoor: { title: 'Страници', blurb: 'Напишете поредица: сезони, епизоди и сцените в тях.' },
     startFrom: 'Започнете от някое от тези',
     recent: 'Докъдето стигнахте',
     recentFilters: { all: 'всичко', game: 'игри', movie: 'филми' },
@@ -3711,6 +3777,10 @@ export const WORKSPACE_BG: WorkspaceDict = {
       'night-shift': {
         name: 'Нощна смяна',
         teaches: 'Тъмна светлина, декор и едно животно само',
+      },
+      'living-room': {
+        name: 'Не вкъщи',
+        teaches: 'Цяла стая като декор и предмет, който избухва',
       },
     },
 

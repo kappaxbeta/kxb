@@ -1,6 +1,5 @@
 'use server'
 
-import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { tenantDecider } from '@/domain/tenants/aggregate'
@@ -12,17 +11,17 @@ import {
   renameTenantSchema,
   type TenantCommand,
 } from '@/domain/tenants/commands'
-import { tenantLimit } from '@/domain/billing/quota'
 import { makeSpace } from '@/domain/tenants/create'
 import {
   acceptInvitationFor,
   declineInvitationFor,
 } from '@/domain/tenants/invitations'
-import { isSpaceCapability, tokenInvitee, userInvitee } from '@/domain/tenants/events'
+import { inviteFor } from '@/domain/tenants/invite'
+import { isSpaceCapability } from '@/domain/tenants/events'
 import { executeCommand } from '@/es/command'
 import { ConcurrencyError, DomainError } from '@/es/errors'
 import { requireUser } from '@/lib/auth'
-import { requireTenant, writeBlockedReason } from '@/lib/tenant'
+import { requireTenant } from '@/lib/tenant'
 
 /**
  * Command handlers for the tenant aggregate.
@@ -90,14 +89,19 @@ async function dispatch(
  *
  * Three lines, and the two that are not the call are the ones that are about
  * being a browser. Everything that decides whether a space may exist - the
- * visitor-pass refusal, the billing gate, the slug claim before the events, the
+ * visitor-pass refusal, what it costs, the slug claim before the events, the
  * release if the command fails - is in `./create.ts`, because the phone makes
  * the identical space and none of that reasoning would have survived two copies.
  */
-export async function createTenant(name: string, slug: string): Promise<ActionResult> {
+export async function createTenant(
+  name: string,
+  slug: string,
+  /** The price on the button that was pressed, or nothing when it was free. */
+  bucks?: number,
+): Promise<ActionResult> {
   const { user, supabase } = await requireUser()
 
-  const made = await makeSpace(supabase, user, { name, slug })
+  const made = await makeSpace(supabase, user, { name, slug, bucks })
   if (!made.ok) return made
 
   revalidatePath('/tenants')
@@ -285,28 +289,9 @@ export async function setGlitch(slug: string, on: boolean): Promise<ActionResult
 }
 
 /**
- * Invite somebody, by username or by email address.
- *
- * The interesting work is deciding *how* to record the addressee, and it is the
- * whole of why this action is longer than its neighbours:
- *
- *   * A username resolves to an account, and the invitation is recorded as
- *     `user:<uuid>`. Nothing about that person's mailbox is written anywhere.
- *
- *   * An email address is looked up too. If it belongs to an account, it also
- *     becomes `user:<uuid>` - you typed an address, and nothing recorded that
- *     you did. This is the common case for inviting a colleague, and it is why
- *     the log stays clean without anybody having to learn a new habit.
- *
- *   * Only an address with no account behind it needs the address itself kept,
- *     because there is no other way to recognise them when they sign up. It
- *     goes into tenant_invitation_emails - beside the log, readable by the
- *     owners and admins of this workspace, and deleted the moment the
- *     invitation resolves.
- *
- * Both lookups run through SECURITY DEFINER functions gated on the caller being
- * an owner or admin here, so this is not an account-enumeration oracle for
- * anybody who happens to be signed in.
+ * Invite somebody, by username or by email address - the web's door to
+ * `inviteFor` in `./invite.ts`, where the rules live so the phone keeps the
+ * same ones. See that file for how the addressee is recorded.
  */
 export async function inviteMember(
   slug: string,
@@ -318,109 +303,9 @@ export async function inviteMember(
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid invitation' }
   }
 
-  // Growing the workspace is using the product, so it stops when billing does.
-  // Note what is *not* gated: leaving, role changes, and revoking invitations.
-  // A lapsed subscription must never trap an owner inside a workspace they
-  // cannot administer their way out of.
-  const context = await requireTenant(slug)
-  const blocked = writeBlockedReason(context)
-  if (blocked) return { ok: false, error: blocked }
-
-  const { supabase, tenant, user } = context
-  const typed = parsed.data.invitee
-  const isEmail = typed.includes('@')
-
-  const { data: foundUserId, error: lookupError } = await supabase.rpc(
-    isEmail ? 'lookup_invitee_by_email' : 'lookup_invitee_by_username',
-    isEmail
-      ? { p_tenant_id: tenant.id, p_email: typed }
-      : { p_tenant_id: tenant.id, p_username: typed },
-  )
-
-  if (lookupError) {
-    return { ok: false, error: `Could not look that person up: ${lookupError.message}` }
-  }
-
-  // A username that belongs to nobody is a typo, and saying so is not a
-  // disclosure - the caller can already invite anyone here by address.
-  if (!isEmail && !foundUserId) {
-    return { ok: false, error: `Nobody here goes by "${typed}"` }
-  }
-
-  if (foundUserId === user.id) {
-    return { ok: false, error: 'You are already in this space' }
-  }
-
-  let key: string
-
-  if (foundUserId) {
-    key = userInvitee(foundUserId)
-  } else {
-    /**
-     * Reuse the token of a pending invitation to the same address.
-     *
-     * Otherwise re-inviting somebody at a different role would mint a second
-     * token for the same mailbox, and they would arrive to two invitations to
-     * one workspace. The decider's "re-inviting is a correction" rule is keyed
-     * on the invitee, so it only fires if the key is the same one.
-     */
-    const { data: pending, error: pendingError } = await supabase
-      .from('tenant_invitation_emails')
-      .select('invitee_key')
-      .eq('tenant_id', tenant.id)
-      .eq('email', typed)
-      .maybeSingle()
-
-    if (pendingError) {
-      return { ok: false, error: `Could not check pending invitations: ${pendingError.message}` }
-    }
-
-    key = pending?.invitee_key ?? tokenInvitee(randomUUID().replace(/-/g, ''))
-
-    /**
-     * The address is written *before* the event, not after.
-     *
-     * If this insert fails the invitation simply never happens. If it ran
-     * afterwards and failed, the log would hold an invitation whose addressee
-     * could not be resolved by anybody - the invitee could not match it, and no
-     * admin could see who it was for. An orphaned address row, by contrast, is
-     * inert: nothing reads it without an invitation pointing at it, and the
-     * next invite to that address picks it back up.
-     */
-    const { error: addressError } = await supabase.from('tenant_invitation_emails').upsert(
-      {
-        tenant_id: tenant.id,
-        invitee_key: key,
-        email: typed,
-      },
-      { onConflict: 'tenant_id,invitee_key' },
-    )
-
-    if (addressError) {
-      return { ok: false, error: `Could not save that invitation: ${addressError.message}` }
-    }
-  }
-
-  // Nothing here sends mail. The invitation is a row the invitee finds on
-  // /invitations when they next sign in; wiring it to an email provider is the
-  // one piece this starter leaves to you.
-  // Read here rather than in the decider, which may not do I/O. Null is "no
-  // limit", and is what a failed lookup resolves to - see `quota.ts`.
-  //
-  // `tenantLimit` and no longer `resolveSeatLimit`, which is the fix rather
-  // than a tidy-up: that function reads the `seat_limit` flag alone, so it
-  // answered with the *installation's* number and never with the one this space
-  // bought. A free space and a EUR 12 space were handed the same cap. It looked
-  // enforced and was not, which is worse than obviously missing.
-  const seatLimit = await tenantLimit(supabase, tenant.id, 'seats')
-
-  return dispatch(slug, (actorId) => ({
-    type: 'InviteMember',
-    actorId,
-    invitee: key,
-    role: parsed.data.role,
-    seatLimit,
-  }))
+  const result = await inviteFor(await requireTenant(slug), parsed.data.invitee, parsed.data.role)
+  if (result.ok) revalidatePath(`/t/${slug}`, 'layout')
+  return result
 }
 
 export async function revokeInvitation(

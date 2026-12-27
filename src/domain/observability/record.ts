@@ -1,5 +1,5 @@
 import 'server-only'
-import { fingerprintOf, isControlFlow } from '@/domain/observability/fingerprint'
+import { fingerprintOf, isControlFlow, isRefusedRequest } from '@/domain/observability/fingerprint'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 export type ErrorSource = 'server' | 'client' | 'not-found'
@@ -48,6 +48,7 @@ export async function recordError(incoming: IncomingError): Promise<void> {
     // isControlFlow(): recording them would bury every real failure under one
     // row per sign-in.
     if (isControlFlow(incoming.digest)) return
+    if (isRefusedRequest(incoming.source, incoming.message)) return
 
     const message = clip(incoming.message, MESSAGE_LIMIT) ?? 'Unknown error'
     const fingerprint = fingerprintOf({ ...incoming, message })

@@ -65,6 +65,25 @@ It is also what makes shipping this safe. A space that has never heard of coins
 does not start taking them from its members because a deploy went out. A space
 opts in, by an operator adding a tenant override.
 
+### 2.1 Free play
+
+**`free_play` is a second flag, also off by default**, for a space that wants
+coins but does not want them to stand between a player and a game. On, it waives
+three charges and nothing else:
+
+- the stake for entering a battle (§7);
+- a level's one-time price (§9.1), with no receipt written, because nobody
+  bought it;
+- the door price of a room that *is* a level (§11). An ordinary room keeps its
+  toll.
+
+Wins and knockouts still pay and a defeat still costs what is in the purse, down
+to nothing. A level's owner earns nothing from plays while it is on, which is
+the price of the switch.
+
+A match is free or charged according to the flag when it starts. Changing the
+flag halfway through does not charge anybody for a match already running.
+
 ---
 
 ## 3. Three accounts

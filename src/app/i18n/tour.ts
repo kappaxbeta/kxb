@@ -52,19 +52,8 @@ export interface TourDict {
   /** The panel after the last one, on the first-run tour only. */
   finish: {
     kicker: string
-    /** While the free space is still going spare. */
     createTitle: string
     createBody: string
-    /**
-     * Once it is not.
-     *
-     * This used to be "when there is no seat to spend", which was the old flow:
-     * you bought the right to make a space before you made one. Since tiers the
-     * fork is `FREE_SPACES_PER_ACCOUNT` - the first space is free and already
-     * made, so the panel is about the *next* one.
-     */
-    payTitle: string
-    payBody: string
   }
 }
 
@@ -126,9 +115,6 @@ export const TOUR_EN: TourDict = {
     createTitle: 'Make your space.',
     createBody:
       'A space is your own copy of all of this — its own rooms, its own members, its own log that nobody outside can read. You are its owner. The URL is permanent, so pick one you can say out loud.',
-    payTitle: 'One more space, from €5 a month.',
-    payBody:
-      'Making a space is free, and yours is made — the next one comes with a plan of its own. xo is €5 and is everything you just saw. xp is €15 and takes the counting off building — as many levels of your own as you like. Each plan carries its own headcount, and being a member of somebody else’s space is always free.',
   },
 }
 
@@ -190,9 +176,6 @@ export const TOUR_DE: TourDict = {
     createTitle: 'Erstelle deinen Space.',
     createBody:
       'Ein Space ist deine eigene Ausgabe von allem hier — eigene Räume, eigene Mitglieder, ein eigenes Log, das von außen niemand lesen kann. Du bist Inhaber. Die URL ist dauerhaft, wähl also eine, die du aussprechen kannst.',
-    payTitle: 'Noch ein Space, ab 5 € pro Monat.',
-    payBody:
-      'Einen Space zu erstellen ist kostenlos, und deiner steht schon — der nächste bekommt seinen eigenen Plan. xo kostet 5 € und ist alles, was du gerade gesehen hast. xp kostet 15 € und nimmt das Zählen aus dem Bauen — so viele eigene Level, wie du magst. Jeder Plan hat seine eigene Personenzahl, und Mitglied im Space von jemand anderem zu sein, ist immer kostenlos.',
   },
 }
 
@@ -254,9 +237,6 @@ export const TOUR_BG: TourDict = {
     createTitle: 'Създай своя спейс.',
     createBody:
       'Спейсът е твое собствено копие на всичко това — свои стаи, свои членове, свой лог, който отвън никой не може да чете. Ти си собственикът. Адресът е постоянен, така че избери такъв, който можеш да кажеш на глас.',
-    payTitle: 'Още един спейс, от 5 € на месец.',
-    payBody:
-      'Създаването на спейс е безплатно и твоят вече е готов — следващият идва със свой план. xo е 5 € и е всичко, което току-що видя. xp е 15 € и маха броенето от строенето — колкото собствени нива искаш. Всеки план носи свой брой хора, а да си член в чужд спейс винаги е безплатно.',
   },
 }
 

@@ -109,7 +109,12 @@ export function useCombat({
     battleRef.current = battle
   }, [battle])
 
-  const takeDamage = useCallback((damage: number, from: string, lava = false) => {
+  /**
+   * `from` is a *name* and is only ever drawn. `by` is an account id, and only
+   * another player has one - a turret, a host and the lava all leave it out, so
+   * going down to any of them is reported as nobody's knockout.
+   */
+  const takeDamage = useCallback((damage: number, from: string, by?: string, lava = false) => {
     const next = applyDamage(healthRef.current, damage)
     healthRef.current = next
     setHealth(next)
@@ -136,10 +141,8 @@ export function useCombat({
        * In the lounge it is not: `battle` is undefined, nothing is written,
        * and respawning is the client-side reset it has always been.
        */
-      // Nobody gets credit for the lava. It is the room, not an opponent, and a
-      // match that logged it as a kill would hand a point to whoever happened
-      // to be named in the packet - which for a burn is us.
-      battleRef.current?.onDefeated(lava ? undefined : from)
+      // The id, never the name: this is written to the log and paid a coin.
+      battleRef.current?.onDefeated(by)
     }
     // The refs are stable for the life of the scene - see `useCreateSceneRefs` -
     // so listing them changes nothing at runtime. They are listed because they
@@ -155,7 +158,7 @@ export function useCombat({
    * screen. What differs is only the story it tells afterwards.
    */
   const burn = useCallback(
-    (damage: number) => takeDamage(damage, 'The lava', true),
+    (damage: number) => takeDamage(damage, 'The lava', undefined, true),
     [takeDamage],
   )
 

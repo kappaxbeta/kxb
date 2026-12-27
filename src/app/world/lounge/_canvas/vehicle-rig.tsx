@@ -5,7 +5,7 @@ import { useGLTF } from '@react-three/drei'
 import { Suspense, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { pieceTransform, Undrawable } from '@/app/world/lounge/_canvas/lounge-things'
-import { ridePosition, seatDelta } from '@/app/world/lounge/_sim/seats'
+import { ridePosition, seatDelta, type SeatPin } from '@/app/world/lounge/_sim/seats'
 import { EYE_HEIGHT } from '@/app/world/lounge/_sim/physics'
 import type { DriveState, DriveTuning } from '@/app/world/lounge/_sim/drive'
 import { useSceneRefs } from '@/app/world/lounge/_scene/scene-refs'
@@ -234,7 +234,7 @@ export function DrivenVehicle({
   thing: ThingView
   drive: React.RefObject<{ state: DriveState; tuning: DriveTuning } | null>
 }) {
-  const { playerRef } = useSceneRefs()
+  const { playerRef, stepLagRef } = useSceneRefs()
   const group = useRef<THREE.Group>(null)
   const motion = useRef<VehicleMotion>({ speed: 0, steer: 0 })
 
@@ -263,7 +263,7 @@ export function DrivenVehicle({
 
     node.position.set(
       player.x - (sx * cos + sz * sin),
-      player.y - EYE_HEIGHT - sy,
+      player.y - stepLagRef.current - EYE_HEIGHT - sy,
       player.z - (-sx * sin + sz * cos),
     )
     node.rotation.y = heading
@@ -351,7 +351,7 @@ export function RideAlong({
   /** Which of the thing's seats is yours. Never zero - zero is the driver. */
   seat: number
   driverId: string
-  seatRef: React.RefObject<{ x: number; y: number; z: number } | null>
+  seatRef: React.RefObject<SeatPin | null>
 }) {
   const { transformsRef } = useSceneRefs()
 

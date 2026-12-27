@@ -29,7 +29,7 @@ import type { Touch } from '@/app/xp/_runtime/hud/touch-controls'
 import { type ThumbKey, tapsSince, thumbKeys } from '@/app/xp/_runtime/input/touch-keys'
 import { NO_PAD, padHands } from '@/app/xp/_runtime/input/pad'
 import { STEER_KEY_TURN_RATE, steerTurn } from '@/lib/controls/steer'
-import { useCameraMode } from '@/lib/controls/use-camera-mode'
+import { useDriveMode } from '@/lib/controls/use-camera-mode'
 import type { XpCamera } from '@kxb/xp'
 import {
   chaseDistance,
@@ -882,7 +882,7 @@ export function Player({
    * desktop with the touch HUD forced on gets the controls it is drawing. A
    * stored answer still wins either way - see `useCameraMode`.
    */
-  const { mode: cameraMode } = useCameraMode(touch ? 'steer' : 'free')
+  const { mode: cameraMode } = useDriveMode(touch ? 'steer' : 'free')
   /**
    * Scratch for the one write steering makes to the camera.
    *

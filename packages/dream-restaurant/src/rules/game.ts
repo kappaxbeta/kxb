@@ -98,7 +98,7 @@ export type CustomerState = 'arriving' | 'seated' | 'eating' | 'leaving'
 
 export interface Customer {
   id: number
-  /** A peep from `public/xo/peeps`, chosen at spawn. */
+  /** A peep from `public/xo/peeps-3`, chosen at spawn. */
   avatar: string
   state: CustomerState
   /** Chair tile they are heading for or sitting on. */

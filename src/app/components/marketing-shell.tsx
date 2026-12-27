@@ -59,7 +59,10 @@ import type { Locale } from '@/domain/i18n/locale'
  */
 
 /** Where the pill points. The same three the landing page's header carries. */
-const SECTIONS = [{ key: 'browse', href: '/browse' }] as const
+const SECTIONS = [
+  { key: 'arcade', href: '/arcade' },
+  { key: 'browse', href: '/browse' },
+] as const
 
 export async function MarketingShell({
   active,
@@ -87,12 +90,12 @@ export async function MarketingShell({
   /**
    * Which nav item this page is, so the pill can mark its own.
    *
-   * Only `browse` now: the three pages this once distinguished are no longer
+   * Only the Arcade and `browse` now: the three pages this once distinguished are no longer
    * in the header at all. They still wear this shell - they are still real
    * pages - they simply have nothing in the nav to light up, which is the
    * honest state rather than a marker pointing at nothing.
    */
-  active?: 'browse'
+  active?: 'arcade' | 'browse'
   children: React.ReactNode
 }) {
   // Read through `domain/flags` rather than `domain/xo-universe`, and that is

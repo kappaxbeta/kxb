@@ -20,18 +20,24 @@ import {
   setBlueprintVisibilitySchema,
 } from '@/domain/thingiverse/commands'
 import type { BakedClip } from '@/domain/animator/clip'
+import {
+  dismissThingFor,
+  type DispatchResult,
+  dispatchThingFor,
+  prepareFor,
+  summonThingFor,
+  toResult,
+} from '@/domain/thingiverse/dispatch'
 import { emoteTreeDecider, type EmoteCommand } from '@/domain/thingiverse/emote-aggregate'
 import type { EmoteTree } from '@/domain/thingiverse/emote-tree'
 import { clipDecider, type ClipCommand } from '@/domain/thingiverse/clip-aggregate'
 import { MAX_CLIPS_PER_TENANT } from '@/domain/thingiverse/clip-events'
 import { thingiverseProjection } from '@/domain/thingiverse/projection'
-import { payToSummon } from '@/domain/thingiverse/shop'
 import {
   countBlueprints,
   countClips,
   countVehicles,
   findBlueprint,
-  countThings,
   listBlueprints,
 } from '@/domain/thingiverse/queries'
 import {
@@ -43,7 +49,6 @@ import {
 import { sameItem } from '@/domain/thingiverse/craft'
 import { starterSet } from '@/domain/thingiverse/starters'
 import { nameForModel } from '@/domain/thingiverse/summon'
-import { thingDecider } from '@/domain/thingiverse/thing-aggregate'
 import {
   moveThingSchema,
   scaleThingSchema,
@@ -55,9 +60,8 @@ import {
   turnThingSchema,
 } from '@/domain/thingiverse/thing-commands'
 import { executeCommand } from '@/es/command'
-import { ConcurrencyError, DomainError } from '@/es/errors'
 import { runProjection } from '@/es/projection'
-import { hasRole, requireTenant, thingiverseOpen, writeBlockedReason } from '@/lib/tenant'
+import { requireTenant } from '@/lib/tenant'
 
 /**
  * Commands for the shelf and for the rooms.
@@ -81,7 +85,7 @@ import { hasRole, requireTenant, thingiverseOpen, writeBlockedReason } from '@/l
  *     shape the goals' cap takes.
  */
 
-export type ThingiverseResult = { ok: true; id: string } | { ok: false; error: string }
+export type ThingiverseResult = DispatchResult
 
 /**
  * What summoning a raw model hands back.
@@ -96,61 +100,13 @@ export type SummonedModel =
   | { ok: true; id: string; blueprintId: string }
   | { ok: false; error: string }
 
-function toResult(error: unknown): { ok: false; error: string } {
-  if (error instanceof DomainError) return { ok: false, error: error.message }
-  if (error instanceof ConcurrencyError) {
-    return { ok: false, error: 'Someone else changed that. Try again.' }
-  }
-  throw error
-}
-
-/** Membership, write access, and who the caller is to a blueprint. */
+/**
+ * Membership, write access, and who the caller is to a blueprint. The cookie's
+ * half; everything after the context is `prepareFor`, which the phone's routes
+ * run too - see ./dispatch.ts.
+ */
 async function prepare(slug: string) {
-  const context = await requireTenant(slug)
-  const blocked = writeBlockedReason(context)
-  if (blocked) return { ok: false as const, error: blocked }
-
-  /*
-   * The feature's own gate, here as well as on every surface.
-   *
-   * It was only on the surfaces, and a gate that lives only where the button is
-   * drawn is not a gate: a server action is a POST endpoint, its id is in the
-   * client bundle of every page in the space, and "the flag is off" was
-   * enforced by not drawing a link to it.
-   *
-   * Two gates once, flag and `xo` tier, and `thingiverseOpen` is now the whole
-   * of it - the tier stopped being half of the answer when the free plan grew
-   * rooms and places to summon into. See the helper for that argument. What
-   * this still catches is the case it was written for: an installation that has
-   * not shipped the thingiverse to this space, reached by a POST rather than by
-   * a link.
-   *
-   * A refusal rather than `notFound()`, which is what the pages use. The pages
-   * are answering "does this URL exist for you" and the honest answer there is
-   * no. This is answering a control somebody pressed, and every other refusal in
-   * this file comes back as a sentence the panel can show - a thrown navigation
-   * error out of a server action lands as an unexplained failure in a rail.
-   */
-  if (!thingiverseOpen(context)) {
-    return { ok: false as const, error: 'The thingiverse is not open in this space.' }
-  }
-
-  return {
-    ok: true as const,
-    supabase: context.supabase,
-    tenantId: context.tenant.id,
-    userId: context.user.id,
-    /*
-      For the quota, which is a fact about the plan rather than about the
-      request. Read off the context the caller already has rather than through
-      `tenantLimit`'s extra round trip - every path in this file has one.
-    */
-    tier: context.tenant.tier,
-    by: {
-      actorId: context.user.id,
-      admin: hasRole(context, ['owner', 'admin']),
-    } satisfies Asker,
-  }
+  return prepareFor(await requireTenant(slug))
 }
 
 async function dispatchBlueprint(
@@ -185,26 +141,7 @@ async function dispatchThing(
   streamId: string,
   command: ThingCommand,
 ): Promise<ThingiverseResult> {
-  const prepared = await prepare(slug)
-  if (!prepared.ok) return prepared
-
-  const { supabase, tenantId, userId } = prepared
-
-  try {
-    await executeCommand({
-      supabase,
-      decider: thingDecider,
-      tenantId,
-      streamId,
-      command,
-      metadata: { actorId: userId },
-    })
-  } catch (error) {
-    return toResult(error)
-  }
-
-  await runProjection(supabase, thingiverseProjection, tenantId)
-  return { ok: true, id: streamId }
+  return dispatchThingFor(await requireTenant(slug), streamId, command)
 }
 
 /**
@@ -419,7 +356,7 @@ async function payFor(
       error:
         line.next.limit === null
           ? `This space already has unlimited ${word}.`
-          : `This plan holds ${line.next.limit} ${word} and cannot buy more. Retire one, or upgrade.`,
+          : `This space holds ${line.next.limit} ${word} and cannot buy more. Retire one first.`,
     }
   }
 
@@ -686,7 +623,7 @@ export async function drawStarterSet(slug: string, setId: string): Promise<Start
   if (room.kind !== 'included') {
     return {
       ok: false,
-      error: `This plan holds ${room.kind === 'refused' ? (room.limit ?? 'no') : 'fewer'} blueprints than that set needs. Buy a few slots first, or upgrade.`,
+      error: `This space holds ${room.kind === 'refused' ? (room.limit ?? 'no') : 'fewer'} blueprints than that set needs. Buy a few slots first.`,
     }
   }
 
@@ -793,13 +730,7 @@ export async function retireBlueprint(
   return dispatchBlueprint(slug, parsed.data.id, (by) => ({ type: 'RetireBlueprint', by }))
 }
 
-/**
- * Summon one, into a world.
- *
- * The count is read before the command so the decider can refuse the
- * sixty-fifth - see `SummonThing.standing`. It is read *after* `prepare`, so a
- * guest or an archived space is refused before the database is asked anything.
- */
+/** Summon one, into a world. Counted and paid for in `summonThingFor`. */
 export async function summonThing(
   slug: string,
   input: {
@@ -819,35 +750,7 @@ export async function summonThing(
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid summon' }
   }
 
-  const prepared = await prepare(slug)
-  if (!prepared.ok) return prepared
-
-  const world = parsed.data.worldId ?? prepared.tenantId
-  const standing = await countThings(prepared.supabase, prepared.tenantId, world)
-
-  /*
-    Paid for before it exists.
-
-    Charged here rather than beside the click, and the order is the whole
-    reason: a summon that appeared and *then* asked for coins would be a thing
-    standing in a room somebody could not afford, and taking it away again is a
-    worse moment than never drawing it. A free blueprint - which is almost all
-    of them - short-circuits inside `payToSummon` without a command or a round
-    trip through the decider.
-
-    Not transactional with the summon, and it cannot be: they are two
-    aggregates with two streams. The failure that leaves is a charge with no
-    thing, which is the right way round of the two - a refund is a
-    conversation, and a free bench is a hole in a shop.
-  */
-  const paid = await payToSummon(slug, { blueprintId: parsed.data.blueprintId })
-  if (!paid.ok) return { ok: false, error: paid.error }
-
-  return dispatchThing(slug, randomUUID(), {
-    type: 'SummonThing',
-    ...parsed.data,
-    standing,
-  })
+  return summonThingFor(await requireTenant(slug), parsed.data)
 }
 
 /**
@@ -990,7 +893,7 @@ export async function dismissThing(
   const parsed = thingIdSchema.safeParse(input)
   if (!parsed.success) return { ok: false, error: 'Invalid thing id' }
 
-  return dispatchThing(slug, parsed.data.id, { type: 'DismissThing' })
+  return dismissThingFor(await requireTenant(slug), parsed.data.id)
 }
 
 /**

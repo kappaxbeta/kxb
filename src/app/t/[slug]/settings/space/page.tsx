@@ -18,7 +18,7 @@ import { findPublicTenant } from '@/domain/tenants/queries'
 import { spaceXpBytes, storeOverview } from '@/domain/xps/queries'
 import { env } from '@/lib/env'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { castReach, hasTier, requireTenant } from '@/lib/tenant'
+import { castReach, requireTenant } from '@/lib/tenant'
 import { CAPS } from '@/lib/xp-formats'
 import { readLocale } from '@/app/i18n/preference'
 import { settingsDict } from '@/app/i18n/settings'
@@ -114,16 +114,11 @@ export default async function SpaceSettingsPage({
    * same question asked by the person who answers for the whole space — "are
    * our games keeping something about the people who play them".
    *
-   * Gated three ways and all three are the neighbours' gates rather than new
-   * ones: `xo` because that is where projects begin and a space below it has
-   * none to hold anything, and owner-or-admin because `xp_store_overview`
-   * refuses everybody else anyway — asking as a member is a round trip whose
-   * answer is always empty. `hasTier` rather than `requireTier`, because this
-   * page belongs to every space and a missing card is the right way for it to
-   * be absent.
+   * Owner-or-admin because `xp_store_overview` refuses everybody else anyway —
+   * asking as a member is a round trip whose answer is always empty.
    */
   const storage =
-    isOwnerOrAdmin && hasTier(context, 'xo')
+    isOwnerOrAdmin
       ? await (async () => {
           const [held, lines] = await Promise.all([
             spaceXpBytes(supabase, tenant.id),

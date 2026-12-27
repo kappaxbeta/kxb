@@ -101,7 +101,7 @@ describe('labels', () => {
   test('are written for the person whose purse it is', () => {
     const label = (reason: CoinReason): string => REASON_LABELS[reason]
     expect(label('battle-win')).toBe('won a battle')
-    expect(label('quota')).toBe('one more than the plan holds')
+    expect(label('quota')).toBe('one more than a space holds')
   })
 
   test('never name a counterparty', () => {

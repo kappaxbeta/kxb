@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { EYE_HEIGHT } from '@/app/world/lounge/_sim/physics'
-import { finishMarks, startGrid, startMark } from '@/app/world/lounge/_sim/race'
+import { finishMarks, startArrival, startGrid, startMark } from '@/app/world/lounge/_sim/race'
 import {
   ARRIVAL_STEP,
   arrivalCell,
@@ -191,6 +191,27 @@ export function useSpawn({
        * spawn point say they did not land on it.
        */
       return [cell.x + 0.5, groundAt(cell.x, cell.z) + EYE_HEIGHT, cell.z + 0.5]
+    }
+
+    /**
+     * No door, but a start line: arrive on the line.
+     *
+     * Outside a match too, which is the case this is for - a race course opened
+     * as a world used to drop you at the origin, which on the course template
+     * is the middle of the lava. Measured the way the grid above measures its
+     * ground, capped at the line's own level so a gate is not read as the floor.
+     */
+    const line = startMark(initialGoals)
+    const arrival = startArrival(initialGoals)
+    if (line && arrival) {
+      const surface = surfaceAt(
+        initialBlocks,
+        Math.floor(arrival.x),
+        Math.floor(arrival.z),
+        0,
+        line.y,
+      )
+      return [arrival.x, surface + EYE_HEIGHT, arrival.z]
     }
 
     let surface = 0

@@ -1,16 +1,20 @@
 'use client'
 
+import { UndoButtons } from '@/app/components/undo-buttons'
+import { useUndoable, useUndoKeys } from '@/app/components/use-undoable'
 import { ImageDown, Link2, Loader2, Lock, Move3d, Pin, Sparkles, Undo2 } from 'lucide-react'
 
 import { OrbitControls } from '@react-three/drei'
 import { Canvas, useStore, useThree } from '@react-three/fiber'
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import type * as THREE from 'three'
 import {
   type ImportableWorld,
   SceneControls,
 } from '@/app/ovaloffice/studio/scene-controls'
-import { SceneStage } from '@/app/ovaloffice/studio/scene-stage'
+import { copyText } from '@/app/ovaloffice/studio/app-bridge'
+import { download } from '@/app/ovaloffice/studio/capture'
+import { SceneStage, type BlueprintChoice } from '@/app/ovaloffice/studio/scene-stage'
 import { PosePanel } from '@/app/ovaloffice/studio/pose-panel'
 import type { RigHandle } from '@/app/ovaloffice/animator/posing'
 import { type Pose, trimPose } from '@/domain/animator/clip'
@@ -83,8 +87,15 @@ export function SceneEditor({
   worlds = [],
   deco = false,
   space,
+  blueprints = [],
 }: {
   initial: StudioScene
+  /**
+   * The space's shelf, for props that are things. Empty in the backoffice,
+   * which is not a space and has none - see the video studio's page for why
+   * it is trimmed to a name and a spec.
+   */
+  blueprints?: BlueprintChoice[]
   /** Worlds that can be pulled in as a set. Empty is simply no picker. */
   worlds?: ImportableWorld[]
   /**
@@ -97,7 +108,14 @@ export function SceneEditor({
   deco?: boolean
   space?: EditorSpace
 }) {
-  const [scene, setScene] = useState(initial)
+  const [scene, setScene, history] = useUndoable(initial)
+  const { restart } = history
+  useUndoKeys(history)
+  /** The shelf by id, which is how a prop's reference is resolved on the stage. */
+  const byId = useMemo(
+    () => Object.fromEntries(blueprints.map((one) => [one.id, one.spec])),
+    [blueprints],
+  )
 
   /** The document as the address bar last had it. See ./draft.ts. */
   const written = useRef(encodeScene(initial))
@@ -150,8 +168,8 @@ export function SceneEditor({
    */
   useEffect(() => {
     const draft = parked(DRAFT_KEY, written.current)
-    if (draft !== null) setScene(parseScene(draft))
-  }, [])
+    if (draft !== null) restart(parseScene(draft))
+  }, [restart])
 
   /** Fired by the stage once every model and texture has arrived. */
   const onReady = useCallback(() => setReady(true), [])
@@ -213,7 +231,7 @@ export function SceneEditor({
         ),
       }))
     },
-    [posing],
+    [posing, setScene],
   )
 
   /**
@@ -234,7 +252,7 @@ export function SceneEditor({
       if (locked) return
       setScene((current) => ({ ...current, camera: { ...current.camera, position, target } }))
     },
-    [locked],
+    [locked, setScene],
   )
 
   /**
@@ -283,10 +301,8 @@ export function SceneEditor({
     const dataUrl = renderPng()
     if (!dataUrl) return
 
-    const link = document.createElement('a')
-    link.href = dataUrl
-    link.download = `${name || 'scene'}.png`
-    link.click()
+    // A download in a browser; Photos, when the studio is open in the app.
+    download(dataUrl, `${name || 'scene'}.png`)
 
     setNote(`saved ${name || 'scene'}.png — ${scene.width}×${scene.height}`)
   }
@@ -315,8 +331,8 @@ export function SceneEditor({
   }
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(window.location.href)
-    setNote('link copied')
+    const how = await copyText(window.location.href)
+    setNote(how === 'shared' ? 'link ready to share' : 'link copied')
   }
 
   return (
@@ -383,6 +399,7 @@ export function SceneEditor({
             <SceneStage
               scene={scene}
               onReady={onReady}
+              blueprints={byId}
               posing={{
                 onPick: (index) => {
                   setPosing(index)
@@ -400,6 +417,10 @@ export function SceneEditor({
               }}
             />
           </Canvas>
+
+          {/* Back and forward, on the picture: on a phone it is the one thing
+              that stays on screen, and the stray tap it undoes was made on it. */}
+          <UndoButtons history={history} onPicture className="absolute top-3 left-3" />
 
           {/*
             The camera's controls, on the camera - the same argument, the same
@@ -573,7 +594,24 @@ export function SceneEditor({
             />
           </div>
         )}
-        <SceneControls scene={scene} onChange={setScene} worlds={worlds} />
+        <SceneControls
+          scene={scene}
+          onChange={(next) => {
+            setScene(next)
+            // A new set brings its own framing, and the viewport's camera is not
+            // the document's: without this you are left standing where you were,
+            // which in a room is usually inside the furniture.
+            if (next.set && next.set.worldId !== scene.set?.worldId) {
+              setRestore({
+                at: performance.now(),
+                position: next.camera.position,
+                target: next.camera.target,
+              })
+            }
+          }}
+          worlds={worlds}
+          blueprints={blueprints}
+        />
       </aside>
     </div>
   )

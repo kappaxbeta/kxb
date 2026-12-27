@@ -5,7 +5,9 @@ import { Suspense, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { BodyModel } from '@/app/world/lounge/_canvas/body-model'
 import { KICK_LUNGE_DURATION, kickLunge } from '@/app/world/lounge/_sim/combat'
+import { gaitOver } from '@/app/world/lounge/_sim/gait'
 import { EYE_HEIGHT } from '@/app/world/lounge/_sim/physics'
+import { MAX_DELTA } from '@/app/world/lounge/_scene/scene-types'
 import { useSceneRefs } from '@/app/world/lounge/_scene/scene-refs'
 import { ChatBubble } from '@/app/world/_canvas/chat-bubble'
 import { EmoteBubble } from '@/app/world/_canvas/emote-bubble'
@@ -17,7 +19,8 @@ import { glitchPreviewing } from '@/app/world/_stores/glitch-store'
 import { TeamRing } from '@/app/world/_canvas/team-ring'
 import { FaceCircle } from '@/app/world/_canvas/face-circle'
 import { useLocalFace } from '@/app/world/_stores/face-store'
-import type { AvatarClip, Gait } from '@/domain/lounge/avatars'
+import type { Gait } from '@/domain/lounge/avatars'
+import type { BodyClip } from '@/domain/lounge/body-clips'
 import { HeldThing } from '@/app/world/lounge/_canvas/held-thing'
 import type { HoldSpec } from '@/domain/thingiverse/hold'
 
@@ -40,10 +43,6 @@ const AVATAR_FORWARD = new THREE.Vector3()
  */
 const AVATAR_FACING_OFFSET = 0
 
-/** Displacement per second above which the walk and run clips take over. */
-const WALK_SPEED = 0.6
-const RUN_SPEED = 16
-
 /**
  * You, as seen from behind.
  *
@@ -51,6 +50,13 @@ const RUN_SPEED = 16
  * key state, which means it needs no plumbing into the controller and works
  * identically for a thumbstick, a keyboard, or anything added later. If you
  * moved, you are walking - that is the whole rule.
+ *
+ * **Mounted below <PlayerControls>, and it has to be.** Frame callbacks run in
+ * the order they were mounted, so a body above its controller is drawn where the
+ * player was last frame, under a camera that is already at this one. The gap is
+ * speed times frame time, so every uneven frame slides the body about on screen
+ * - which on a phone, where frames are never even, is a jiggle that never stops.
+ * `body-after-controls.test.ts` holds every scene to it.
  *
  * Clip changes go through React state, but only on a change, following the same
  * discipline as <Targeting>: setting state every frame would re-render the scene
@@ -66,6 +72,7 @@ export function SelfAvatar({
   pose = null,
   party,
   partyHost,
+  down = false,
 }: {
   model: string
   /** Our own side, in a match that has them. */
@@ -82,10 +89,11 @@ export function SelfAvatar({
    *
    * Narrower than what a blueprint may name - a `UseSpec` clip is any string,
    * because which clips exist is the body's business and this app has two kinds
-   * of body. The scene is what maps a name onto one of the four this rig has;
-   * a name it does not recognise arrives here as null and the body stands there.
+   * of body. The scene is what maps a name onto the four every body has or the
+   * six seats a skin has (`asBodyClip`); a name it does not recognise arrives
+   * here as null and the body stands there.
    */
-  posing?: AvatarClip | null
+  posing?: BodyClip | null
   /**
    * A clip the space made, built by the scene and handed down ready to play.
    *
@@ -100,6 +108,13 @@ export function SelfAvatar({
   /** Whether we are the one who started it, and so cycle rather than sit still. */
   partyHost: boolean
   /**
+   * Knocked out. The body tips over and lies where it fell until we are back
+   * up - the same fall everybody else already sees us take (a peer's body in
+   * multiplayer.tsx). Standing upright at zero health read, in third person
+   * and the mirror, as the knockout not having happened.
+   */
+  down?: boolean
+  /**
    * What is in your hand, resolved to something drawable, or nothing.
    *
    * Resolved outside rather than read from the pocket here, because turning a
@@ -109,11 +124,14 @@ export function SelfAvatar({
    */
   holding?: { model: string; hold: HoldSpec; scale: number } | null
 }) {
-  const { playerRef, headingRef, kickLungeRef, selfEmoteRef, selfSaidRef } = useSceneRefs()
+  const { playerRef, headingRef, stepLagRef, kickLungeRef, selfEmoteRef, selfSaidRef } = useSceneRefs()
 
   const group = useRef<THREE.Group>(null)
+  /** Inside the turned group, so the fall is backwards along our own facing. */
+  const tip = useRef<THREE.Group>(null)
   const previous = useRef(new THREE.Vector3())
-  const [clip, setClip] = useState<AvatarClip>('idle')
+  const gait = useRef<Gait | null>(null)
+  const [clip, setClip] = useState<BodyClip>('idle')
   /**
    * What the feet do while dancing on the move. Null on the spot, and null
    * whenever the clip is not the dance - see `BodyModel.feet`.
@@ -149,11 +167,12 @@ export function SelfAvatar({
 
     // Gait first, so it keeps updating while the body is hidden - stepping into
     // first person and back out should not catch the avatar mid-pose.
-    const speed = player.distanceTo(previous.current) / Math.max(delta, 0.0001)
+    const travelled = Math.hypot(player.x - previous.current.x, player.z - previous.current.z)
     previous.current.copy(player)
 
-    const stepping: Gait | null = speed > RUN_SPEED ? 'run' : speed > WALK_SPEED ? 'walk' : null
-    const next: AvatarClip = posing ? posing : dancing ? 'dance' : (stepping ?? 'idle')
+    const stepping = gaitOver(travelled, Math.min(delta, MAX_DELTA), gait.current)
+    gait.current = stepping
+    const next: BodyClip = posing ? posing : dancing ? 'dance' : (stepping ?? 'idle')
     if (next !== clip) setClip(next)
     // The legs keep stepping under a dance; nothing else wants the second word.
     const nextFeet = next === 'dance' ? stepping : null
@@ -164,6 +183,13 @@ export function SelfAvatar({
     // waiting to play the moment a body appears. Clamped at the end so it
     // cannot count up forever.
     kickLungeRef.current = Math.min(kickLungeRef.current + delta, KICK_LUNGE_DURATION)
+
+    // The fall, eased so it reads as one, and ticked before the visibility
+    // gate like the rest: turning to third person while down shows you down.
+    if (tip.current) {
+      const lying = down ? -Math.PI / 2 : 0
+      tip.current.rotation.x += (lying - tip.current.rotation.x) * Math.min(1, delta * 8)
+    }
 
     // The test button's moment, eased in and out like a peer's. Ticked before
     // the visibility gate so a preview that ends in first person is over by
@@ -178,8 +204,9 @@ export function SelfAvatar({
 
     if (!visible) return
 
-    // Standing where the player is, feet on the surface the eye is above.
-    node.position.set(player.x, player.y - EYE_HEIGHT, player.z)
+    // Standing where the player is, feet on the surface the eye is above - and
+    // climbing a step with the camera rather than ahead of it.
+    node.position.set(player.x, player.y - stepLagRef.current - EYE_HEIGHT, player.z)
 
     /**
      * Turned by the horizontal part of the *player's* heading.
@@ -224,17 +251,19 @@ export function SelfAvatar({
       {/* A body-shaped ghost rather than nothing, so third person and the
           mirror have something standing where you are from the first frame -
           an empty mirror reads as a broken camera, not as a pending download. */}
-      <Suspense fallback={<AvatarPlaceholder />}>
-        <BodyModel
-          look={model}
-          clip={clip}
-          feet={feet ?? undefined}
-          pose={pose}
-          ignoreRay
-          rim={party ? partyColour : null}
-          glitch={glitching ? glitchRef : null}
-        />
-      </Suspense>
+      <group ref={tip}>
+        <Suspense fallback={<AvatarPlaceholder />}>
+          <BodyModel
+            look={model}
+            clip={clip}
+            feet={feet ?? undefined}
+            pose={pose}
+            ignoreRay
+            rim={party ? partyColour : null}
+            glitch={glitching ? glitchRef : null}
+          />
+        </Suspense>
+      </group>
 
       {/*
         Whatever is in your hand, drawn on your own body.

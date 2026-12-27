@@ -6,7 +6,7 @@ import { EYE_HEIGHT } from '@/app/world/lounge/_sim/physics'
 import { useSceneRefs } from '@/app/world/lounge/_scene/scene-refs'
 // Re-exported below so the scene keeps one import for "seats": the arithmetic
 // is in ./_sim/seats, where it can be tested without a canvas.
-import { freeSeat, seatOf } from '@/app/world/lounge/_sim/seats'
+import { freeSeat, seatOf, seatReach } from '@/app/world/lounge/_sim/seats'
 import { usable } from '@/domain/thingiverse/blueprint'
 import { holdable } from '@/domain/thingiverse/hold'
 import type { ThingView } from '@/domain/thingiverse/queries'
@@ -105,7 +105,13 @@ export function Usables({
       const dx = (spot?.x ?? thing.x + 0.5) - player.x
       const dz = (spot?.z ?? thing.z + 0.5) - player.z
       const dy = (spot?.y ?? thing.y) - (player.y - EYE_HEIGHT)
-      const distance = Math.hypot(dx, dy, dz)
+      // Or to its nearest seat, when that is closer: a couch composed beside a
+      // lamp is sat on from the couch, not from the lamp. See `seatReach`.
+      const feet = { x: player.x, y: player.y - EYE_HEIGHT, z: player.z }
+      const distance = Math.min(
+        Math.hypot(dx, dy, dz),
+        spec.use ? seatReach(thing, spec.use, feet) : Infinity,
+      )
 
       if (distance < bestDistance) {
         best = thing.id

@@ -95,7 +95,7 @@ export async function buyExtra(
 ): Promise<BuyResult> {
   const price = extraPrice(tier, what)
   if (price === null) {
-    return { ok: false, error: 'That is not something this plan can buy more of' }
+    return { ok: false, error: 'That is not something a space can buy more of' }
   }
 
   const paid = await charge(supabase, tenantId, userId, {

@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { showsCookieNotice } from '@/app/components/cookie-notice'
 import { usePageLocale } from '@/app/i18n/locale-context'
 import { type Locale, publicLocale } from '@/domain/i18n/locale'
+import { useInsideApp } from '@/lib/inside-app'
 
 /**
  * The notice, per language.
@@ -69,6 +71,7 @@ export function CookieBanner() {
    */
   const legal = publicLocale(locale) === 'de' ? '' : '/en'
   const [show, setShow] = useState(false)
+  const inApp = useInsideApp()
 
   useEffect(() => {
     // Check if the user has already acknowledged the banner
@@ -89,7 +92,10 @@ export function CookieBanner() {
     setShow(false)
   }
 
-  if (!show) return null
+  // Not where somebody is signing in or already has, and not inside the app -
+  // see `showsCookieNotice`. Checked on the way out rather than in the effect, so
+  // walking from the landing page to the login form takes it away.
+  if (!show || inApp || !showsCookieNotice(pathname)) return null
 
   /*
     Compact on a phone, unchanged from `sm` up.

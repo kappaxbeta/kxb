@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { recordBackofficeAction } from '@/domain/backoffice/audit'
 import { requireBackofficeSection } from '@/lib/backoffice'
-import { chatOpen, requireFeature, requireTenant, writeBlockedReason } from '@/lib/tenant'
+import { requireFeature, requireTenant } from '@/lib/tenant'
+import { messageReportSchema, reportMessageFor } from '@/domain/moderation/report-message'
 
 /**
  * Reporting a world or a chat message, and what an admin does about either.
@@ -210,14 +211,6 @@ export async function dismissReport(reportId: string): Promise<ModerationResult>
 // Chat messages
 // ---------------------------------------------------------------------------
 
-const messageReportSchema = z.object({
-  messageId: z.uuid(),
-  reason: z
-    .string()
-    .trim()
-    .min(4, 'Say a little about what is wrong')
-    .max(500, 'Keep it under 500 characters'),
-})
 
 /**
  * Report a chat message.
@@ -243,51 +236,9 @@ export async function reportChatMessage(
   messageId: string,
   reason: string,
 ): Promise<ModerationResult> {
-  const parsed = messageReportSchema.safeParse({ messageId, reason })
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Invalid report' }
-  }
-
   const context = await requireTenant(slug, { guests: true })
-
-  // Both chat gates, re-asked. A Server Action is a public POST endpoint, and a
-  // space that turned chat off should not still have a reporting endpoint open
-  // on it.
-  if (!chatOpen(context)) return { ok: false, error: 'Chat is off in this space' }
-
-  const blocked = writeBlockedReason(context)
-  if (blocked) return { ok: false, error: blocked }
-
-  const { supabase, tenant, user } = context
-
-  // Readable means reportable, exactly as for a world. If the select policy
-  // hides it - another space's message, or one already taken down - there is
-  // nothing here to complain about.
-  const { data: message } = await supabase
-    .from('chat_messages_read_model')
-    .select('id')
-    .eq('id', parsed.data.messageId)
-    .eq('tenant_id', tenant.id)
-    .maybeSingle()
-
-  if (!message) return { ok: false, error: 'That message is no longer here' }
-
-  const { error } = await supabase.from('chat_message_reports').insert({
-    message_id: parsed.data.messageId,
-    reported_by: user.id,
-    tenant_id: tenant.id,
-    reason: parsed.data.reason,
-  })
-
-  if (error) {
-    // The partial unique index on (message_id, reported_by) where open.
-    if (error.code === '23505') {
-      return { ok: false, error: 'You have already reported this one — it is in the queue' }
-    }
-    return { ok: false, error: `Failed to send the report: ${error.message}` }
-  }
-
-  return { ok: true }
+  // The rules themselves live in `report-message.ts`, shared with the phone.
+  return reportMessageFor(context, messageId, reason)
 }
 
 /**

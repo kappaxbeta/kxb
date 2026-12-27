@@ -9,7 +9,10 @@ import { attempt } from '@/app/components/connection'
 import { fill } from '@/app/i18n/fill'
 import type { WorkspaceDict } from '@/app/i18n/workspace'
 import { ModelPicker } from '@/app/t/[slug]/thingiverse/blueprint/[id]/model-picker'
+import { DeleteBlueprint } from '@/app/t/[slug]/thingiverse/blueprint/[id]/delete-blueprint'
 import { type BoxHandle, Stage } from '@/app/t/[slug]/thingiverse/blueprint/[id]/stage'
+import { TemplateWindow } from '@/app/t/[slug]/thingiverse/template-window'
+import { withoutRoot } from '@/domain/thingiverse/without-root'
 import { BodyStage } from '@/app/world/_canvas/body-stage'
 import {
   freshHold,
@@ -30,6 +33,8 @@ import {
 } from '@/domain/thingiverse/motion'
 import { Rig } from '@/app/world/shots/pieces'
 import { AVATAR_CLIPS } from '@/domain/lounge/avatars'
+import { BUILT_IN_SEAT_CLIPS } from '@/domain/lounge/body-clips'
+import { type SurfaceAt, sitOnTop } from '@/domain/thingiverse/sit-on-top'
 import { renameBlueprint, reshapeBlueprint } from '@/domain/thingiverse/actions'
 import {
   type BlueprintPart,
@@ -187,6 +192,15 @@ export function Composer({
   const [selected, setSelected] = useState<number | null>(null)
   const [pending, start] = useTransition()
   const [note, setNote] = useState<string | null>(null)
+  /** Which window is open over the bench: the templates, or every set. */
+  const [templates, setTemplates] = useState<'templates' | 'sets' | null>(null)
+  /**
+   * The last piece was taken off, so there is nothing on the bench.
+   *
+   * Only ever true here and never saved: a blueprint must have a main piece, so
+   * Save waits until the next one is chosen, and that one becomes it.
+   */
+  const [bare, setBare] = useState(false)
 
   /**
    * What the viewport is drawing besides the models.
@@ -246,9 +260,29 @@ export function Composer({
    * when it does the space's is the one that plays. One name, one answer.
    */
   const bodyClips = useMemo(
-    () => [...new Set([...Object.values(AVATAR_CLIPS), ...clips.map((one) => one.name)])],
+    () => [
+      ...new Set([
+        ...Object.values(AVATAR_CLIPS),
+        // The seats every character can play without anybody animating them.
+        // See `@/domain/lounge/body-clips`.
+        ...BUILT_IN_SEAT_CLIPS,
+        ...clips.map((one) => one.name),
+      ]),
+    ],
     [clips],
   )
+
+  /**
+   * How high the thing is under a point, once the viewport has drawn it.
+   *
+   * A ref, written by the stage and read only when "sit on top" is pressed:
+   * nothing draws it, and holding a function in state would re-render the
+   * whole composer every time the stage remounted its pieces.
+   */
+  const surface = useRef<SurfaceAt | null>(null)
+  const onSurface = useCallback((next: SurfaceAt | null) => {
+    surface.current = next
+  }, [])
 
   /**
    * A clip name, built into something the preview body can play.
@@ -292,7 +326,7 @@ export function Composer({
 
   const parts: readonly BlueprintPart[] = spec.parts ?? []
   const problems = [
-    ...blueprintProblems(spec),
+    ...(bare ? [c.empty] : blueprintProblems(spec)),
     ...(name.trim() === '' ? [t.nameNeeded] : []),
     ...(name.length > MAX_BLUEPRINT_NAME
       ? [fill(t.nameTooLong, { n: String(MAX_BLUEPRINT_NAME) })]
@@ -367,8 +401,39 @@ export function Composer({
         >
           {c.backToShelf}
         </Link>
+        {(['templates', 'sets'] as const).map((which) => (
+          <button
+            key={which}
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setTemplates(which)}
+            className="rounded-lg border border-accent/40 bg-accent/10 px-3 py-1 text-xs text-ink transition hover:border-accent/70"
+          >
+            {which === 'sets' ? t.hub.sets : t.templates.open}
+          </button>
+        ))}
         <p className="basis-full text-xs text-ink-muted sm:basis-auto">{c.intro}</p>
       </header>
+
+      {templates && (
+        <TemplateWindow
+          sets={templates === 'sets' ? 'all' : undefined}
+          t={t.templates}
+          onClose={() => setTemplates(null)}
+          onUse={async (starter) => {
+            // Onto the bench rather than onto the shelf: nothing is written, and
+            // leaving without saving keeps the blueprint as it was.
+            setSpec(starter.spec)
+            setBare(false)
+            setSelected(null)
+            setPickedBox(null)
+            if (name.trim() === t.hub.untitled) setName(starter.name)
+            setNote(t.templates.onTheBench)
+            setTemplates(null)
+            return null
+          }}
+        />
+      )}
 
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/*
@@ -405,6 +470,7 @@ export function Composer({
               <Ground />
               <Stage
                 spec={spec}
+                bare={bare}
                 selected={selected}
                 onPick={setSelected}
                 showSockets={showSockets}
@@ -430,6 +496,7 @@ export function Composer({
                 playClip={previewClip}
                 onClipStatus={setClipFound}
                 driver={previewDriver ? body : null}
+                onSurface={onSurface}
               />
             </Canvas>
 
@@ -518,6 +585,13 @@ export function Composer({
                 setSelected(null)
               }}
               onRoot={(patch) => change(patch)}
+              bare={bare}
+              onRemoveRoot={() => {
+                const left = withoutRoot(spec)
+                if (left) setSpec(left)
+                else setBare(true)
+                setSelected(null)
+              }}
               c={c}
             />
 
@@ -527,6 +601,13 @@ export function Composer({
                 t={t}
                 heading={c.addPiece}
                 onAdd={(model) => {
+                  if (bare) {
+                    // The first piece on an empty bench is the thing itself.
+                    change({ model, scale: 1, sockets: [] })
+                    setBare(false)
+                    setSelected(-1)
+                    return
+                  }
                   change({ parts: [...parts, freshPart(model)] })
                   setSelected(parts.length)
                 }}
@@ -592,7 +673,27 @@ export function Composer({
               c={c}
             />
 
-            <Seats spec={spec} clips={bodyClips} onChange={change} c={c} t={t} />
+            <Seats
+              spec={spec}
+              clips={bodyClips}
+              onChange={change}
+              // Disabled until the models have drawn - the same signal "start
+              // from the model" waits for, since both measure the drawing.
+              onSitOnTop={
+                measured
+                  ? () => {
+                      const at = surface.current
+                      if (!at) return
+                      change({ use: sitOnTop(spec, at) })
+                      // Show it: the reader's own body, in the first seat,
+                      // sitting - which is the whole point of pressing it.
+                      setPreviewDriver(true)
+                    }
+                  : null
+              }
+              c={c}
+              t={t}
+            />
 
             {/*
               How it sits in a hand, directly under how a body sits *on* it.
@@ -649,6 +750,8 @@ export function Composer({
                 ))}
               </ul>
             )}
+
+            <DeleteBlueprint slug={slug} id={blueprint.id} t={c} />
           </div>
         </aside>
       </div>
@@ -706,10 +809,8 @@ function Toggle({
  *
  * The root is a row in the same list rather than a panel of its own, because it
  * is the same kind of thing to the person composing - a model, somewhere, at
- * some size - and the two differences (it cannot be moved, it cannot be
- * removed) are visible as the absence of those controls rather than needing a
- * heading to explain them. It sits at the origin because that is what "the
- * root" means; everything else is measured from it.
+ * some size. It sits at the origin because that is what "the root" means, so it
+ * has no controls for moving; taking it off promotes another - `withoutRoot`.
  */
 function Pieces({
   spec,
@@ -719,6 +820,8 @@ function Pieces({
   onChange,
   onRemove,
   onRoot,
+  bare,
+  onRemoveRoot,
   c,
 }: {
   spec: BlueprintSpec
@@ -728,30 +831,39 @@ function Pieces({
   onChange: (index: number, patch: Partial<BlueprintPart>) => void
   onRemove: (index: number) => void
   onRoot: (patch: Partial<BlueprintSpec>) => void
+  /** Nothing is on the bench. */
+  bare: boolean
+  onRemoveRoot: () => void
   c: WorkspaceDict['thingiverse']['composer']
 }) {
   return (
     <section className="space-y-2">
-      <Heading>{fill(c.pieces, { n: String(parts.length + 1) })}</Heading>
+      <Heading>{fill(c.pieces, { n: String(bare ? 0 : parts.length + 1) })}</Heading>
+
+      {bare && <p className="text-xs text-ink-muted">{c.empty}</p>}
 
       <ul className="space-y-1.5">
-        <li>
-          <Row
-            model={spec.model}
-            note={c.theRoot}
-            on={selected === -1}
-            onPick={() => onPick(selected === -1 ? null : -1)}
-          >
-            <Number
-              label={c.size}
-              value={spec.scale}
-              step={0.1}
-              min={MIN_THING_SCALE}
-              max={MAX_THING_SCALE}
-              onChange={(scale) => onRoot({ scale })}
-            />
-          </Row>
-        </li>
+        {!bare && (
+          <li>
+            <Row
+              model={spec.model}
+              note={c.theRoot}
+              on={selected === -1}
+              onPick={() => onPick(selected === -1 ? null : -1)}
+              onRemove={onRemoveRoot}
+              removeLabel={c.removePiece}
+            >
+              <Number
+                label={c.size}
+                value={spec.scale}
+                step={0.1}
+                min={MIN_THING_SCALE}
+                max={MAX_THING_SCALE}
+                onChange={(scale) => onRoot({ scale })}
+              />
+            </Row>
+          </li>
+        )}
 
         {parts.map((part, index) => (
           <li key={index}>
@@ -760,6 +872,8 @@ function Pieces({
               note={`${part.at.x}, ${part.at.y}, ${part.at.z}`}
               on={selected === index}
               onPick={() => onPick(selected === index ? null : index)}
+              onRemove={() => onRemove(index)}
+              removeLabel={c.removePiece}
             >
               <Nudge
                 at={part.at}
@@ -770,13 +884,6 @@ function Pieces({
                 onTurn={(turn) => onChange(index, { turn })}
                 onScale={(scale) => onChange(index, { scale })}
               />
-              <button
-                type="button"
-                onClick={() => onRemove(index)}
-                className="w-full rounded-lg border border-red-400/40 px-2 py-1 text-[11px] text-red-300 transition hover:bg-red-500/10"
-              >
-                {c.removePiece}
-              </button>
             </Row>
           </li>
         ))}
@@ -798,12 +905,16 @@ function Row({
   note,
   on,
   onPick,
+  onRemove,
+  removeLabel,
   children,
 }: {
   model: string
   note: string
   on: boolean
   onPick: () => void
+  onRemove: () => void
+  removeLabel: string
   children: React.ReactNode
 }) {
   return (
@@ -812,24 +923,35 @@ function Row({
         on ? 'border-accent/50 bg-accent/10' : 'border-line/60 bg-surface'
       }`}
     >
-      <button
-        type="button"
-        aria-expanded={on}
-        onClick={onPick}
-        className="flex w-full items-center gap-2 p-2 text-left"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={thumbnailFor(model)}
-          alt=""
-          loading="lazy"
-          className="size-9 shrink-0 rounded bg-surface-raised object-contain"
-        />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs text-ink">{modelLabel(model)}</span>
-          <span className="block truncate font-mono text-[10px] text-ink-muted">{note}</span>
-        </span>
-      </button>
+      <div className="flex items-center">
+        <button
+          type="button"
+          aria-expanded={on}
+          onClick={onPick}
+          className="flex min-w-0 flex-1 items-center gap-2 p-2 text-left"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={thumbnailFor(model)}
+            alt=""
+            loading="lazy"
+            className="size-9 shrink-0 rounded bg-surface-raised object-contain"
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-xs text-ink">{modelLabel(model)}</span>
+            <span className="block truncate font-mono text-[10px] text-ink-muted">{note}</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`${removeLabel}: ${modelLabel(model)}`}
+          title={removeLabel}
+          className="mr-2 size-8 shrink-0 rounded-lg text-sm text-ink-muted transition hover:bg-red-500/10 hover:text-red-300"
+        >
+          ✕
+        </button>
+      </div>
       {on && <div className="space-y-1.5 border-t border-line/50 p-2">{children}</div>}
     </div>
   )
@@ -1125,6 +1247,7 @@ function Seats({
   spec,
   clips,
   onChange,
+  onSitOnTop,
   c,
   t,
 }: {
@@ -1132,6 +1255,8 @@ function Seats({
   /** Every clip a body can play here. See `bodyClips`. */
   clips: readonly string[]
   onChange: (patch: Partial<BlueprintSpec>) => void
+  /** The floor sit, and every seat dropped on top. Null until the model has drawn. */
+  onSitOnTop: (() => void) | null
   c: WorkspaceDict['thingiverse']['composer']
   t: WorkspaceDict['thingiverse']
 }) {
@@ -1154,6 +1279,22 @@ function Seats({
           <span className="block text-[11px] leading-relaxed text-ink-muted">{t.useHint}</span>
         </span>
       </label>
+
+      {/*
+        Offered whether or not the box above is ticked, because pressing it is
+        also the quickest way to tick it: a couch is a thing you sit on, and
+        "make it usable, pick three clips, nudge a seat until it is on the
+        cushion" was four steps for the commonest answer there is.
+      */}
+      <button
+        type="button"
+        disabled={!onSitOnTop}
+        onClick={() => onSitOnTop?.()}
+        className="w-full rounded-lg border border-accent/50 bg-accent/10 px-2 py-1.5 text-xs font-medium text-ink transition hover:bg-accent/20 disabled:opacity-40"
+      >
+        {c.sitOnTop}
+      </button>
+      <p className="text-[11px] leading-relaxed text-ink-muted">{c.sitOnTopHint}</p>
 
       {/*
         The three moments, in the order they happen.

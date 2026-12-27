@@ -334,7 +334,7 @@ export function GuestDoor({
         </div>
 
         {/* The roster, over the stage - the lobby's locker, in the one place a
-            guest gets to use it. Collapsed by default: twenty-four animals
+            guest gets to use it. Collapsed by default: forty-five animals
             above the name field would make the door look like a character
             creator, and most people just want to get in.
 
