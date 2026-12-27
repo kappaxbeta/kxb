@@ -232,6 +232,17 @@ export interface XpDict {
       /** Follows it. */
       declaredTail: string
     }
+
+    /** The level is fine and its models are not on this machine. */
+    missingArt: {
+      heading: string
+      /** `{name}` is the level, `{pack}` the art pack's own name. */
+      needs: string
+      /** Precedes the author's address. */
+      from: string
+      /** Precedes the folder, which is a path and stays as it is. */
+      unpack: string
+    }
     meanings: Record<HostCapability, string>
 
     /**
@@ -416,12 +427,19 @@ export const XP_EN: XpDict = {
       declaredTail:
         'which is the half that refuses rather than degrades — so the level is not opened at all instead of opening and quietly losing what it does.',
     },
+    missingArt: {
+      heading: 'Some art is missing',
+      needs: '{name} is drawn with the “{pack}” art pack, and this copy does not have it.',
+      from: 'It is free, made by {author}:',
+      unpack: 'Unpack it into this folder and reload:',
+    },
     meanings: {
       identity: 'somebody signed in',
       network: 'other people in the room',
       persistence: 'somewhere to save',
       arbiter: 'a server to decide things neither player may',
       chat: 'somewhere to talk',
+      saves: 'somewhere to keep saved games',
     },
 
     troubles: {
@@ -588,12 +606,19 @@ export const XP_DE: XpDict = {
       declaredTail:
         'des Levels — der Hälfte, die ablehnt statt nachzugeben. Das Level wird also gar nicht erst geöffnet, statt zu öffnen und still zu verlieren, was es tut.',
     },
+    missingArt: {
+      heading: 'Hier fehlen Modelle',
+      needs: '{name} braucht das Modellpaket „{pack}“, und diese Installation hat es nicht.',
+      from: 'Es ist kostenlos und von {author}:',
+      unpack: 'In diesen Ordner entpacken und neu laden:',
+    },
     meanings: {
       identity: 'jemanden, der angemeldet ist',
       network: 'andere Leute im Raum',
       persistence: 'einen Ort zum Speichern',
       arbiter: 'einen Server, der entscheidet, was keiner der Spielenden darf',
       chat: 'einen Ort zum Reden',
+      saves: 'einen Ort für Spielstände',
     },
 
     troubles: {
@@ -625,6 +650,7 @@ export const XP_DE: XpDict = {
     persistence: 'Merkt sich, was Sie tun',
     arbiter: 'Zählt die Punkte auf dem Server',
     chat: 'Man kann darin reden',
+    saves: 'Lässt sich speichern und laden',
   },
   presets: {
     freestyle: 'Keine Punkte und kein Ende - eine Welt zum Dasein',
@@ -776,12 +802,19 @@ export const XP_BG: XpDict = {
       declaredTail:
         'на нивото — половината, която отказва, вместо да отстъпи. Затова нивото изобщо не се отваря, вместо да се отвори и тихо да загуби това, което прави.',
     },
+    missingArt: {
+      heading: 'Липсват модели',
+      needs: '{name} използва пакета с модели „{pack}“, а това копие го няма.',
+      from: 'Безплатен е, направен от {author}:',
+      unpack: 'Разархивирай го в тази папка и презареди:',
+    },
     meanings: {
       identity: 'някой, който е влязъл',
       network: 'други хора в стаята',
       persistence: 'място за запазване',
       arbiter: 'сървър, който решава каквото никой от играчите не бива',
       chat: 'място за говорене',
+      saves: 'място за запазени игри',
     },
 
     troubles: {
@@ -813,6 +846,7 @@ export const XP_BG: XpDict = {
     persistence: 'Помни какво правите',
     arbiter: 'Брои точките на сървъра',
     chat: 'Може да се говори',
+    saves: 'Може да се запазва и зарежда',
   },
   presets: {
     freestyle: 'Без точки и без край - свят, в който просто да сте',

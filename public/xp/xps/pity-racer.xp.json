@@ -1,0 +1,22 @@
+{
+  "format": "xp/1",
+  "id": "pity-racer",
+  "name": "Pity Racer",
+  "blurb": "A neon kart race over a vaporwave sunset, on a course grown from a five-letter code: loopings, corkscrews, boosters and boxes, a new one whenever you like. Six cars unless you say otherwise, on your own against bots or with friends in the seats. Drift for sparks, sit in a slipstream, and the further back you fall the better your boxes get.",
+  "finish": "hologram",
+  "hue": 320,
+  "capabilities": [
+    "freeplay",
+    "match"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 12
+    }
+  },
+  "frame": {
+    "game": "pity-racer"
+  }
+}

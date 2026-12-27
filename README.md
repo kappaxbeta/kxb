@@ -234,6 +234,7 @@ bunx eslint                                 # lint
 | `src/app/xp/` | The level editor (`_editor/`) and its runtime (`_runtime/`, `_hosts/`). |
 | `packages/xp/` | The engine: level format, character controller, script sandbox. No React, no three.js, no browser globals. |
 | `packages/boxing/`, `packages/maumau/` | Two games built on it. |
+| `packages/pity*/` | Nineteen small games, one package each. |
 | `supabase/migrations/` | 188 migrations. The schema is the log plus its read models. |
 | `docs/` | Architecture, the XP manuals, and the world notes. |
 

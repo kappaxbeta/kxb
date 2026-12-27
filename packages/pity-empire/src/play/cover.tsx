@@ -1,0 +1,110 @@
+import { useMemo, useState } from 'react'
+import { begin, freshSeed, leastLords, mostLords, type Level, type Mode } from '../sim'
+import styles from './cover.module.css'
+import type { Desk, Desktop } from './desk'
+import { GalaxyMap } from './galaxy-map'
+import { SavesPanel } from './saves-panel'
+import { Footnote, Kana, Spine, Sticker, Title } from './sleeve'
+
+/**
+ * The cover, over a city the computer is building on fast forward.
+ *
+ * Everything a war starts from is one row: how many of you, against each other
+ * or not, how many computers, how hard, or a war from the shelf instead.
+ */
+const MODES: { mode: Mode; name: string; does: string }[] = [
+  { mode: 'solo', name: '1 PLAYER', does: 'You against the computer' },
+  { mode: 'together', name: '2 TOGETHER', does: 'Two of you run one empire' },
+  { mode: 'against', name: '2 AGAINST', does: 'Two of you, two empires' },
+]
+const LEVELS: Record<Level, string> = { mild: 'MILD', fair: 'FAIR', grim: 'GRIM' }
+const after = <T,>(list: readonly T[], now: T): T => list[(list.indexOf(now) + 1) % list.length]
+
+export function Cover({ desktop, desk }: { desktop: Desktop; desk: Desk }) {
+  const { ui } = desktop.view
+  const { seed, mode, level, lords } = ui.settings
+  const [shelf, setShelf] = useState(false)
+  const game = useMemo(() => begin({ seed, mode, level, lords }), [seed, mode, level, lords])
+  const chosen = MODES.find((one) => one.mode === mode)!
+  const settle = (next: Mode) => desk.settle({ mode: next, lords: Math.max(leastLords(next), Math.min(mostLords(next), lords)) })
+  const trouble = desktop.toasts[desktop.toasts.length - 1]
+  return (
+    <div className={`${styles.cover} font-pixel`} data-cover>
+      <Spine />
+      <div className={styles.body}>
+        <header className={styles.head}>
+          <span>KXB ARCADE</span>
+          <span className={styles.who}>{desktop.person ? desktop.person.name.toUpperCase().slice(0, 18) : 'NOT SIGNED IN'}</span>
+        </header>
+        <div className={styles.rule} />
+        <Title />
+        <Kana />
+        <Sticker />
+
+        {shelf ? (
+          <section className={styles.shelf} aria-label="Saved wars">
+            <div className={styles.shelfHead}>
+              <h2>SAVED WARS</h2>
+              <button type="button" className={styles.small} onClick={() => setShelf(false)}>
+                BACK
+              </button>
+            </div>
+            <div className={styles.shelfBody}>
+              <SavesPanel desk={desk} desktop={desktop} />
+            </div>
+          </section>
+        ) : (
+          <section className={styles.course} aria-label="Galaxy">
+            <GalaxyMap game={game} className={styles.map} />
+            <div>
+              <h2>{game.planets[0].name}</h2>
+              <p>
+                {game.planets.length} PLANETS · {game.rocks.length} ASTEROIDS
+              </p>
+              <p className={styles.code}>{game.empires.filter((one) => !one.person).map((one) => one.name.toUpperCase()).join(' · ') || 'NO LORDS, JUST THE TWO OF YOU'}</p>
+            </div>
+            <button type="button" className={styles.small} onClick={() => desk.settle({ seed: freshSeed() })}>
+              NEW GALAXY
+            </button>
+          </section>
+        )}
+
+        <footer className={styles.foot}>
+          {trouble && (
+            <p className={styles.say} role="alert">
+              {trouble.text}
+            </p>
+          )}
+          {!shelf && (
+            <div className={styles.row}>
+              <button type="button" className={styles.start} disabled={ui.busy !== null} onClick={() => void desk.start()}>
+                {ui.busy ?? 'START'}
+              </button>
+              <button type="button" className={styles.choice} title={chosen.does} onClick={() => settle(after(MODES.map((one) => one.mode), mode))}>
+                {chosen.name}
+              </button>
+              <div className={styles.stepper} role="group" aria-label="Computer lords">
+                <button type="button" aria-label="One lord fewer" disabled={lords <= leastLords(mode)} onClick={() => desk.settle({ lords: lords - 1 })}>
+                  −
+                </button>
+                <output aria-live="polite">
+                  <b>{lords}</b> {lords === 1 ? 'LORD' : 'LORDS'}
+                </output>
+                <button type="button" aria-label="One lord more" disabled={lords >= mostLords(mode)} onClick={() => desk.settle({ lords: lords + 1 })}>
+                  +
+                </button>
+              </div>
+              <button type="button" className={styles.choice} title="How hard the computer plays" onClick={() => desk.settle({ level: after(['mild', 'fair', 'grim'] as const, level) })}>
+                {LEVELS[level]}
+              </button>
+              <button type="button" className={styles.choice} onClick={() => setShelf(true)}>
+                LOAD
+              </button>
+              <Footnote />
+            </div>
+          )}
+        </footer>
+      </div>
+    </div>
+  )
+}

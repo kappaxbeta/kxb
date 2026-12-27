@@ -1,0 +1,183 @@
+/*
+ * The Pity box, for this game. The spine is a run of chevrons and the chrome in
+ * the title is cut by slats like the sun behind it. Sized by the box it is in
+ * (cqw), so a room's panel gets a small box rather than a cropped one.
+ */
+.spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--spine);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(180deg, #27e8ff, #8b5cff 34%, #ff2fa0 64%, #ff9a3d 84%, #ffd23d);
+}
+/* Two leaning stripes, mirrored down the middle, make the chevrons. */
+.spine::before,
+.spine::after {
+  content: '';
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.3) 0 11px, transparent 11px 26px);
+}
+.spine::after {
+  inset: 0 0 0 50%;
+  background: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.3) 0 11px, transparent 11px 26px);
+}
+.spineText {
+  position: relative;
+  z-index: 1;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  padding: 0.7em 0.08em;
+  font-size: clamp(14px, 2.2cqw, 32px);
+  letter-spacing: 0.3em;
+  color: #fff;
+  background: #0b0428;
+}
+
+.title {
+  flex: none;
+  margin: clamp(14px, 3.4cqh, 40px) 0 0;
+  font-weight: 400;
+  font-size: min(12.4cqw, 25cqh, 250px);
+  line-height: 0.86;
+  transform: rotate(-4deg) skewX(-10deg);
+  transform-origin: left center;
+}
+.word {
+  position: relative;
+  display: block;
+  width: max-content;
+  font-size: 0.8em;
+}
+.word + .word {
+  margin: 0.03em 0 0 0.14em;
+  font-size: 1.12em;
+}
+.face {
+  position: relative;
+  display: block;
+  background:
+    linear-gradient(180deg, transparent 57%, #1a0b4d 57% 58.5%, transparent 58.5% 65%, #1a0b4d 65% 67.5%, transparent 67.5% 74%, #1a0b4d 74% 78%, transparent 78%),
+    linear-gradient(180deg, #fff 12%, #6df0ff 28%, #2f8dff 44%, #fff 48%, #ffd23d 53%, #ff7a4d 68%, #ff2fa0 86%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+/* The block behind the letters is a copy of the word: a shadow on the clipped face would paint over the gradient. */
+.word::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: #1a0b4d;
+  text-shadow:
+    0.015em 0.012em 0 #1a0b4d,
+    0.03em 0.024em 0 #1a0b4d,
+    0.045em 0.036em 0 #1a0b4d,
+    0.06em 0.048em 0 #1a0b4d,
+    0.075em 0.06em 0 #1a0b4d,
+    -0.022em 0 0 #27e8ff,
+    0.1em 0.06em 0 #ff2fa0;
+}
+
+.kana {
+  position: absolute;
+  top: clamp(58px, 12cqh, 110px);
+  right: clamp(14px, 3.5cqw, 52px);
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  writing-mode: vertical-rl;
+  font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  font-weight: 700;
+  font-size: clamp(15px, 2.1cqw, 30px);
+  letter-spacing: 0.24em;
+  text-shadow:
+    -2px 0 0 rgb(39 232 255 / 0.7),
+    2px 0 0 rgb(255 47 160 / 0.7);
+}
+.stamp {
+  padding: 0.4em 0.2em 0.2em;
+  border: 2px solid #fff;
+  border-radius: 0.2em;
+  background: #e0184f;
+  font-size: 0.72em;
+  letter-spacing: 0.12em;
+  text-shadow: none;
+}
+
+.sticker {
+  position: absolute;
+  right: clamp(56px, 9cqw, 150px);
+  top: 14cqh;
+  width: min(19cqw, 35cqh, 270px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transform: rotate(9deg);
+  animation: wobble 3.4s ease-in-out infinite;
+}
+@keyframes wobble {
+  50% {
+    transform: rotate(5deg) scale(1.03);
+  }
+}
+.burst {
+  position: absolute;
+  inset: 0;
+}
+.stickerText {
+  position: relative;
+  text-align: center;
+  line-height: 0.95;
+  font-size: min(2.25cqw, 4.1cqh, 32px);
+  color: #1a0b4d;
+}
+.stickerFace {
+  display: block;
+  margin-top: 0.12em;
+  color: #e0184f;
+  font-size: 1.1em;
+}
+
+/* A phone held up: the kana lies down under the title, and the sticker takes the gap in the middle. */
+@container (max-width: 720px) {
+  .title {
+    font-size: min(19cqw, 15cqh);
+  }
+  .kana {
+    position: static;
+    align-self: flex-start;
+    flex: none;
+    margin-top: 18px;
+    writing-mode: horizontal-tb;
+  }
+  .stamp {
+    padding: 0.2em 0.3em 0.2em 0.42em;
+  }
+  .sticker {
+    top: 41cqh;
+    right: 18px;
+    width: min(33cqw, 21cqh);
+  }
+  .stickerText {
+    font-size: min(3.9cqw, 2.4cqh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticker {
+    animation: none;
+  }
+}
+/* A phone on its side: the ghosts' card stands where the sticker would, and says the same thing. */
+@container (max-height: 460px) and (min-width: 721px) {
+  .title {
+    font-size: min(11.4cqw, 24cqh);
+  }
+  .sticker {
+    display: none;
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@kxb/pity-deck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pity Deck: a neo-vaporwave card battler for one, where losing gives you better cards than winning does. The whole run is one JSON value, played by rules a test can run without a screen.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cards": "./src/cards/index.ts",
+    "./pops": "./src/play/pops.ts",
+    "./rivals": "./src/rivals/index.ts",
+    "./rules": "./src/rules/index.ts",
+    "./table": "./src/table.ts"
+  }
+}

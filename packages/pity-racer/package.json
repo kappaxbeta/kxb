@@ -1,0 +1,12 @@
+{
+  "name": "@kxb/pity-racer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pity Racer: a neon vaporwave kart racer on courses grown from a seed, with loopings, boosters and items. Bots or people. Rules and a wire that run in a test, and a three.js scene that draws them. The further back you are, the better your boxes.",
+  "dependencies": {
+    "@kxb/xp": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

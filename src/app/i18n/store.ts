@@ -1,3 +1,4 @@
+import type { LatchWords } from '@/app/components/game-latch'
 import type { Locale } from '@/domain/i18n/locale'
 
 /**
@@ -86,6 +87,8 @@ export interface StoreDict {
   shelfLabel: string
   openIt: string
   closeSheet: string
+  /** The sticker on a cartridge, said in words. */
+  joystick: string
   /** `{n}` pieces and `{n}` things it is built from. */
   pieces: string
   pieceOne: string
@@ -113,6 +116,8 @@ export interface StoreDict {
   notOpenYet: string
   notOpenBody: string
   seeWhatItDoes: string
+  /** The latch on a page that is only a game, and what is behind it. */
+  latch: LatchWords
 }
 
 export const STORE_EN: StoreDict = {
@@ -156,6 +161,7 @@ export const STORE_EN: StoreDict = {
   shelfLabel: 'The games in the store',
   openIt: 'Have a look',
   closeSheet: 'Close',
+  joystick: 'Plays with a joystick',
   pieces: '{n} pieces',
   pieceOne: '{n} piece',
   things: '{n} things',
@@ -183,6 +189,13 @@ export const STORE_EN: StoreDict = {
   notOpenBody:
     'XP levels are played inside a space on the xp plan while the creator is still being built.',
   seeWhatItDoes: 'See what the creator does',
+  latch: {
+    open: 'Leave the game',
+    space: 'Back to your space',
+    browse: 'Browse games',
+    signIn: 'Sign in',
+    stay: 'Keep playing',
+  },
 }
 
 export const STORE_DE: StoreDict = {
@@ -227,6 +240,7 @@ export const STORE_DE: StoreDict = {
   shelfLabel: 'Die Spiele im Store',
   openIt: 'Ansehen',
   closeSheet: 'Schließen',
+  joystick: 'Mit Joystick spielbar',
   pieces: '{n} Teile',
   pieceOne: '{n} Teil',
   things: '{n} Dinge',
@@ -254,6 +268,13 @@ export const STORE_DE: StoreDict = {
   notOpenBody:
     'XP-Level werden in einem Space auf dem xp-Tarif gespielt, solange der Creator noch gebaut wird.',
   seeWhatItDoes: 'Ansehen, was der Creator kann',
+  latch: {
+    open: 'Spiel verlassen',
+    space: 'Zurück zu Ihrem Space',
+    browse: 'Spiele stöbern',
+    signIn: 'Anmelden',
+    stay: 'Weiterspielen',
+  },
 }
 
 export const STORE_BG: StoreDict = {
@@ -298,6 +319,7 @@ export const STORE_BG: StoreDict = {
   shelfLabel: 'Игрите в магазина',
   openIt: 'Разгледайте',
   closeSheet: 'Затваряне',
+  joystick: 'Играе се с джойстик',
   pieces: '{n} части',
   pieceOne: '{n} част',
   things: '{n} неща',
@@ -325,6 +347,13 @@ export const STORE_BG: StoreDict = {
   notOpenBody:
     'XP нивата се играят в спейс на плана xp, докато креаторът още се строи.',
   seeWhatItDoes: 'Вижте какво може креаторът',
+  latch: {
+    open: 'Изход от играта',
+    space: 'Обратно към вашето пространство',
+    browse: 'Разгледайте игрите',
+    signIn: 'Вход',
+    stay: 'Продължете играта',
+  },
 }
 
 /**

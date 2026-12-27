@@ -1,4 +1,5 @@
-import { readdir } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import 'server-only'
 
@@ -32,6 +33,25 @@ import 'server-only'
 const SHOTS_DIR = path.join(process.cwd(), 'public', 'xp', 'shots')
 
 /**
+ * A few letters that change when the picture does.
+ *
+ * Everything under `public/xp` is served to be kept for a month, so a cover
+ * redrawn under the same address stays the old one for whoever has seen it.
+ * Read once per file and again only when it has been touched.
+ */
+const prints = new Map<string, { touched: string; print: string }>()
+async function printOf(file: string): Promise<string> {
+  const at = path.join(SHOTS_DIR, file)
+  const { mtimeMs, size } = await stat(at)
+  const touched = `${mtimeMs}:${size}`
+  const known = prints.get(file)
+  if (known?.touched === touched) return known.print
+  const print = createHash('sha1').update(await readFile(at)).digest('hex').slice(0, 8)
+  prints.set(file, { touched, print })
+  return print
+}
+
+/**
  * Every shot on disk, keyed by the XP it belongs to.
  *
  * `<id>.png` only. `first-room-eye.png` exists and is a second angle on the
@@ -46,12 +66,16 @@ export async function builtinCovers(): Promise<Map<string, string>> {
     return new Map()
   }
 
-  const covers = new Map<string, string>()
-  for (const file of files) {
-    if (!file.endsWith('.png')) continue
-    covers.set(file.slice(0, -'.png'.length), `/xp/shots/${file}`)
-  }
-  return covers
+  const shots = files.filter((file) => file.endsWith('.png'))
+  return new Map(
+    await Promise.all(
+      shots.map(async (file): Promise<[string, string]> => {
+        // A file that went between the listing and the reading still has an address.
+        const print = await printOf(file).catch(() => null)
+        return [file.slice(0, -'.png'.length), `/xp/shots/${file}${print ? `?v=${print}` : ''}`]
+      }),
+    ),
+  )
 }
 
 /**

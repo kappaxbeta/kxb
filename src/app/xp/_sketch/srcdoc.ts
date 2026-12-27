@@ -46,6 +46,16 @@ import { runsInSketch, SKETCH_SDK, type XpFlow, type XpSketch } from '@kxb/xp'
 const armour = (source: string) =>
   source.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--')
 
+/**
+ * Says so when p5 is not there, instead of a black rectangle.
+ *
+ * Without the runtime nothing throws: `setup` and `draw` are declared and never
+ * called. Raised as an ordinary error event so it takes the one road the SDK
+ * already built out of here, and is read on the play page like any other.
+ */
+const NEEDS_P5 = `if (!window.p5) window.dispatchEvent(new ErrorEvent('error', {
+  message: 'p5.js is missing at /xp/vendor/p5.min.js - run "bun run xp:vendor"' }))`
+
 /** Every take of every shipped sound, as URLs - the SDK cycles them. */
 function soundMap(origin: string): Record<string, string[]> {
   const out: Record<string, string[]> = {}
@@ -153,6 +163,7 @@ export function sketchSrcdoc(options: {
     `<script src="${origin}/xp/vendor/p5.min.js"></script>`,
     `<script>window.__XP_BOOT__=${bootJson}</script>`,
     `<script>${SKETCH_SDK}</script>`,
+    `<script>${NEEDS_P5}</script>`,
     fileTags,
     `</body></html>`,
   ].join('\n')

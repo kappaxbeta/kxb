@@ -1,0 +1,293 @@
+/*
+ * The cards. Every size on one is a share of `--w`, its width, which comes
+ * from whoever is holding it.
+ *
+ * Two materials, and the difference is the game: what you win is pearl paper,
+ * what you are given out of pity is foil. The better the pity, the more it
+ * moves; the best kind is dark chrome with the light going round its edge.
+ */
+.card {
+  --ink: #1c0f3d;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--w);
+  height: calc(var(--w) * 1.42);
+  padding: calc(var(--w) * 0.055);
+  border-radius: calc(var(--w) * 0.085);
+  color: var(--ink);
+  text-align: left;
+  background: linear-gradient(165deg, #ffffff, #f1e6ff 55%, #dccff7);
+  box-shadow:
+    inset 0 0 0 calc(var(--w) * 0.012) #ffffff,
+    inset 0 0 0 calc(var(--w) * 0.024) #c9b6f2,
+    0 calc(var(--w) * 0.05) calc(var(--w) * 0.13) rgba(18, 8, 43, 0.5);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.card[data-kind='sorry'],
+.card[data-kind='so-sorry'] {
+  background: linear-gradient(115deg, #ffd3ea, #fff2c4, #cafff0, #c6ebff, #e1cfff, #ffd3ea, #fff2c4);
+  background-size: 260% 100%;
+  animation: foil 7s ease-in-out infinite alternate;
+  box-shadow:
+    inset 0 0 0 calc(var(--w) * 0.012) #ffffff,
+    inset 0 0 0 calc(var(--w) * 0.026) #ff8fce,
+    0 0 calc(var(--w) * 0.16) rgba(255, 111, 191, 0.45);
+}
+
+.card[data-kind='so-sorry'] {
+  background-image: linear-gradient(115deg, #ff9bd0, #ffdf8f, #8dffd8, #8fdcff, #bd9bff, #ff9bd0, #ffdf8f);
+  animation-duration: 5s;
+  box-shadow:
+    inset 0 0 0 calc(var(--w) * 0.012) #ffffff,
+    inset 0 0 0 calc(var(--w) * 0.03) #8b5cff,
+    0 0 calc(var(--w) * 0.2) rgba(139, 92, 255, 0.6);
+}
+
+.card[data-kind='heartbroken'] {
+  --ink: #fbf4ff;
+  background:
+    linear-gradient(170deg, #43208a, #1c0f3d 70%) padding-box,
+    linear-gradient(115deg, #ff3ea5, #ffe29a, #8dffd8, #5ce1ff, #8b5cff, #ff3ea5, #ffe29a) border-box;
+  background-size: 100% 100%, 300% 100%;
+  border: calc(var(--w) * 0.03) solid transparent;
+  padding: calc(var(--w) * 0.03);
+  animation: rim 4s linear infinite;
+  box-shadow: 0 0 calc(var(--w) * 0.24) rgba(255, 62, 165, 0.6);
+}
+
+.card[data-kind='crowd'] {
+  background: linear-gradient(165deg, #fff6d4, #ffdc8a);
+  box-shadow:
+    inset 0 0 0 calc(var(--w) * 0.02) #ff8a6b,
+    0 calc(var(--w) * 0.05) calc(var(--w) * 0.13) rgba(18, 8, 43, 0.5);
+}
+
+.card[data-kind='junk'] {
+  background: linear-gradient(165deg, #dcd6e4, #bcb2ca);
+}
+
+/* The gloss: one soft band of light, on the material and under the words. */
+.head,
+.art,
+.lines,
+.kind {
+  position: relative;
+  z-index: 1;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(118deg, transparent 30%, rgba(255, 255, 255, 0.38) 42%, transparent 54%);
+}
+
+@keyframes foil {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes rim {
+  to {
+    background-position:
+      0 0,
+      150% 0;
+  }
+}
+
+.card[data-dim]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(28, 15, 61, 0.42);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--w) * 0.045);
+  min-height: calc(var(--w) * 0.24);
+}
+
+.cost {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--w) * 0.21);
+  height: calc(var(--w) * 0.21);
+  border-radius: 50%;
+  font-family: var(--font-pixel-millennium), ui-monospace, monospace;
+  font-size: calc(var(--w) * 0.16);
+  line-height: 1;
+  color: #ffffff;
+  background: linear-gradient(160deg, #b592ff, #5b2bd9);
+  box-shadow: 0 0 0 calc(var(--w) * 0.014) #ffffff;
+}
+
+.name {
+  min-width: 0;
+  font-size: calc(var(--w) * 0.098);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.art {
+  flex: none;
+  display: block;
+  height: calc(var(--w) * 0.47);
+  margin-top: calc(var(--w) * 0.03);
+  border-radius: calc(var(--w) * 0.05);
+  overflow: hidden;
+  background: linear-gradient(180deg, #d9c6ff, #ffd2e8 60%, #ffe9c4);
+}
+
+.card[data-kind='starter'] .art {
+  background: linear-gradient(180deg, #ddd5f2, #f0eafa);
+}
+
+.card[data-kind='heartbroken'] .art {
+  background: linear-gradient(180deg, #8b5cff, #ff6fbf 60%, #ffcf8a);
+}
+
+.card[data-kind='junk'] .art {
+  background: #a89db8;
+}
+
+.art svg {
+  position: absolute;
+  inset: 4% 0;
+  width: 100%;
+  height: 92%;
+}
+
+.lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--w) * 0.012);
+  min-height: 0;
+  font-size: calc(var(--w) * 0.092);
+  font-weight: 550;
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.lines b {
+  font-weight: 850;
+  font-size: 1.16em;
+}
+
+.kind {
+  flex: none;
+  text-align: center;
+  font-size: calc(var(--w) * 0.058);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.66;
+}
+
+/* --- The hand ------------------------------------------------------------- */
+
+.hand {
+  position: relative;
+  height: calc(var(--w) * 1.5);
+  min-width: 0;
+}
+
+/*
+ * Side by side while there is room, then overlapping as much as it takes.
+ * `100%` in `left` is the width of the hand, so this needs no measuring.
+ */
+.slot {
+  --mid: calc((var(--n) - 1) / 2);
+  --off: calc(var(--i) - var(--mid));
+  --step: min(calc(var(--w) * 1.03), calc((100% - var(--w)) / max(1, var(--n) - 1)));
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--w) / 2 + var(--off) * var(--step));
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  z-index: var(--i);
+  transform-origin: 50% 100%;
+  transform: translate(var(--dx), var(--dy)) rotate(calc(var(--off) * 1.6deg));
+  transition:
+    left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: deal 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i) * 30ms);
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate(60px, 90px) rotate(14deg);
+  }
+}
+
+.slot[aria-disabled='true'] {
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .slot:hover {
+    z-index: 30;
+    transform: translate(var(--dx), var(--dy)) translateY(-14%) scale(1.14);
+  }
+}
+
+.slot:focus-visible {
+  z-index: 30;
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+  border-radius: calc(var(--w) * 0.085);
+  transform: translateY(-14%) scale(1.14);
+}
+
+/* Lifted by a thumb: big enough to read, and clear of the thumb. */
+.slot[data-lifted] {
+  z-index: 40;
+  left: clamp(calc(var(--w) * 0.36), calc(50% - var(--w) / 2 + var(--off) * var(--step)), calc(100% - var(--w) * 1.36));
+  transform: translateY(-26%) scale(1.62);
+}
+
+.slot[data-dragged] {
+  z-index: 50;
+  transition: none;
+  transform: translate(var(--dx), var(--dy)) scale(1.18);
+}
+
+.slot[data-ready] {
+  filter: drop-shadow(0 0 18px #8dffd8);
+}
+
+/* Cards overlap here, and the left edge is the part that shows: what they do is said there. */
+@container (max-width: 559px) {
+  .hand .lines {
+    align-items: flex-start;
+    text-align: left;
+    padding-left: calc(var(--w) * 0.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .slot {
+    animation: none;
+  }
+}

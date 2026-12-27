@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "pity-golf",
+  "name": "Pity Golf",
+  "blurb": "Nine neon mini-golf holes floating in a vaporwave sunset, grown fresh every round. Pull back from the ball and let go. Miss enough and the hole feels sorry for you: the cup grows, then pulls, then comes to you.",
+  "finish": "hologram",
+  "hue": 320,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "pity-golf"
+  }
+}

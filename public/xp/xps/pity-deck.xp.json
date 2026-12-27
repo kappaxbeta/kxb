@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "pity-deck",
+  "name": "Pity Deck",
+  "blurb": "A card battler where losing gives you better cards. Nine rivals, five hearts and a deck that starts out hopeless. Win a fight and you get something ordinary. Lose one and they feel so bad that they hand you the good stuff.",
+  "finish": "hologram",
+  "hue": 300,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "pity-deck"
+  }
+}

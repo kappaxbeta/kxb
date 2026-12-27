@@ -1,0 +1,26 @@
+.swing {
+  transform-origin: 150px 92px;
+  animation: knock 1.05s linear 1 both;
+}
+@keyframes knock {
+  0%,
+  23%,
+  59% {
+    transform: rotate(0);
+  }
+  12%,
+  40% {
+    transform: rotate(24deg);
+  }
+  47% {
+    transform: rotate(34deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swing {
+    animation: none;
+  }
+}

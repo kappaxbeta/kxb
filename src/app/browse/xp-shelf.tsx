@@ -49,8 +49,12 @@ export interface StoreCartridge {
   finish: Finish | null
   hue: number | null
   href: string
+  /** Where to play it right now, or null when it takes more than one person and a browser. */
+  playHref: string | null
   /** The counts line, already worded and localised by the page. */
   facts: string
+  /** Whether a joystick plays it, which puts a sticker on the shell. */
+  joystick: boolean
   /** Short words for what the product may do with it. */
   chips: readonly string[]
 }
@@ -64,6 +68,7 @@ export function XpShelf({ xps, t }: { xps: readonly StoreCartridge[]; t: StoreDi
     name: xp.name,
     cover: xp.cover,
     ...(xp.blurb ? { description: xp.blurb } : {}),
+    ...(xp.joystick ? { joystick: t.joystick } : {}),
     ...(xp.finish ? { finish: xp.finish } : {}),
     // A presence check, because zero is red.
     ...(xp.hue === null ? {} : { hue: xp.hue }),
@@ -83,47 +88,56 @@ export function XpShelf({ xps, t }: { xps: readonly StoreCartridge[]; t: StoreDi
         onOpen={setOpen}
         ideal={330}
         label={t.shelfLabel}
-      />
-
-      {opened && (
-        <CartridgeSheet
-          reference={opened.id}
-          {...(opened.hue === null ? {} : { hue: opened.hue })}
-          name={opened.name}
-          blurb={opened.blurb}
-          cover={opened.cover}
-          facts={opened.facts}
-          note={
-            opened.chips.length > 0 ? (
-              <ul className="flex flex-wrap gap-1.5">
-                {opened.chips.map((chip) => (
-                  <li
-                    key={chip}
-                    className="rounded-full border border-accent-2/40 px-2 py-0.5 text-[11px] text-accent-2"
-                  >
-                    {chip}
-                  </li>
-                ))}
-              </ul>
-            ) : null
-          }
-          closeLabel={t.closeSheet}
-          noPicture={t.noPicture}
-          onClose={() => setOpen(null)}
-        >
-          {/*
-            A real anchor. This is the store: a level's page is a thing people
-            link each other to, and a button that pushes has no address to copy
-            and nothing for a middle click to open.
-          */}
-          <a
-            href={opened.href}
-            className="rounded-full border border-accent bg-accent/10 px-4 py-1.5 text-sm font-medium text-accent transition hover:bg-accent/20"
+        open={opened ? opened.id : null}
+      >
+        {opened && (
+          <CartridgeSheet
+            reference={opened.id}
+            {...(opened.hue === null ? {} : { hue: opened.hue })}
+            name={opened.name}
+            blurb={opened.blurb}
+            cover={opened.cover}
+            facts={opened.facts}
+            note={
+              opened.chips.length > 0 ? (
+                <ul className="flex flex-wrap gap-1.5">
+                  {opened.chips.map((chip) => (
+                    <li
+                      key={chip}
+                      className="rounded-full border border-accent-2/40 px-2 py-0.5 text-[11px] text-accent-2"
+                    >
+                      {chip}
+                    </li>
+                  ))}
+                </ul>
+              ) : null
+            }
+            closeLabel={t.closeSheet}
+            noPicture={t.noPicture}
+            onClose={() => setOpen(null)}
           >
-            {t.openIt}
-          </a>
-        </CartridgeSheet>
-      )}
+            {/*
+              A real anchor. This is the store: a level's page is a thing people
+              link each other to, and a button that pushes has no address to copy
+              and nothing for a middle click to open.
+            */}
+            {opened.playHref && (
+              <a
+                href={opened.playHref}
+                className="rounded-full bg-accent px-5 py-1.5 text-sm font-medium text-canvas transition hover:opacity-90"
+              >
+                {t.playIt}
+              </a>
+            )}
+            <a
+              href={opened.href}
+              className="rounded-full border border-accent bg-accent/10 px-4 py-1.5 text-sm font-medium text-accent transition hover:bg-accent/20"
+            >
+              {t.openIt}
+            </a>
+          </CartridgeSheet>
+        )}
+      </CartridgeShelf>
     </>
   )
 }

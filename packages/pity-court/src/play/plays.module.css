@@ -1,0 +1,22 @@
+.plays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plays li {
+  max-width: 100%;
+  padding: 5px 12px 4px;
+  border-radius: 99px;
+  color: var(--ink);
+  background: #ffd1ec;
+  font-size: 15px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.plays b {
+  font-weight: 400;
+  color: #b3126b;
+}

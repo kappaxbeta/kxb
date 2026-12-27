@@ -81,6 +81,18 @@ describe('the srcdoc', () => {
     expect(html).toContain('GLOW_SOURCE()')
   })
 
+  test('a missing p5 is said out loud, after the SDK is listening', () => {
+    const html = sketchSrcdoc({
+      sketch: sketchOf({ 'main.js': 'MAIN()' }),
+      origin: ORIGIN,
+      me: null,
+      keys: [],
+    })
+    const check = html.indexOf('if (!window.p5)')
+    expect(check).toBeGreaterThan(html.indexOf("addEventListener('error'"))
+    expect(check).toBeLessThan(html.indexOf('MAIN()'))
+  })
+
   test('the containment headers are present and pinned to the origin', () => {
     const html = sketchSrcdoc({
       sketch: sketchOf({ 'main.js': '' }),

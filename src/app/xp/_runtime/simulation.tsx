@@ -5069,98 +5069,6 @@ export function Running({
       <Tracers shots={shots} />
 
       {/*
-        Your own side, under your own feet, and only in third person.
-
-        In first the camera is inside the head and the ring would be a coloured
-        band across the bottom of the screen. It is drawn even in a level nobody
-        else is in, which is the point: it is what tells a player their colour
-        before there is anybody to compare against - and the alternative,
-        learning it from the scoreboard after the first goal, is learning it too
-        late to have played differently.
-      */}
-      {side && shows ? <OwnRing at={playerAt} team={side} /> : null}
-
-      {/*
-        Your own body, with bones, in third person only.
-
-        Sampled from the same ref the controller fills, converted to feet - the
-        wire carries feet and so does every other body, and one convention is
-        cheaper than two. Speed and footing are worked out inside `SkinnedBody`
-        from successive samples, exactly as they are for everybody else: the
-        controller does know the truth, but a second way of deriving the same
-        thing is a second way for the local body to disagree with how it looks
-        on somebody else's screen.
-      */}
-      {shows ? (
-        <SkinnedBody
-          {...(body.rig ? { rig: body.rig } : {})}
-          {...(xp.clips ? { carried: xp.clips } : {})}
-          url={body.url}
-          scale={body.drawn}
-          lift={body.lift}
-          {...(handHeld ? { holding: handHeld } : {})}
-          {...(body.pose ? { rest: body.pose } : {})}
-          sample={() => ({
-            x: playerAt.current.x,
-            y: playerAt.current.y - EYE_HEIGHT,
-            z: playerAt.current.z,
-            facing: heading.current,
-            /**
-             * Asked once a frame rather than handed in as a prop.
-             *
-             * Being down is render state and the recoil is a countdown in a ref,
-             * and a prop would have to read the second one during render - which
-             * React's compiler refuses, and rightly: a render-time read of a
-             * frame-time value is how the two come to disagree. A closure sees
-             * both at the moment the frame asks.
-             */
-            /*
-             * Dead beats hurt beats shooting.
-             *
-             * A body that fires and is hit in the same frame plays the hit: the
-             * shot is a thing you did and the hit is a thing that happened to
-             * you, and the second is the one the person holding the mouse
-             * cannot otherwise see.
-             */
-            ...(() => {
-              const motion = motionOf({
-                down: downFor,
-                hurt: hurtRef.current,
-                recoil: recoilRef.current,
-                swing: swingRef.current,
-                dancing: dancingRef.current,
-              })
-              return motion ? { motion } : {}
-            })(),
-          })}
-        >
-          {/*
-            Your own face, over your own head, and only in third person.
-
-            In first the camera is inside that head, so the bubble would be a
-            square of texture filling the screen - and the person who threw it
-            is the one who least needs to be told what it was. `shows` gates the
-            whole body for the same reason.
-          */}
-          <EmoteBubble state={ownFace} />
-          {/*
-            And your own light, which everybody else's body already had.
-
-            The glow was drawn per *peer* and nowhere for the person who threw
-            the switch: "when i turn on glow the player themself dont glow".
-            From inside the room that reads as the button not working, because
-            the one body you are certain to be looking at in third person is
-            your own.
-
-            Keyed by `me.id` like a peer's, so the hue is the same function of
-            who you are on every screen - yours included. Inside the body's own
-            group, so it goes where you go.
-          */}
-          {party?.on && me ? <PeerGlow id={me.id} host={party.host === me.id} /> : null}
-        </SkinnedBody>
-      ) : null}
-
-      {/*
         How much is left of everybody else, over their heads.
 
         Mounted here rather than inside ./together because the numbers are the
@@ -5198,7 +5106,14 @@ export function Running({
         this component owns. `playerAt` is the eye here too, so only the signs
         somebody could plausibly be standing in front of are drawn.
       */}
-      <Signs world={world} blueprints={blueprints} eye={playerAt} />
+      {/*
+        In a boundary of its own, because a `<Text>` suspends until its font is
+        here and there is no boundary above this one: without it, a font that
+        never arrives takes the whole level with it rather than the signs.
+      */}
+      <Suspense fallback={null}>
+        <Signs world={world} blueprints={blueprints} eye={playerAt} />
+      </Suspense>
 
       {/*
         Other people, when this level is a room.
@@ -5503,6 +5418,105 @@ export function Running({
           if (teleported) teleports.current += 1
         }}
       />
+
+      {/*
+        Your ring and your body, below the controller for the reason the view
+        model is: frame callbacks run in mount order, and a body above `Player`
+        is drawn where it stood last frame while the chase camera is already at
+        this one. The gap changes with every uneven frame, so on a phone the
+        body never stopped jiggling.
+      */}
+      {/*
+        Your own side, under your own feet, and only in third person.
+
+        In first the camera is inside the head and the ring would be a coloured
+        band across the bottom of the screen. It is drawn even in a level nobody
+        else is in, which is the point: it is what tells a player their colour
+        before there is anybody to compare against - and the alternative,
+        learning it from the scoreboard after the first goal, is learning it too
+        late to have played differently.
+      */}
+      {side && shows ? <OwnRing at={playerAt} team={side} /> : null}
+
+      {/*
+        Your own body, with bones, in third person only.
+
+        Sampled from the same ref the controller fills, converted to feet - the
+        wire carries feet and so does every other body, and one convention is
+        cheaper than two. Speed and footing are worked out inside `SkinnedBody`
+        from successive samples, exactly as they are for everybody else: the
+        controller does know the truth, but a second way of deriving the same
+        thing is a second way for the local body to disagree with how it looks
+        on somebody else's screen.
+      */}
+      {shows ? (
+        <SkinnedBody
+          {...(body.rig ? { rig: body.rig } : {})}
+          {...(xp.clips ? { carried: xp.clips } : {})}
+          url={body.url}
+          scale={body.drawn}
+          lift={body.lift}
+          {...(handHeld ? { holding: handHeld } : {})}
+          {...(body.pose ? { rest: body.pose } : {})}
+          sample={() => ({
+            x: playerAt.current.x,
+            y: playerAt.current.y - EYE_HEIGHT,
+            z: playerAt.current.z,
+            facing: heading.current,
+            /**
+             * Asked once a frame rather than handed in as a prop.
+             *
+             * Being down is render state and the recoil is a countdown in a ref,
+             * and a prop would have to read the second one during render - which
+             * React's compiler refuses, and rightly: a render-time read of a
+             * frame-time value is how the two come to disagree. A closure sees
+             * both at the moment the frame asks.
+             */
+            /*
+             * Dead beats hurt beats shooting.
+             *
+             * A body that fires and is hit in the same frame plays the hit: the
+             * shot is a thing you did and the hit is a thing that happened to
+             * you, and the second is the one the person holding the mouse
+             * cannot otherwise see.
+             */
+            ...(() => {
+              const motion = motionOf({
+                down: downFor,
+                hurt: hurtRef.current,
+                recoil: recoilRef.current,
+                swing: swingRef.current,
+                dancing: dancingRef.current,
+              })
+              return motion ? { motion } : {}
+            })(),
+          })}
+        >
+          {/*
+            Your own face, over your own head, and only in third person.
+
+            In first the camera is inside that head, so the bubble would be a
+            square of texture filling the screen - and the person who threw it
+            is the one who least needs to be told what it was. `shows` gates the
+            whole body for the same reason.
+          */}
+          <EmoteBubble state={ownFace} />
+          {/*
+            And your own light, which everybody else's body already had.
+
+            The glow was drawn per *peer* and nowhere for the person who threw
+            the switch: "when i turn on glow the player themself dont glow".
+            From inside the room that reads as the button not working, because
+            the one body you are certain to be looking at in third person is
+            your own.
+
+            Keyed by `me.id` like a peer's, so the hue is the same function of
+            who you are on every screen - yours included. Inside the body's own
+            group, so it goes where you go.
+          */}
+          {party?.on && me ? <PeerGlow id={me.id} host={party.host === me.id} /> : null}
+        </SkinnedBody>
+      ) : null}
 
       {/*
         And the same gun in front of the lens, in first person only.

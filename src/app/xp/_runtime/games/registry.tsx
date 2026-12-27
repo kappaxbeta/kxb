@@ -44,6 +44,16 @@ export interface FramedGame {
    */
   needs: readonly HostCapability[]
   /**
+   * What it would use if this page has it, and plays without if it does not.
+   *
+   * The other half of `needs`, and the split `@kxb/xp/host` has always
+   * described: a missing need refuses the game, a missing want degrades it. A
+   * game that is good alone and better with company wants `network` - opened
+   * from the shelf it is a game against bots, and opened in a room it is the
+   * same game with the people who are in it.
+   */
+  wants?: readonly HostCapability[]
+  /**
    * The component itself, code-split, built once when this module loads.
    *
    * ---------------------------------------------------------------------------
@@ -184,6 +194,243 @@ export const GAMES: readonly FramedGame[] = [
     needs: [],
     mount: loaded('Xoin', () =>
       import('./xoin').then((module) => ({ default: module.XoinFrame })),
+    ),
+  },
+  {
+    id: 'pity',
+    label: 'Pity',
+    /**
+     * Nothing: one player, no wire, and a best score that lives in the browser.
+     * Asking for `persistence` would buy a score that follows an account and
+     * cost everybody without one the game.
+     */
+    needs: [],
+    mount: loaded('Pity', () =>
+      import('./pity').then((module) => ({ default: module.PityFrame })),
+    ),
+  },
+  {
+    id: 'pity-bowling-2d',
+    label: 'Pity Bowling 2D',
+    /**
+     * Nothing, Pity's argument again: one player at one lane, and the score
+     * is the sheet on the screen. A gutter ball buys you bumpers, not a row
+     * in a table.
+     */
+    needs: [],
+    mount: loaded('Pity Bowling 2D', () =>
+      import('./pity-bowling-2d').then((module) => ({ default: module.PityBowling2dFrame })),
+    ),
+  },
+  {
+    id: 'pity-bowling',
+    label: 'Pity Bowling',
+    /**
+     * Nothing: one player, one lane, and the sheet is drawn in the room. The
+     * headset is not a capability the host grants - the game asks the browser
+     * for it itself, and offers VR only where there is one.
+     */
+    needs: [],
+    mount: loaded('Pity Bowling', () =>
+      import('./pity-bowling').then((module) => ({ default: module.PityBowlingFrame })),
+    ),
+  },
+  {
+    id: 'pity-golf',
+    label: 'Pity Golf',
+    /**
+     * Nothing: one player, a course grown from a seed in the browser, and the
+     * card on the screen. Sharing a course is a link to the standalone page,
+     * not a row anywhere.
+     */
+    needs: [],
+    mount: loaded('Pity Golf', () =>
+      import('./pity-golf').then((module) => ({ default: module.PityGolfFrame })),
+    ),
+  },
+  {
+    id: 'pity-pinball',
+    label: 'Pity Pinball',
+    /**
+     * Nothing: one player at one table, and the best score lives in the
+     * browser it was set in. Asking for `persistence` would buy a score that
+     * follows an account and cost everybody without one the game.
+     */
+    needs: [],
+    mount: loaded('Pity Pinball', () =>
+      import('./pity-pinball').then((module) => ({ default: module.PityPinballFrame })),
+    ),
+  },
+  {
+    id: 'pity-picker',
+    label: 'Pity Picker',
+    /**
+     * Nothing: one player, a maze grown from a seed in the browser, and a best
+     * score kept there too. The glitches going easy on you is a rule in the
+     * game, not a row anywhere.
+     */
+    needs: [],
+    mount: loaded('Pity Picker', () =>
+      import('./pity-picker').then((module) => ({ default: module.PityPickerFrame })),
+    ),
+  },
+  {
+    id: 'pity-invasion',
+    label: 'Pity Invasion',
+    /**
+     * Nothing: one player, one board, and a best score kept in the browser.
+     * The invaders feeling sorry for you is a rule in the game, not a row in
+     * a table.
+     */
+    needs: [],
+    mount: loaded('Pity Invasion', () =>
+      import('./pity-invasion').then((module) => ({ default: module.PityInvasionFrame })),
+    ),
+  },
+  {
+    id: 'pity-king',
+    label: 'Pity King',
+    /**
+     * Nothing: one player, three towers grown from a seed in the browser, and
+     * a best score kept there too. The king going easy on you is a rule in
+     * the game, not a row anywhere.
+     */
+    needs: [],
+    mount: loaded('Pity King', () =>
+      import('./pity-king').then((module) => ({ default: module.PityKingFrame })),
+    ),
+  },
+  {
+    id: 'pity-shooter',
+    label: 'Pity Shooter',
+    /**
+     * Nothing it cannot do without: alone, it is a match against bots on an
+     * island grown in the browser. In a room it wants the wire, and then the
+     * bots only take the seats nobody is in.
+     */
+    needs: [],
+    wants: ['identity', 'network'],
+    mount: loaded('Pity Shooter', () =>
+      import('./pity-shooter').then((module) => ({ default: module.PityShooterFrame })),
+    ),
+  },
+  {
+    id: 'pity-empire',
+    label: 'Pity Empire',
+    /**
+     * Nothing it cannot do without. Signed in, a war is kept with the account
+     * and a second player can sit down in it; otherwise it is kept in this
+     * browser and the computer has every other chair.
+     */
+    needs: [],
+    wants: ['identity', 'network', 'saves'],
+    mount: loaded('Pity Empire', () =>
+      import('./pity-empire').then((module) => ({ default: module.PityEmpireFrame })),
+    ),
+  },
+  {
+    id: 'pity-court',
+    label: 'Pity Court',
+    /** Both, like Pity Heist: the people are the game, and it takes three of them. */
+    needs: ['identity', 'network'],
+    mount: loaded('Pity Court', () =>
+      import('./pity-court').then((module) => ({ default: module.PityCourtFrame })),
+    ),
+  },
+  {
+    id: 'pity-heist',
+    label: 'Pity Heist',
+    /**
+     * Both, and this is the first Pity game that refuses to start without
+     * them. The other ones fill an empty seat with a bot; here the empty seat
+     * is the point, because no one person can see, unlock and carry.
+     */
+    needs: ['identity', 'network'],
+    mount: loaded('Pity Heist', () =>
+      import('./pity-heist').then((module) => ({ default: module.PityHeistFrame })),
+    ),
+  },
+  {
+    id: 'pity-huddle',
+    label: 'Pity Huddle',
+    /** One player and nothing on the wire. Which puzzle they are at is kept in the browser, by the game. */
+    needs: [],
+    wants: [],
+    mount: loaded('Pity Huddle', () =>
+      import('./pity-huddle').then((module) => ({ default: module.PityHuddleFrame })),
+    ),
+  },
+  {
+    id: 'pity-dungeon',
+    label: 'Pity Dungeon',
+    /** One player and nothing on the wire. The ghosts are kept in the browser, by the game. */
+    needs: [],
+    wants: [],
+    mount: loaded('Pity Dungeon', () =>
+      import('./pity-dungeon').then((module) => ({ default: module.PityDungeonFrame })),
+    ),
+  },
+  {
+    id: 'pity-tower',
+    label: 'Pity Tower',
+    /**
+     * Nothing it cannot do without, and the same want as Pity Racer: alone the
+     * computer has the other side, and in a room somebody in it does.
+     */
+    needs: [],
+    wants: ['identity', 'network'],
+    mount: loaded('Pity Tower', () =>
+      import('./pity-tower').then((module) => ({ default: module.PityTowerFrame })),
+    ),
+  },
+  {
+    id: 'pity-racer',
+    label: 'Pity Racer',
+    /**
+     * Nothing it cannot do without, and the same want as Pity Shooter: alone
+     * the grid is bots, and in a room the people in it take their seats.
+     */
+    needs: [],
+    wants: ['identity', 'network'],
+    mount: loaded('Pity Racer', () =>
+      import('./pity-racer').then((module) => ({ default: module.PityRacerFrame })),
+    ),
+  },
+  {
+    id: 'pity-deck',
+    label: 'Pity Deck',
+    /**
+     * Nothing: one player, and a run that is kept in the browser. The rivals
+     * feeling sorry for you is a rule in the game, not a row anywhere.
+     */
+    needs: [],
+    mount: loaded('Pity Deck', () =>
+      import('./pity-deck').then((module) => ({ default: module.PityDeckFrame })),
+    ),
+  },
+  {
+    id: 'pity-asteroid',
+    label: 'Pity Asteroid',
+    /**
+     * Nothing: one player, one field, and a best score kept in the browser.
+     * The rocks steering round you is a rule in the game, not a row anywhere.
+     */
+    needs: [],
+    mount: loaded('Pity Asteroid', () =>
+      import('./pity-asteroid').then((module) => ({ default: module.PityAsteroidFrame })),
+    ),
+  },
+  {
+    id: 'pity-fishing',
+    label: 'Pity Fishing',
+    /**
+     * Nothing: one player, one pier, and a best score kept in the browser.
+     * The fish jumping into the bucket is a rule in the game, not a row
+     * anywhere.
+     */
+    needs: [],
+    mount: loaded('Pity Fishing', () =>
+      import('./pity-fishing').then((module) => ({ default: module.PityFishingFrame })),
     ),
   },
 ]

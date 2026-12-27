@@ -1,0 +1,348 @@
+/*
+ * A video recorder's idea of a screen: white letters with a hard shadow, and
+ * nothing boxed that does not have to be. Everything measures itself against
+ * the box the game is in (cqw), because in a room that is not the window.
+ */
+.hud {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: #fff;
+}
+.hud button {
+  pointer-events: auto;
+}
+.top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 14px max(18px, env(safe-area-inset-left));
+  text-shadow: 2px 2px 0 #1a0b45;
+  background: linear-gradient(180deg, rgb(18 7 54 / 0.78), rgb(18 7 54 / 0.5) 80%, transparent);
+}
+.tape {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-size: 27px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.play {
+  letter-spacing: 0.04em;
+}
+.tape time {
+  min-width: 5.6em;
+  color: #ffd45c;
+}
+.house {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panes {
+  display: grid;
+  grid-template-columns: repeat(10, 13px);
+  gap: 3px;
+}
+.panes i {
+  height: 10px;
+  background: rgb(255 255 255 / 0.18);
+  transition: background-color 500ms;
+}
+.panes i[data-on='true'] {
+  background: #ffd45c;
+}
+.house b {
+  min-width: 1.4em;
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1;
+}
+.house[data-low='true'] .panes i[data-on='true'] {
+  background: #ff5c8a;
+}
+.menu {
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 40px;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  background: rgb(18 7 54 / 0.8);
+  color: #fff;
+  cursor: pointer;
+}
+.menu svg {
+  width: 20px;
+}
+/* The night, as a line that a sun walks along. */
+.night {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background: linear-gradient(90deg, #35e6ff, #9a6bff 35%, #ff4fb4 65%, #ffd45c) no-repeat 0 0 / calc(var(--dawn) * 100%) 100%, rgb(255 255 255 / 0.16);
+}
+
+.middle {
+  position: absolute;
+  inset: 15% 0 auto 0;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.said {
+  margin: 0;
+  max-width: 92cqw;
+  font-size: clamp(30px, 5.4cqw, 62px);
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  text-shadow:
+    3px 3px 0 #1a0b45,
+    -2px 0 0 #35e6ff,
+    5px 3px 0 #ff4fb4;
+  animation: say 2.6s both;
+}
+.said small {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(17px, 1.9cqw, 25px);
+  letter-spacing: 0.03em;
+  text-shadow: 2px 2px 0 #1a0b45;
+}
+.said[data-kind='pity'] {
+  font-size: clamp(24px, 3.6cqw, 42px);
+  color: #ffd9ec;
+}
+@keyframes say {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  8%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.bottom {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 0 max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+.hint {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 1.5em;
+  margin: 0 auto 6px;
+  padding: 1px 10px 2px;
+  font-size: clamp(16px, 1.6cqw, 20px);
+  line-height: 1.25;
+  text-align: center;
+  background: rgb(18 7 54 / 0.78);
+}
+.hint:empty {
+  background: none;
+}
+.hint[data-no='true'] {
+  background: #d3164f;
+  animation: nudge 260ms;
+}
+@keyframes nudge {
+  30% {
+    transform: translateX(-7px);
+  }
+  70% {
+    transform: translateX(6px);
+  }
+}
+
+.hud .card,
+.hud .sheet,
+.hud .end {
+  position: absolute;
+  pointer-events: auto;
+}
+.card {
+  right: 18px;
+  top: 92px;
+  width: 268px;
+}
+.card p,
+.sheet p,
+.end p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.quiet {
+  opacity: 0.8;
+}
+.deals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.deals button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid;
+  border-color: #fff #7a4fc0 #7a4fc0 #fff;
+  background: #dcc6ee;
+  color: #24104f;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.deals button:active:not(:disabled) {
+  border-color: #7a4fc0 #fff #fff #7a4fc0;
+}
+.deals .main {
+  background: linear-gradient(90deg, #ffd45c, #ff9d76);
+}
+.deals button:disabled {
+  background: #d7cbe2;
+  color: #6d5c88;
+  cursor: default;
+}
+.hud button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .deals button:not(:disabled):hover,
+  .menu:hover {
+    background: #fff;
+    color: #24104f;
+  }
+}
+
+.sheet,
+.end {
+  left: 50%;
+  top: 50%;
+  width: min(440px, 94cqw);
+  max-height: 92cqh;
+  overflow: hidden auto;
+  transform: translate(-50%, -50%);
+}
+.list {
+  display: grid;
+  gap: 8px;
+}
+.list .deals {
+  margin-top: 4px;
+}
+.kinds {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 12px;
+  margin: 4px 0;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.kinds dt {
+  color: #a3176f;
+}
+.kinds dd {
+  margin: 0;
+}
+.end h3 {
+  margin: 0 0 4px;
+  font-weight: 400;
+  font-size: 36px;
+  line-height: 0.95;
+  color: #a3176f;
+}
+.tally {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 18px;
+  margin: 14px 0 2px;
+  font-size: 18px;
+}
+.tally div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgb(36 16 79 / 0.25);
+}
+.tally dt,
+.tally dd {
+  margin: 0;
+}
+
+@container (max-width: 760px) {
+  .top {
+    gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) 10px 11px;
+  }
+  .tape {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 19px;
+  }
+  .panes {
+    grid-template-columns: repeat(10, 10px);
+    gap: 2px;
+  }
+  .panes i {
+    height: 9px;
+  }
+  .house b {
+    font-size: 27px;
+  }
+  .menu {
+    width: 44px;
+  }
+  .hint {
+    margin-bottom: 4px;
+  }
+  /* Over the tray rather than over the road. */
+  .card {
+    right: 10px;
+    left: 10px;
+    top: auto;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 2px);
+    width: auto;
+  }
+}
+@container (max-height: 460px) {
+  .top {
+    padding-top: 5px;
+    padding-bottom: 8px;
+  }
+  .tape {
+    font-size: 20px;
+  }
+  .menu {
+    height: 32px;
+  }
+  .hint {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 15px;
+  }
+  .card {
+    top: 54px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .said,
+  .hint[data-no='true'] {
+    animation: none;
+  }
+}

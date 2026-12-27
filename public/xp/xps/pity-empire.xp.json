@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "pity-empire",
+  "name": "Pity Empire",
+  "blurb": "Build a neon stronghold, tax the people who live in it, and take the galaxy one planet at a time. Farms, mills and restaurants feed the city, miners work the asteroids, and fleets carry your army to somebody else's front door. One player or two on the same save, together or against each other, with up to three computer lords who feel terrible every time they beat you.",
+  "finish": "hologram",
+  "hue": 300,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  "frame": {
+    "game": "pity-empire"
+  }
+}

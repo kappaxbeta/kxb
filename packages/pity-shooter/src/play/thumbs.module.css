@@ -1,0 +1,107 @@
+/* Thumbs. Hidden unless the main pointer is a finger: a laptop has a mouse. */
+
+.pad {
+  display: none;
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  .pad {
+    display: block;
+  }
+}
+
+/* The left half walks, from wherever the thumb lands; the right half looks. */
+.legs,
+.eyes {
+  position: absolute;
+  top: 72px;
+  bottom: 0;
+}
+
+.legs {
+  left: 0;
+  width: 42%;
+}
+
+.eyes {
+  right: 0;
+  width: 58%;
+}
+
+.stick {
+  position: absolute;
+  width: 116px;
+  height: 116px;
+  margin: -58px 0 0 -58px;
+  border-radius: 999px;
+  border: 2px solid rgba(220, 253, 255, 0.35);
+  background: radial-gradient(circle, rgba(77, 243, 255, 0.14), rgba(3, 2, 12, 0.25));
+  pointer-events: none;
+}
+
+.resting {
+  left: calc(max(20px, env(safe-area-inset-left)) + 62px);
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 4px);
+  top: auto;
+  opacity: 0.55;
+}
+
+.knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50px;
+  height: 50px;
+  margin: -25px 0 0 -25px;
+  border-radius: 999px;
+  background: rgba(220, 253, 255, 0.5);
+  box-shadow: 0 0 18px rgba(77, 243, 255, 0.5);
+}
+
+.button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 2px solid rgba(220, 253, 255, 0.5);
+  background: rgba(7, 6, 26, 0.5);
+  color: #dcfdff;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.button:active {
+  background: rgba(77, 243, 255, 0.35);
+}
+
+.fire {
+  right: calc(max(18px, env(safe-area-inset-right)) + 66px);
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 12px);
+  width: 84px;
+  height: 84px;
+  font-size: 17px;
+  border-color: #ff4f9a;
+  box-shadow: 0 0 22px rgba(255, 79, 154, 0.45);
+}
+
+.jump {
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px);
+  width: 66px;
+  height: 66px;
+  font-size: 14px;
+}
+
+.swap {
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 14px);
+  width: 54px;
+  height: 54px;
+  font-size: 13px;
+}

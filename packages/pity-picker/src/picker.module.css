@@ -1,0 +1,345 @@
+/*
+ * Everything the browser draws over the canvas while you play: the HUD along
+ * the top, the toast in the middle, the hint at the bottom, and the card at
+ * the end. The cover has its own sheet (./box-art.module.css).
+ *
+ * Pixel type and holographic foil, the cover's language at HUD size. All
+ * motion stops for people who asked for less of it.
+ */
+
+.root {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: #05011a;
+  color: #f4eeff;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Scanlines and a vignette over everything: what makes it a projection. */
+.scan {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  mix-blend-mode: overlay;
+}
+
+.holo {
+  background: linear-gradient(100deg, #ff3fd2, #b06bff, #36e6ff, #5bffcf, #fff36b, #ff3fd2);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: slide 6s linear infinite;
+}
+
+@keyframes slide {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+/* --- The HUD ------------------------------------------------------------ */
+
+.hud {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) 12px 0;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.scoreValue {
+  font-size: 30px;
+  letter-spacing: 0.06em;
+}
+
+.label {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: rgba(215, 251, 255, 0.6);
+}
+
+.middle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lives {
+  display: flex;
+  gap: 6px;
+  height: 16px;
+}
+
+.life {
+  width: 12px;
+  height: 16px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(160deg, #fff, #36e6ff 40%, #ff3fd2);
+  filter: drop-shadow(0 0 6px #36e6ff);
+}
+
+.pill {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #12062e;
+  background: linear-gradient(90deg, #ff9ad8, #fff36b, #9dffc6, #8ae2ff);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.75;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.iconButton {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+
+.iconButton:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.iconButton:active {
+  transform: scale(0.94);
+}
+
+/* --- Toast and hint ----------------------------------------------------- */
+
+.toast {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 20px;
+  max-width: min(92vw, 520px);
+  text-align: center;
+  border-radius: 14px;
+  background: rgba(10, 4, 30, 0.78);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 30px rgba(54, 230, 255, 0.3);
+  backdrop-filter: blur(6px);
+  animation: toast 2.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  12%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.toastBig {
+  font-size: clamp(22px, 5vw, 34px);
+  letter-spacing: 0.08em;
+}
+
+.toastSmall {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: #d7fbff;
+}
+
+.hint {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 0.18em;
+  color: #d7fbff;
+  text-shadow: 0 0 10px #36e6ff;
+  animation: blink 1.4s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* --- The end card ------------------------------------------------------- */
+
+.end {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: radial-gradient(ellipse at center, rgba(5, 1, 26, 0.55), rgba(5, 1, 26, 0.92));
+  animation: fade 0.5s ease-out both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 460px);
+  padding: 26px 22px;
+  border-radius: 20px;
+  text-align: center;
+  background:
+    linear-gradient(160deg, rgba(255, 63, 210, 0.16), rgba(54, 230, 255, 0.1) 50%, rgba(176, 107, 255, 0.16)),
+    rgba(12, 5, 34, 0.92);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.18),
+    0 0 50px rgba(255, 63, 210, 0.35);
+}
+
+.kicker {
+  font-size: 13px;
+  letter-spacing: 0.4em;
+  color: rgba(215, 251, 255, 0.7);
+}
+
+.final {
+  font-size: clamp(56px, 16vw, 96px);
+  line-height: 0.9;
+}
+
+.stats {
+  display: flex;
+  gap: 18px;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+}
+
+.stats b {
+  display: block;
+  font-size: 22px;
+  font-weight: normal;
+  color: #fff36b;
+}
+
+.verdict {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #d7fbff;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.again {
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 20px;
+  letter-spacing: 0.22em;
+  color: #12062e;
+  cursor: pointer;
+  background: linear-gradient(100deg, #ff3fd2, #b06bff, #36e6ff, #5bffcf, #fff36b, #ff3fd2);
+  background-size: 300% 100%;
+  animation: slide 4s linear infinite;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+.other {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+}
+
+.again:active,
+.other:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo,
+  .pill,
+  .toast,
+  .hint,
+  .again {
+    animation: none;
+  }
+}

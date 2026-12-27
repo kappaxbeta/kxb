@@ -1,0 +1,12 @@
+{
+  "name": "@kxb/pity-bowling",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pity Bowling: ten-pin on a rainbow lane in a holographic void, by flick, by mouse or in a headset. Rules and physics that run in a test, and a three.js scene that draws them. iwer is only for `?emulate=1`, a fake headset on a laptop.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "iwer": "^2.3.0"
+  }
+}

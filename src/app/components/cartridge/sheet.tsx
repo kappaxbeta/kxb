@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { hueFor } from '@/app/components/hue'
+import '@/app/components/cartridge/sheet.css'
 
 /**
  * What a cartridge says when you pick it up.
@@ -35,6 +36,20 @@ import { hueFor } from '@/app/components/hue'
  *
  * The actions arrive as `children`. This file knows nothing about magazines,
  * places or matches, and should not learn.
+ *
+ * ---------------------------------------------------------------------------
+ * Lit by the cartridge it came out of
+ * ---------------------------------------------------------------------------
+ * The shelf draws it in the gap under the row (see `shelf.tsx`), with a notch
+ * pointing up at the column, so "which one is this about" is answered by
+ * geometry rather than by reading the title. The panel then takes the shell's
+ * hue for its edge and its wash, and the level's own picture, blurred to
+ * colour, as the light behind the words: the same cover that is on the
+ * cartridge, so the panel looks like it was poured out of it.
+ *
+ * Close is a corner button rather than a word at the end of the verbs. It was
+ * the last thing in a row of actions, the same size as them, which made
+ * "never mind" read like one of the choices.
  */
 
 export function CartridgeSheet({
@@ -89,64 +104,73 @@ export function CartridgeSheet({
       ref={panel}
       role="group"
       aria-label={name}
-      className="cartridge-sheet mt-4 overflow-hidden rounded-xl border border-line/70 bg-surface-raised/50"
+      className="cartridge-sheet"
       style={{ '--box-hue': hue ?? hueFor(reference) } as React.CSSProperties}
     >
-      <div className="flex flex-col gap-4 p-4 sm:flex-row">
-        {/* The picture at a fixed share of the panel, so a long blurb and a
-            short one produce the same shape. 16:10, matching every other place
-            a level's shot is shown. */}
-        <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-lg bg-[oklch(0.06_0.02_265)] sm:w-56">
-          {cover ? (
-            /* eslint-disable-next-line @next/next/no-img-element -- the same
-               PNG the shelf just drew onto the cartridge, out of the browser
-               cache. The optimiser has nothing to add here but a hop. */
-            <img
-              src={cover}
-              alt={`${name}, drawn from inside the level`}
-              className="size-full object-cover"
-            />
-          ) : (
-            /* An empty lit room rather than the words "no picture yet" - the
-               shared way to say "this is a place" (DESIGN.md), and the one
-               thing that cannot be mistaken for a real cover. */
-            <div className="relative isolate size-full">
-              <span aria-hidden className="neon-horizon" />
-              <span aria-hidden className="neon-floor" />
-              <span className="sr-only">{noPicture}</span>
-            </div>
-          )}
+      <div className="cartridge-sheet-panel">
+        {/* The cover again, blurred to a colour field. Decoration only - the
+            real picture is the one beside the words. */}
+        {cover && (
+          /* eslint-disable-next-line @next/next/no-img-element -- the same cover as below, already in the cache */
+          <img src={cover} alt="" aria-hidden className="cartridge-sheet-ambient" />
+        )}
 
-          {badge && (
-            <span className="absolute right-2 top-2 rounded-full border border-accent-2/50 bg-black/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.15em] text-accent-2">
-              {badge}
-            </span>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={closeLabel}
+          title={closeLabel}
+          className="cartridge-sheet-close"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden className="size-3.5">
+            <path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+          </svg>
+        </button>
 
-        <div className="min-w-0 flex-1">
-          <h3 className="font-pixel text-lg uppercase leading-tight">{name}</h3>
+        <div className="relative flex flex-col gap-5 p-4 sm:flex-row sm:gap-6 sm:p-5">
+          {/* A fixed width, so a long blurb and a short one produce the same
+              shape - but the cover's own height. They are not all one aspect,
+              and a 16:10 crop cut the title off the wider ones. */}
+          <div className="cartridge-sheet-picture">
+            {cover ? (
+              /* eslint-disable-next-line @next/next/no-img-element -- the same
+                 PNG the shelf just drew onto the cartridge, out of the browser
+                 cache. The optimiser has nothing to add here but a hop. */
+              <img
+                src={cover}
+                alt={`${name}, drawn from inside the level`}
+                className="block h-auto w-full"
+              />
+            ) : (
+              /* An empty lit room rather than the words "no picture yet" - the
+                 shared way to say "this is a place" (DESIGN.md), and the one
+                 thing that cannot be mistaken for a real cover. */
+              <div className="relative isolate aspect-[16/10] w-full">
+                <span aria-hidden className="neon-horizon" />
+                <span aria-hidden className="neon-floor" />
+                <span className="sr-only">{noPicture}</span>
+              </div>
+            )}
 
-          {facts && <p className="mt-1.5 font-mono text-[11px] text-ink-muted/70">{facts}</p>}
+            {/* Top left, because the close button owns the top right of the
+                panel and on a phone the picture is directly under it. */}
+            {badge && <span className="cartridge-sheet-badge">{badge}</span>}
+          </div>
 
-          {/* Not clamped, unlike the card. Reading the whole blurb is what this
-              panel is for; one that cut it would leave nowhere that does not. */}
-          {blurb && (
-            <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">{blurb}</p>
-          )}
+          <div className="min-w-0 flex-1 sm:pr-8">
+            {facts && <p className="cartridge-sheet-facts">{facts}</p>}
 
-          {note && <div className="mt-3">{note}</div>}
+            <h3 className="cartridge-sheet-title">{name}</h3>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            {children}
+            {/* Not clamped, unlike the card. Reading the whole blurb is what this
+                panel is for; one that cut it would leave nowhere that does not. */}
+            {blurb && (
+              <p className="mt-3 max-w-[68ch] text-sm leading-[1.65] text-ink/80">{blurb}</p>
+            )}
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="ml-auto text-sm text-ink-muted transition hover:text-ink"
-            >
-              {closeLabel}
-            </button>
+            {note && <div className="mt-3">{note}</div>}
+
+            <div className="cartridge-sheet-verbs">{children}</div>
           </div>
         </div>
       </div>

@@ -1,0 +1,66 @@
+import { Judge } from '../art/judge'
+import styles from './sleeve.module.css'
+
+/** The printed part of the box, in the hand all the Pity games are printed in. Nothing here can be pressed. */
+
+const BURST = Array.from({ length: 48 }, (_, index) => {
+  const angle = (index / 48) * Math.PI * 2
+  const reach = index % 2 === 0 ? 49 : 41
+  return `${(50 + Math.cos(angle) * reach).toFixed(2)},${(50 + Math.sin(angle) * reach).toFixed(2)}`
+}).join(' ')
+
+export function Spine() {
+  return (
+    <div className={styles.spine} aria-hidden="true">
+      <span className={styles.spineText}>NEON · LIES · SOME PITY</span>
+    </div>
+  )
+}
+
+export function Title() {
+  return (
+    <h1 className={styles.title} aria-label="Pity Court">
+      {['PITY', 'COURT'].map((word) => (
+        <span key={word} className={styles.word} data-text={word} aria-hidden="true">
+          <span className={styles.face}>{word}</span>
+        </span>
+      ))}
+    </h1>
+  )
+}
+
+/** "Pity Court", and a stamp under it that reads "not guilty". */
+export function Kana() {
+  return (
+    <div className={styles.kana} lang="ja" aria-hidden="true">
+      <span>ピティ・コート</span>
+      <span className={styles.stamp}>無罪</span>
+    </div>
+  )
+}
+
+export function Sticker() {
+  return (
+    <div className={styles.sticker} aria-hidden="true">
+      <svg className={styles.burst} viewBox="0 0 100 100">
+        <polygon points={BURST} fill="#ffd23d" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+      <span className={styles.stickerText}>
+        LOSE THE
+        <br />
+        VOTE, GET
+        <br />
+        A CARD
+        <span className={styles.stickerFace}>(;_;)</span>
+      </span>
+    </div>
+  )
+}
+
+export function Bust() {
+  return (
+    <div className={styles.bust} aria-hidden="true">
+      <Judge />
+    </div>
+  )
+}

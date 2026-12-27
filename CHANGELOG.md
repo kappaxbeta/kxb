@@ -7,6 +7,29 @@ one of those syncs, and says what actually changed *here*.
 
 Dates are the day the sync landed. Versions follow the root `package.json`.
 
+## 0.4.0 — 2026-12-27
+
+Nineteen new games, and fixes from people who ran this version offline.
+
+- **The Pity games.** Asteroid, Bowling, Bowling 2D, Court, Deck, Dungeon,
+  Empire, Fishing, Golf, Heist, Huddle, Invasion, King, Picker, Pinball, Racer,
+  Shooter, Tower, and Pity itself. Each is a package of its own under
+  `packages/pity*`. None of them needs a file outside this repository.
+- **Play from the shop front.** A game one person can play alone opens straight
+  from `/browse`, with no account.
+- **No internet needed to draw.** The writing inside a 3D level used to fetch its
+  font from a CDN, and the whole level waited for it. It uses the font that ships
+  here now.
+- **Shooter's art ships** (`public/xp/packs/proto`), and a level whose art is
+  missing says which pack it needs, who made it and where it goes.
+- **p5.js is part of setup.** `setup`, `dev` and `build` all put it in place, and
+  a sketch without it says so.
+- **Peep Beat** lasts about a minute, ends on a score card, and takes points off
+  for a wrong press. **Neon Pond** keeps the swimmer out from under the clock.
+- **Saves.** Pity Empire keeps a game with your account
+  (`20270313000000_a_war_can_be_put_down_and_picked_up.sql`). Run `bun run setup`
+  after pulling.
+
 ## 0.3.0 — 2026-09-04
 
 The economy, and the things it pays for. Ninety-two upstream commits, four

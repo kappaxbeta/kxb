@@ -1,0 +1,391 @@
+/*
+ * The chrome: the parts drawn by the browser rather than the
+ * canvas - the HUD, the warp button, the toast, and the last card. The big
+ * words are a
+ * moving gradient clipped to the letters; the box art has its own sheet
+ * (./box-art.module.css). All motion stops for people who asked for less.
+ */
+
+/* Fills its parent, so the same scene is a page and a cartridge in a frame. */
+.root {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: #0a0420;
+  color: #f4eeff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Scanlines and a vignette over everything: what makes it a projection. */
+.scan {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  mix-blend-mode: overlay;
+  animation: flicker 5s steps(1) infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 0.86; }
+  42% { opacity: 1; }
+  77% { opacity: 0.92; }
+  78% { opacity: 1; }
+}
+
+.tapeText {
+  /* Clipped letters show a shadow through themselves. */
+  text-shadow: none;
+  background: linear-gradient(100deg, #ff71ce, #fffb96, #05ffa1, #01cdfe, #b967ff, #ff71ce);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: slide 6s linear infinite;
+}
+
+@keyframes slide {
+  to { background-position: 300% 0; }
+}
+
+/* --- HUD ---------------------------------------------------------------- */
+
+.hud {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+}
+
+.hudRow {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 3vw, 26px);
+  width: 100%;
+  font-size: clamp(14px, 2.2vw, 20px);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  /* Rocks go by behind it. */
+  text-shadow: 0 0 6px #0a0420, 0 1px 2px #0a0420;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 2px;
+}
+
+.statLabel {
+  font-size: 0.6em;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #7fe6ff;
+}
+
+.ships {
+  display: flex;
+  gap: 4px;
+  align-self: center;
+}
+
+/* A spare ship, nose up. */
+.shipIcon {
+  width: 11px;
+  height: 15px;
+  background: linear-gradient(180deg, #ffffff, #8feaff 45%, #ff71ce);
+  clip-path: polygon(50% 0, 100% 100%, 50% 80%, 0 100%);
+  filter: drop-shadow(0 0 4px #01cdfe);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.iconButton {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.15s, transform 0.15s;
+}
+
+.iconButton:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.iconButton:active {
+  transform: scale(0.94);
+}
+
+.pill {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #160a2e;
+  background: linear-gradient(90deg, #ffa3df, #fffb96, #7dffcb, #7fe6ff);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 0.75; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* --- The warp button ---------------------------------------------------- */
+
+/* Only where there are thumbs: a keyboard has a key for it. */
+.warp {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  display: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  border: 2px solid #01cdfe;
+  background: rgba(26, 11, 59, 0.6);
+  color: #e9fbff;
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  box-shadow: 0 0 18px rgba(1, 205, 254, 0.45);
+  touch-action: manipulation;
+}
+
+.warp:active {
+  transform: scale(0.94);
+  background: rgba(1, 205, 254, 0.35);
+}
+
+@media (any-pointer: coarse) {
+  .warp {
+    display: grid;
+  }
+}
+
+/* --- Toast -------------------------------------------------------------- */
+
+.toast {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  animation: toast 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes toast {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -60%) scale(1); }
+}
+
+.toastBig {
+  font-size: clamp(30px, 7vw, 60px);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  filter: drop-shadow(0 0 16px rgba(255, 113, 206, 0.6));
+}
+
+.toastSmall {
+  max-width: 80vw;
+  font-size: clamp(12px, 2.4vw, 17px);
+  letter-spacing: 0.1em;
+  color: #fffb96;
+  text-shadow: 0 0 10px rgba(255, 113, 206, 0.9);
+}
+
+/* --- Hint --------------------------------------------------------------- */
+
+.hint {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  white-space: nowrap;
+  animation: hintOut 6s ease-in both;
+}
+
+@keyframes hintOut {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.hintMain {
+  font-size: 15px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.hintKeys {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #7fe6ff;
+}
+
+/* Two thumbs or ten fingers: say the one that is true of this glass. */
+.hintTouch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  /* Above the warp button, which has the corner. */
+  .hint {
+    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 92px);
+  }
+  .hintTouch {
+    display: block;
+  }
+  .hintDesk {
+    display: none;
+  }
+}
+
+/* --- The last card ------------------------------------------------------ */
+
+.over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at center, rgba(10, 4, 32, 0.55), rgba(10, 4, 32, 0.88));
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(420px, 100%);
+  padding: 26px 22px 22px;
+  border-radius: 22px;
+  text-align: center;
+  background:
+    linear-gradient(135deg, rgba(255, 113, 206, 0.16), rgba(1, 205, 254, 0.12) 50%, rgba(185, 103, 255, 0.18)),
+    rgba(26, 11, 59, 0.82);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 0 40px rgba(255, 113, 206, 0.35);
+  backdrop-filter: blur(10px);
+  animation: cardIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+}
+
+.kicker {
+  font-size: 13px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #7fe6ff;
+}
+
+.final {
+  font-size: clamp(56px, 14vw, 96px);
+  line-height: 0.95;
+  filter: drop-shadow(0 0 18px rgba(255, 113, 206, 0.5));
+}
+
+.line {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: #fffb96;
+}
+
+.facts {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 238, 255, 0.75);
+}
+
+.again {
+  margin-top: 8px;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 20px;
+  letter-spacing: 0.22em;
+  color: #1a0b3b;
+  cursor: pointer;
+  background: linear-gradient(100deg, #ff71ce, #ff9e7d, #fffb96, #05ffa1, #01cdfe, #b967ff, #ff71ce);
+  background-size: 300% 100%;
+  animation: slide 4s linear infinite;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6), 0 0 30px rgba(255, 113, 206, 0.5);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.again:hover {
+  transform: scale(1.05);
+}
+
+.again:active {
+  transform: scale(0.96);
+}
+
+.again:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan,
+  .tapeText,
+  .pill,
+  .again {
+    animation: none;
+  }
+}

@@ -6,6 +6,7 @@ import { useRef } from 'react'
 import * as THREE from 'three'
 import { worldTransform, type EntityWorld } from '@kxb/xp/engine'
 import { linesAt, type XpTimeline } from '@kxb/xp/movie'
+import { LEVEL_FONT } from '@/app/xp/_runtime/world/lettering'
 
 /**
  * What people say, over their heads.
@@ -148,6 +149,7 @@ export function Bubbles({
               ref={(node) => {
                 labels.current[index] = node as Label | null
               }}
+              font={LEVEL_FONT}
               fontSize={FONT_SIZE}
               maxWidth={MAX_WIDTH}
               textAlign="center"

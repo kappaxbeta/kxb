@@ -1169,11 +1169,10 @@ export function bodyScaleFor(
  * everybody can compute is worth more than an answer somebody has to announce.
  */
 export function animalFor(who: string): string {
-  const animals = [...PEEPZ]
-  if (who.length === 0) return animals[0]!
+  if (who.length === 0) return DEALT[0]!
   let hash = 0
   for (let i = 0; i < who.length; i += 1) hash = (hash * 31 + who.charCodeAt(i)) >>> 0
-  return animals[hash % animals.length]!
+  return DEALT[hash % DEALT.length]!
 }
 
 /**
@@ -1185,10 +1184,26 @@ export function animalFor(who: string): string {
  * the pack by a test, which is the cheap half of that trade.
  */
 const PEEPZ: ReadonlySet<string> = new Set([
+  'axolotl', 'beaver', 'bee', 'beetle', 'buffalo', 'bunny', 'cat', 'caterpillar',
+  'chick', 'cow', 'crab', 'deer', 'dog', 'donkey', 'dragon', 'eagle',
+  'elephant', 'fish', 'fox', 'giraffe', 'goat', 'golem', 'hamster', 'hog',
+  'hyena', 'jackalope', 'koala', 'lion', 'mallard', 'monkey', 'mouse', 'panda',
+  'parrot', 'penguin', 'pig', 'platypus', 'polar', 'raccoon', 'skunk', 'squirrel',
+  'tapir', 'tiger', 'unicorn', 'yeti', 'zebra',
+])
+
+/**
+ * The animals somebody who chose none can turn out to be.
+ *
+ * The first twenty-four, and never more: `animalFor` divides by the length of
+ * this list, so one more name on it would make almost everybody a different
+ * animal overnight. Newer ones are for choosing.
+ */
+const DEALT: readonly string[] = [
   'beaver', 'bee', 'bunny', 'cat', 'caterpillar', 'chick', 'cow', 'crab',
   'deer', 'dog', 'elephant', 'fish', 'fox', 'giraffe', 'hog', 'koala',
   'lion', 'monkey', 'panda', 'parrot', 'penguin', 'pig', 'polar', 'tiger',
-])
+]
 
 /**
  * The shape of a qualified model id: one pack, one slash, one name.

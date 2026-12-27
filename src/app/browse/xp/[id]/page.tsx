@@ -31,11 +31,12 @@ import { storeDict, type StoreDict } from '@/app/i18n/store'
  * ---------------------------------------------------------------------------
  * The play control, and why it is honest about a locked door
  * ---------------------------------------------------------------------------
- * `/xp/<id>` is `requireXpAccess` - a backoffice admin, or a developer's own
- * machine. So for almost everybody who reads this page, there is currently
- * nowhere to press play, and the page says so in one line rather than offering
- * a button that 404s. Being told "not yet, and here is what it will be" is
- * recoverable; pressing a button and getting a missing page is not.
+ * A level one person can play with nothing behind it opens for anybody, at
+ * `./play`. The others need company or a space, and `/xp/<id>` is
+ * `requireXpAccess` - so for those there is nowhere to press play from here,
+ * and the page says so in one line rather than offering a button that 404s.
+ * Being told "not yet, and here is what it will be" is recoverable; pressing a
+ * button and getting a missing page is not.
  */
 
 export async function generateMetadata({
@@ -134,7 +135,7 @@ export default async function XpStorePage({ params }: { params: Promise<{ id: st
               <p className="mt-4 max-w-[62ch] text-base leading-relaxed">{xp.blurb}</p>
             )}
 
-            <PlayDoor t={t} id={xp.id} viewer={viewer} />
+            <PlayDoor t={t} id={xp.id} playable={xp.playable} viewer={viewer} />
 
             {/* Capabilities as sentences rather than chips, because on this page
                 there is room for the sentence and the sentence is the answer -
@@ -234,13 +235,22 @@ function Fact({ label, value, note }: { label: string; value: string; note: stri
 /**
  * Press play, or find out why not.
  *
- * The three states are the three the store already knows about, plus the one
- * this page adds: an operator can open it now, and nobody else can open it at
- * all. `docs/xp/backend.md` §7.4 is where that stops being true - a published
- * XP needs no account to play, including no space - and this control is the
- * thing that changes when B5 lands.
+ * Three answers. A level for one plays right here, for anybody. One that needs
+ * more than that an operator can still open on the workbench, and everybody
+ * else is told where it is played. `docs/xp/backend.md` §7.4 is the rest of
+ * the way: every published XP, with no account and no space.
  */
-function PlayDoor({ id, viewer, t }: { id: string; viewer: XpViewer; t: StoreDict }) {
+function PlayDoor({ id, playable, viewer, t }: { id: string; playable: boolean; viewer: XpViewer; t: StoreDict }) {
+  if (playable) {
+    return (
+      <div className="mt-7">
+        <Link href={`/browse/xp/${id}/play`} className="summon-cta inline-flex">
+          {t.playIt}
+        </Link>
+      </div>
+    )
+  }
+
   if (viewer.operator) {
     return (
       <div className="mt-7">

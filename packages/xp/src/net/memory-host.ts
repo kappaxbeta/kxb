@@ -48,6 +48,8 @@ import type {
   XpVerdict,
 } from './host'
 
+import { memorySaves, type MemoryShelf } from './saves'
+
 type Handler = (payload: unknown, from: string) => void
 
 interface Topic {
@@ -213,6 +215,8 @@ export interface MemoryHostOptions {
   arbiter?: MemoryArbiter
   /** Share one to put several hosts in the same room. */
   network?: MemoryNetwork
+  /** Share one to put several hosts in front of the same saved games. */
+  shelf?: MemoryShelf
   /**
    * The clock, in seconds since the instance started.
    *
@@ -228,6 +232,7 @@ export function memoryHost({
   network = memoryNetwork(),
   now = () => 0,
   arbiter,
+  shelf,
 }: MemoryHostOptions): XpHost {
   const store = new Map<string, unknown>()
   const streams = new Map<string, { type: string; data: unknown }[]>()
@@ -339,6 +344,7 @@ export function memoryHost({
     identity,
     network: net,
     persistence,
+    saves: memorySaves(player, shelf),
     chat,
     now,
     ...(arbiter ? { arbiter: arbiter.for(player) } : {}),

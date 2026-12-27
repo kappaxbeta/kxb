@@ -1,11 +1,20 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { PerspectiveCamera } from '@react-three/drei'
 import { studioEnvironment } from '@/app/components/cartridge/studio'
 import { Cartridge, type ShelfItem, type ShelfPointer } from '@/app/components/cartridge/cartridge'
-import { columnsFor, shelfExtent, placeOnShelf } from '@/app/components/cartridge/grid'
+import {
+  columnCentre,
+  columnsFor,
+  FOV,
+  gapTop,
+  placeOnShelf,
+  sharpness,
+  shelfExtent,
+  standBack,
+} from '@/app/components/cartridge/grid'
 
 /**
  * A shelf of cartridges.
@@ -42,10 +51,25 @@ import { columnsFor, shelfExtent, placeOnShelf } from '@/app/components/cartridg
  * the pointer, a cover arriving, a nameplate being painted - asks for a frame,
  * and a cartridge that is still catching up asks for the next one itself. See
  * the note at the end of `Cartridge`'s `useFrame`.
+ *
+ * ---------------------------------------------------------------------------
+ * The drawer opens in the shelf, under the row
+ * ---------------------------------------------------------------------------
+ * The panel a cartridge opens used to be drawn after the shelf, which on a
+ * shelf three rows deep put it two rows away from the thing that was clicked -
+ * and on a long store page, below the fold. Now the shelf opens a gap under
+ * the row the cartridge is in and draws `children` there, with a notch pointing
+ * up at the column.
+ *
+ * Still one canvas. Splitting the shelf into "rows above" and "rows below"
+ * would be two WebGL contexts, and a second one created and destroyed every
+ * time somebody clicked a different row. Instead the grid grows by the
+ * panel's height in world units and the rows under it move down - the camera
+ * is already fitted to whatever height the grid says it is.
  */
 
-/** Vertical, because the frustum is fitted to the grid's height. */
-const FOV = 26
+/** Space between the bottom of the drawer and the row it pushed down. */
+const DRAWER_TRAIL_PX = 20
 
 export function CartridgeShelf({
   items,
@@ -55,6 +79,8 @@ export function CartridgeShelf({
   ideal,
   /** Read out to a screen reader in place of the canvas. */
   label,
+  open = null,
+  children,
 }: {
   items: readonly ShelfItem[]
   selected?: string | null
@@ -74,9 +100,24 @@ export function CartridgeShelf({
    */
   ideal?: number
   label: string
+  /**
+   * Which cartridge the drawer opens under.
+   *
+   * Not `selected`, because they are not always the same one: the battle
+   * wizard marks the level that was *picked* and opens whichever was last
+   * *looked at*. One that is not on the shelf - filtered out by a search while
+   * its panel was open - gets the drawer under the last row, so the answer
+   * somebody was reading does not vanish.
+   */
+  open?: string | null
+  /** The drawer. Drawn only while `open` is set. */
+  children?: React.ReactNode
 }) {
   const frame = useRef<HTMLDivElement>(null)
+  const drawer = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
+  /** The drawer's measured height, in CSS pixels. */
+  const [drawerPx, setDrawerPx] = useState(0)
 
   useEffect(() => {
     const node = frame.current
@@ -91,10 +132,46 @@ export function CartridgeShelf({
     return () => observer.disconnect()
   }, [])
 
-  const { columns, rows, ...world } = shelfExtent(
-    items.length,
-    fixed ?? columnsFor(width, ideal),
-  )
+  const drawing = open !== null && children != null
+
+  /*
+    Measured before paint, so the first frame of an open drawer already has its
+    gap - otherwise it would lie over the row below for one frame and then jump.
+    Observed after that, because what is in the drawer changes height on its own
+    (a "taking a copy ..." line, a note appearing).
+  */
+  useLayoutEffect(() => {
+    const node = drawer.current
+    if (!drawing || !node) {
+      setDrawerPx(0)
+      return
+    }
+
+    setDrawerPx(node.getBoundingClientRect().height)
+    const observer = new ResizeObserver(([entry]) => {
+      setDrawerPx(entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height)
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [drawing])
+
+  const columnCount = fixed ?? columnsFor(width, ideal)
+  const base = shelfExtent(items.length, columnCount)
+
+  /** CSS pixels per world unit. Width never depends on the gap, so this is stable. */
+  const scale = width > 0 ? width / base.width : 0
+
+  const openIndex = drawing ? items.findIndex((item) => item.ref === open) : -1
+  const gapRow = !drawing ? null : openIndex === -1 ? base.rows - 1 : Math.floor(openIndex / columnCount)
+  const gapColumn = openIndex === -1 ? null : openIndex % columnCount
+
+  // The drawer, plus the breathing room under it before the next row.
+  const gapWorld = gapRow !== null && scale > 0 ? (drawerPx + DRAWER_TRAIL_PX) / scale : 0
+
+  const { columns, rows, ...world } = shelfExtent(items.length, columnCount, gapWorld)
+
+  const heightPx = (width * world.height) / world.width
+  const distance = standBack(world.height)
 
   /*
     Shared by every cartridge, written by a DOM handler, read in `useFrame`.
@@ -138,9 +215,14 @@ export function CartridgeShelf({
     () =>
       items.map((item, index) => ({
         item,
-        position: placeOnShelf(index, columns, rows),
+        position: placeOnShelf(
+          index,
+          columns,
+          rows,
+          gapRow === null ? null : { after: gapRow, height: gapWorld },
+        ),
       })),
-    [items, columns, rows],
+    [items, columns, rows, gapRow, gapWorld],
   )
 
   return (
@@ -152,12 +234,18 @@ export function CartridgeShelf({
         style={{
           // Set from the grid rather than from a fixed aspect, so adding a row
           // grows the element instead of shrinking every cartridge in it.
-          height: width > 0 ? (width * world.height) / world.width : undefined,
+          height: width > 0 ? heightPx : undefined,
         }}
         className="w-full touch-pan-y"
       >
         {width > 0 && items.length > 0 && (
-          <Canvas frameloop="demand" dpr={[1, 2]} gl={{ antialias: true, alpha: true }}>
+          <Canvas
+            frameloop="demand"
+            // Not `[1, 2]`: a long shelf at 2 is more canvas than a browser
+            // gives, and then the picture and the clicks part. See `sharpness`.
+            dpr={sharpness(width, heightPx, window.devicePixelRatio)}
+            gl={{ antialias: true, alpha: true }}
+          >
             {/*
               Declared rather than passed to `<Canvas camera={...}>`, because
               the distance is not a constant: the camera stands exactly far
@@ -176,8 +264,11 @@ export function CartridgeShelf({
               makeDefault
               fov={FOV}
               near={0.1}
-              far={100}
-              position={[0, 0, world.height / 2 / Math.tan((FOV / 2) * (Math.PI / 180))]}
+              // Past the shelf however far back that is. A fixed 100 was nearer
+              // than the cartridges once a phone's shelf passed 28 rows: a blank
+              // page that still opened a game wherever it was pressed.
+              far={distance + 10}
+              position={[0, 0, distance]}
             />
             <Invalidator intoRef={askRef} />
             <Refit height={world.height} />
@@ -219,6 +310,25 @@ export function CartridgeShelf({
         )}
       </div>
 
+      {gapRow !== null && (
+        <div
+          ref={drawer}
+          className="absolute inset-x-0"
+          style={
+            {
+              top: gapTop(gapRow) * scale,
+              // Where the notch points, as a share of the width. The drawer's
+              // own stylesheet reads it; without one the notch is not drawn.
+              ...(gapColumn === null
+                ? {}
+                : { '--drawer-x': `${(columnCentre(gapColumn) / base.width) * 100}%` }),
+            } as React.CSSProperties
+          }
+        >
+          {children}
+        </div>
+      )}
+
       {/*
         The shelf, for anybody not using a pointer.
 
@@ -237,6 +347,7 @@ export function CartridgeShelf({
             {/* Outside the button, so the accessible name of the control stays
                 the level's name rather than a paragraph. See `description`. */}
             {item.description && <p>{item.description}</p>}
+            {item.joystick && <p>{item.joystick}</p>}
           </li>
         ))}
       </ul>

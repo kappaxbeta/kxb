@@ -1,0 +1,22 @@
+{
+  "format": "xp/1",
+  "id": "pity-tower",
+  "name": "Pity Tower",
+  "blurb": "A vaporwave tower defence for two sides. One of you builds: palms that throw coconuts, boomboxes, marble busts with laser eyes. The other sends the crowd: skaters, dolphins, a limousine, the manager. It lasts from midnight to a pink sunrise, and whoever is losing gets flowers. Play either side, against the computer or a friend.",
+  "finish": "hologram",
+  "hue": 290,
+  "capabilities": [
+    "freeplay",
+    "match"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 2
+    }
+  },
+  "frame": {
+    "game": "pity-tower"
+  }
+}

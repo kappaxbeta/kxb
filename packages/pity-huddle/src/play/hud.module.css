@@ -1,0 +1,207 @@
+/*
+ * Round the room. Two groups: how it stands (which puzzle, how many of them are
+ * not alone, the menu) and what to do about it (a line of words, undo, restart,
+ * pity). Side by side with the room in a wide box, over and under it in a tall
+ * one.
+ */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hud button {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hud p {
+  margin: 0;
+}
+.hud button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.first,
+.second {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: clamp(150px, 18cqw, 270px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.first {
+  left: max(16px, env(safe-area-inset-left));
+}
+.second {
+  right: max(16px, env(safe-area-inset-right));
+  /* In a space, LEAVE hangs in this corner one row down. */
+  padding-top: 84px;
+  align-items: flex-end;
+}
+
+.where {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(20px, 1.9cqw, 27px);
+  line-height: 1.15;
+  text-shadow: 0 2px 0 rgb(20 8 60 / 0.8);
+}
+.no {
+  color: #ffd84a;
+  font-size: 1.25em;
+}
+.hearts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hearts svg {
+  width: clamp(26px, 2.5cqw, 36px);
+  fill: rgb(20 8 60 / 0.6);
+  stroke: rgb(255 255 255 / 0.7);
+  stroke-width: 1;
+  transition:
+    fill 200ms,
+    transform 260ms cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.hearts svg[data-full] {
+  fill: #ff3b8b;
+  stroke: #fff;
+  transform: scale(1.12);
+}
+.menu {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: auto;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  border-radius: 50%;
+  background: rgb(20 8 60 / 0.72);
+}
+.menu svg {
+  width: 22px;
+}
+
+.line {
+  min-height: 3.9em;
+  font-size: clamp(17px, 1.5cqw, 21px);
+  line-height: 1.3;
+  text-align: right;
+  text-shadow: 0 1px 3px #140a3a, 0 0 8px #140a3a;
+}
+.line b {
+  font-weight: 400;
+  color: #ffd84a;
+}
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 180px);
+  margin-top: auto;
+}
+.tools button {
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid rgb(255 255 255 / 0.85);
+  border-radius: 999px;
+  background: rgb(20 8 60 / 0.78);
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms;
+}
+.tools .pity {
+  border-color: #fff;
+  background: linear-gradient(180deg, #ff6fae, #9a4bff);
+}
+.tools button:active {
+  transform: scale(0.95);
+}
+.tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Held up: one row over the room, and under it the words with three buttons where a thumb is. */
+@container (max-aspect-ratio: 9/10) {
+  .first,
+  .second {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    width: auto;
+  }
+  .first {
+    bottom: auto;
+    display: grid;
+    grid-template: 'where menu' auto 'hearts menu' auto / 1fr auto;
+    gap: 6px 10px;
+  }
+  .where {
+    grid-area: where;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 14px;
+    white-space: nowrap;
+  }
+  .hearts {
+    grid-area: hearts;
+    /* LEAVE again. */
+    padding-right: 30px;
+  }
+  .hearts svg {
+    width: 27px;
+  }
+  .menu {
+    grid-area: menu;
+    align-self: start;
+    margin: 0;
+  }
+  .second {
+    top: auto;
+    padding: 0;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .line {
+    /* Three lines, always: the room is fitted into what is left, and must not move because somebody spoke. */
+    min-height: 3.9em;
+    /* Clear of the site's own tab, which can reach down this far on a short phone. */
+    padding-inline: 34px;
+    text-align: center;
+  }
+  .tools {
+    flex-direction: row;
+    width: auto;
+    margin: 0;
+  }
+  .tools button {
+    flex: 1;
+    min-height: 60px;
+    padding: 0 6px;
+    font-size: 19px;
+    letter-spacing: 0.04em;
+  }
+}
+/* On its side there is little height: smaller, and closer together. */
+@container (max-height: 460px) and (min-aspect-ratio: 9/10) {
+  .first,
+  .second {
+    gap: 8px;
+  }
+  .line {
+    min-height: 0;
+    font-size: 16px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  .tools button {
+    min-height: 46px;
+    font-size: 18px;
+  }
+}

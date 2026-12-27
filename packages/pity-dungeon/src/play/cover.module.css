@@ -1,0 +1,155 @@
+/* The cover's working parts: your ghosts on a card and one row to press, laid out round the printed box in ./sleeve. */
+.cover {
+  --sun: #ffd84a;
+  --low: #ff2e88;
+  --spine: clamp(34px, 6cqw, 92px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(180deg, rgb(20 8 60 / 0.5) 0%, transparent 30%, transparent 56%, rgb(20 8 60 / 0.88) 100%);
+}
+.body {
+  position: absolute;
+  inset: 0 0 0 var(--spine);
+  display: flex;
+  flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) max(clamp(14px, 3.5cqw, 52px), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) clamp(14px, 3.5cqw, 52px);
+  overflow: hidden auto;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: clamp(14px, 2.2cqw, 30px);
+  line-height: 1;
+  letter-spacing: 0.26em;
+}
+.rule {
+  flex: none;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ff2fa0, #ff9a3d, #ffd23d, #27e8ff, #8b5cff);
+}
+
+.souls {
+  align-self: flex-start;
+  max-width: min(520px, 100%);
+  margin: auto 0 14px;
+  padding: 10px 16px 12px;
+  border-radius: 14px;
+  background: rgb(20 8 60 / 0.76);
+  font-size: clamp(16px, 1.4cqw, 20px);
+  line-height: 1.3;
+}
+.souls h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(22px, 2.2cqw, 32px);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  color: var(--sun);
+}
+.souls ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+.souls p {
+  margin: 0;
+}
+.ghost {
+  display: block;
+  width: clamp(34px, 3.4cqw, 46px);
+}
+.best {
+  color: rgb(255 255 255 / 0.78);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+}
+.row > button {
+  min-height: 46px;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  border-radius: 999px;
+  background: rgb(20 8 60 / 0.72);
+  font-size: clamp(16px, 1.6cqw, 22px);
+  letter-spacing: 0.12em;
+}
+.start,
+.choice {
+  padding: 0 18px;
+  cursor: pointer;
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms,
+    color 140ms;
+}
+.row .start {
+  padding: 0 clamp(26px, 4cqw, 56px);
+  border-color: #fff;
+  background: linear-gradient(180deg, var(--sun), var(--low));
+  color: #12063a;
+  font-size: clamp(26px, 3cqw, 42px);
+}
+.start:active,
+.choice:active {
+  transform: scale(0.96);
+}
+.cover button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .choice:hover {
+    background: #fff;
+    color: #12063a;
+  }
+  .start:hover {
+    transform: scale(1.04);
+  }
+}
+
+@container (max-width: 720px) {
+  .who {
+    letter-spacing: 0.08em;
+  }
+  .row .start {
+    flex: 1 0 100%;
+    min-height: 60px;
+  }
+  .choice {
+    flex: 1;
+  }
+}
+/* A phone on its side: the title keeps the left, and the ghosts take the right. */
+@container (max-height: 460px) {
+  .souls {
+    position: absolute;
+    top: 62px;
+    /* Clear of the kana, which keep the edge. */
+    right: calc(64px + env(safe-area-inset-right));
+    max-width: 35%;
+    margin: 0;
+    padding: 8px 12px 10px;
+  }
+  .souls ul {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .ghost {
+    width: 100%;
+    max-width: 38px;
+  }
+  .foot {
+    margin-top: auto;
+  }
+}

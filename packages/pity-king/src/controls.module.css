@@ -1,0 +1,75 @@
+/*
+ * The touch pad. Hidden unless the primary pointer is coarse: a laptop has a
+ * keyboard, and buttons over the tower would only be in the way.
+ */
+
+.pad {
+  display: none;
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 0 max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .pad {
+    display: flex;
+  }
+}
+
+.cluster {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.button {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  border: 2px solid rgba(220, 253, 255, 0.55);
+  background: rgba(11, 3, 36, 0.55);
+  color: #dcfdff;
+  box-shadow: 0 0 16px rgba(46, 242, 255, 0.35), inset 0 0 14px rgba(255, 43, 214, 0.25);
+  font-size: 22px;
+}
+
+.button:active {
+  background: rgba(255, 43, 214, 0.45);
+  transform: scale(0.96);
+}
+
+.wide {
+  width: 72px;
+  height: 72px;
+}
+
+.small {
+  width: 56px;
+  height: 48px;
+  font-size: 18px;
+}
+
+.jump {
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  font-size: 18px;
+  letter-spacing: 0.15em;
+  border-color: rgba(255, 216, 74, 0.8);
+  box-shadow: 0 0 22px rgba(255, 43, 214, 0.55), inset 0 0 18px rgba(255, 216, 74, 0.3);
+}

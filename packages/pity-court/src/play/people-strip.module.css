@@ -1,0 +1,40 @@
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.strip ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.strip li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 50px;
+  font-size: 13px;
+  line-height: 1.1;
+  color: rgb(255 255 255 / 0.8);
+}
+.strip li span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.strip li[data-done] {
+  color: #8dffb8;
+}
+.strip p {
+  margin: 0;
+  font-size: 16px;
+}

@@ -1,0 +1,31 @@
+.head {
+  transform-origin: 120px 190px;
+  animation: nod 5s ease-in-out infinite;
+}
+@keyframes nod {
+  50% {
+    transform: rotate(-1.6deg) translateY(1.5px);
+  }
+}
+.tear {
+  animation: fall 1.9s ease-in infinite;
+}
+@keyframes fall {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(46px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .head,
+  .tear {
+    animation: none;
+  }
+}

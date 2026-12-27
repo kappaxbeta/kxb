@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "pity-dungeon",
+  "name": "Pity Dungeon",
+  "blurb": "A roguelike in tiny rooms, one step at a time. Whatever knocks you out decides what your ghost is like, and your ghost comes along on the next try to help: it hugs people, points at them, screams, or sleeps in a corner. By the tenth try there are nine of them, and none of them is very good at it.",
+  "finish": "hologram",
+  "hue": 272,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "pity-dungeon"
+  }
+}

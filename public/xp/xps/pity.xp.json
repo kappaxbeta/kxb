@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "pity",
+  "name": "Pity",
+  "blurb": "Blocks fall into a pit and you make them fit. Fill a row and it goes; fill four at once and there is no pity at all. For one player, it gets faster, and it always ends the same way.",
+  "finish": "neon",
+  "hue": 168,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "pity"
+  }
+}

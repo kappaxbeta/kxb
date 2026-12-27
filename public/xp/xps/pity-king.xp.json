@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "pity-king",
+  "name": "Pity King",
+  "blurb": "Climb a hologram tower of neon girders while a king made of light rolls rings down at you. Jump them, take the ladders, grab the prism, reach the crown - flat like an arcade cabinet or deep in 3D. Fall enough and the king feels sorry for you: the rings slow down, the floors go soft, and at last he floats the crown down himself.",
+  "finish": "hologram",
+  "hue": 285,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "pity-king"
+  }
+}

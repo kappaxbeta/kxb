@@ -1,0 +1,49 @@
+/* What the pages of a case have in common: one column that scrolls, and a foot that does not. */
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: clamp(12px, 2.6cqh, 28px) max(14px, env(safe-area-inset-right)) 14px max(14px, env(safe-area-inset-left));
+}
+.inner {
+  width: min(1040px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.foot {
+  flex: none;
+  padding: 10px max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, transparent, rgb(14 5 48 / 0.85) 30%);
+}
+.foot > * {
+  width: min(1040px, 100%);
+  margin-inline: auto;
+}
+.case {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: clamp(17px, 1.9cqw, 22px);
+  line-height: 1.25;
+}
+.case b {
+  font-weight: 400;
+  color: #ffd84a;
+}
+.case small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.86em;
+  color: #9beaff;
+}

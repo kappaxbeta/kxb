@@ -447,7 +447,7 @@ export const PACKS: Record<string, Pack> = {
   /**
    * The peeps, and the second skeleton an XP can use.
    *
-   * The same twenty-four animals the lounge has always drawn, re-exported under
+   * The same forty-five animals the lounge has always drawn, re-exported under
    * `/xp/packs/` for the reason at the top of this file: the creator's art is
    * its own address space, and a level made out of foxes should not change
    * because the lounge re-scaled its avatars.
@@ -472,19 +472,19 @@ export const PACKS: Record<string, Pack> = {
    * Its own clips, in its own file
    * ---------------------------------------------------------------------------
    * The other real difference, and the one the runtime has to know about: a peep
-   * carries `static`, `idle`, `walk`, `run`, `eat`, `dance`, `gesture-positive`
-   * and `gesture-negative` **inside its own glb**. There is no `Rig_Medium` to
-   * fetch, nothing shared between the twenty-four, and no clip a level can add
-   * without re-exporting the animal. Eight is what a peep can do.
+   * carries `static`, `idle`, `walk`, `run`, `dance`, `gesture-positive` and
+   * seventeen more **inside its own glb**. There is no `Rig_Medium` to fetch,
+   * nothing shared between the forty-five, and no clip a level can add without
+   * re-exporting the animal.
    *
-   * Scale 1, measured: they run 1.43 to 2.01 units tall against a metre a cell,
+   * Scale 1, measured: they run 1.43 to 2.16 units tall against a metre a cell,
    * which is the pack the lounge has always described as "already drawn at play
    * scale". The player blueprint's `PLAYER_SCALE` exists to shrink the *dummy*
    * onto this; a peep needs none of it.
    */
   peepz: {
     label: 'Peeps',
-    path: '/xp/packs/peepz',
+    path: '/xp/packs/peepz-3',
     ext: '.glb',
     // Every file is `animal-<name>.glb`, and `peepz/animal-fox` reads like a
     // stutter next to `peepz/fox`. The same prefix the builder's copy strips.
@@ -589,6 +589,92 @@ export const PACKS: Record<string, Pack> = {
     lift: 0,
     skeleton: 'dummy',
     ...KAY,
+  },
+  /**
+   * The skeletons - six of them, from a minion to a golem.
+   *
+   * Joint for joint on the Knight's rig, the golem included: he is drawn on a
+   * bigger one, and `scripts/cast/settle.ts` is what lets the shared clips move
+   * him without folding him up. `cast.test.ts` holds every one of Kay's to it.
+   * Each comes in the two paints the kit ships; the eyes are a second, glowing
+   * material that no repaint touches.
+   */
+  skeletons: {
+    label: 'Skeletons',
+    path: '/xp/packs/skeletons',
+    ext: '.glb',
+    scale: 1,
+    lift: 0,
+    skeleton: 'dummy',
+    ...KAY,
+  },
+  /**
+   * Kay's monthly characters: two years of them, one a month, unrelated.
+   *
+   * One pack rather than twenty-nine, because "which month was this drawn in"
+   * is not a question anybody picking a body has. The gear each one shipped with
+   * is not here - this is the cast, and a held thing is a blueprint's business.
+   *
+   * What is baked, from which file and in which paint is `scripts/cast/`; a new
+   * month is a row there and `bun run xp:cast`. A few of the colours are ours,
+   * for the kits that shipped only one - see `scripts/cast/repaint.ts`.
+   */
+  mystery: {
+    label: 'Kay’s cast',
+    path: '/xp/packs/mystery',
+    ext: '.glb',
+    scale: 1,
+    lift: 0,
+    skeleton: 'dummy',
+    ...KAY,
+  },
+  /**
+   * Kappa - a dragon, a turtle and a butterfly, in twelve colours each - and the
+   * first bodies here that are ours.
+   *
+   * A pack of its own rather than two more files in `kappa`, because that folder
+   * is Kay's monsters and a pack's credit is its author's. The name is a
+   * coincidence the ids survive: `kappa/Monster` is Gnash, `critters/Kappa` is
+   * Kappa.
+   *
+   * On the dummy's rig joint for joint - his skeleton was *copied* out of
+   * `Knight.glb` and grown from there - so every shared clip plays on him. What
+   * he has on top is a jaw, a tongue, eyes, lids, a tail and wings, and his own
+   * file carries the loop that moves them. See `playAlive` in `src/lib/alive.ts`.
+   *
+   * One file per colour for the reason the mech's is. His paint is in the
+   * vertices (`COLOR_0`) and there is no texture at all, so `xp:recolour` has
+   * nothing to swap: a new colour is a line in the palette he is generated from.
+   */
+  critters: {
+    label: 'Critters',
+    path: '/xp/packs/critters',
+    ext: '.glb',
+    // 2.0 to 2.3 tall against the dummy's 2.40, on their own floor.
+    scale: 1,
+    lift: 0,
+    skeleton: 'dummy',
+    author: 'kxb',
+    licence: 'CC0',
+    source: 'https://kxb.team/',
+  },
+  /**
+   * A cowboy and a cowgirl, in twelve outfits each, cut to match the adventurers.
+   *
+   * Not `critters`, because the credit differs: they are built on Kay's own
+   * parts - the Knight's head, the Mage's sleeves, the Rogue's face, hair and
+   * boots - under new clothes and a new hat, so both names are on them. Paint
+   * is in the vertices and the `Alive` loop is their own, as with the critters.
+   */
+  western: {
+    label: 'Wild West',
+    path: '/xp/packs/western',
+    ext: '.glb',
+    scale: 1,
+    lift: 0,
+    skeleton: 'dummy',
+    ...KAY,
+    author: 'Kay Lousberg, kxb',
   },
   /**
    * The mech's two hands: an axe and a minigun, out of the same folder.
@@ -943,6 +1029,10 @@ export const PACK_ORDER = [
   'adventurers',
   'kappa',
   'spacenina',
+  'skeletons',
+  'mystery',
+  'critters',
+  'western',
   // Neutral first of the five: it holds the pieces a platformer is *about* -
   // the spikes, the chains, the cannon, the bomb - where the four colourways
   // are the same 118 blocks in different paint.

@@ -40,7 +40,7 @@ describe('the XP catalogue', () => {
   test('a cover is a path that starts at the shots folder, or nothing', async () => {
     for (const xp of await listXpCatalogue()) {
       if (xp.cover === null) continue
-      expect(xp.cover).toBe(`/xp/shots/${xp.id}.png`)
+      expect(xp.cover).toMatch(new RegExp(`^/xp/shots/${xp.id}\\.png\\?v=[0-9a-f]{8}$`))
     }
   })
 

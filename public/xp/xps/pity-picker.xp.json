@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "pity-picker",
+  "name": "Pity Picker",
+  "blurb": "A holographic maze grown fresh every round, a prism that picks it clean, and four glitches on your tail. Swipe to steer. Every time they catch you they feel a little worse about it: slower, then a shard magnet, then they won't hunt you at all.",
+  "finish": "hologram",
+  "hue": 190,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "pity-picker"
+  }
+}

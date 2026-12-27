@@ -713,7 +713,7 @@ describe('the body a document did not bring', () => {
   test('every avatar the profile offers is a model the peepz pack ships', () => {
     // The one thing keeping the hard-coded list honest. The lounge and the
     // creator draw from two different asset sets that happen to hold the same
-    // twenty-four animals, and a name in one and not the other is a body that
+    // forty-five animals, and a name in one and not the other is a body that
     // silently does not load.
     for (const animal of AVATARS) {
       expect(bodiesFor(wearing('profile'), animal)[BUILT_IN_BODY]?.model).toBe(`peepz/${animal}`)
@@ -753,6 +753,19 @@ describe('the body a document did not bring', () => {
     const model = bodiesFor(wearing('random'), 'adventurers/Knight', 'who')[BUILT_IN_BODY]
       ?.model
     expect(model?.startsWith('peepz/')).toBe(true)
+  })
+
+  test('somebody dealt an animal keeps it when the pack grows', () => {
+    // Worked out from who they are, by nobody in particular, so a longer list is
+    // a different animal for almost everyone. These are the answers from when
+    // there were twenty-four.
+    const dealt = (who: string) => bodiesFor(wearing('random'), null, who)[BUILT_IN_BODY]?.model
+    expect(['who', 'ada', 'grace', 'linus'].map(dealt)).toEqual([
+      'peepz/polar',
+      'peepz/cow',
+      'peepz/lion',
+      'peepz/koala',
+    ])
   })
 
   test('an id shaped like an escape is not a skin', () => {

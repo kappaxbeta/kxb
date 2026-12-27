@@ -1,0 +1,12 @@
+{
+  "name": "@kxb/pity-tower",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pity Tower: a tower defence for two sides. One builds, the other sends, from midnight to a vaporwave sunrise, and whoever is losing gets a little something. The whole night is one JSON value, so two machines can play it.",
+  "dependencies": {
+    "@kxb/xp": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

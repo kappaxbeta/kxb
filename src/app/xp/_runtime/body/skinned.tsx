@@ -10,6 +10,7 @@ import type { XpMaterial } from '@kxb/xp'
 import { useRainbowMaterial } from '@/app/xp/_runtime/world/rainbow'
 import { PeerGlow } from '@/app/xp/_runtime/body/glow'
 import { gripFrame } from '@/app/xp/_runtime/body/grip'
+import { playAlive } from '@/lib/alive'
 /**
  * From the file rather than the `Addons.js` barrel.
  *
@@ -224,7 +225,7 @@ export interface Motive {
  * The two rigs get their clips from opposite places. The dummy's are a shared
  * pack of four glTFs fetched by path - 139 clips, one download for the whole
  * room. A peep's eight live *inside its own file*, so there is nothing extra to
- * fetch and nothing shared between the twenty-four animals.
+ * fetch and nothing shared between the forty-five animals.
  *
  * Both of those are `useGLTF` calls, and hooks cannot be conditional. Loading
  * both unconditionally would mean a level made entirely of foxes downloading
@@ -419,7 +420,7 @@ function Body({
   wears?: XpMaterial
   children?: React.ReactNode
 }) {
-  const { scene } = useGLTF(url)
+  const { scene, animations: brought } = useGLTF(url)
   /**
    * Loaded unconditionally, because hooks cannot be conditional.
    *
@@ -674,6 +675,17 @@ function Body({
       armed?.removeFromParent()
     }
   }, [mixer, armed])
+
+  /**
+   * The body's own loop, for the bones the pack has no clip for.
+   *
+   * The dummy's rig only: a peep's file is *all* its clips, and they are played
+   * by the stance machine below. See `playAlive`.
+   */
+  useEffect(
+    () => (rig === 'dummy' ? playAlive(mixer, brought, undefined, Math.random()) : undefined),
+    [mixer, brought, rig],
+  )
 
   useFrame((_state, rawDelta) => {
     const node = group.current

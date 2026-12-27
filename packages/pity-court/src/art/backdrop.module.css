@@ -1,0 +1,92 @@
+.room {
+  --column: clamp(26px, 8cqw, 120px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #150733 0%, #3b1a80 26%, #9a3fc0 48%, #ff7fb2 62%, #ffc28f 66%);
+}
+.sun {
+  --size: min(62cqw, 62cqh);
+  position: absolute;
+  left: 50%;
+  top: calc(66% - var(--size) * 0.78);
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe98a, #ffb24f 34%, #ff4f9f 70%, #b32fd6);
+  box-shadow: 0 0 calc(var(--size) * 0.3) rgb(255 120 190 / 0.55);
+  /* The slats, wider towards the floor. */
+  -webkit-mask: linear-gradient(180deg, #000 46%, transparent 46% 47.5%, #000 47.5% 54%, transparent 54% 56.5%, #000 56.5% 62.5%, transparent 62.5% 66%, #000 66% 71%, transparent 71% 75.5%, #000 75.5% 80%, transparent 80%);
+  mask: linear-gradient(180deg, #000 46%, transparent 46% 47.5%, #000 47.5% 54%, transparent 54% 56.5%, #000 56.5% 62.5%, transparent 62.5% 66%, #000 66% 71%, transparent 71% 75.5%, #000 75.5% 80%, transparent 80%);
+}
+.floor {
+  position: absolute;
+  inset: 66% 0 0;
+  overflow: hidden;
+  perspective: 46cqh;
+  perspective-origin: 50% 0;
+  background: #1a0b4d;
+  border-top: 2px solid #ffd9f2;
+}
+.tiles {
+  position: absolute;
+  left: -100%;
+  right: -100%;
+  top: 0;
+  height: 130cqh;
+  transform-origin: 50% 0;
+  transform: rotateX(72deg);
+  background: conic-gradient(#ff8fd0 25%, #2a1157 0 50%, #ff8fd0 0 75%, #2a1157 0) 50% 0 / 17cqh 17cqh;
+}
+.floor::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(255 170 190 / 0.7), rgb(60 20 110 / 0.35) 45%, rgb(18 6 58 / 0.75));
+}
+/* The beam the columns hold up. */
+.roof {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(12px, 3cqh, 30px);
+  background: linear-gradient(180deg, #f6eaff, #b89aec);
+  border-bottom: 3px solid #6b3fc4;
+}
+.column {
+  position: absolute;
+  top: clamp(12px, 3cqh, 30px);
+  bottom: 9%;
+  left: calc(var(--column) * 0.25);
+  width: var(--column);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.column[data-side='right'] {
+  left: auto;
+  right: calc(var(--column) * 0.25);
+}
+.top,
+.foot {
+  flex: none;
+  width: 100%;
+  height: calc(var(--column) * 0.26);
+  border-radius: 4px;
+  background: linear-gradient(90deg, #fff, #e2ccff 50%, #8f6fd8);
+}
+.shaft {
+  flex: 1;
+  width: 76%;
+  background:
+    repeating-linear-gradient(90deg, rgb(90 45 170 / 0.4) 0 7%, transparent 7% 20%),
+    linear-gradient(90deg, #fff, #ecdcff 40%, #9a7be0);
+}
+@container (max-width: 720px) {
+  .column {
+    left: calc(var(--column) * -0.45);
+  }
+  .column[data-side='right'] {
+    right: calc(var(--column) * -0.45);
+  }
+}

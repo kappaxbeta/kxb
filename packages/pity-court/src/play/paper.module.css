@@ -1,0 +1,48 @@
+.paper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px 14px;
+  border-radius: 4px;
+  color: var(--ink);
+  background:
+    linear-gradient(90deg, transparent 0, transparent 100%),
+    repeating-linear-gradient(180deg, transparent 0 25px, rgb(255 79 163 / 0.16) 25px 26px),
+    var(--paper);
+  box-shadow: 0 6px 0 rgb(18 6 58 / 0.45);
+  text-align: left;
+}
+.stamp {
+  flex: none;
+  padding: 2px 8px 1px;
+  border: 2px solid #e0184f;
+  border-radius: 4px;
+  color: #e0184f;
+  font-size: 15px;
+  line-height: 1.15;
+  transform: rotate(-2deg);
+}
+.said {
+  width: 100%;
+  font-family: var(--typed);
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.said i {
+  opacity: 0.75;
+}
+.paper[data-big] {
+  gap: 16px;
+  padding: clamp(18px, 3.4cqw, 38px);
+}
+.paper[data-big] .stamp {
+  font-size: clamp(18px, 2.4cqw, 30px);
+}
+.paper[data-big] .said {
+  font-size: clamp(20px, min(3cqw, 5.4cqh), 36px);
+  line-height: 1.35;
+}

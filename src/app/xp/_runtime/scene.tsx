@@ -8,6 +8,7 @@ import { Placements } from '@/app/xp/_runtime/world/instances'
 import { sideOf } from '@/app/xp/_runtime/match/teams'
 import { Aiming } from '@/app/xp/_runtime/body/aiming'
 import { Marks } from '@/app/xp/_runtime/world/marks'
+import { NeedsArt } from '@/app/xp/_runtime/world/needs-art'
 import { Cutscene } from '@/app/xp/_runtime/cutscene'
 import { TICKER_LINES } from '@/app/xp/_runtime/hud/ticker'
 import { Hud, scriptState } from '@/app/xp/_runtime/hud/hud'
@@ -158,12 +159,14 @@ function roundScene(
 export function XpScene(props: Parameters<typeof XpLevelScene>[0]) {
   if (isFramed(props.xp)) {
     return (
-      <Framed
-        xp={props.xp}
-        {...(props.room ? { room: props.room } : {})}
-        {...(props.me ? { me: props.me } : {})}
-        {...(props.match ? { match: props.match } : {})}
-      />
+      <NeedsArt name={props.xp.name}>
+        <Framed
+          xp={props.xp}
+          {...(props.room ? { room: props.room } : {})}
+          {...(props.me ? { me: props.me } : {})}
+          {...(props.match ? { match: props.match } : {})}
+        />
+      </NeedsArt>
     )
   }
   // The other kind of cartridge: code the document carries, run in a
@@ -180,7 +183,11 @@ export function XpScene(props: Parameters<typeof XpLevelScene>[0]) {
       />
     )
   }
-  return <XpLevelScene {...props} />
+  return (
+    <NeedsArt name={props.xp.name}>
+      <XpLevelScene {...props} />
+    </NeedsArt>
+  )
 }
 
 /**

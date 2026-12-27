@@ -1,0 +1,746 @@
+/*
+ * The table: one grid, three shapes. A phone held up stacks everything with
+ * the buttons under the thumbs; a wide window puts them either side of the
+ * hand; a phone on its side has no height to spare and puts you next to the
+ * rival. Sized by the box it is in and not the window, because inside a space
+ * it only gets half of one.
+ */
+.root {
+  position: relative;
+  container-type: size;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: #12082b;
+  color: #f7efff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sky,
+.sparks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sparks {
+  pointer-events: none;
+  z-index: 60;
+}
+
+.table {
+  --w: clamp(88px, min(27cqw, 19cqh), 172px);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template:
+    'top top' auto
+    'rival rival' minmax(0, 1fr)
+    'middle middle' auto
+    'you you' auto
+    'hand hand' auto
+    'lie end' auto / 1fr 1.25fr;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  /* The lower half darkens so the words on it read against any floor. */
+  background: linear-gradient(180deg, rgba(18, 8, 43, 0.42), transparent 16%, transparent 46%, rgba(18, 8, 43, 0.72) 74%);
+}
+
+@container (min-width: 760px) {
+  .table {
+    grid-template:
+      'top top top' auto
+      'rival rival rival' minmax(0, 1fr)
+      'middle middle middle' auto
+      'you you you' auto
+      'lie hand end' auto / clamp(120px, 14cqw, 190px) minmax(0, 1fr) clamp(120px, 14cqw, 190px);
+    column-gap: 18px;
+    padding-inline: max(22px, 2.4cqw);
+  }
+}
+
+@container (min-width: 560px) and (max-height: 520px) {
+  .table {
+    --w: clamp(78px, 24cqh, 120px);
+    grid-template:
+      'top top top' auto
+      'you rival rival' auto
+      'middle rival rival' minmax(0, 1fr)
+      'lie hand end' auto / clamp(150px, 26cqw, 230px) minmax(0, 1fr) clamp(104px, 15cqw, 150px);
+    gap: 4px 12px;
+  }
+}
+
+/* --- Top ------------------------------------------------------------------ */
+
+.top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dignity {
+  display: flex;
+  gap: 2px;
+  font-size: clamp(20px, 3cqw, 28px);
+  line-height: 1;
+}
+
+.dignity i {
+  font-style: normal;
+  color: rgba(247, 239, 255, 0.22);
+  transition: color 0.4s;
+}
+
+.dignity i[data-on] {
+  color: #ff5fb4;
+  text-shadow: 0 0 12px rgba(255, 62, 165, 0.9);
+}
+
+.rungs {
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, 0.8cqw, 8px);
+}
+
+.rungs i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(247, 239, 255, 0.3);
+}
+
+.rungs i[data-boss] {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  margin-inline: 2px;
+}
+
+.rungs i[data-done] {
+  background: #8dffd8;
+}
+
+.rungs i[data-at-rung] {
+  background: #ffe29a;
+  box-shadow: 0 0 10px #ffe29a;
+}
+
+.tools {
+  display: flex;
+  gap: 6px;
+}
+
+.tools button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: inherit;
+  background: rgba(28, 15, 61, 0.6);
+  cursor: pointer;
+}
+
+@container (max-width: 459px) {
+  .top {
+    gap: 6px;
+  }
+  .dignity {
+    font-size: 17px;
+    gap: 1px;
+  }
+  .rungs i {
+    width: 6px;
+    height: 6px;
+  }
+  .rungs i[data-boss] {
+    width: 8px;
+    height: 8px;
+    margin-inline: 1px;
+  }
+  .tools {
+    gap: 4px;
+  }
+}
+
+.tools button:hover {
+  background: rgba(139, 92, 255, 0.6);
+}
+
+/* --- The rival ------------------------------------------------------------ */
+
+.rival {
+  grid-area: rival;
+  min-height: 0;
+  display: grid;
+  grid-template:
+    'intent says' auto
+    'figure figure' minmax(0, 1fr)
+    'plate plate' auto / 1fr 1fr;
+  gap: 4px 10px;
+}
+
+@container (min-width: 560px) {
+  .rival {
+    grid-template:
+      'intent figure says' minmax(0, 1fr)
+      'plate plate plate' auto / minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+
+.figureBox {
+  grid-area: figure;
+  position: relative;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.shadow {
+  position: absolute;
+  bottom: -2%;
+  width: min(60%, 260px);
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(13, 5, 36, 0.75), transparent 70%);
+}
+
+.float {
+  position: absolute;
+  inset: 0;
+  animation: float 4.6s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-7px) rotate(0.7deg);
+  }
+}
+
+.figure {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.9s cubic-bezier(0.5, 0, 0.75, 0),
+    opacity 0.9s;
+}
+
+.figure svg {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  max-height: 440px;
+  filter: drop-shadow(0 10px 18px rgba(18, 8, 43, 0.55));
+}
+
+.figure[data-down] {
+  transform: translateY(40%) rotate(24deg);
+  opacity: 0;
+}
+
+.plate {
+  grid-area: plate;
+  justify-self: center;
+  width: min(100%, 460px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.intent {
+  grid-area: intent;
+  align-self: center;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(28, 15, 61, 0.84);
+  box-shadow: inset 0 0 0 1.5px #ff6fbf;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(13px, 1.5cqw, 16px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.intentName {
+  font-family: var(--font-pixel-millennium), ui-monospace, monospace;
+  font-weight: 400;
+  font-size: 0.86em;
+  letter-spacing: 0.08em;
+  color: #ffa6d6;
+}
+
+.intentLine {
+  display: block;
+}
+
+.intent[data-deadly] {
+  box-shadow:
+    inset 0 0 0 2.5px #ffe29a,
+    0 0 20px rgba(255, 226, 154, 0.55);
+}
+
+.says {
+  grid-area: says;
+  align-self: center;
+  justify-self: start;
+  position: relative;
+  margin: 0;
+  max-width: 270px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  color: #1c0f3d;
+  background: linear-gradient(165deg, #ffffff, #ecdfff);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(13px, 1.5cqw, 16px);
+  font-weight: 550;
+  line-height: 1.3;
+  text-wrap: pretty;
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 0.2s,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.says[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+@container (max-width: 559px) {
+  .intent {
+    align-self: start;
+    justify-self: start;
+  }
+  .says {
+    align-self: start;
+    justify-self: end;
+  }
+}
+
+/* --- Bars and chips ------------------------------------------------------- */
+
+.bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(22px, 3cqh, 28px);
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(18, 8, 43, 0.82);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff8fce, #d62690);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bar[data-tone='you'] .barFill {
+  background: linear-gradient(180deg, #48c9b4, #0d7c86);
+}
+
+.bar[data-tone='pity'] .barFill {
+  background: linear-gradient(90deg, #7a48ef, #c1398f);
+}
+
+/* What will go if nothing is done about it. */
+.barGhost {
+  position: absolute;
+  inset-block: 0;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.5) 0 4px, transparent 4px 9px);
+}
+
+.barText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 13px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(12px, 1.5cqw, 14px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(18, 8, 43, 0.9);
+}
+
+.tokens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  min-height: 24px;
+}
+
+.token {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  color: #1c0f3d;
+  background: #5ce1ff;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  animation: arrive 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.token i {
+  font-style: normal;
+}
+
+.token[data-mark='guilt'] {
+  background: #ff9bd0;
+}
+
+.token[data-mark='static'] {
+  background: #8dffd8;
+}
+
+.token[data-mark='hype'] {
+  background: #ffe29a;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+/* --- The middle line ------------------------------------------------------ */
+
+.middle {
+  grid-area: middle;
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+}
+
+@container (min-width: 560px) and (max-height: 520px) {
+  .middle {
+    align-content: start;
+    justify-items: stretch;
+  }
+  .hint.hint,
+  .tells.tells {
+    border-radius: 14px;
+  }
+}
+
+.tells,
+.hint {
+  margin: 0;
+  padding: 5px 16px;
+  border-radius: 999px;
+  text-align: center;
+  font-size: clamp(14px, 1.9cqw, 19px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.tells {
+  color: #1c0f3d;
+  background: linear-gradient(100deg, #ffe29a, #ffb3dc);
+  animation: arrive 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hint {
+  background: rgba(28, 15, 61, 0.8);
+}
+
+/* --- You ------------------------------------------------------------------ */
+
+.you {
+  grid-area: you;
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  width: min(100%, 620px);
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 4px 8px;
+}
+
+.you > .tokens {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 560px) and (max-height: 520px) {
+  .you {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*
+ * Here and not with the cards: a name in a grid belongs to the file it is
+ * written in, so a hand that placed itself from another file was in no row.
+ */
+.held {
+  grid-area: hand;
+  min-width: 0;
+}
+
+/* --- Numbers in the air --------------------------------------------------- */
+
+.pops {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.pop {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  font-size: clamp(20px, 3cqw, 30px);
+  color: #ffffff;
+  -webkit-text-stroke: 5px #1c0f3d;
+  paint-order: stroke fill;
+  animation: pop 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.pop[data-tone='hit'] {
+  font-size: clamp(38px, 6cqw, 62px);
+  color: #ffe29a;
+}
+
+.pop[data-tone='block'] {
+  color: #9beaff;
+}
+
+.pop[data-tone='good'] {
+  color: #8dffd8;
+}
+
+.pop[data-tone='odd'] {
+  color: #ffb3dc;
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translate(var(--lean), 10px) scale(0.5);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(var(--lean), -14px) scale(1.12);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--lean) * 1.3), -74px);
+  }
+}
+
+/* --- The buttons ---------------------------------------------------------- */
+
+.lie {
+  grid-area: lie;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 58px;
+  padding: 8px 10px;
+  border: 2px solid rgba(255, 166, 214, 0.75);
+  border-radius: 16px;
+  font: inherit;
+  color: #ffd6ec;
+  background: rgba(42, 17, 87, 0.78);
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lie[data-sure] {
+  color: #1c0f3d;
+  border-color: #ffffff;
+  background: linear-gradient(100deg, #ff9bd0, #ffe29a);
+}
+
+.big {
+  font-size: clamp(18px, 1.9cqw, 24px);
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.small {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.end {
+  grid-area: end;
+  align-self: end;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+@container (min-width: 560px) {
+  .end {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.nerve {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: 52px;
+}
+
+.nerveCount {
+  font-size: clamp(32px, 4.4cqw, 54px);
+  line-height: 0.9;
+  color: #c9afff;
+  text-shadow: 0 0 18px rgba(139, 92, 255, 0.95);
+}
+
+.nervePips {
+  display: flex;
+  gap: 3px;
+}
+
+.nervePips i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(247, 239, 255, 0.25);
+}
+
+.nervePips i[data-on] {
+  background: #b592ff;
+  box-shadow: 0 0 8px #8b5cff;
+}
+
+@container (max-height: 520px) {
+  .nervePips {
+    display: none;
+  }
+}
+
+.endButton {
+  flex: 1;
+  min-height: 58px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 16px;
+  font: inherit;
+  font-size: clamp(18px, 1.9cqw, 24px);
+  letter-spacing: 0.08em;
+  color: #1c0f3d;
+  cursor: pointer;
+  background: linear-gradient(180deg, #ffffff, #ffc2e2 48%, #ff8fce 52%, #ffd9a0);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.7),
+    0 6px 26px rgba(255, 62, 165, 0.5);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lie:active,
+.endButton:active {
+  transform: scale(0.96);
+}
+
+.lie[aria-disabled='true'],
+.endButton[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.lie:focus-visible,
+.endButton:focus-visible,
+.tools button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* --- The name of an act --------------------------------------------------- */
+
+.act {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  font-size: clamp(16px, 2.2cqw, 24px);
+  letter-spacing: 0.2em;
+  background: rgba(18, 8, 43, 0.62);
+  animation: act 2.3s ease both;
+}
+
+.act strong {
+  font-weight: 400;
+  font-size: clamp(44px, 11cqw, 128px);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #ffffff 8%, #9beaff 34%, #8b5cff 50%, #ffe9f6 52%, #ff8fce 76%, #ffe29a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.actSub {
+  letter-spacing: 0.04em;
+}
+
+@keyframes act {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float,
+  .token,
+  .tells {
+    animation: none;
+  }
+}

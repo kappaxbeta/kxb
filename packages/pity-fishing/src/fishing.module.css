@@ -1,0 +1,526 @@
+/*
+ * The chrome: the parts drawn by the browser rather than the canvas - the
+ * HUD, the window a catch comes up in, the prompt, the toast and the last
+ * card. The big words are a moving gradient clipped to the letters; the box
+ * art has its own sheet (./box-art.module.css). All motion stops for people who asked for less.
+ */
+
+/* Fills its parent, so the same scene is a page and a cartridge in a frame. */
+.root {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: #0a0420;
+  color: #f4eeff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  /* Every hold is a tap to a phone, and it would wash the whole sea blue to say so. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Scanlines and a vignette over everything: what makes it a projection. */
+.scan {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  mix-blend-mode: overlay;
+  animation: flicker 5s steps(1) infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 0.86; }
+  42% { opacity: 1; }
+  77% { opacity: 0.92; }
+  78% { opacity: 1; }
+}
+
+.tapeText {
+  /* Clipped letters show a shadow through themselves. */
+  text-shadow: none;
+  background: linear-gradient(100deg, #ff71ce, #fffb96, #05ffa1, #01cdfe, #b967ff, #ff71ce);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: slide 6s linear infinite;
+}
+
+@keyframes slide {
+  to { background-position: 300% 0; }
+}
+
+/* --- HUD ---------------------------------------------------------------- */
+
+.hud {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  /* Fish swim behind it in the deep, and are as bright as the numbers. */
+  background: linear-gradient(180deg, rgba(10, 4, 32, 0.78), rgba(10, 4, 32, 0.5) 60%, transparent);
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 18px max(18px, env(safe-area-inset-left));
+}
+
+.hudRow {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 3vw, 26px);
+  width: 100%;
+  font-size: clamp(14px, 2.2vw, 20px);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  /* The sky behind it is bright until the sun is down. */
+  text-shadow: 0 0 6px #0a0420, 0 1px 2px #0a0420;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 2px;
+}
+
+.statLabel {
+  font-size: 0.6em;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #7fe6ff;
+}
+
+.lures {
+  display: flex;
+  gap: 5px;
+  align-self: center;
+}
+
+/* A spare lure: the same diamond that is on the end of the line. */
+.lureIcon {
+  width: 11px;
+  height: 17px;
+  background: linear-gradient(180deg, #ffffff, #ff71ce 50%, #ff2fb9);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* --- The evening: the sun, and the bucket against what tonight wants ------ */
+
+.evening {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* A sun going down behind a line. */
+.dial {
+  flex: none;
+  width: 34px;
+  height: 22px;
+  overflow: hidden;
+  border-bottom: 2px solid #01cdfe;
+}
+
+.dialSun {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 4px, rgba(10, 4, 32, 0.75) 4px 5.5px) 0 9px / 100% 100% no-repeat,
+    linear-gradient(180deg, #fff29a, #ff7f8a 55%, #ff48a8);
+  transition: transform 1.5s linear;
+}
+
+.dial[data-low] {
+  animation: low 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes low {
+  to { opacity: 0.45; }
+}
+
+.meter {
+  position: relative;
+  width: min(260px, 62vw);
+  height: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  background: rgba(10, 4, 32, 0.66);
+}
+
+.meterFill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: linear-gradient(90deg, #a3177c, #6a2fd0);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.meter[data-enough] .meterFill {
+  background: linear-gradient(90deg, #04795a, #067ba8);
+}
+
+.meterText {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.iconButton {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.15s, transform 0.15s;
+}
+
+.iconButton:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.iconButton:active {
+  transform: scale(0.94);
+}
+
+.pill {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  /* On a phone the longest of them takes two lines. */
+  text-align: center;
+  border-radius: 999px;
+  color: #160a2e;
+  background: linear-gradient(90deg, #ffa3df, #fffb96, #7dffcb, #7fe6ff);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 0.75; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* --- Toast -------------------------------------------------------------- */
+
+.toast {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  animation: toast 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes toast {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -60%) scale(1); }
+}
+
+.toastBig {
+  font-size: clamp(30px, 7vw, 60px);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  filter: drop-shadow(0 0 16px rgba(255, 113, 206, 0.6));
+}
+
+.toastSmall {
+  max-width: 80vw;
+  font-size: clamp(12px, 2.4vw, 17px);
+  letter-spacing: 0.1em;
+  color: #fffb96;
+  text-shadow: 0 0 10px rgba(255, 113, 206, 0.9);
+}
+
+/* --- The prompt --------------------------------------------------------- */
+
+/* What to do with the one button. Its colour says which: mint to hold, pink to let go. */
+.prompt {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: max(26px, calc(env(safe-area-inset-bottom) + 14px));
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 2px solid #e9fbff;
+  background: rgba(10, 4, 32, 0.72);
+  font-size: clamp(15px, 2.6vw, 21px);
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  animation: promptIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.prompt[data-hand='hold'] {
+  border-color: #05ffa1;
+  box-shadow: 0 0 18px rgba(5, 255, 161, 0.4);
+}
+
+.prompt[data-hand='free'] {
+  border-color: #ff2fb9;
+  box-shadow: 0 0 22px rgba(255, 47, 185, 0.6);
+}
+
+@keyframes promptIn {
+  from { opacity: 0; transform: translateX(-50%) scale(1.25); }
+}
+
+/* --- The catch, as a window --------------------------------------------- */
+
+.window {
+  pointer-events: none;
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 72px));
+  width: 232px;
+  padding: 3px;
+  color: #1a0b3b;
+  background: #e4d6ff;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #7b5bb5,
+    5px 5px 0 rgba(255, 47, 185, 0.75),
+    10px 10px 0 rgba(1, 205, 254, 0.55);
+  animation: windowIn 2.8s steps(24) both;
+}
+
+@keyframes windowIn {
+  0% { opacity: 0; transform: translate(26px, 18px) scale(0.6); }
+  9% { opacity: 1; transform: none; }
+  90% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(12px); }
+}
+
+.windowBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 4px 3px 7px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: linear-gradient(90deg, #c2178a, #7a2bd6 60%, #0879b8);
+}
+
+.windowX {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 14px;
+  font-size: 11px;
+  line-height: 1;
+  color: #1a0b3b;
+  background: #e4d6ff;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #7b5bb5;
+}
+
+.windowBody {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 3px;
+  padding: 6px;
+}
+
+/* The picture sits in a well, on the sea's own colour. */
+.windowBody canvas {
+  flex: none;
+  background: linear-gradient(180deg, #83289c, #1d1468);
+  box-shadow: inset 1px 1px 0 #7b5bb5, inset -1px -1px 0 #ffffff;
+}
+
+.windowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.windowPoints {
+  font-size: 24px;
+  line-height: 1;
+  color: #b3127f;
+}
+
+.windowStreak {
+  color: #5b1fb0;
+}
+
+/* --- The last card ------------------------------------------------------ */
+
+.over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at center, rgba(10, 4, 32, 0.55), rgba(10, 4, 32, 0.88));
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(420px, 100%);
+  padding: 26px 22px 22px;
+  border-radius: 22px;
+  text-align: center;
+  background:
+    linear-gradient(135deg, rgba(255, 113, 206, 0.16), rgba(1, 205, 254, 0.12) 50%, rgba(185, 103, 255, 0.18)),
+    rgba(26, 11, 59, 0.82);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 0 40px rgba(255, 113, 206, 0.35);
+  backdrop-filter: blur(10px);
+  animation: cardIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+}
+
+.kicker {
+  font-size: 13px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #7fe6ff;
+}
+
+.final {
+  font-size: clamp(56px, 14vw, 96px);
+  line-height: 0.95;
+  filter: drop-shadow(0 0 18px rgba(255, 113, 206, 0.5));
+}
+
+.line {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: #fffb96;
+}
+
+.bucket {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bucketItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+}
+
+.facts {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 238, 255, 0.75);
+}
+
+.again {
+  margin-top: 8px;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 20px;
+  letter-spacing: 0.22em;
+  color: #1a0b3b;
+  cursor: pointer;
+  background: linear-gradient(100deg, #ff71ce, #ff9e7d, #fffb96, #05ffa1, #01cdfe, #b967ff, #ff71ce);
+  background-size: 300% 100%;
+  animation: slide 4s linear infinite;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6), 0 0 30px rgba(255, 113, 206, 0.5);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.again:hover {
+  transform: scale(1.05);
+}
+
+.again:active {
+  transform: scale(0.96);
+}
+
+.again:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+/* A phone: the catch comes up under the HUD, off the thumb and the prompt. */
+@media (max-width: 560px) {
+  .best {
+    display: none;
+  }
+  .window {
+    bottom: auto;
+    top: max(124px, calc(env(safe-area-inset-top) + 112px));
+    right: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan,
+  .tapeText,
+  .pill,
+  .dial[data-low],
+  .again {
+    animation: none;
+  }
+}

@@ -35,6 +35,12 @@ import { readCatalogue } from '../../../../scripts/xp-catalogue'
 
 const PUBLIC = path.join(import.meta.dir, '..', '..', '..', '..', 'public')
 
+/**
+ * Reading every model off the disk takes about four seconds on CI, and Bun holds
+ * a test to five unless told otherwise.
+ */
+const READS_EVERYTHING = 60_000
+
 describe('the generated catalogue', () => {
   test('matches what is actually in public/xp/packs', () => {
     const onDisk = readCatalogue()
@@ -46,7 +52,7 @@ describe('the generated catalogue', () => {
     // And no pack in the catalogue that is not on disk.
     const diskPacks = new Set(onDisk.map((p) => p.packId))
     for (const entry of CATALOGUE) expect(diskPacks.has(entry.packId)).toBe(true)
-  })
+  }, READS_EVERYTHING)
 
   test('the drawn nodes match a fresh read of the .glb', () => {
     for (const { packId, models } of readCatalogue()) {
@@ -54,7 +60,7 @@ describe('the generated catalogue', () => {
         expect(findModel(`${packId}/${model.name}`)?.nodes).toEqual(model.nodes)
       }
     }
-  })
+  }, READS_EVERYTHING)
 
   test('every model resolves to a file that exists', () => {
     for (const entry of CATALOGUE) {
@@ -316,9 +322,12 @@ describe('tiles', () => {
     // collapse either, for a reason worth knowing: `variantOf` groups the two
     // mechs on the *shop's* card, and this tile machinery is the level editor's
     // and knows only the platformer kit's five suffixes. Two lists, two
-    // questions; see the note above about widening `VariantColour`.
-    expect(CATALOGUE.length).toBe(4466)
-    expect(tiles()).toHaveLength(4096)
+    // questions; see the note above about widening `VariantColour`. The critters
+    // and the cowhands moved both by sixty on the same terms: five bodies, twelve
+    // colours each, and the colours are the shop's to fold. Kay's cast moved both
+    // by a hundred and seventeen: thirty-five bodies, and everybody's second paint.
+    expect(CATALOGUE.length).toBe(4672)
+    expect(tiles()).toHaveLength(4302)
   })
 
   test('the grid is only the packs the document declares', () => {

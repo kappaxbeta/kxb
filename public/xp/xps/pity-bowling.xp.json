@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "pity-bowling",
+  "name": "Pity Bowling",
+  "blurb": "Ten-pin on a rainbow lane in a holographic void, at real size. Flick to bowl on a phone, or put on a headset and swing your arm. Throw a gutter ball and the lane feels sorry for you: the bumpers come up for your next one.",
+  "finish": "hologram",
+  "hue": 300,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "pity-bowling"
+  }
+}

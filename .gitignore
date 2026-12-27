@@ -111,3 +111,7 @@ docs/marketing/images/
 # paint.ts` - the config and the template are the part worth keeping, and a
 # PNG in the history is a picture nobody can diff.
 /marketing/banners
+
+# Copied out of the `p5` package by `bun run xp:vendor`, which setup, dev and
+# build all run. Somebody else's file, so it is fetched rather than kept.
+/public/xp/vendor/p5.min.js

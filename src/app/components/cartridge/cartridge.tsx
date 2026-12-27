@@ -19,6 +19,7 @@ import {
   neonRest,
 } from '@/app/components/cartridge/neon'
 import { RIM_SCALE, rimMaterial } from '@/app/components/cartridge/rim'
+import { JoystickSticker } from '@/app/components/cartridge/sticker'
 import { hueFor } from '@/app/components/hue'
 
 /**
@@ -97,6 +98,13 @@ export interface ShelfItem {
    * a name is enough to identify a row by.
    */
   description?: string
+  /**
+   * "Plays with a joystick", in the reader's language, for a game that does.
+   *
+   * The sentence rather than a flag: the sticker it puts on the shell is a
+   * picture in a canvas, so the list beside the canvas needs the words.
+   */
+  joystick?: string
 }
 
 /** Where the pointer is on the shelf plane, shared by every cartridge on it. */
@@ -487,6 +495,8 @@ export function Cartridge({
             />
           </mesh>
         )}
+
+        {item.joystick ? <JoystickSticker /> : null}
 
         {plate && (
           <mesh

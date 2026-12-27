@@ -77,18 +77,53 @@ export function columnsFor(width: number, ideal: number = IDEAL_PX): number {
   return Math.max(MIN_COLUMNS, Math.min(MAX_COLUMNS, Math.round(width / ideal)))
 }
 
+/**
+ * A space opened in the grid under one row, for the panel a cartridge opens.
+ *
+ * In world units, like everything else here. The shelf measures the panel in
+ * pixels and converts; this file never learns what a pixel is.
+ */
+export interface ShelfGap {
+  /** The row the gap opens under. */
+  after: number
+  height: number
+}
+
 /** Where one cartridge sits, given its place in the list and the grid's shape. */
 export function placeOnShelf(
   index: number,
   columns: number,
   rows: number,
+  gap: ShelfGap | null = null,
 ): [number, number, number] {
   const column = index % columns
   const row = Math.floor(index / columns)
 
   // Centred on the origin, because that is where the camera looks and because
   // it makes the frustum fit exact - see the shelf's own note.
-  return [(column - (columns - 1) / 2) * PITCH_X, ((rows - 1) / 2 - row) * PITCH_Y, 0]
+  //
+  // A gap grows the frame by its height, still centred - so every row moves
+  // half of it: the ones above it up, the ones below it down. Measured from the
+  // top of the frame that is "above stays put, below drops by the whole gap",
+  // which is what the panel needs to sit in it.
+  const shift = gap ? (row <= gap.after ? gap.height / 2 : -gap.height / 2) : 0
+
+  return [(column - (columns - 1) / 2) * PITCH_X, ((rows - 1) / 2 - row) * PITCH_Y + shift, 0]
+}
+
+/**
+ * Where a gap under `after` starts, measured down from the top of the frame.
+ *
+ * The bottom of that row's pitch, which already includes the space under its
+ * nameplate - so the panel sits as far below its row as the next row would.
+ */
+export function gapTop(after: number): number {
+  return SHELF_MARGIN + (after + 1) * PITCH_Y
+}
+
+/** The centre of a column, measured in from the left of the frame. */
+export function columnCentre(column: number): number {
+  return SHELF_MARGIN + (column + 0.5) * PITCH_X
 }
 
 /**
@@ -100,12 +135,49 @@ export function placeOnShelf(
 export function shelfExtent(
   count: number,
   columns: number,
+  gap = 0,
 ): { columns: number; rows: number; width: number; height: number } {
   const rows = Math.max(1, Math.ceil(count / columns))
   return {
     columns,
     rows,
     width: columns * PITCH_X + SHELF_MARGIN * 2,
-    height: rows * PITCH_Y + SHELF_MARGIN * 2,
+    height: rows * PITCH_Y + SHELF_MARGIN * 2 + gap,
   }
+}
+
+/** Vertical, because the frustum is fitted to the grid's height. */
+export const FOV = 26
+
+/** How far back the camera stands for a frame this tall to fill the frustum. */
+export function standBack(height: number): number {
+  return height / 2 / Math.tan((FOV / 2) * (Math.PI / 180))
+}
+
+/**
+ * The most a browser will give one WebGL canvas, in device pixels.
+ *
+ * Measured rather than read off a spec: Chrome on a Mac caps the area at 5760
+ * squared, and Chrome and WebKit both cap a side at 16384.
+ */
+const MAX_AREA = 5760 * 5760
+const MAX_SIDE = 16384
+
+/**
+ * The pixel ratio a shelf this size (in CSS pixels) can be drawn at.
+ *
+ * Ask for more than the cap and the browser quietly hands over a smaller
+ * buffer while three goes on drawing for the one it asked for. The picture
+ * slides out from under the pointer - by a whole row on a long store page - and
+ * pressing one cartridge opens another. A softer picture is the better trade.
+ */
+export function sharpness(width: number, height: number, device: number): number {
+  const wanted = Math.min(2, Math.max(1, device))
+  if (width <= 0 || height <= 0) return wanted
+  return Math.min(
+    wanted,
+    Math.sqrt(MAX_AREA / (width * height)),
+    MAX_SIDE / width,
+    MAX_SIDE / height,
+  )
 }

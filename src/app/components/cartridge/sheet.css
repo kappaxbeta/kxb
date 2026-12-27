@@ -1,0 +1,279 @@
+/*
+ * The panel a cartridge opens. See `sheet.tsx` for why it looks like this;
+ * this file is how.
+ *
+ * Everything is keyed off `--box-hue`, the same variable `.box` uses, set on
+ * the outer element from the level's own hue. `--drawer-x` is set by the shelf
+ * when the panel is drawn inside it and says where the notch points; outside a
+ * shelf there is no notch.
+ */
+
+.cartridge-sheet {
+  --sheet-edge: oklch(0.7 0.2 var(--box-hue) / 0.55);
+  --sheet-top: oklch(0.14 0.05 var(--box-hue));
+  position: relative;
+  padding-top: 0.6rem;
+  animation: cartridge-sheet-in 380ms var(--ease-out-soft) both;
+}
+
+/* The notch: a square turned on its corner, half of it hidden behind the
+ * panel, painted in the panel's own top colour so the two read as one shape. */
+.cartridge-sheet::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: calc(0.6rem - 0.5rem);
+  left: var(--drawer-x);
+  width: 1rem;
+  height: 1rem;
+  translate: -50% 0;
+  rotate: 45deg;
+  border-top: 1px solid var(--sheet-edge);
+  border-left: 1px solid var(--sheet-edge);
+  border-top-left-radius: 0.2rem;
+  background: var(--sheet-top);
+  box-shadow: -0.4rem -0.4rem 1.2rem oklch(0.7 0.22 var(--box-hue) / 0.35);
+}
+
+/* Only inside a shelf that said which column to point at - it sets the
+ * variable on the wrapper it draws the panel in. Anywhere else `left` would
+ * fall back to `auto` and draw the notch at the edge, pointing at nothing. */
+:not([style*='--drawer-x']) > .cartridge-sheet::before {
+  display: none;
+}
+
+.cartridge-sheet-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--sheet-edge);
+  background:
+    radial-gradient(
+      70% 120% at 0% 0%,
+      oklch(0.55 0.24 var(--box-hue) / 0.32),
+      transparent 60%
+    ),
+    radial-gradient(
+      60% 90% at 100% 110%,
+      oklch(0.5 0.22 calc(var(--box-hue) + 60) / 0.18),
+      transparent 65%
+    ),
+    linear-gradient(to bottom, var(--sheet-top), oklch(0.08 0.03 265));
+  box-shadow:
+    inset 0 1px 0 oklch(0.95 0.1 var(--box-hue) / 0.25),
+    0 0 0 1px oklch(0.05 0.02 265 / 0.6),
+    0 1.25rem 3rem -0.5rem oklch(0.05 0.02 265 / 0.8),
+    0 0 3.5rem -1rem oklch(0.65 0.24 var(--box-hue) / 0.45);
+}
+
+/* A slow band of light across the top edge, like the rim of the shell. */
+.cartridge-sheet-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(0.95 0.15 var(--box-hue) / 0.9) 50%,
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: cartridge-sheet-rim 5s linear infinite;
+}
+
+.cartridge-sheet-ambient {
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  width: 140%;
+  height: 140%;
+  object-fit: cover;
+  filter: blur(48px) saturate(1.6);
+  opacity: 0.28;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, black, transparent 75%);
+}
+
+/* No aspect ratio of its own: covers arrive at 1.91:1, 16:9 and 1.58:1, and
+ * any one fixed frame crops the titles off the others. The image sets the
+ * height; only the empty room (in the markup) has a frame. `align-self` so a
+ * long blurb beside it does not stretch the frame past the picture. */
+.cartridge-sheet-picture {
+  position: relative;
+  align-self: flex-start;
+  width: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: oklch(0.06 0.02 265);
+  box-shadow:
+    0 0 0 1px oklch(0.8 0.15 var(--box-hue) / 0.35),
+    0 0.75rem 2rem -0.5rem oklch(0.6 0.24 var(--box-hue) / 0.55);
+  animation: cartridge-sheet-picture-in 520ms var(--ease-out-soft) both;
+}
+
+@media (min-width: 640px) {
+  .cartridge-sheet-picture {
+    width: 18rem;
+  }
+}
+
+/* A sheen over the picture so it sits behind glass, like the label on the
+ * shell does. */
+.cartridge-sheet-picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    oklch(1 0 0 / 0.14),
+    transparent 35%,
+    transparent 70%,
+    oklch(0.7 0.2 var(--box-hue) / 0.18)
+  );
+}
+
+.cartridge-sheet-badge {
+  position: absolute;
+  z-index: 1;
+  left: 0.6rem;
+  top: 0.6rem;
+  border-radius: 999px;
+  border: 1px solid oklch(0.85 0.14 var(--box-hue) / 0.5);
+  background: oklch(0.08 0.03 265 / 0.7);
+  backdrop-filter: blur(6px);
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: oklch(0.9 0.12 var(--box-hue));
+}
+
+/* The tracked label from DESIGN.md, in the shell's colour. */
+.cartridge-sheet-facts {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: oklch(0.82 0.12 var(--box-hue));
+}
+
+/* A lit pip before the rules line - the same light as the cartridge's LED. */
+.cartridge-sheet-facts::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: oklch(0.85 0.2 var(--box-hue));
+  box-shadow: 0 0 0.6rem oklch(0.8 0.24 var(--box-hue));
+}
+
+.cartridge-sheet-title {
+  margin-top: 0.35rem;
+  font-family: var(--font-pixel);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: oklch(0.97 0.03 var(--box-hue));
+  text-shadow:
+    0 0 1.25rem oklch(0.75 0.24 var(--box-hue) / 0.55),
+    0 0 0.2rem oklch(0.9 0.15 var(--box-hue) / 0.4);
+  overflow-wrap: anywhere;
+}
+
+/* The verbs, under a hairline that fades out to the right. */
+.cartridge-sheet-verbs {
+  position: relative;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cartridge-sheet-verbs::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    oklch(0.75 0.18 var(--box-hue) / 0.5),
+    transparent 85%
+  );
+}
+
+.cartridge-sheet-close {
+  position: absolute;
+  z-index: 2;
+  right: 0.75rem;
+  top: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid oklch(0.8 0.1 var(--box-hue) / 0.25);
+  background: oklch(0.08 0.03 265 / 0.6);
+  backdrop-filter: blur(6px);
+  color: oklch(0.85 0.05 var(--box-hue));
+  transition:
+    border-color var(--dur-fast) var(--ease-out-soft),
+    color var(--dur-fast) var(--ease-out-soft),
+    rotate var(--dur-base) var(--ease-spring);
+}
+
+.cartridge-sheet-close:hover {
+  border-color: oklch(0.85 0.18 var(--box-hue) / 0.7);
+  color: oklch(0.98 0.02 var(--box-hue));
+  rotate: 90deg;
+}
+
+.cartridge-sheet-close:focus-visible {
+  outline: 2px solid oklch(0.85 0.2 var(--box-hue));
+  outline-offset: 2px;
+}
+
+@keyframes cartridge-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6rem) scale(0.985);
+  }
+}
+
+@keyframes cartridge-sheet-picture-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.96);
+  }
+}
+
+@keyframes cartridge-sheet-rim {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartridge-sheet,
+  .cartridge-sheet-picture,
+  .cartridge-sheet-panel::after {
+    animation: none;
+  }
+
+  .cartridge-sheet-close:hover {
+    rotate: none;
+  }
+}

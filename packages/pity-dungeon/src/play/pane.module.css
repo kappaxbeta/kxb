@@ -1,0 +1,52 @@
+.pane {
+  border: 2px solid;
+  border-color: #fff #7a4fc0 #7a4fc0 #fff;
+  background: #ecdcf6;
+  color: #24104f;
+  box-shadow: 7px 7px 0 rgb(20 6 58 / 0.55);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 3px 0 10px;
+  background: linear-gradient(90deg, #ff4fb4, #9a6bff 55%, #35c9f5);
+  color: #fff;
+}
+.bar h2 {
+  margin: 0;
+  overflow: hidden;
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bar button {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+  border: 2px solid;
+  border-color: #fff #7a4fc0 #7a4fc0 #fff;
+  background: #ecdcf6;
+  color: #24104f;
+  cursor: pointer;
+}
+/* The cross is as small as it was in 1997. The place to press is not. */
+.bar button::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+.bar svg {
+  width: 10px;
+}
+.inside {
+  padding: 12px;
+}

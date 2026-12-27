@@ -1,0 +1,12 @@
+{
+  "name": "@kxb/pity-heist",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pity Heist: two to four thieves, one neon museum, and a new night every night. One sees the guards coming, one opens doors, one carries. The guards who catch you feel terrible and give you a biscuit.",
+  "dependencies": {
+    "@kxb/xp": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

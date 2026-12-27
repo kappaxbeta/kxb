@@ -1804,6 +1804,77 @@ export type Database = {
         }
         Relationships: []
       }
+      game_save_players: {
+        Row: {
+          account_id: string
+          joined_at: string
+          name: string
+          save_id: string
+          seat: number
+        }
+        Insert: {
+          account_id: string
+          joined_at?: string
+          name: string
+          save_id: string
+          seat: number
+        }
+        Update: {
+          account_id?: string
+          joined_at?: string
+          name?: string
+          save_id?: string
+          seat?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_save_players_save_id_fkey"
+            columns: ["save_id"]
+            isOneToOne: false
+            referencedRelation: "game_saves"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_saves: {
+        Row: {
+          code: string | null
+          created_at: string
+          data: Json
+          game: string
+          id: string
+          name: string
+          note: string
+          owner_id: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          code?: string | null
+          created_at?: string
+          data: Json
+          game: string
+          id?: string
+          name: string
+          note?: string
+          owner_id: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          code?: string | null
+          created_at?: string
+          data?: Json
+          game?: string
+          id?: string
+          name?: string
+          note?: string
+          owner_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       guest_links: {
         Row: {
           code: string | null
@@ -5851,6 +5922,23 @@ export type Database = {
         Args: { days?: number; steps: Json }
         Returns: Json
       }
+      game_save_is_mine: { Args: { p_id: string }; Returns: boolean }
+      game_save_join: {
+        Args: { p_code: string; p_game: string }
+        Returns: Json
+      }
+      game_save_put: {
+        Args: {
+          p_data: Json
+          p_game: string
+          p_id?: string
+          p_name: string
+          p_note: string
+          p_version?: number
+        }
+        Returns: Json
+      }
+      game_save_share: { Args: { p_id: string }; Returns: string }
       gift_skin: {
         Args: {
           p_code: string

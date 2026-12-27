@@ -1,0 +1,263 @@
+.tray {
+  --mine: #6ff5cf;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  pointer-events: auto;
+}
+.tray[data-side='send'] {
+  --mine: #ff7cc8;
+}
+.purse {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  width: 168px;
+}
+.sum {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 10px 4px;
+  background: rgb(18 7 54 / 0.86);
+  color: #fff;
+}
+.sum b {
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--mine);
+}
+.sum span {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+.sum i {
+  font-style: normal;
+  opacity: 0.8;
+}
+.sum .gauge {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: var(--mine);
+  transform: scaleX(var(--full));
+  transform-origin: left;
+}
+.gates {
+  display: flex;
+}
+.gates button {
+  flex: 1;
+  min-height: 34px;
+  border: 2px solid var(--gate);
+  background: rgb(18 7 54 / 0.86);
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.gates button[data-gate='0'] {
+  --gate: #35e6ff;
+}
+.gates button[data-gate='1'] {
+  --gate: #ff4fb4;
+  border-left: 0;
+}
+.gates button[aria-pressed='true'] {
+  background: var(--gate);
+  color: #1a0b45;
+}
+.trick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 2px solid #ffd45c;
+  background: linear-gradient(90deg, #ffd45c, #ff9d76);
+  color: #24104f;
+  font-size: 19px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.trick small {
+  font-size: 15px;
+}
+.trick:disabled {
+  background: linear-gradient(90deg, rgb(255 212 92 / 0.35) calc(var(--ready) * 100%), rgb(18 7 54 / 0.86) 0);
+  color: #fff;
+  cursor: default;
+}
+.trick[aria-pressed='true'] {
+  background: #fff;
+}
+.goods {
+  display: flex;
+  gap: 4px;
+}
+.good {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  justify-items: center;
+  width: 92px;
+  padding: 0 2px 5px;
+  border: 2px solid rgb(255 255 255 / 0.55);
+  background: linear-gradient(180deg, rgb(74 47 158 / 0.92), rgb(24 9 68 / 0.94));
+  color: #fff;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.good img {
+  width: 66px;
+  height: 62px;
+  margin-top: -4px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.good span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.good b {
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--mine);
+}
+.good[data-poor='true'] :is(img, span) {
+  opacity: 0.5;
+}
+.good[data-poor='true'] b {
+  color: rgb(255 255 255 / 0.75);
+}
+.good[data-asleep='true'] img {
+  filter: brightness(0) invert(0.55);
+}
+.good[aria-pressed='true'] {
+  border-color: #fff;
+  background: linear-gradient(180deg, #ff4fb4, #9a6bff);
+  transform: translateY(-6px);
+}
+.good[aria-pressed='true'] b {
+  color: #fff;
+}
+.good:active,
+.trick:not(:disabled):active {
+  transform: scale(0.95);
+}
+.tray button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .good:not([aria-pressed='true']):hover {
+    border-color: #fff;
+  }
+}
+
+/* A phone held up: the purse lies down on top of the goods. */
+@container (max-width: 760px) {
+  .tray {
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+  }
+  .purse {
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+  }
+  .sum {
+    flex: 1 1 auto;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .sum b {
+    min-width: 1.6em;
+    font-size: 27px;
+  }
+  .sum span {
+    font-size: 13px;
+  }
+  .tray[data-side='send'] .sum span {
+    white-space: normal;
+    line-height: 1;
+  }
+  .gates button {
+    min-width: 58px;
+    min-height: 44px;
+    padding: 0 5px;
+    font-size: 14px;
+  }
+  .trick {
+    min-height: 44px;
+    gap: 8px;
+    font-size: 17px;
+  }
+  .tray[data-side='send'] .trick {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    line-height: 1;
+    font-size: 15px;
+  }
+  .goods {
+    gap: 3px;
+  }
+  .good {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .good img {
+    width: 100%;
+    max-width: 58px;
+    height: 48px;
+  }
+  .good span {
+    font-size: min(13px, 2.9cqw);
+  }
+  .tray[data-side='send'] .good span {
+    font-size: min(12px, 2.65cqw);
+  }
+  .good b {
+    font-size: 18px;
+  }
+}
+/* A phone on its side: one low row. */
+@container (max-height: 460px) and (min-width: 761px) {
+  .good {
+    width: 74px;
+  }
+  .good img {
+    height: 36px;
+  }
+  .purse {
+    width: 150px;
+    gap: 3px;
+  }
+  .sum b {
+    font-size: 22px;
+  }
+  .gates button {
+    min-height: 26px;
+  }
+  .trick {
+    min-height: 32px;
+    font-size: 16px;
+  }
+}

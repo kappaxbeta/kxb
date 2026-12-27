@@ -1,0 +1,292 @@
+/*
+ * The box. The Pity shelf's shape - spine, rule, title, sticker, chips - in
+ * this game's materials: a foil spine, a title cut out of chrome, and a fan of
+ * the cards you only get by losing.
+ */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  container-type: size;
+  overflow: hidden;
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(18, 8, 43, 0.5), transparent 24%, transparent 60%, rgba(18, 8, 43, 0.86));
+}
+
+.spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: clamp(38px, 6cqw, 92px);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #ff9bd0, #ffdf8f, #8dffd8, #8fdcff, #bd9bff, #ff9bd0);
+  background-size: 100% 220%;
+  animation: spine 9s ease-in-out infinite alternate;
+}
+
+@keyframes spine {
+  to {
+    background-position: 0 100%;
+  }
+}
+
+.spine span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  padding: 0.7em 0.12em;
+  font-size: clamp(14px, 2.4cqw, 34px);
+  letter-spacing: 0.26em;
+  color: #ffffff;
+  background: #1c0f3d;
+}
+
+.body {
+  position: absolute;
+  inset: 0 0 0 clamp(38px, 6cqw, 92px);
+  display: flex;
+  flex-direction: column;
+  padding: max(18px, env(safe-area-inset-top)) clamp(16px, 3.5cqw, 52px) max(18px, env(safe-area-inset-bottom));
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: clamp(14px, 2.2cqw, 30px);
+  letter-spacing: 0.26em;
+}
+
+.rule {
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ff3ea5, #ff8a6b, #ffe29a, #8dffd8, #5ce1ff, #8b5cff);
+}
+
+/* --- The title ------------------------------------------------------------ */
+
+.title {
+  position: relative;
+  margin: clamp(10px, 3cqh, 36px) 0 0;
+  font-weight: 400;
+  font-size: clamp(88px, min(24cqw, 40cqh), 330px);
+  line-height: 0.82;
+  transform: rotate(-4deg) skewX(-4deg);
+  transform-origin: left center;
+}
+
+.title span {
+  position: relative;
+  display: block;
+  width: max-content;
+}
+
+.title span + span {
+  margin-left: 0.16em;
+}
+
+.title b {
+  position: relative;
+  display: block;
+  font-weight: 400;
+  background: linear-gradient(180deg, #ffffff 4%, #b9f0ff 26%, #7a8cff 47%, #3c1f9e 50%, #ffe9f6 53%, #ff8fce 72%, #ffe29a 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The depth, as a copy underneath: on the clipped face it would be painted over it. */
+.title span::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: #1c0f3d;
+  text-shadow:
+    0.012em 0.012em 0 #1c0f3d,
+    0.024em 0.024em 0 #1c0f3d,
+    0.036em 0.036em 0 #1c0f3d,
+    0.048em 0.048em 0 #1c0f3d,
+    0.06em 0.06em 0 #1c0f3d,
+    -0.018em -0.012em 0 #1c0f3d,
+    0.02em -0.014em 0 #1c0f3d,
+    0.08em 0.075em 0 #ff3ea5;
+}
+
+.kana {
+  position: absolute;
+  z-index: 1;
+  text-shadow: 0 0 8px #1c0f3d, 0 0 2px #1c0f3d;
+  top: clamp(66px, 13cqh, 112px);
+  right: clamp(14px, 3.5cqw, 52px);
+  writing-mode: vertical-rl;
+  font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  font-weight: 700;
+  font-size: clamp(15px, 2.1cqw, 30px);
+  letter-spacing: 0.28em;
+}
+
+/* --- The fan -------------------------------------------------------------- */
+
+.fan {
+  --w: clamp(100px, min(16cqw, 32cqh), 250px);
+  position: absolute;
+  right: 27cqw;
+  bottom: 24cqh;
+  width: 0;
+  height: calc(var(--w) * 1.42);
+}
+
+.fan > span {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--w) / -2);
+  transform-origin: 50% 130%;
+  transform: rotate(calc(var(--i) * 11deg));
+  animation: fan 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes fan {
+  from {
+    transform: rotate(0deg) translateY(40%);
+    opacity: 0;
+  }
+}
+
+/* --- The sticker ---------------------------------------------------------- */
+
+.sticker {
+  position: absolute;
+  right: clamp(10px, 2cqw, 36px);
+  bottom: clamp(84px, 12cqh, 130px);
+  width: clamp(118px, min(16.5cqw, 31cqh), 240px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transform: rotate(9deg);
+}
+
+.sticker svg {
+  position: absolute;
+  inset: 0;
+}
+
+.sticker span {
+  position: relative;
+  text-align: center;
+  line-height: 0.98;
+  font-size: clamp(18px, min(2.3cqw, 4.4cqh), 34px);
+  color: #1c0f3d;
+}
+
+/* --- The bottom row ------------------------------------------------------- */
+
+.foot {
+  position: relative;
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.chip {
+  padding: 8px 18px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  font: inherit;
+  font-size: clamp(14px, 1.7cqw, 24px);
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  background: rgba(28, 15, 61, 0.7);
+}
+
+button.chip {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.play {
+  min-height: 52px;
+  padding: 8px 34px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: clamp(22px, 2.6cqw, 34px);
+  letter-spacing: 0.18em;
+  color: #1c0f3d;
+  cursor: pointer;
+  background: linear-gradient(180deg, #ffffff, #ffc2e2 48%, #ff8fce 52%, #ffd9a0);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.7),
+    0 0 36px rgba(255, 62, 165, 0.7);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.play:hover {
+  transform: scale(1.05);
+}
+
+.play:active {
+  transform: scale(0.96);
+}
+
+.play:focus-visible,
+button.chip:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.note,
+.footnote {
+  font-size: clamp(14px, 1.5cqw, 20px);
+  line-height: 1.25;
+  color: #ffeab8;
+}
+
+/* Held up: the title has the top, the fan the middle, the sticker its shoulder. */
+@container (max-aspect-ratio: 1 / 1) {
+  .title {
+    font-size: clamp(88px, 34cqw, 300px);
+  }
+  .fan {
+    --w: clamp(118px, min(36cqw, 24cqh), 260px);
+    right: 50%;
+    bottom: 25cqh;
+  }
+  .sticker {
+    bottom: auto;
+    top: clamp(220px, 34cqh, 400px);
+    right: 8px;
+    width: clamp(118px, 32cqw, 230px);
+  }
+  .sticker span {
+    font-size: clamp(17px, 4.6cqw, 34px);
+  }
+}
+
+/* A phone on its side: the promise and the button, and nothing that is only decoration. */
+@container (max-height: 460px) {
+  .kana,
+  span.chip {
+    display: none;
+  }
+  .foot {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spine,
+  .fan > span {
+    animation: none;
+  }
+}

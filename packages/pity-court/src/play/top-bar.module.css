@@ -1,0 +1,67 @@
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: max(4px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
+  background: rgb(14 5 48 / 0.9);
+  border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, #ff2fa0, #ff9a3d, #ffd23d, #27e8ff, #8b5cff) 1;
+}
+.title {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  margin: 0;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.1;
+  color: rgb(255 255 255 / 0.85);
+}
+.title b {
+  font-weight: 400;
+  font-size: clamp(18px, 2cqw, 24px);
+  color: #ffd84a;
+}
+.clock {
+  min-width: 2.1em;
+  padding: 2px 8px 0;
+  border: 2px solid #5ce1ff;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 26px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: #5ce1ff;
+}
+.clock[data-soon] {
+  border-color: #ff6f9f;
+  background: #ff2f7e;
+  color: #fff;
+}
+.bar button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  background: rgb(255 255 255 / 0.12);
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.bar button:focus-visible {
+  outline: 3px solid #fff;
+}
+/* Beside a keyboard on a phone lying down there is room for one line of text and this. */
+@container (max-height: 640px) and (min-width: 600px) {
+  .bar {
+    min-height: 44px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

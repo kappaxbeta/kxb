@@ -12,6 +12,7 @@ import {
   type BuiltinOverlays,
 } from '@/domain/xps/builtins'
 import { builtinCovers } from '@/domain/xps/covers'
+import { playableByAnyone } from '@/domain/xps/solo'
 import type { Client } from '@/es/store'
 
 /**
@@ -79,6 +80,8 @@ export interface XpSummary {
   packs: string[]
   /** Whether anything in it is scripted. One bit, because that is all a card can use. */
   scripted: boolean
+  /** Whether anybody can press play on it here and now, alone and with no account. */
+  playable: boolean
   /** Newest first is the only order the store has until something is played. */
   updatedAt: string
 }
@@ -116,6 +119,7 @@ export function summarise(
     things: document.entities.length,
     packs: packLabels(document),
     scripted: Object.keys(document.scripts ?? {}).length > 0,
+    playable: playableByAnyone(document),
     updatedAt,
   }
 }

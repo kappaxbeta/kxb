@@ -1,0 +1,9 @@
+{
+  "name": "@kxb/pity-fishing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pity Fishing: a neon vaporwave fishing game in 2D. One button casts, sinks and reels, the setting sun is the clock, and every fish that gets away makes the others feel sorrier for you. Rules that run in a test, and a canvas that draws them.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

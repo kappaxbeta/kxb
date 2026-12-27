@@ -1,0 +1,19 @@
+{
+  "format": "xp/1",
+  "id": "pity-huddle",
+  "name": "Pity Huddle",
+  "blurb": "A puzzle that never runs out. A room full of marble people on wheels, every one of them alone. Tilt the floor and they all slide at once, and whoever stops next to somebody holds on. Get them into one huddle. There is always a way, there is always another room, and if you are stuck you can have a little pity.",
+  "finish": "hologram",
+  "hue": 322,
+  "capabilities": ["freeplay"],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "pity-huddle"
+  }
+}

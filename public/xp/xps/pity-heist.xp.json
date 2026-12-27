@@ -1,0 +1,28 @@
+{
+  "format": "xp/1",
+  "id": "pity-heist",
+  "name": "Pity Heist",
+  "blurb": "Two to four thieves, one neon museum, and a different night every night. One of you sees the guards coming, one opens the doors, one carries the loot and is terribly slow about it. Get caught and a guard walks you to the exit with a biscuit, feeling awful, and the rest of them start paying attention.",
+  "finish": "hologram",
+  "hue": 262,
+  "capabilities": [
+    "freeplay",
+    "match"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 2,
+      "max": 4
+    }
+  },
+  "backend": {
+    "needs": [
+      "identity",
+      "network"
+    ]
+  },
+  "frame": {
+    "game": "pity-heist"
+  }
+}

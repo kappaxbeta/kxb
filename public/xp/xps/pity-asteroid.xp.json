@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "pity-asteroid",
+  "name": "Pity Asteroid",
+  "blurb": "Neon rocks drift over a vaporwave sun, and what leaves one side of the screen comes back on the other. Turn, burn, shoot them to gravel, and warp when it gets tight. Lose a ship and the rocks feel sorry for you: they slow down, then steer around you, then hand you a bubble.",
+  "finish": "hologram",
+  "hue": 310,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "pity-asteroid"
+  }
+}

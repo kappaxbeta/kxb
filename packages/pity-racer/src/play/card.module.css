@@ -1,0 +1,100 @@
+/* A card over the race: the result, and the pause. */
+.shade {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+  background: rgb(4 2 20 / 0.45);
+  color: #fff;
+  animation: in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes in {
+  from {
+    opacity: 0;
+  }
+}
+.card {
+  width: min(600px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: clamp(16px, 3cqh, 30px) clamp(16px, 4cqw, 34px);
+  border: 2px solid #27e8ff;
+  background: rgb(6 3 26 / 0.9);
+}
+.head {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(48px, 11cqh, 104px);
+  line-height: 0.9;
+  color: #ff5fb7;
+}
+.head[data-first] {
+  color: #ffd84a;
+}
+.line {
+  margin: 8px 0 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-size: clamp(15px, 2.3cqh, 19px);
+  font-variant-numeric: tabular-nums;
+}
+.table th {
+  font-weight: 400;
+  text-align: left;
+  font-size: 0.78em;
+  color: rgb(255 255 255 / 0.7);
+}
+.table td {
+  padding: 3px 8px 3px 0;
+}
+.table tr[data-me] {
+  color: #ffd84a;
+}
+.table th:nth-child(n + 3),
+.table td:nth-child(n + 3) {
+  text-align: right;
+}
+.chip {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.row button {
+  flex: 1 1 auto;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 2px solid rgb(255 255 255 / 0.75);
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.row .main {
+  border-color: #fff;
+  background: linear-gradient(180deg, #ffe14d, #ff2e88);
+  color: #12063a;
+}
+.row button:active {
+  transform: scale(0.97);
+}
+.row button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.row button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}

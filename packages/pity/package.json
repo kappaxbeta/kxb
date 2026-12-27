@@ -1,0 +1,15 @@
+{
+  "name": "@kxb/pity",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pity: falling blocks for one. Pure rules that run inside a test, and a canvas that draws them.",
+  "dependencies": {
+    "@kxb/xp": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./art": "./src/art/palette.ts",
+    "./play": "./src/play/game.tsx",
+    "./words": "./src/play/words.ts"
+  }
+}

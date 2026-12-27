@@ -1,0 +1,97 @@
+.charge {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 24px;
+  width: min(1140px, 100%);
+  margin: 0 auto;
+  padding: 0 clamp(18px, 5cqw, 80px);
+}
+.bench {
+  position: relative;
+  align-self: end;
+  display: flex;
+  justify-content: center;
+}
+.judge {
+  display: block;
+  width: min(100%, 74cqh);
+  animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.gavel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44%;
+}
+@keyframes rise {
+  from {
+    transform: translateY(12%);
+    opacity: 0;
+  }
+}
+.words {
+  align-self: center;
+  padding: clamp(16px, 3cqw, 32px);
+  border-radius: 18px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+.words p,
+.words h2 {
+  margin: 0;
+  font-weight: 400;
+}
+.against {
+  font-size: clamp(16px, 2cqw, 24px);
+  letter-spacing: 0.14em;
+  color: #5ce1ff;
+}
+.words .name {
+  margin: 4px 0 14px;
+  font-size: clamp(42px, min(9cqw, 17cqh), 116px);
+  line-height: 0.92;
+  color: #ffd84a;
+  text-shadow:
+    0.03em 0.03em 0 #ff2fa0,
+    0.06em 0.06em 0 #1a0b4d;
+}
+.crime {
+  font-size: clamp(20px, min(2.8cqw, 5.2cqh), 36px);
+  line-height: 1.15;
+}
+.words .evidence {
+  margin-top: 12px;
+  font-size: clamp(16px, 1.7cqw, 21px);
+  line-height: 1.25;
+  color: #ffb3dd;
+}
+@container (max-width: 720px) {
+  .charge {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 10px;
+    padding: 16px 16px 0;
+  }
+  .words {
+    order: -1;
+  }
+  .words .name {
+    font-size: clamp(42px, 17cqw, 84px);
+  }
+  .bench {
+    height: 100%;
+    align-items: end;
+    overflow: hidden;
+  }
+  .judge {
+    width: min(100%, 44cqh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .judge {
+    animation: none;
+  }
+}

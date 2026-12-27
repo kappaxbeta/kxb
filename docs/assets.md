@@ -17,6 +17,7 @@ lounge as somebody:
 | `public/xp/packs/kappa` | Gnash and Definitely Gnash (`Monster.glb`, `MonsterCostume.glb`) |
 | `public/xp/packs/peepz` | Kenney's twenty-four animals as characters, the same cast as the lounge |
 | `public/xp/packs/platformer` | KayKit's platformer kit, all five colourways |
+| `public/xp/packs/proto` | KayKit's prototype kit, which Shooter is built from |
 | `packages/boxing/assets` | the boxing ring and its two fighters; `bun run boxing:publish` copies them to `public/boxing` |
 
 Every pack in it is **CC0**, and so is everything under `public/xo` that is
@@ -90,20 +91,21 @@ Run those **after** the packs are in place. `bun run xp:pack` walks a directory
 and reports what it found, which is the quickest way to check an unpack landed
 where the tables expect it.
 
-`xp:vendor` is the one that is not about art, and the one whose absence is
-quietest. A p5.js XP — see [the sketch cartridge](xp/sketch.md) — runs inside a
-sandboxed iframe that loads the runtime from `/xp/vendor/p5.min.js`. Without
-that file the container comes up, the page looks right, and the sketch simply
-never draws: there is no error worth reading, because nothing threw. It is not
-committed here for the same reason the packs are not — it is somebody else's
-work, LGPL and minified without its licence header, and the `p5` entry in
-`package.json` is a better place to fetch it from than a git mirror.
+`xp:vendor` is the one that is not about art, and the one you do not have to
+remember: `bun run setup`, `bun run dev` and `bun run build` all run it. A p5.js
+XP — see [the sketch cartridge](xp/sketch.md) — runs inside a sandboxed iframe
+that loads the runtime from `/xp/vendor/p5.min.js`. If that file is ever
+missing, the game says so on the page. It is not committed here for the same
+reason the packs are not — it is somebody else's work, LGPL and minified without
+its licence header, and the `p5` entry in `package.json` is a better place to
+fetch it from than a git mirror.
 
 ## Running without the rest of the art
 
 The app starts and the lounge draws. The level editor's model picker offers
 only the packs above, and anything a level names from a pack you have not
-fetched does not draw — everything else (spaces, membership, chat, the event log, the netcode)
+fetched does not draw. A level that cannot open at all without one says so, and names
+the pack, its author and the folder it goes in — everything else (spaces, membership, chat, the event log, the netcode)
 works, because none of it depends on a mesh.
 
 The test suite tells you the same thing, precisely:

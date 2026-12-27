@@ -19,6 +19,10 @@
  *      matters after a `git pull` on a database that already exists - `start`
  *      only migrates a database it is creating, and only seeds one either.
  *
+ *   3. Puts p5.js where the 2D games load it from (`xp:vendor`). They run in a
+ *      sandboxed frame that can only fetch a file, not a bundle, and without it
+ *      Neon Pond and Peep Beat are a black screen.
+ *
  * Safe to run again after every pull: it changes nothing that is already
  * right. It never re-seeds an existing database, because that would replace
  * whatever you built in it - `bun run db:reset` is the deliberate way back to
@@ -51,6 +55,9 @@ if ((await $`supabase status`.quiet().nothrow()).exitCode !== 0) {
 
 step('Applying new migrations')
 await $`supabase migration up --local --include-all`
+
+step('Copying p5.js for the 2D games')
+await $`bun run xp:vendor`
 
 const status = Object.fromEntries(
   (await $`supabase status -o env`.quiet().text())

@@ -1,8 +1,9 @@
 'use client'
 
-import type { RealtimeChannel } from '@supabase/supabase-js'
+import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js'
 import { xpStore } from '@/app/xp/_hosts/store'
 import { createClient } from '@/lib/supabase/client'
+import type { Database } from '@/lib/supabase/types'
 import { freshChannel } from '@/lib/supabase/fresh-channel'
 import {
   memoryHost,
@@ -80,8 +81,8 @@ const SEND_HZ = 8
 /** Past this a room stops being a game and starts being a queue. */
 const MAX_PLAYERS = 16
 
-export function realtimeNetwork(me: XpPlayer): XpNetwork {
-  const supabase = createClient()
+/** `supabase` is whoever's session it is: the site's own, unless it is a visitor's pass (./visitor). */
+export function realtimeNetwork(me: XpPlayer, supabase: SupabaseClient<Database> = createClient()): XpNetwork {
 
   return {
     sendHz: SEND_HZ,

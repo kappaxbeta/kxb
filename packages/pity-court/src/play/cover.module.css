@@ -1,0 +1,148 @@
+/* The cover's working parts, laid out round the printed box in ./sleeve. */
+.cover {
+  --spine: clamp(34px, 6cqw, 92px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgb(26 6 80 / 0.4), transparent 60%);
+}
+.body {
+  position: absolute;
+  inset: 0 0 0 var(--spine);
+  display: flex;
+  flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) max(clamp(14px, 3.5cqw, 52px), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) clamp(14px, 3.5cqw, 52px);
+  overflow: hidden auto;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: clamp(14px, 2.2cqw, 30px);
+  line-height: 1;
+  letter-spacing: 0.2em;
+}
+.rule {
+  flex: none;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ff2fa0, #ff9a3d, #ffd23d, #27e8ff, #8b5cff);
+}
+.room {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  margin: auto 0 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--panel);
+  font-size: clamp(16px, 1.5cqw, 20px);
+  line-height: 1.25;
+}
+.peek {
+  display: none;
+}
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 0 10px;
+  padding: 0 0 10px;
+  list-style: none;
+  border-bottom: 1px solid rgb(255 255 255 / 0.2);
+}
+.people li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 58px;
+  font-size: 14px;
+}
+.people li span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.people li[data-me] {
+  color: #ffd84a;
+}
+.people li[data-empty] {
+  color: rgb(255 255 255 / 0.75);
+}
+.people i {
+  width: 36px;
+  height: 36px;
+  border: 2px dashed rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+}
+.three {
+  margin: 0 0 8px;
+  color: #ffd84a;
+}
+.how {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.how li {
+  position: relative;
+  margin: 6px 0;
+  padding-left: 1.7em;
+  counter-increment: step;
+}
+.how li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  color: #5ce1ff;
+}
+/* The button is never under the edge, however many people and however small the box. */
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  font-size: clamp(16px, 1.6cqw, 22px);
+}
+.foot p {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+@container (max-width: 720px) and (min-height: 780px) {
+  .peek {
+    position: absolute;
+    left: 4cqw;
+    bottom: 100%;
+    display: block;
+    width: 36cqw;
+    max-width: 210px;
+  }
+}
+@container (max-width: 720px) {
+  .foot > * {
+    flex: 1 0 100%;
+  }
+}
+@container (max-height: 640px) and (min-width: 600px) {
+  .room {
+    position: absolute;
+    inset: 64px max(clamp(14px, 3.5cqw, 52px), env(safe-area-inset-right)) auto auto;
+    width: 50%;
+    max-height: calc(100% - 64px - 88px);
+    margin: 0;
+    overflow: hidden auto;
+  }
+  .foot {
+    margin-top: auto;
+  }
+}

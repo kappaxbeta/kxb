@@ -177,9 +177,9 @@ export interface Pose {
  * ---------------------------------------------------------------------------
  * The dummy's names come from `Rig_Medium` - `Walking_A`, `Jump_Idle`,
  * `Ranged_1H_Shoot` - and which file each lives in is the loader's problem
- * rather than this one's. A peep's come from inside its own glb and there are
- * eight of them, full stop: `static`, `idle`, `walk`, `run`, `eat`, `dance`,
- * `gesture-positive`, `gesture-negative`. Not one name is in both lists.
+ * rather than this one's. A peep's come from inside its own glb: `static`,
+ * `idle`, `walk`, `gesture-positive` and the rest of `PEEP_CLIPS`. Not one name
+ * is in both lists.
  *
  * So this is a switch on the rig before it is a switch on the motion, and the
  * peep half is deliberately not a translation of the dummy half - it is a
@@ -336,12 +336,12 @@ export function poseFor(motion: Motion, armed = false, rig: SkeletonId = 'dummy'
  * and the difference is where the list comes from. The dummy's depends on which
  * of eight shared files `skinned.tsx` chooses to download - a runtime decision a
  * script has to read out of the source. A peep's clips are *in the model*: if the
- * body is on screen its eight clips are already in memory, so the list is a fact
+ * body is on screen its clips are already in memory, so the list is a fact
  * about the pack and not about the loader.
  *
- * All twenty-four animals ship exactly these eight, which is the premise that
- * makes one document play on any of them - `motion.test.ts` reads all twenty-four
- * files and says so, which is the same job `clips.test.ts` does for the dummy.
+ * Every animal ships exactly these, which is the premise that makes one
+ * document play on any of them - `motion.test.ts` reads every one of the files
+ * and says so, which is the same job `clips.test.ts` does for the dummy.
  *
  * `eat` and `dance` are here and unreachable from the stance machine, which is
  * correct: nothing about speed and footing implies eating. They are for
@@ -356,6 +356,21 @@ export const PEEP_CLIPS = [
   'dance',
   'gesture-positive',
   'gesture-negative',
+  'jump',
+  'sleep',
+  'look-around',
+  'sniff',
+  'shake',
+  'wave',
+  'scared',
+  'lie-down',
+  'get-up',
+  'head-tilt',
+  'dig',
+  'sneeze',
+  'spin',
+  'hurt',
+  'hover',
 ] as const
 
 /**
@@ -371,12 +386,15 @@ export function clipsFor(rig: SkeletonId): readonly string[] {
 }
 
 /**
- * The same nine states, on an animal with eight clips.
+ * The same nine states, on an animal.
  *
  * ---------------------------------------------------------------------------
- * What is missing, said out loud
+ * What holds still, said out loud
  * ---------------------------------------------------------------------------
- * The pack has no jump, no landing and no death. That is not a gap to fill with
+ * The pack had no jump, no landing and no death when this was written. 3.0
+ * brought a `jump`, a `hurt` and a `lie-down`, and they are offered to a document
+ * by name; the built-in machine has not been moved onto them, so a level made
+ * before them looks the way it did. It was not a gap to fill with
  * the nearest thing that moves - a peep playing `dance` because it fell off a
  * ledge is worse than a peep that holds still - so all three land on `static`,
  * which is the pack's own neutral pose and the only honest answer to "the clip

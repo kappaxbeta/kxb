@@ -123,4 +123,7 @@ echo "==> Mailpit  : http://127.0.0.1:54324"
 echo "==> App      : $APP_URL"
 echo
 
+# Every p5.js game is a black screen without this file, and it says nothing.
+[ -f public/xp/vendor/p5.min.js ] || bun run xp:vendor
+
 exec next dev "$@"

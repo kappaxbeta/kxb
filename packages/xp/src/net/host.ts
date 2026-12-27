@@ -36,6 +36,7 @@
  */
 
 import type { Vec3 } from '../world/physics'
+import type { XpSaves } from './saves'
 
 // ---------------------------------------------------------------------------
 // Who is playing
@@ -295,6 +296,11 @@ export interface XpHost {
   network: XpNetwork
   persistence?: XpPersistence
   /**
+   * Games a player saves by name and comes back to - see `./saves`. Offered by
+   * a host that was told which game it is hosting.
+   */
+  saves?: XpSaves
+  /**
    * Offered only by a host that can keep a secret and change two things at
    * once. Optional, and a document that needs it says so - which is what stops
    * a game whose fairness depends on this running client-authoritatively on
@@ -325,6 +331,7 @@ export const HOST_CAPABILITIES = [
   'persistence',
   'arbiter',
   'chat',
+  'saves',
 ] as const
 export type HostCapability = (typeof HOST_CAPABILITIES)[number]
 
@@ -351,6 +358,8 @@ export function missingCapabilities(
         return typeof host.arbiter?.ask !== 'function'
       case 'chat':
         return typeof host.chat?.say !== 'function'
+      case 'saves':
+        return typeof host.saves?.list !== 'function'
     }
   })
 }
@@ -373,6 +382,7 @@ export const NEEDS_EN: Record<HostCapability, string> = {
   persistence: 'Remembers what you do',
   arbiter: 'Keeps score on the server',
   chat: 'People can talk in it',
+  saves: 'Can be saved and loaded',
 }
 
 export function describeNeed(
@@ -414,6 +424,8 @@ export function unsupported(
 
 /** Re-exported so a host can type a position without reaching into the engine. */
 export type { Vec3 }
+
+export * from './saves'
 
 export {
   memoryArbiter,

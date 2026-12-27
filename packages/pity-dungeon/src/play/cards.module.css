@@ -1,0 +1,251 @@
+/* The windows that come up over the room: what to take, what happened to you, and the menu. */
+.over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  background: rgb(20 8 60 / 0.42);
+  overflow: hidden auto;
+  pointer-events: auto;
+}
+.card {
+  width: min(480px, 100%);
+  animation: open 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+.narrow {
+  width: min(330px, 100%);
+}
+.long {
+  width: min(620px, 100%);
+  max-height: 100%;
+  overflow: hidden auto;
+}
+.card h3 {
+  margin: 0 0 4px;
+  font-weight: 400;
+  font-size: clamp(23px, 2.4cqw, 30px);
+  line-height: 1.1;
+}
+.card p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.card .small {
+  margin-top: 10px;
+  font-size: 17px;
+  color: #4b3182;
+}
+
+.offer {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.thing {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 84px;
+  padding: 10px 14px;
+  text-align: left;
+}
+.icon {
+  width: 56px;
+}
+.thing > span {
+  display: flex;
+  flex-direction: column;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.thing b {
+  font-weight: 400;
+  font-size: 23px;
+  color: #a3126d;
+}
+.thing kbd {
+  font: inherit;
+  font-size: 17px;
+  color: #6d55a4;
+}
+
+.meet {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: linear-gradient(120deg, #2a1163, #6a2f9f);
+  color: #fff;
+}
+.portrait {
+  width: 92px;
+  animation: rise 700ms 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(30px) rotate(-8deg);
+  }
+}
+.meet p {
+  display: flex;
+  flex-direction: column;
+}
+.meet small {
+  font-size: 17px;
+  color: #e9d6ff;
+}
+.meet b {
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1;
+  color: #ffd84a;
+}
+.parade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 10px;
+  background: linear-gradient(120deg, #2a1163, #6a2f9f);
+}
+.small2 {
+  width: 40px;
+  animation: rise 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tiny {
+  display: inline-block;
+  width: 26px;
+  vertical-align: middle;
+}
+
+.row,
+.column {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.column {
+  flex-direction: column;
+  margin: 0;
+}
+.card .row button,
+.card .column button,
+.thing {
+  border: 2px solid;
+  border-color: #fff #7a4fc0 #7a4fc0 #fff;
+  background: #f7eefc;
+  color: #24104f;
+  cursor: pointer;
+}
+.card .row button,
+.card .column button {
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+.card .row .main,
+.card .column .main {
+  flex: 1;
+  background: linear-gradient(180deg, #ffd84a, #ff6fae);
+}
+.card button:active {
+  border-color: #7a4fc0 #fff #fff #7a4fc0;
+}
+@media (hover: hover) {
+  .thing:hover,
+  .card .row button:hover,
+  .card .column button:hover {
+    background: #fff;
+  }
+  .card .row .main:hover,
+  .card .column .main:hover {
+    background: linear-gradient(180deg, #ffe27a, #ff85bb);
+  }
+}
+
+.list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 18px;
+  margin: 4px 0 12px;
+}
+.list dt {
+  font-size: 18px;
+  line-height: 1.2;
+  color: #a3126d;
+}
+.list dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.long h3 {
+  margin-top: 12px;
+}
+
+@container (max-width: 560px) {
+  .list {
+    grid-template-columns: 1fr;
+  }
+}
+/* On its side: the ghost next to the words, and nothing taller than the phone. */
+@container (max-height: 460px) {
+  .card {
+    width: min(620px, 100%);
+  }
+  .narrow {
+    width: min(420px, 100%);
+  }
+  .card p {
+    font-size: 16px;
+  }
+  .offer {
+    grid-template-columns: 1fr 1fr;
+  }
+  .thing {
+    grid-template-columns: 44px 1fr;
+    padding: 8px 10px;
+  }
+  .thing kbd {
+    display: none;
+  }
+  .icon {
+    width: 44px;
+  }
+  .meet {
+    grid-template-columns: 60px 1fr;
+    margin-top: 8px;
+    padding: 6px 12px;
+  }
+  .portrait {
+    width: 60px;
+  }
+  .column {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .row,
+  .card .small {
+    margin-top: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .portrait,
+  .small2 {
+    animation: none;
+  }
+}

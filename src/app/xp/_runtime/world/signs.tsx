@@ -6,6 +6,7 @@ import { useRef } from 'react'
 import * as THREE from 'three'
 import { worldTransform, type EntityWorld } from '@kxb/xp/engine'
 import type { Blueprint } from '@kxb/xp'
+import { LEVEL_FONT } from '@/app/xp/_runtime/world/lettering'
 
 /**
  * What a sign says, drawn where the sign is.
@@ -190,6 +191,7 @@ export function Signs({
               ref={(node) => {
                 labels.current[index] = node as Label | null
               }}
+              font={LEVEL_FONT}
               fontSize={FONT_SIZE}
               maxWidth={MAX_WIDTH}
               textAlign="center"

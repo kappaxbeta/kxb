@@ -1,0 +1,345 @@
+/*
+ * The invasion's chrome: the parts drawn by the browser rather than the
+ * canvas - the HUD, the toast, and the last card. Shimmering text is a
+ * moving gradient clipped to the letters; the box art has its own sheet
+ * (./box-art.module.css). All motion stops for people who asked for less.
+ */
+
+/* Fills its parent, so the same scene is a page and a cartridge in a frame. */
+.root {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: #05011a;
+  color: #f4eeff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* A preview's poster, under its canvas until the first frame covers it. */
+.poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Scanlines and a vignette over everything: what makes it a projection. */
+.scan {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  mix-blend-mode: overlay;
+  animation: flicker 5s steps(1) infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 0.86; }
+  42% { opacity: 1; }
+  77% { opacity: 0.92; }
+  78% { opacity: 1; }
+}
+
+.holoText {
+  background: linear-gradient(100deg, #ff5fd2, #ffd36b, #7dffb2, #5fd8ff, #b47dff, #ff5fd2);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: slide 6s linear infinite;
+}
+
+@keyframes slide {
+  to { background-position: 300% 0; }
+}
+
+/* --- HUD ---------------------------------------------------------------- */
+
+.hud {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: max(8px, env(safe-area-inset-top)) 10px 0;
+}
+
+.hudRow {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 3vw, 26px);
+  width: 100%;
+  max-width: 720px;
+  font-size: clamp(14px, 2.2vw, 20px);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 2px;
+}
+
+.statLabel {
+  font-size: 0.6em;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #8ae2ff;
+}
+
+.ships {
+  display: flex;
+  gap: 4px;
+  align-self: center;
+}
+
+/* A spare ship: the cannon's outline, as a chevron of light. */
+.shipIcon {
+  width: 14px;
+  height: 9px;
+  background: linear-gradient(180deg, #ffffff, #9ff4ff 50%, #ff7ae0);
+  clip-path: polygon(50% 0, 62% 35%, 100% 70%, 100% 100%, 0 100%, 0 70%, 38% 35%);
+  filter: drop-shadow(0 0 4px #36e6ff);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.iconButton {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.15s, transform 0.15s;
+}
+
+.iconButton:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.iconButton:active {
+  transform: scale(0.94);
+}
+
+.pill {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #160a2e;
+  background: linear-gradient(90deg, #ff9ad8, #ffe08a, #9dffc6, #8ae2ff);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 0.75; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* --- Toast -------------------------------------------------------------- */
+
+.toast {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  animation: toast 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes toast {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -60%) scale(1); }
+}
+
+.toastBig {
+  font-size: clamp(30px, 7vw, 60px);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  filter: drop-shadow(0 0 16px rgba(255, 63, 210, 0.6));
+}
+
+.toastSmall {
+  max-width: 80vw;
+  font-size: clamp(12px, 2.4vw, 17px);
+  letter-spacing: 0.1em;
+  color: #ffe066;
+  text-shadow: 0 0 10px rgba(255, 63, 210, 0.9);
+}
+
+/* --- Hint --------------------------------------------------------------- */
+
+.hint {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  white-space: nowrap;
+  animation: hintOut 6s ease-in both;
+}
+
+@keyframes hintOut {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.hintMain {
+  font-size: 15px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.hintKeys {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #8ae2ff;
+}
+
+/* --- The last card ------------------------------------------------------ */
+
+.over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at center, rgba(5, 1, 26, 0.55), rgba(5, 1, 26, 0.88));
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(420px, 100%);
+  padding: 26px 22px 22px;
+  border-radius: 22px;
+  text-align: center;
+  background:
+    linear-gradient(135deg, rgba(255, 63, 210, 0.16), rgba(54, 230, 255, 0.12) 50%, rgba(138, 77, 255, 0.18)),
+    rgba(18, 5, 46, 0.82);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 0 40px rgba(255, 63, 210, 0.35);
+  backdrop-filter: blur(10px);
+  animation: cardIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+}
+
+.kicker {
+  font-size: 13px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #8ae2ff;
+}
+
+.final {
+  font-size: clamp(56px, 14vw, 96px);
+  line-height: 0.95;
+  filter: drop-shadow(0 0 18px rgba(255, 63, 210, 0.5));
+}
+
+.line {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: #ffe066;
+}
+
+.facts {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 238, 255, 0.75);
+}
+
+.again {
+  margin-top: 8px;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 20px;
+  letter-spacing: 0.22em;
+  color: #12052e;
+  cursor: pointer;
+  background: linear-gradient(100deg, #ff3fd2, #ff8a3d, #ffe066, #36e6ff, #8a4dff, #ff3fd2);
+  background-size: 300% 100%;
+  animation: slide 4s linear infinite;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6), 0 0 30px rgba(255, 63, 210, 0.5);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.again:hover {
+  transform: scale(1.05);
+}
+
+.again:active {
+  transform: scale(0.96);
+}
+
+.again:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan,
+  .holoText,
+  .pill,
+  .again {
+    animation: none;
+  }
+}

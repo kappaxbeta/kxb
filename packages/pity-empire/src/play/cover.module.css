@@ -1,0 +1,240 @@
+/*
+ * The cover's working parts: the galaxy on a card and one row of things to
+ * choose, laid out round the printed box in ./sleeve.
+ */
+.cover {
+  --sun: #ffd84a;
+  --low: #ff2e88;
+  --spine: clamp(34px, 6cqw, 92px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgb(4 2 20 / 0.6) 0%, transparent 34%, transparent 52%, rgb(4 2 20 / 0.86) 100%),
+    linear-gradient(90deg, rgb(4 2 20 / 0.5), transparent 60%);
+}
+.body {
+  position: absolute;
+  inset: 0 0 0 var(--spine);
+  display: flex;
+  flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) max(clamp(14px, 3.5cqw, 52px), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) clamp(14px, 3.5cqw, 52px);
+  overflow: hidden auto;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: clamp(14px, 2.2cqw, 30px);
+  line-height: 1;
+  letter-spacing: 0.26em;
+}
+.rule {
+  flex: none;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ff2fa0, #ff9a3d, #ffd23d, #27e8ff, #8b5cff);
+}
+
+.course {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 18px;
+  margin: auto 0 14px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgb(6 3 26 / 0.72);
+  letter-spacing: 0.08em;
+}
+.map {
+  flex: none;
+  display: block;
+  width: clamp(76px, 9cqw, 130px);
+  max-height: 18cqh;
+}
+.course h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(20px, 2.1cqw, 30px);
+  line-height: 1.05;
+  color: var(--sun);
+}
+.course p {
+  margin: 0;
+  font-size: clamp(13px, 1.2cqw, 17px);
+  line-height: 1.35;
+}
+.code {
+  color: rgb(255 255 255 / 0.72);
+}
+
+/* The saves take the card's place, and as much of the middle as there is. */
+.shelf {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  min-height: 0;
+  max-height: 58cqh;
+  margin: auto 0 0;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  border-radius: 14px;
+  background: rgb(6 3 26 / 0.94);
+  z-index: 1;
+}
+.shelfHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 8px 16px;
+}
+.shelfHead h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--sun);
+}
+.shelfBody {
+  padding: 0 12px 12px;
+  overflow: hidden auto;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 15px;
+  overscroll-behavior: contain;
+}
+
+.say {
+  margin: 0 0 10px;
+  font-size: clamp(14px, 1.4cqw, 19px);
+  letter-spacing: 0.06em;
+  color: rgb(255 255 255 / 0.9);
+}
+.row + .say {
+  margin: 12px 0 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+}
+.row > :is(button, div),
+.small {
+  min-height: 46px;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  border-radius: 999px;
+  background: rgb(6 3 26 / 0.72);
+  font-size: clamp(16px, 1.6cqw, 22px);
+  letter-spacing: 0.12em;
+}
+.start,
+.choice,
+.small,
+.stepper button {
+  padding: 0 18px;
+  cursor: pointer;
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms,
+    color 140ms;
+}
+.row .start {
+  padding: 0 clamp(26px, 4cqw, 56px);
+  border-color: #fff;
+  background: linear-gradient(180deg, var(--sun), var(--low));
+  color: #12063a;
+  font-size: clamp(26px, 3cqw, 42px);
+}
+.small {
+  min-height: 40px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.stepper {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+.stepper output {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 6.2em;
+  justify-content: center;
+}
+.stepper b {
+  font-weight: 400;
+  font-size: 1.4em;
+  color: var(--sun);
+}
+.stepper button {
+  min-width: 46px;
+  padding: 0;
+  font-size: 1.4em;
+}
+.start:active,
+.choice:active,
+.small:active {
+  transform: scale(0.96);
+}
+.cover button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.cover button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+@media (hover: hover) {
+  .choice:not(:disabled):hover,
+  .small:hover,
+  .stepper button:not(:disabled):hover {
+    background: #fff;
+    color: #12063a;
+  }
+  .start:not(:disabled):hover {
+    transform: scale(1.04);
+  }
+}
+
+@container (max-width: 720px) {
+  .course {
+    align-self: stretch;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  .small {
+    margin-left: auto;
+    padding: 0 12px;
+    white-space: normal;
+  }
+  .row .start {
+    flex: 1 0 100%;
+    min-height: 56px;
+  }
+  .stepper,
+  .choice {
+    flex: 1 1 auto;
+  }
+  .stepper output {
+    flex: 1;
+  }
+}
+/* A phone on its side: everything there is, in very little height. */
+@container (max-height: 460px) {
+  .course {
+    margin-bottom: 8px;
+    padding: 4px 12px;
+  }
+  .course h2 {
+    font-size: 18px;
+  }
+  .map {
+    width: 60px;
+  }
+  .say {
+    margin-bottom: 6px;
+  }
+}

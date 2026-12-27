@@ -1,0 +1,28 @@
+{
+  "format": "xp/1",
+  "id": "pity-court",
+  "name": "Pity Court",
+  "blurb": "Three to eight people, one marble judge, and a charge you cannot possibly explain. Everybody writes the accused an excuse, nobody signs it, and the room votes for the one it would like to believe. The least loved excuse earns its writer a sympathy card: a lawyer, sort of, a note from the doctor, or their mum.",
+  "finish": "hologram",
+  "hue": 322,
+  "capabilities": [
+    "freeplay",
+    "match"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 3,
+      "max": 8
+    }
+  },
+  "backend": {
+    "needs": [
+      "identity",
+      "network"
+    ]
+  },
+  "frame": {
+    "game": "pity-court"
+  }
+}

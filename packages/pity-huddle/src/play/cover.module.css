@@ -1,0 +1,152 @@
+/* The cover's working parts: which puzzle, and one button, laid out round the printed box in ./sleeve. */
+.cover {
+  --sun: #ffd84a;
+  --low: #ff2e88;
+  --spine: clamp(34px, 6cqw, 92px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(180deg, rgb(20 8 60 / 0.62) 0%, transparent 34%, transparent 60%, rgb(20 8 60 / 0.8) 100%);
+}
+.body {
+  position: absolute;
+  inset: 0 0 0 var(--spine);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: max(16px, env(safe-area-inset-top)) max(clamp(14px, 3.5cqw, 52px), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) clamp(14px, 3.5cqw, 52px);
+  overflow: hidden auto;
+}
+.head {
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: clamp(14px, 2.2cqw, 30px);
+  line-height: 1;
+  letter-spacing: 0.26em;
+}
+.rule {
+  align-self: stretch;
+  flex: none;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ff2fa0, #ff9a3d, #ffd23d, #27e8ff, #8b5cff);
+}
+
+.which {
+  margin: auto 0 14px;
+  padding: 10px 14px 12px;
+  border-radius: 14px;
+  background: rgb(20 8 60 / 0.78);
+  font-size: clamp(16px, 1.4cqw, 20px);
+  line-height: 1.3;
+}
+.which p {
+  margin: 4px 2px 0;
+}
+.number {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.number h2 {
+  min-width: 6.4em;
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(24px, 2.6cqw, 36px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--sun);
+}
+.number button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid rgb(255 255 255 / 0.8);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.number button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.number svg {
+  width: 16px;
+}
+
+.start {
+  min-height: 58px;
+  padding: 0 clamp(40px, 6cqw, 84px);
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--sun), var(--low));
+  color: #12063a;
+  font-size: clamp(26px, 3cqw, 42px);
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.start:active {
+  transform: scale(0.96);
+}
+.cover button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .start:hover {
+    transform: scale(1.04);
+  }
+  .number button:hover:not(:disabled) {
+    background: #fff;
+    color: #12063a;
+  }
+}
+
+@container (max-width: 720px) {
+  .which,
+  .start {
+    align-self: stretch;
+  }
+  .which {
+    text-align: center;
+  }
+  .number {
+    justify-content: space-between;
+  }
+  .start {
+    min-height: 62px;
+  }
+}
+/* A phone on its side: the number and the button share the last row. */
+@container (max-height: 460px) and (min-width: 721px) {
+  .body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 16px;
+  }
+  .body > * {
+    grid-column: 1 / -1;
+  }
+  .body > .which {
+    grid-column: 1;
+    align-self: end;
+    margin: 0;
+  }
+  .body > .start {
+    grid-column: 2;
+    place-self: end start;
+  }
+  .which {
+    grid-row: 5;
+  }
+  .start {
+    grid-row: 5;
+  }
+}

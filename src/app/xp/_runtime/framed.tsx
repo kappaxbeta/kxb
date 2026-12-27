@@ -5,6 +5,7 @@ import { backgroundOf, type XpDocument } from '@kxb/xp'
 import { describeNeed, missingCapabilities, type HostCapability } from '@kxb/xp/host'
 
 import { localHost } from '@/app/xp/_hosts/local'
+import { personalHost } from '@/app/xp/_hosts/personal'
 import { realtimeHost } from '@/app/xp/_hosts/realtime'
 import { gameNamed } from '@/app/xp/_runtime/games/registry'
 
@@ -191,10 +192,20 @@ export function Framed({ xp, room, me, startedAt, match }: FramedProps) {
      * declares none is asking for the platform, and gets the platform's rules
      * back. Nothing that ships today has an empty union but xoin, so no existing
      * cartridge changes behaviour.
+     *
+     * A game that needs nothing may still *want* the wire (`FramedGame.wants`).
+     * It gets it on exactly the terms above - somebody to be and a room to be
+     * it in - and otherwise the same local host as before, rather than a
+     * refusal: a missing want is a game that plays alone.
      */
-    () =>
-      asked.length === 0 ? localHost() : me && room ? realtimeHost(me, room, xp.id) : null,
-    [asked, me, room, xp.id],
+    () => {
+      // A game with saves of its own finds its room through one of those, and who is playing through the session.
+      if (game?.wants?.includes('saves') && asked.length === 0) return personalHost(game.id)
+      const wired = asked.length > 0 || (game?.wants ?? []).includes('network')
+      if (wired && me && room) return realtimeHost(me, room, xp.id)
+      return asked.length === 0 ? localHost() : null
+    },
+    [asked, game, me, room, xp.id],
   )
 
   if (!frame) return null

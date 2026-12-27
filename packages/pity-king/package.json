@@ -1,0 +1,9 @@
+{
+  "name": "@kxb/pity-king",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pity King: climb a holographic tower of neon girders while a king made of light rolls rings down at you. Three towers grown from a seed, a climber and its rings that run in a test, and a three.js scene that draws them flat or deep. Fall enough and the king feels sorry for you.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

@@ -1,0 +1,43 @@
+/** What a lawyer whispers to somebody who has nothing: the first half of a sentence. */
+export const OPENERS: readonly string[] = [
+  'Your honour, my horoscope clearly said',
+  'It was a cry for help, and nobody',
+  'I only did it because Greg',
+  'In my defence, the label said',
+  'My twin, who you have not heard of until now,',
+  'I was led to believe that',
+  'It is a tradition where I come from to',
+  'I would do it again, because',
+  'I was protecting everybody from',
+  'It fell. I also fell. Then',
+  'If you had seen its little face, you',
+  'I thought we were all doing it. Then',
+  'The real crime here is',
+  'My doctor told me to stop',
+  'I have been under a lot of',
+  'It was dark, I was cold, and the',
+  'A pigeon looked at me and',
+  'I was told there would be cake, and instead',
+  'I had just lost at bowling, so',
+  'Technically it was a Tuesday, and on Tuesdays',
+  'There was music playing, and I',
+  'I did it for the children. Specifically',
+  'I am not saying it was a ghost, but',
+  'I misheard. I thought you said',
+  'Who among us has never',
+  'My lawyer has advised me to cry, but first',
+  'I panicked, and when I panic I',
+  'It was a very emotional sandwich. It',
+  'I was asleep at the time, dreaming of',
+  'Nobody told me it was wrong until',
+]
+
+/** What the empty page says while nobody has written on it yet. */
+export const NUDGES: readonly string[] = [
+  'It wasn’t me. It was…',
+  'I can explain…',
+  'What had happened was…',
+  'You have to understand…',
+  'Look. Nobody is perfect…',
+  'Funny story, actually…',
+]

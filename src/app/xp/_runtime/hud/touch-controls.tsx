@@ -14,6 +14,7 @@ import {
 import { countUp, thumbKeys } from '@/app/xp/_runtime/input/touch-keys'
 import type { Hand } from '@/lib/controls/hand'
 import { useHand } from '@/lib/controls/use-hand'
+import { insideApp } from '@/lib/inside-app'
 import { xpDict } from '@/app/i18n/xp'
 import { useLocale } from '@/app/i18n/locale-context'
 
@@ -145,7 +146,8 @@ export const NO_TOUCH: Touch = {
 }
 
 /**
- * Whether this is a touch-primary device.
+ * Whether this is a touch-primary device - or the app, which always draws the
+ * touch layout, a Mac included. See `insideApp`.
  *
  * Subscribed rather than read once: a tablet with a keyboard attached and
  * detached changes the answer, and a control scheme that needed a reload to
@@ -174,7 +176,7 @@ export function useIsTouch(force?: boolean): boolean {
 
   const live = useSyncExternalStore(
     subscribe,
-    () => window.matchMedia('(pointer: coarse)').matches,
+    () => window.matchMedia('(pointer: coarse)').matches || insideApp(),
     // The server has no pointer at all, and guessing "coarse" would render a
     // thumbstick into the HTML of every desktop page load.
     () => false,

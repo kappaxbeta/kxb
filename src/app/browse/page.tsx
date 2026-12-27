@@ -7,6 +7,8 @@ import { InkPad } from '@/app/world/_ink'
 import { worldDict } from '@/app/i18n/world'
 import { listXpCatalogue, type XpSummary } from '@/domain/xps/catalogue'
 import { readXpViewer, type XpViewer } from '@/domain/xps/viewer'
+import { featuredFirst } from '@/domain/xps/featured'
+import { takesJoystick } from '@/domain/xps/joystick'
 import { listPublicWorlds } from '@/domain/worlds/queries'
 import { createClient, getUser } from '@/lib/supabase/server'
 import { fill } from '@/app/i18n/fill'
@@ -37,6 +39,9 @@ import { workspaceDict } from '@/app/i18n/workspace'
  * arriving cold can *do*: an XP is a thing you press play on, and a world is a
  * thing you have to already have a space to use.
  *
+ * A game somebody can play alone is one press from here: its card has a Play
+ * button, and it opens with no account.
+ *
  * The rest is one section rather than three, because the honest description of
  * it is "and also these", and three headed sections would imply three things as
  * important as the first.
@@ -61,6 +66,9 @@ export const dynamic = 'force-dynamic'
 /** How much of the world catalogue the store shows before handing over to it. */
 const MISC_LIMIT = 6
 
+/** Where the shop front plays a game: here, with no account. */
+const playAt = (id: string) => `/browse/xp/${id}/play`
+
 export default async function BrowsePage() {
   /*
     The card's own words. The page around it is still English - see the note in
@@ -83,9 +91,12 @@ export default async function BrowsePage() {
   ])
 
   const misc = worlds.slice(0, MISC_LIMIT)
+  // The store lists newest first; the games we lead with go ahead of that,
+  // the same order the magazine's catalogue uses.
+  const shelf = featuredFirst(xps, (xp) => xp.id)
 
   return (
-    <MarketingShell locale={locale}>
+    <MarketingShell locale={locale} active="browse">
       <div className="pb-4">
         <header className="pt-6 sm:pt-10">
           <h1 className="font-pixel text-[clamp(1.5rem,5.2vw,2.75rem)] uppercase leading-[1.18]">
@@ -96,8 +107,7 @@ export default async function BrowsePage() {
           </p>
         </header>
 
-        {/* --- the games ------------------------------------------------- */}
-        <section className="mt-12" aria-labelledby="xp-heading">
+        <section className="mt-10" aria-labelledby="xp-heading">
           {/* The line sits under the heading rather than across from it. Pushed
               to the far edge of a six-xl container it stops being a subtitle and
               becomes a caption for nothing - there is a thousand pixels of dark
@@ -114,7 +124,7 @@ export default async function BrowsePage() {
             was the last to change and what the trade was.
           */}
           <div className="mt-6">
-            <XpShelf xps={xps.map((xp) => storeCartridge(xp, t, locale))} t={t} />
+            <XpShelf xps={shelf.map((xp) => storeCartridge(xp, t, locale))} t={t} />
           </div>
 
           {/*
@@ -225,6 +235,7 @@ function storeCartridge(xp: XpSummary, t: StoreDict, locale: Locale): StoreCartr
     finish: xp.finish,
     hue: xp.hue,
     href: `/browse/xp/${xp.id}`,
+    playHref: xp.playable ? playAt(xp.id) : null,
     /*
       Pieces before things, and both before whether it is scripted, because
       "how big" and "is anything happening" are the two questions a summary can
@@ -236,7 +247,12 @@ function storeCartridge(xp: XpSummary, t: StoreDict, locale: Locale): StoreCartr
     })} · ${fill(xp.things === 1 ? t.thingOne : t.things, {
       n: xp.things.toLocaleString(locale),
     })}${xp.scripted ? ` ${t.scripted}` : ''}`,
-    chips: xp.capabilities.map((capability) => CAPABILITY_WORDS[capability] ?? capability),
+    joystick: takesJoystick(xp.id),
+    // The joystick first: it is the one somebody standing at a cabinet looks for.
+    chips: [
+      ...(takesJoystick(xp.id) ? [t.joystick] : []),
+      ...xp.capabilities.map((capability) => CAPABILITY_WORDS[capability] ?? capability),
+    ],
   }
 }
 

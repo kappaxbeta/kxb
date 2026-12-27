@@ -207,7 +207,7 @@ export function bonesFor(parts: readonly string[], rig: SkeletonId = 'dummy'): S
  * to two names the loaded body does not have is a mask that matches no tracks,
  * which `layerOf` already reports as "no layer" - the same answer a bunny gives
  * for `tail`. Naming them costs nothing and leaves the vocabulary the same for
- * all twenty-four, which is what makes a document portable between them.
+ * all forty-five, which is what makes a document portable between them.
  */
 export const PEEP_PARTS: Readonly<Record<string, readonly string[]>> = {
   body: ['body'],

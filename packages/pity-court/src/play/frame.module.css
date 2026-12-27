@@ -1,0 +1,24 @@
+/* The frame every page of a case hangs in: a bar, a page, and nothing under the keyboard. */
+.root {
+  --ink: #1a0b4d;
+  --paper: #fff8ea;
+  --panel: rgb(14 5 48 / 0.86);
+  /* What people typed is set like court minutes; it also has every alphabet, which the pixel font has not. */
+  --typed: ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  color: #fff;
+  background: #1a0b4d;
+  -webkit-tap-highlight-color: transparent;
+}
+.court {
+  position: absolute;
+  inset: var(--above, 0px) 0 var(--below, 0px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgb(26 6 80 / 0.12), transparent 40%, rgb(14 5 48 / 0.4));
+}

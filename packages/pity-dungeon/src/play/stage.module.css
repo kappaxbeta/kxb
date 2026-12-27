@@ -1,0 +1,20 @@
+/* What ../scene puts on the page itself: the words over people's heads. */
+.stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage [data-bubble] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 8px 3px;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a0b4d;
+  font-size: 16px;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+}
