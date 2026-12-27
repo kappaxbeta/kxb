@@ -40,7 +40,7 @@ export function Cover({ desktop, crew, invite, onTogether, notice }: CoverProps)
           {line === 'lost' && <p role="alert">Could not reach the room. Reload the page to try again.</p>}
           {line === 'alone' && <p>{notice ?? 'This one takes at least two people. Open it in a room to play.'}</p>}
           {line === 'alone' && onTogether && (
-            <button type="button" className={styles.start} onClick={onTogether}>
+            <button type="button" className={styles.start} data-pad-first onClick={onTogether}>
               OPEN A ROOM
             </button>
           )}
@@ -48,7 +48,7 @@ export function Cover({ desktop, crew, invite, onTogether, notice }: CoverProps)
             <>
               {!view.jobs && <p>There are four of them already. You can watch.</p>}
               {view.jobs && (
-                <button type="button" className={styles.start} disabled={!view.enough} onClick={() => crew.start()}>
+                <button type="button" className={styles.start} data-pad-first disabled={!view.enough} onClick={() => crew.start()}>
                   {view.enough ? 'BREAK IN' : 'WAITING FOR ONE MORE'}
                 </button>
               )}

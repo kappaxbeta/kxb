@@ -621,6 +621,60 @@ export type Database = {
         }
         Relationships: []
       }
+      board_post_reports: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          post_id: string
+          reason: string
+          reported_by: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: string
+          tenant_id: string | null
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          post_id: string
+          reason: string
+          reported_by?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          tenant_id?: string | null
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          post_id?: string
+          reason?: string
+          reported_by?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_post_reports_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "backoffice_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "board_post_reports_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants_read_model"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       board_posts_read_model: {
         Row: {
           body: string
@@ -1875,6 +1929,30 @@ export type Database = {
         }
         Relationships: []
       }
+      gamepad_layouts: {
+        Row: {
+          created_at: string
+          game: string
+          moved: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          game: string
+          moved: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          game?: string
+          moved?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       guest_links: {
         Row: {
           code: string | null
@@ -1980,6 +2058,27 @@ export type Database = {
           sampled_at?: string
           status?: string
           uptime_seconds?: number | null
+        }
+        Relationships: []
+      }
+      hidden_board_posts: {
+        Row: {
+          created_at: string
+          hidden_by: string | null
+          post_id: string
+          reason: string
+        }
+        Insert: {
+          created_at?: string
+          hidden_by?: string | null
+          post_id: string
+          reason: string
+        }
+        Update: {
+          created_at?: string
+          hidden_by?: string | null
+          post_id?: string
+          reason?: string
         }
         Relationships: []
       }
@@ -3695,6 +3794,7 @@ export type Database = {
       }
       skin_vouchers: {
         Row: {
+          bucks: number
           code: string
           created_at: string
           created_by: string | null
@@ -3706,11 +3806,17 @@ export type Database = {
           source: string
           spent_at: string | null
           spent_on: string | null
+          spent_on_space: string | null
+          split_from: string | null
+          store: string | null
+          store_seq: number | null
+          store_transaction_id: string | null
           stripe_invoice_id: string | null
           stripe_session_id: string | null
           stripe_session_seq: number | null
         }
         Insert: {
+          bucks?: number
           code: string
           created_at?: string
           created_by?: string | null
@@ -3722,11 +3828,17 @@ export type Database = {
           source: string
           spent_at?: string | null
           spent_on?: string | null
+          spent_on_space?: string | null
+          split_from?: string | null
+          store?: string | null
+          store_seq?: number | null
+          store_transaction_id?: string | null
           stripe_invoice_id?: string | null
           stripe_session_id?: string | null
           stripe_session_seq?: number | null
         }
         Update: {
+          bucks?: number
           code?: string
           created_at?: string
           created_by?: string | null
@@ -3738,6 +3850,11 @@ export type Database = {
           source?: string
           spent_at?: string | null
           spent_on?: string | null
+          spent_on_space?: string | null
+          split_from?: string | null
+          store?: string | null
+          store_seq?: number | null
+          store_transaction_id?: string | null
           stripe_invoice_id?: string | null
           stripe_session_id?: string | null
           stripe_session_seq?: number | null
@@ -3755,6 +3872,13 @@ export type Database = {
             columns: ["spent_on"]
             isOneToOne: false
             referencedRelation: "skins"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "skin_vouchers_split_from_fkey"
+            columns: ["split_from"]
+            isOneToOne: false
+            referencedRelation: "skin_vouchers"
             referencedColumns: ["id"]
           },
         ]
@@ -4016,6 +4140,27 @@ export type Database = {
           },
         ]
       }
+      space_quotes: {
+        Row: {
+          bucks: number
+          quoted_at: string
+          slug: string
+          user_id: string
+        }
+        Insert: {
+          bucks: number
+          quoted_at?: string
+          slug: string
+          user_id: string
+        }
+        Update: {
+          bucks?: number
+          quoted_at?: string
+          slug?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       space_radio: {
         Row: {
           place: string | null
@@ -4069,6 +4214,81 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      space_reports: {
+        Row: {
+          created_at: string
+          id: string
+          note: string
+          reason: string
+          reported_by: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          room_id: string | null
+          status: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string
+          reason: string
+          reported_by?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          room_id?: string | null
+          status?: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string
+          reason?: string
+          reported_by?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          room_id?: string | null
+          status?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "space_reports_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "backoffice_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_reports_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants_read_model"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      space_sales: {
+        Row: {
+          bucks: number
+          id: boolean
+          on_sale: boolean
+          updated_at: string
+        }
+        Insert: {
+          bucks?: number
+          id?: boolean
+          on_sale?: boolean
+          updated_at?: string
+        }
+        Update: {
+          bucks?: number
+          id?: boolean
+          on_sale?: boolean
+          updated_at?: string
+        }
+        Relationships: []
       }
       stripe_webhook_events: {
         Row: {
@@ -4345,6 +4565,24 @@ export type Database = {
         }
         Relationships: []
       }
+      tenant_moderators: {
+        Row: {
+          granted_at: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          granted_at?: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       tenant_slugs: {
         Row: {
           claimed_at: string
@@ -4363,6 +4601,33 @@ export type Database = {
           claimed_by?: string | null
           slug?: string
           tenant_id?: string
+        }
+        Relationships: []
+      }
+      tenant_timeouts: {
+        Row: {
+          reason: string | null
+          tenant_id: string
+          timed_out_at: string
+          timed_out_by: string | null
+          until: string
+          user_id: string
+        }
+        Insert: {
+          reason?: string | null
+          tenant_id: string
+          timed_out_at?: string
+          timed_out_by?: string | null
+          until: string
+          user_id: string
+        }
+        Update: {
+          reason?: string | null
+          tenant_id?: string
+          timed_out_at?: string
+          timed_out_by?: string | null
+          until?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -5771,6 +6036,10 @@ export type Database = {
         Returns: boolean
       }
       battle_topic_id: { Args: { p_topic: string }; Returns: string }
+      buy_space: {
+        Args: { p_bucks: number; p_tenant_id: string; p_user_id: string }
+        Returns: string
+      }
       can_act_in_battle: {
         Args: { p_battle_id: string; p_user_id: string }
         Returns: boolean
@@ -6215,6 +6484,10 @@ export type Database = {
       redeem_skin_voucher: {
         Args: { p_code: string; p_user_id: string }
         Returns: string
+      }
+      refund_space: {
+        Args: { p_tenant_id: string; p_user_id: string }
+        Returns: boolean
       }
       repair_tenant_event_sequence_heads: {
         Args: never

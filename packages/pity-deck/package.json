@@ -10,5 +10,8 @@
     "./rivals": "./src/rivals/index.ts",
     "./rules": "./src/rules/index.ts",
     "./table": "./src/table.ts"
+  },
+  "dependencies": {
+    "@kxb/gamepad": "workspace:*"
   }
 }

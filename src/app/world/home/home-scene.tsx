@@ -40,6 +40,7 @@ import {
   walkAxes,
 } from '@/app/world/_sim/rig'
 import { useDeskControls } from '@/app/world/_hooks/desk-controls'
+import { useDeskPad } from '@/app/world/_hooks/desk-pad'
 import { useHomesteadSync } from '@/app/world/_hooks/homestead-sync'
 import { EmoteBubble } from '@/app/world/_canvas/emote-bubble'
 import { EmotePicker } from '@/app/world/_hud/emote-picker'
@@ -773,6 +774,17 @@ export function HomeGame({
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [doAct, doStandUp, doRotate, doPickUp, doSell, cyclePalette])
+
+  useDeskPad({
+    place: 'home',
+    ready: ready && !pickerOpen,
+    editing: mode === 'decorate',
+    moveRef,
+    lookRef,
+    onStart: () => setStarted(true),
+    onPlace: doPlace,
+    onAct: doAct,
+  })
 
   /** Why the cursor is red, in words, for whichever action is armed. */
   const verdict = useMemo(() => {

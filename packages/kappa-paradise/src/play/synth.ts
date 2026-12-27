@@ -1,0 +1,77 @@
+/**
+ * The instrument: notes and hisses, made on the spot, like the other games on
+ * the shelf. What anything should sound like is ./sound; this only knows how to
+ * make one noise at a time.
+ */
+export type Synth = {
+  context: AudioContext
+  master: GainNode
+  tone(note: { type: OscillatorType; from: number; to?: number; long: number; level: number; when?: number; cutoff?: number; swell?: number }): void
+  hiss(noise: { frequency: number; to?: number; q?: number; long: number; level: number; when?: number }): void
+}
+
+const LOUD = 0.5
+
+export function createSynth(): Synth | null {
+  const Context =
+    typeof window === 'undefined'
+      ? undefined
+      : (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
+  if (!Context) return null
+  const context = new Context()
+  const master = context.createGain()
+  master.gain.value = LOUD
+  const limit = context.createDynamicsCompressor()
+  limit.threshold.value = -15
+  limit.ratio.value = 7
+  master.connect(limit).connect(context.destination)
+
+  const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let index = 0; index < data.length; index += 1) data[index] = Math.random() * 2 - 1
+
+  const envelope = (level: number, start: number, long: number, swell: number) => {
+    const gain = context.createGain()
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, level), start + swell)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + long)
+    gain.connect(master)
+    return gain
+  }
+
+  return {
+    context,
+    master,
+    tone({ type, from, to = from, long, level, when = context.currentTime, cutoff, swell = 0.006 }) {
+      const voice = context.createOscillator()
+      voice.type = type
+      voice.frequency.setValueAtTime(from, when)
+      voice.frequency.exponentialRampToValueAtTime(Math.max(20, to), when + long)
+      let last: AudioNode = voice
+      if (cutoff) {
+        const low = context.createBiquadFilter()
+        low.type = 'lowpass'
+        low.frequency.setValueAtTime(cutoff, when)
+        last = voice.connect(low)
+      }
+      last.connect(envelope(level, when, long, swell))
+      voice.start(when)
+      voice.stop(when + long + 0.03)
+    },
+    hiss({ frequency, to = frequency, q = 0.8, long, level, when = context.currentTime }) {
+      const source = context.createBufferSource()
+      source.buffer = buffer
+      source.loop = true
+      const filter = context.createBiquadFilter()
+      filter.type = 'bandpass'
+      filter.Q.value = q
+      filter.frequency.setValueAtTime(frequency, when)
+      filter.frequency.exponentialRampToValueAtTime(Math.max(40, to), when + long)
+      source.connect(filter).connect(envelope(level, when, long, 0.004))
+      source.start(when, Math.random() * 0.5)
+      source.stop(when + long + 0.05)
+    },
+  }
+}
+
+export const setLoud = (synth: Synth, on: boolean): void => void synth.master.gain.setTargetAtTime(on ? LOUD : 0, synth.context.currentTime, 0.04)

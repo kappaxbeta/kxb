@@ -1,0 +1,13 @@
+{
+  "name": "@kxb/kappa-paradise",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kappa Paradise: a village of your own, lived in as Kappa, the turtle or the butterfly. Plant it, furnish it, sit down in it. The whole village is one JSON value, so it can be saved and found again, and a three.js scene that bends it round a globe.",
+  "dependencies": {
+    "@kxb/gamepad": "workspace:*",
+    "@kxb/xp": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

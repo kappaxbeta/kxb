@@ -1,0 +1,326 @@
+.hud {
+  --ink: #2a1458;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ink);
+}
+.hud button,
+.hud section {
+  pointer-events: auto;
+}
+.status {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  height: 44px;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  background: #f3e8ff;
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #b99aff;
+}
+.bits {
+  align-self: center;
+  font-size: 22px;
+  line-height: 1;
+  white-space: nowrap;
+}
+button.bits {
+  align-self: stretch;
+  margin: -6px -8px -6px -12px;
+  padding: 0 8px 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.bits i {
+  margin-left: 4px;
+  padding: 0 5px;
+  background: var(--ink);
+  color: #fffb96;
+  font-style: normal;
+}
+.signal {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+.signal i {
+  width: 7px;
+  background: #cdb8ee;
+}
+.signal i[data-on] {
+  background: linear-gradient(180deg, #ff4fb0, #9a5cff);
+}
+
+.key,
+.first,
+.hand {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  background: #f3e8ff;
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #b99aff;
+  color: var(--ink);
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.key:active,
+.first:active {
+  box-shadow: inset 2px 2px 0 #b99aff, inset -2px -2px 0 #fff;
+}
+.key[data-news] {
+  background: #fffb96;
+}
+.key[aria-pressed='true'] {
+  background: var(--ink);
+  box-shadow: none;
+  color: #fff;
+}
+.first {
+  min-height: 54px;
+  padding: 0 24px;
+  background: linear-gradient(90deg, #fffb96, #ff9fd2);
+  font-size: 26px;
+}
+.hand {
+  background: var(--ink);
+  box-shadow: none;
+  color: #fff;
+}
+.hud kbd {
+  margin-left: 5px;
+  padding: 0 5px;
+  border: 1px solid currentcolor;
+  font: inherit;
+  font-size: 0.72em;
+}
+.menu {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}
+/* What only sometimes matters, under the menu. */
+.side {
+  position: absolute;
+  top: max(64px, calc(env(safe-area-inset-top) + 52px));
+  right: max(12px, env(safe-area-inset-right));
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+.water {
+  background: #bff6ff;
+}
+.left,
+.right {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+}
+.left {
+  left: max(14px, env(safe-area-inset-left));
+}
+.right {
+  right: max(14px, env(safe-area-inset-right));
+}
+.deeds {
+  position: absolute;
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 62px));
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(760px, calc(100cqw - 24px));
+  transform: translateX(-50%);
+}
+/* Above the box of shapes. */
+.deeds[data-lab] {
+  bottom: 262px;
+}
+.toast {
+  position: absolute;
+  top: max(70px, calc(env(safe-area-inset-top) + 58px));
+  left: 50%;
+  width: min(560px, calc(100cqw - 24px));
+  transform: translateX(-50%);
+  text-align: center;
+}
+.toast span {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  background: #fffb96;
+  font-size: 19px;
+  line-height: 1.2;
+  animation: drop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.talk {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(600px, calc(100cqw - 24px));
+  max-height: 60cqh;
+  transform: translateX(-50%);
+}
+.line {
+  margin: 4px 0 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.answers {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.answers button {
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.answers button:active {
+  background: #fffb96;
+}
+.answers kbd {
+  margin: 0 6px 0 0;
+}
+.wish {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border: 2px dashed #9a5cff;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.wish b {
+  font-weight: 400;
+  color: #a3177a;
+}
+.about {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 4px 0;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.about dt {
+  color: #a3177a;
+}
+.about dd {
+  margin: 0;
+}
+.hud button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (hover: none) {
+  .hud kbd {
+    display: none;
+  }
+}
+/* Not wide enough for both rows and the names of their keys. */
+@container (max-width: 1060px) {
+  .left kbd,
+  .right kbd {
+    display: none;
+  }
+}
+/* A phone held up: two rows of small keys, and the big one over them. */
+@container (max-width: 720px) {
+  .left,
+  .right {
+    right: 10px;
+    left: 10px;
+    gap: 6px;
+  }
+  .left > *,
+  .right > * {
+    flex: 1;
+    padding: 0 4px;
+    font-size: 17px;
+  }
+  .left {
+    bottom: max(62px, calc(env(safe-area-inset-bottom) + 52px));
+  }
+  .right {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .deeds {
+    bottom: max(120px, calc(env(safe-area-inset-bottom) + 108px));
+  }
+  .toast {
+    top: max(118px, calc(env(safe-area-inset-top) + 106px));
+    left: 12px;
+    width: calc(100cqw - 150px);
+    transform: none;
+    text-align: left;
+  }
+  .about {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .about dd {
+    margin-bottom: 8px;
+  }
+}
+/* On its side there is width and no height: one row, and the big key between the two halves of it. */
+@container (max-height: 460px) and (min-width: 721px) {
+  .key {
+    padding: 0 11px;
+    font-size: 16px;
+  }
+  .first {
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 22px;
+  }
+  .deeds {
+    bottom: max(68px, calc(env(safe-area-inset-bottom) + 56px));
+  }
+  .deeds[data-lab] {
+    bottom: 190px;
+  }
+  .toast {
+    top: max(12px, env(safe-area-inset-top));
+    width: min(460px, calc(100cqw - 340px));
+  }
+  .toast span {
+    font-size: 17px;
+  }
+  .talk {
+    bottom: 8px;
+    max-height: 72cqh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast span {
+    animation: none;
+  }
+}

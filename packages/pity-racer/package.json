@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pity Racer: a neon vaporwave kart racer on courses grown from a seed, with loopings, boosters and items. Bots or people. Rules and a wire that run in a test, and a three.js scene that draws them. The further back you are, the better your boxes.",
   "dependencies": {
+    "@kxb/gamepad": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

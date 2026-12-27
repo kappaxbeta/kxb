@@ -1,3 +1,4 @@
+import { resting } from '@kxb/gamepad'
 import { autopilot } from './autopilot'
 import { drawGlitch, drawPicker, type Trail } from './draw-actors'
 import { drawMaze, drawPickups, paintMaze, type MazeArt } from './draw-maze'
@@ -141,7 +142,7 @@ export function startEngine(
   }
 
   const loop = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 1 / 20)
+    const dt = resting() ? 0 : Math.min((now - last) / 1000, 1 / 20)
     last = now
     clock += dt
 

@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pity Tower: a tower defence for two sides. One builds, the other sends, from midnight to a vaporwave sunrise, and whoever is losing gets a little something. The whole night is one JSON value, so two machines can play it.",
   "dependencies": {
+    "@kxb/gamepad": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

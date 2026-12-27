@@ -29,6 +29,10 @@ export type Hands = {
   swap: boolean
   /** Thumbs rather than a mouse: aim gets a little help (./assist). */
   touch: boolean
+  /** A gamepad with a stick for the eyes: the same help in finding them, and none in pulling the trigger. */
+  pad: boolean
+  /** What ./assist last said to multiply turning by, for whoever turns the head themselves. */
+  ease: number
 }
 
 export const newHands = (): Hands => ({
@@ -43,11 +47,21 @@ export const newHands = (): Hands => ({
   zoom: false,
   swap: false,
   touch: false,
+  pad: false,
+  ease: 1,
 })
 
 /** Says what kind of hands these are. The last thing that touched the game is right. */
 export function becomeThumbs(hands: Hands, thumbs: boolean): void {
   hands.touch = thumbs
+  if (hands.pad) hands.looking = false
+  hands.pad = false
+}
+/** The same for a gamepad. With one stick it is a thumb; with two it is something of its own. */
+export function becomeStick(hands: Hands, single: boolean): void {
+  hands.touch = single
+  hands.pad = !single
+  hands.looking = !single
 }
 
 export function letGo(hands: Hands): void {
@@ -98,11 +112,14 @@ export function steer(stage: Stage, hands: Hands, dt: number): void {
   if (hands.swap) swap(you)
   hands.swap = false
   let helped = false
-  if (hands.touch && you.alive) {
+  hands.ease = 1
+  if ((hands.touch || hands.pad) && you.alive) {
     const { match } = stage.session
     const target = help(match, you, hands, dt)
-    helped = target.fire
-    hands.yaw -= hands.turning * TURN_RATE * target.ease * dt
+    helped = hands.touch && target.fire
+    hands.ease = target.ease
+    // With a second stick the head has been turned already.
+    if (hands.touch) hands.yaw -= hands.turning * TURN_RATE * target.ease * dt
     // Nobody is holding the view up or down, so with nobody to look at it comes back to level.
     if (!target.found && !hands.looking) level(hands, dt)
     if (hands.ahead > 0.4 && lowAhead(match.island, you.body, hands.yaw)) hands.jump = true

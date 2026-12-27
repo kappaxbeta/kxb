@@ -5,5 +5,8 @@
   "description": "Pity Golf: nine neon mini-golf holes grown from a seed, floating in a vaporwave sunset. A course generator and rolling-ball physics that run in a test, and a three.js scene that draws them. Miss enough and the hole feels sorry for you.",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kxb/gamepad": "workspace:*"
   }
 }

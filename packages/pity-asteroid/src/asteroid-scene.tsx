@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { bindingsOf, nameOf, useShowing } from '@kxb/gamepad'
 
 import styles from './asteroid.module.css'
 import { keepBest, readBest } from './best'
@@ -152,6 +153,7 @@ export function AsteroidScene() {
 
       {card === null && score === 0 && (
         <div className={styles.hint}>
+          <PadHint />
           <span className={`${styles.hintMain} ${styles.hintDesk}`}>Arrows to fly, space to fire</span>
           <span className={`${styles.hintKeys} ${styles.hintDesk}`}>
             down to warp · or point, left click to fire, right click to burn
@@ -188,5 +190,19 @@ export function AsteroidScene() {
         </div>
       )}
     </div>
+  )
+}
+
+/** The same for whoever has a stick in their hands, with the buttons where that player has put them. */
+function PadHint() {
+  const { plugged, kind, sheet } = useShowing()
+  if (!plugged || !sheet) return null
+  const [fire, burn, warp] = [...bindingsOf(sheet).values()].map((button) => (button ? nameOf(button, kind) : '-'))
+  const stick = kind === 'joystick'
+  return (
+    <>
+      <span className={`${styles.hintMain} ${styles.hintPad}`}>{stick ? `Left and right turn, ${fire} fires` : `Stick to fly, ${fire} to fire`}</span>
+      <span className={styles.hintKeys}>{stick ? `up to burn · down or ${warp} to warp` : `push it all the way or ${burn} to burn · ${warp} to warp`}</span>
+    </>
   )
 }

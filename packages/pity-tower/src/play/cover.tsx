@@ -54,6 +54,7 @@ export function Cover({ desk, desktop, invite, onTogether, notice }: { desk: Des
             <button
               type="button"
               className={styles.start}
+              data-pad-first
               disabled={starting || line === 'opening'}
               onClick={() => {
                 desk.sound.wake()

@@ -18,6 +18,9 @@ import { realtimeArbiter, realtimeNetwork } from '@/app/xp/_hosts/realtime'
 import type { Match } from '@/app/xp/_runtime/match/match'
 import { ControlsPanel } from '@/app/xp/_runtime/hud/controls-panel'
 import { xpControls } from '@/app/xp/_runtime/input/controls'
+import { levelSheet } from '@/app/xp/_runtime/input/pad-sheet'
+import { usePadSheet } from '@/app/xp/_runtime/input/use-pad-sheet'
+import { carry, driver } from '@kxb/gamepad'
 import { planLoad, worthAnnouncing } from '@/app/xp/_runtime/loading'
 import { TouchControls, useIsTouch, type Touch } from '@/app/xp/_runtime/hud/touch-controls'
 import { HandGate } from '@/app/xp/_runtime/hud/hand-gate'
@@ -157,6 +160,16 @@ function roundScene(
  * lists these, the wizard already picks them, and the room already opens them.
  */
 export function XpScene(props: Parameters<typeof XpLevelScene>[0]) {
+  // Where the document wants things on a gamepad, whichever kind it is.
+  const { id, frame, pad } = props.xp
+  const game = frame?.game ?? id
+  useEffect(() => {
+    if (!pad) return
+    const drop = carry(game, pad)
+    driver.changed()
+    return drop
+  }, [game, pad])
+
   if (isFramed(props.xp)) {
     return (
       <NeedsArt name={props.xp.name}>
@@ -958,6 +971,11 @@ function XpLevelScene({
   )
 
   const [phase, setPhase] = useState<string | null>(null)
+  /** What a gamepad does in this level, and what is printed on the one that is plugged in. */
+  const over = match?.phase === 'over'
+  const padSheet = useMemo(() => levelSheet(here, over, xpDict(locale).controls), [here, over, locale])
+  const pad = usePadSheet(padSheet)
+
   /**
    * The actions this player can take right now, with the key that performs each.
    *
@@ -992,9 +1010,10 @@ function XpLevelScene({
       const does = binding.does?.trim()
       if (!does || seen.has(does) || !allowed.has(does)) return []
       seen.add(does)
-      return [{ does, label: keyLabel(binding.key), code: binding.key }]
+      // The button instead of the key, for whoever is holding a pad.
+      return [{ does, label: pad?.of(does) ?? keyLabel(binding.key), code: binding.key }]
     })
-  }, [here, phase, turn, standings])
+  }, [here, phase, turn, standings, pad])
 
   /** Whether the document's own `flow.wins` has held. See `Hud`'s `won`. */
   const [won, setWon] = useState(false)
@@ -2400,6 +2419,7 @@ function XpLevelScene({
           // the memo that builds the host: a level with nobody else in it can
           // still talk to the space.
           canChat: chat !== null,
+          pad,
           words: xpDict(locale).controls,
         })}
         onClose={() => setShowControls(false)}

@@ -1,0 +1,470 @@
+/*
+ * Your side is on the left and blue, theirs is on the right and pink, on the
+ * ground, in the air and up here.
+ */
+.table {
+  --w: min(142px, 21cqh);
+  position: absolute;
+  inset: 0;
+  color: #2a1458;
+}
+.plates {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.them {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+  width: min(340px, 48%);
+}
+.plate {
+  box-sizing: border-box;
+  width: min(340px, 48%);
+  padding: 5px 10px 8px;
+  border: 2px solid #2a1458;
+  background: #f3e8ff;
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #b99aff;
+}
+.them .plate {
+  width: 100%;
+}
+.name {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
+  font-size: 19px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.name b {
+  font-weight: 400;
+}
+.bar {
+  position: relative;
+  display: block;
+  height: 14px;
+  overflow: hidden;
+  border: 2px solid #2a1458;
+  background: #cdb8ee;
+}
+.bar i {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform-origin: 0 50%;
+  transition: transform 700ms 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bar i + i {
+  background: linear-gradient(90deg, #01a5e6, #05d6c4);
+  transition: transform 140ms ease-out;
+}
+.plate[data-who='them'] .bar i {
+  transform-origin: 100% 50%;
+}
+.plate[data-who='them'] .bar i + i {
+  background: linear-gradient(90deg, #ff4fb0, #b14dff);
+}
+.bar i[data-low] {
+  background: #ff3f5f !important;
+}
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.marks span {
+  margin-top: 5px;
+  padding: 1px 7px;
+  background: #2a1458;
+  color: #fff;
+  font-size: 15px;
+  animation: land 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.marks [data-mark='guard'] {
+  background: #0277a8;
+}
+.marks [data-mark='guilt'] {
+  background: #b01675;
+}
+.marks [data-mark='static'] {
+  background: #5a32c9;
+}
+.marks [data-mark='hype'] {
+  background: #a34f00;
+}
+.next,
+.says {
+  max-width: 100%;
+  margin: 0;
+  padding: 5px 10px;
+  border: 2px solid #2a1458;
+  background: #fff;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.next b {
+  font-weight: 400;
+  color: #a3177a;
+}
+.next span::before {
+  content: ' · ';
+}
+.next[data-deadly] {
+  background: #ffd0dc;
+}
+.says {
+  background: #fffb96;
+  animation: land 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* --- What comes off somebody ------------------------------------------------ */
+.pops {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: 0;
+  pointer-events: none;
+}
+.pops[data-who='you'] {
+  margin-left: -25cqh;
+}
+.pops[data-who='them'] {
+  margin-left: 25cqh;
+}
+.pops span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  font-size: 30px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+  -webkit-text-stroke: 6px #2a1458;
+  paint-order: stroke fill;
+  opacity: 0;
+  animation: pop 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pops [data-tone='hit'] {
+  font-size: 56px;
+  color: #ff6b93;
+}
+.pops [data-tone='block'] {
+  color: #7fe4ff;
+}
+.pops [data-tone='good'] {
+  color: #9dffcb;
+}
+.pops [data-tone='odd'] {
+  color: #e0c2ff;
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--lean)), 20px) scale(1.7);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--lean)), 0) scale(1);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--lean) * 1.6), -74px) scale(0.9);
+  }
+}
+/* The card itself, held up a moment and gone. */
+.cast {
+  --w: min(124px, 18cqh);
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  width: var(--w);
+  margin-left: calc(var(--w) / -2);
+  pointer-events: none;
+  opacity: 0;
+  animation: cast 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cast[data-who='them'] {
+  --from: 26cqh;
+  animation-duration: 1.5s;
+}
+.cast::after {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.85), transparent);
+}
+.cast[data-kind='sorry']::after,
+.cast[data-kind='so-sorry']::after,
+.cast[data-kind='heartbroken']::after {
+  inset: -45%;
+  background: conic-gradient(#ff3ea5, #ffe29a, #8dffd8, #5ce1ff, #8b5cff, #ff3ea5);
+  mask: repeating-conic-gradient(#000 0 9deg, transparent 9deg 24deg), radial-gradient(closest-side, #000 30%, transparent);
+  mask-composite: intersect;
+  animation: turn 6s linear infinite;
+}
+@keyframes cast {
+  0% {
+    opacity: 0;
+    transform: translate(var(--from, 0), 34cqh) scale(0.8) rotate(-7deg);
+  }
+  22% {
+    opacity: 1;
+    transform: none;
+  }
+  68% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+    filter: brightness(1.6) blur(3px);
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+.tells {
+  position: absolute;
+  top: 38%;
+  right: 0;
+  left: 0;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+}
+.tells span {
+  display: inline-block;
+  max-width: 92cqw;
+  font-size: min(44px, 8cqw);
+  line-height: 1.05;
+  color: #fffb96;
+  -webkit-text-stroke: 7px #2a1458;
+  paint-order: stroke fill;
+  opacity: 0;
+  animation: tell 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes tell {
+  0% {
+    opacity: 0;
+    transform: translateX(-60px) skewX(-14deg);
+  }
+  16%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(60px) skewX(-14deg);
+  }
+}
+
+/* --- Your cards ------------------------------------------------------------- */
+.bottom {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: max(14px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 170px;
+  align-items: end;
+  gap: 12px;
+}
+.keys {
+  display: contents;
+}
+.nerve {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 54px;
+}
+.nerve i {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #2a1458;
+  border-radius: 50%;
+  background: rgb(42 20 88 / 0.5);
+  transition: background 200ms;
+}
+.nerve i[data-on] {
+  background: radial-gradient(circle at 35% 30%, #fff, #fff36b 45%, #ffb300);
+}
+.nerve b {
+  padding: 1px 7px;
+  background: #2a1458;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 400;
+}
+.small,
+.end {
+  border: 2px solid #2a1458;
+  color: #2a1458;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+.small {
+  grid-area: 1 / 1;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 14px;
+  background: #f3e8ff;
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #b99aff;
+  font-size: 17px;
+}
+.end {
+  grid-area: 1 / 3;
+  min-height: 58px;
+  padding: 0 14px;
+  background: linear-gradient(90deg, #fffb96, #ff9fd2);
+  font-size: 23px;
+}
+.end:disabled {
+  background: #cdb8ee;
+  cursor: default;
+}
+.hand {
+  grid-area: 1 / 2;
+  transition: opacity 200ms, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hand[data-wait] {
+  opacity: 0.75;
+  transform: translateY(18px);
+}
+.pile {
+  grid-area: 1 / 3;
+  align-self: end;
+  justify-self: center;
+  margin-bottom: 66px;
+  padding: 1px 7px;
+  background: #2a1458;
+  color: #fff;
+  font-size: 15px;
+}
+
+/* A phone held up: the keys in a row over the cards, and the cards as wide as they will go. */
+@container (max-width: 720px) {
+  .table {
+    --w: min(27cqw, 17cqh);
+  }
+  .bottom {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    right: 10px;
+    left: 10px;
+  }
+  .keys {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hand {
+    grid-area: 2 / 1;
+  }
+  .nerve {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .nerve i {
+    width: 20px;
+    height: 20px;
+  }
+  .end {
+    min-height: 50px;
+    padding: 0 12px;
+    font-size: 20px;
+  }
+  .small {
+    padding: 0 10px;
+    font-size: 16px;
+  }
+  .nerve b,
+  .pile {
+    display: none;
+  }
+  .plate {
+    padding: 4px 7px 6px;
+  }
+  .next,
+  .says {
+    padding: 4px 7px;
+    font-size: 16px;
+  }
+  .pops[data-who='you'] {
+    margin-left: -24cqw;
+  }
+  .pops[data-who='them'] {
+    margin-left: 24cqw;
+  }
+}
+/* On its side: small cards, and nothing over the two of them that need not be. */
+@container (max-height: 460px) and (min-width: 721px) {
+  .table {
+    --w: 25cqh;
+  }
+  .bottom {
+    grid-template-columns: 128px minmax(0, 1fr) 128px;
+  }
+  .plate,
+  .them {
+    width: 250px;
+  }
+  .nerve {
+    margin-bottom: 50px;
+  }
+  .nerve i {
+    width: 18px;
+    height: 18px;
+  }
+  .end {
+    min-height: 50px;
+    padding: 0 8px;
+    font-size: 19px;
+  }
+  .pile {
+    margin-bottom: 56px;
+  }
+  .next,
+  .says {
+    padding: 3px 8px;
+    font-size: 15px;
+  }
+  .cast {
+    top: 12%;
+    --w: 28cqh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cast::after,
+  .marks span,
+  .says {
+    animation: none !important;
+  }
+}

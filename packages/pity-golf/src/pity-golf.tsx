@@ -14,6 +14,8 @@ import { Furniture } from './furniture'
 import { Horizon } from './horizon'
 import { Hud } from './hud'
 import { FOG, neonTime, SKY } from './palette'
+import { usePad } from '@kxb/gamepad'
+import { padSheet } from './gamepad'
 import { PuttInput } from './putt-input'
 import { courseCode, freshSeed } from './random'
 import { Scorecard } from './scorecard'
@@ -149,6 +151,8 @@ export function PityGolf({
   }, [session, refresh])
 
   const finished = !cover && snapshot.phase === 'done'
+  const [pad] = useState(() => padSheet(session))
+  usePad(pad, !cover && !card && !finished)
 
   return (
     <div className="relative h-full w-full touch-none select-none overflow-hidden" style={{ background: SKY.zenith }}>

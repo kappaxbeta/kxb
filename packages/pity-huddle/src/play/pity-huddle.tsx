@@ -1,8 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { takePad } from '@kxb/gamepad'
 import { Cover } from './cover'
 import { Desk } from './desk'
+import { padSheet } from './gamepad'
 import { giveHands } from './hands'
 import { Hud } from './hud'
 import { giveKeys } from './keys'
@@ -30,7 +32,9 @@ export function PityHuddle() {
       const shut = desk.open(element)
       const letGo = giveHands(element, desk)
       const dropKeys = giveKeys(desk)
+      const unplug = takePad(padSheet(desk))
       return () => {
+        unplug()
         dropKeys()
         letGo()
         shut()

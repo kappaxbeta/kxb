@@ -1,0 +1,523 @@
+/* Sized by the box it is in, never by the window: this runs full screen, in a room's panel and on a phone. */
+.hud {
+  --ink: #4a2f1b;
+  --cream: #fff6dc;
+  --sand: #f1e2b6;
+  --leaf: #2f9e63;
+  --leaf-deep: #1f7a4a;
+  --coral: #ff7a5c;
+  --coral-deep: #d9573b;
+  --sun: #ffd23f;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--ink);
+  font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.hud button {
+  font: inherit;
+  color: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hud button:focus-visible {
+  outline: 3px solid #1b6fe0;
+  outline-offset: 2px;
+}
+.hud kbd {
+  display: none;
+  font: inherit;
+}
+/* Key names only where there are keys. */
+@media (hover: hover) and (pointer: fine) {
+  .hud kbd {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border-radius: 6px;
+    background: rgb(74 47 27 / 0.16);
+    font-size: 12px;
+    font-weight: 800;
+  }
+}
+
+.curtain {
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  animation: lift 0.55s ease-out forwards;
+}
+@keyframes lift {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cream);
+  box-shadow: 0 3px 0 rgb(74 47 27 / 0.28);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.sky {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 0 3px rgb(255 210 63 / 0.35);
+}
+.hud[data-night] .sky {
+  background: transparent;
+  box-shadow: inset -5px -2px 0 1px #6f7fd6;
+}
+.shell {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.menu {
+  position: relative;
+}
+.menu > .chip {
+  padding: 0 9px;
+}
+.sheet {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 10px;
+  width: 236px;
+  padding: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--cream);
+  box-shadow: 0 5px 0 rgb(74 47 27 / 0.28);
+  pointer-events: auto;
+  font-size: 15px;
+}
+.sheet p {
+  margin: 0;
+}
+.toggle {
+  min-height: 42px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sand);
+  font-weight: 800;
+}
+.toggle[aria-pressed='true'] {
+  background: var(--sun);
+}
+.keys {
+  display: none;
+  grid-template-columns: auto 1fr;
+  gap: 3px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+.keys dt {
+  font-weight: 800;
+}
+.keys dd {
+  margin: 0;
+  font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+  .keys {
+    display: grid;
+  }
+}
+
+.toast {
+  position: absolute;
+  top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+  left: 50%;
+  max-width: 86cqw;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-weight: 800;
+  text-align: center;
+  transform: translateX(-50%);
+  animation: pop 2.6s ease-out forwards;
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.92);
+  }
+  7%,
+  82% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(1);
+  }
+}
+
+.bottom {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 10px;
+  padding: 0 max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+.talk {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  display: grid;
+  gap: 3px;
+  width: min(100%, 590px);
+  padding: 12px 18px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--cream);
+  box-shadow: 0 5px 0 rgb(74 47 27 / 0.28);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: left;
+}
+.talk b {
+  color: var(--coral-deep);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pockets {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.held {
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 14px;
+  font-weight: 800;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(10, 50px);
+  gap: 5px;
+  padding: 6px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--cream);
+  box-shadow: 0 4px 0 rgb(74 47 27 / 0.28);
+  pointer-events: auto;
+}
+.slot {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 3px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: var(--sand);
+}
+.slot:disabled {
+  background: rgb(241 226 182 / 0.5);
+  cursor: default;
+}
+.slot[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--sun);
+  transform: translateY(-5px);
+  box-shadow: 0 5px 0 rgb(74 47 27 / 0.3);
+}
+.slot b {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 20px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+.icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.buttons {
+  /* Down the side of both rows, so that three buttons over one do not push what is said up the screen. */
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: end;
+  justify-self: end;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.main,
+.other,
+.pose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 3px solid var(--ink);
+  font-weight: 800;
+}
+.main {
+  flex-direction: column;
+  gap: 3px;
+  width: 92px;
+  height: 92px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 6px 0 var(--coral-deep);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.05;
+  text-align: center;
+}
+.main kbd {
+  background: rgb(255 255 255 / 0.3);
+}
+.main:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--coral-deep);
+}
+.main:disabled {
+  background: #cfc6ad;
+  box-shadow: 0 6px 0 #a89f87;
+  color: rgb(74 47 27 / 0.45);
+  cursor: default;
+}
+.other,
+.pose {
+  min-height: 48px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--cream);
+  box-shadow: 0 4px 0 rgb(74 47 27 / 0.28);
+}
+.other:active,
+.pose:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgb(74 47 27 / 0.28);
+}
+.pose[aria-pressed='true'] {
+  background: var(--leaf);
+  color: #fff;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgb(40 26 12 / 0.38);
+  pointer-events: auto;
+}
+.shop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 520px);
+  /* Measured against the box the game is in: a percentage here would be of a height nobody has fixed. */
+  max-height: min(100cqh - 24px, 620px);
+  padding: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  background: var(--cream);
+  box-shadow: 0 7px 0 rgb(74 47 27 / 0.3);
+}
+.keeper {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.keeper p {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+}
+.keeper b {
+  color: var(--coral-deep);
+  font-weight: 800;
+}
+.purse {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--sand);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.close {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sand);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.tabs button {
+  min-height: 42px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sand);
+  font-weight: 800;
+}
+.tabs button[aria-selected='true'] {
+  background: var(--leaf);
+  color: #fff;
+}
+.rows {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 2px 4px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.rows li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 16px;
+  background: var(--sand);
+}
+.rows .icon {
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+.name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-weight: 800;
+}
+.name small {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.price {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 0 13px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sun);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.price:disabled {
+  background: #e3dac0;
+  color: rgb(74 47 27 / 0.5);
+  cursor: default;
+}
+.rows .none {
+  justify-content: center;
+  padding: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* A phone held upright: the buttons go above the pockets, and the pockets in two rows. */
+@container (max-width: 860px) {
+  .bottom {
+    grid-template-columns: 1fr;
+  }
+  .talk,
+  .pockets,
+  .buttons {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .talk {
+    font-size: 16px;
+  }
+  .slots {
+    grid-template-columns: repeat(10, min(48px, calc((100cqw - 20px - 12px - 6px - 45px) / 10)));
+  }
+  .main {
+    width: 84px;
+    height: 84px;
+  }
+}
+@container (max-width: 520px) {
+  .slots {
+    grid-template-columns: repeat(5, min(52px, calc((100cqw - 20px - 12px - 6px - 20px) / 5)));
+  }
+}

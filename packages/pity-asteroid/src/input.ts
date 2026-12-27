@@ -28,6 +28,8 @@ export interface Input {
   controls(ship: Ship): Controls
   /** Ask for a warp on the next frame. */
   warp(): void
+  /** A gamepad's stick, -1 to 1 each way. */
+  lean(x: number, y: number): void
   /** The thumb stick, while there is a thumb on it. */
   stick(): Stick | null
   /** Let go of everything: a new game starts with empty hands. */
@@ -57,6 +59,8 @@ export function attachInput(
   let stick: (Stick & { id: number }) | null = null
   const triggers = new Set<number>()
   let warping = false
+  /** A gamepad's stick, where a thumb would be: a share of the ring. */
+  let push = { x: 0, y: 0 }
 
   const at = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect()
@@ -116,6 +120,7 @@ export function attachInput(
     stick = null
     aim = null
     warping = false
+    push = { x: 0, y: 0 }
   }
 
   canvas.addEventListener('pointerdown', down)
@@ -140,6 +145,9 @@ export function attachInput(
         const lean = Math.hypot(stick.dx, stick.dy)
         if (lean > STICK_DEAD) heading = Math.atan2(stick.dy, stick.dx)
         if (lean > STICK_RING) thrust = 1
+      } else if (push.x || push.y) {
+        heading = Math.atan2(push.y, push.x)
+        if (Math.hypot(push.x, push.y) > 0.8) thrust = 1
       } else if (aim) {
         // The straight way to the pointer, not the short way round: the nose must point at the cursor.
         const p = toField(host.view(), aim.x, aim.y)
@@ -155,6 +163,11 @@ export function attachInput(
     },
     warp() {
       if (host.enabled()) warping = true
+    },
+    lean(x, y) {
+      push = { x, y }
+      // The mouse had the nose until now.
+      aim = null
     },
     stick: () => stick,
     release,

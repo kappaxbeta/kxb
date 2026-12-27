@@ -77,7 +77,7 @@ export function Cover({ desktop, desk }: { desktop: Desktop; desk: Desk }) {
           )}
           {!shelf && (
             <div className={styles.row}>
-              <button type="button" className={styles.start} disabled={ui.busy !== null} onClick={() => void desk.start()}>
+              <button type="button" className={styles.start} data-pad-first disabled={ui.busy !== null} onClick={() => void desk.start()}>
                 {ui.busy ?? 'START'}
               </button>
               <button type="button" className={styles.choice} title={chosen.does} onClick={() => settle(after(MODES.map((one) => one.mode), mode))}>

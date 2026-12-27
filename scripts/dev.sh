@@ -52,6 +52,14 @@ if ! supabase status >/dev/null 2>&1; then
   supabase start
 fi
 
+# A new version of this repository can bring new migrations, and `supabase start`
+# only applies them to a database it is creating. Code that expects a table the
+# database has never heard of fails far away from the reason, so whatever is
+# missing is applied here, every time. With nothing to do it says so and is quick;
+# what you made in the database is left as it is.
+echo "==> Bringing the database up to date (bun run db:migrate)"
+bun run db:migrate
+
 # -o env prints shell assignments: API_URL="...", ANON_KEY="...", and so on.
 # Parsed rather than hardcoded because these keys differ per install.
 STATUS="$(supabase status -o env)"

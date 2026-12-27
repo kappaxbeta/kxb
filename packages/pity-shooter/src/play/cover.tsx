@@ -122,7 +122,7 @@ export function Cover({
             )}
             {notice && <p className={styles.room}>{notice}</p>}
             <div className={styles.chips}>
-              <button type="button" autoFocus className={styles.play} onClick={onPlay}>
+              <button type="button" autoFocus className={styles.play} data-pad-first onClick={onPlay}>
                 {running ? 'JOIN IN' : 'PLAY'}
               </button>
               <Chip label="Seats on the island" on={choosing} onClick={() => onSettings({ seats: after(SEATS, settings.seats as 2) })}>

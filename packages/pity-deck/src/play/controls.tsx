@@ -48,7 +48,7 @@ export function EndTurn({ view, desk }: { view: View; desk: Desk }) {
           ))}
         </span>
       </span>
-      <button type="button" className={styles.endButton} aria-disabled={view.busy} onClick={() => desk.do({ do: 'end' })}>
+      <button type="button" className={styles.endButton} data-pad-first aria-disabled={view.busy} onClick={() => desk.do({ do: 'end' })}>
         END TURN
       </button>
     </div>

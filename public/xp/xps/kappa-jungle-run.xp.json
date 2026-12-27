@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "kappa-jungle-run",
+  "name": "Kappa Jungle Run",
+  "blurb": "Pick your Kappa in one of twelve colours and run. The jungle grows as you go: logs, rope bridges, bouncing mushrooms, walls to run along, and temple tiles that do not wait. Jump, flap your wings, glide and slide, and catch aura balls: a full charge catches you when you fall. How far can you get?",
+  "finish": "hologram",
+  "hue": 95,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "kappa-jungle-run"
+  }
+}

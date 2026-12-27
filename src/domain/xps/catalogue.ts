@@ -12,6 +12,7 @@ import {
   type BuiltinOverlays,
 } from '@/domain/xps/builtins'
 import { builtinCovers } from '@/domain/xps/covers'
+import { playsWithPad } from '@/domain/xps/gamepad'
 import { playableByAnyone } from '@/domain/xps/solo'
 import type { Client } from '@/es/store'
 
@@ -82,6 +83,8 @@ export interface XpSummary {
   scripted: boolean
   /** Whether anybody can press play on it here and now, alone and with no account. */
   playable: boolean
+  /** Whether a gamepad or a joystick will do. */
+  gamepad: boolean
   /** Newest first is the only order the store has until something is played. */
   updatedAt: string
 }
@@ -120,6 +123,7 @@ export function summarise(
     packs: packLabels(document),
     scripted: Object.keys(document.scripts ?? {}).length > 0,
     playable: playableByAnyone(document),
+    gamepad: playsWithPad(),
     updatedAt,
   }
 }

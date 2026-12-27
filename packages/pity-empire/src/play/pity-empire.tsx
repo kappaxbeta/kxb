@@ -1,10 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { takePad } from '@kxb/gamepad'
 import type { XpHost } from '@kxb/xp/host'
 import { freshSeed } from '../sim'
 import { Cover } from './cover'
 import { Desk } from './desk'
+import { padSheet } from './gamepad'
 import { giveHands } from './hands'
 import { Hud } from './hud'
 
@@ -33,15 +35,18 @@ export function PityEmpire({ host, seed }: PityEmpireProps) {
     if (!element) return
     let shut: (() => void) | undefined
     let let_go: (() => void) | undefined
+    let unplug: (() => void) | undefined
     try {
       shut = desk.open(element)
       let_go = giveHands(element, desk)
+      unplug = takePad(padSheet(desk, element))
     } catch {
       // No WebGL at all. Said on the screen, because a black box says nothing.
       const soon = window.setTimeout(() => setLost(true), 0)
       return () => window.clearTimeout(soon)
     }
     return () => {
+      unplug?.()
       let_go?.()
       shut?.()
     }

@@ -9,6 +9,8 @@ import { Bloom } from './bloom'
 import { Bumpers } from './bumpers'
 import { Cabinet } from './cabinet'
 import { CameraRig } from './camera-rig'
+import { resting, usePad } from '@kxb/gamepad'
+import { PAD } from './gamepad'
 import { Controls } from './controls'
 import { Cover } from './cover'
 import { haunt, newGhost, type Ghost } from './demo'
@@ -103,7 +105,7 @@ function Driver({
 }) {
   useFrame((state, delta) => {
     holoTime.value = state.clock.elapsedTime
-    const dt = Math.min(delta, 0.1)
+    const dt = resting() ? 0 : Math.min(delta, 0.1)
     if (cover) haunt(session, ghost, dt)
     tick(session, dt)
     const cues = drainCues(session)
@@ -170,6 +172,7 @@ export function PityPinball() {
   }, [wake])
 
   const over = !cover && snapshot.phase === 'over'
+  usePad(PAD, !cover && !over)
 
   return (
     <div className="relative h-full w-full touch-none select-none overflow-hidden" style={{ background: HYPER.ink }}>

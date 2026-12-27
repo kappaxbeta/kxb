@@ -4,6 +4,7 @@
   "private": true,
   "description": "Pity: falling blocks for one. Pure rules that run inside a test, and a canvas that draws them.",
   "dependencies": {
+    "@kxb/gamepad": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

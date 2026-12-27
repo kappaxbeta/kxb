@@ -304,6 +304,7 @@ export {
   type FrameProps,
   type XpFrame,
 } from './document/frame'
+export { isPadPlace, MAX_PAD_MOVES, PAD_PLACES, type PadPlace, type XpPad } from './document/pad'
 
 /**
  * The other kind of cartridge: a document that carries its game as source,

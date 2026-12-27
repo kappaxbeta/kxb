@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { takePad } from '@kxb/gamepad'
 import type { XpHost } from '@kxb/xp/host'
 import { Cover, type Around } from './cover'
 import { Desk } from './desk'
+import { padSheet } from './gamepad'
 import { giveHands } from './hands'
 import { Hud } from './hud'
 
@@ -37,7 +39,9 @@ export function PityTower({ seed, host = null, topic = '', started = false, ...a
     try {
       const shut = desk.open(element)
       const letGo = giveHands(element, desk)
+      const unplug = takePad(padSheet(desk, element))
       return () => {
+        unplug()
         letGo()
         shut()
       }

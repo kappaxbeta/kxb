@@ -350,6 +350,8 @@ export interface XpEditorDict {
     wait: string
     /** `{n}` is the ceiling in seconds. */
     waitTitle: string
+    /** On the choice of a gamepad button for a bound key. */
+    padTitle: string
     unbind: string
 
     /** How a thing is built and how it collides. */
@@ -1565,6 +1567,7 @@ export const XP_EDITOR_EN: XpEditorDict = {
     nameIt: 'name it',
     wait: 'wait',
     waitTitle: 'Seconds before this key works again, up to {n}. Blank for none.',
+    padTitle: 'Its button on a gamepad',
     unbind: 'Unbind',
 
     architecture:
@@ -2829,6 +2832,7 @@ export const XP_EDITOR_DE: XpEditorDict = {
     nameIt: 'benennen',
     wait: 'Pause',
     waitTitle: 'Sekunden, bis diese Taste wieder wirkt, bis zu {n}. Leer für keine.',
+    padTitle: 'Die Taste am Gamepad',
     unbind: 'Lösen',
 
     architecture:
@@ -4099,6 +4103,7 @@ export const XP_EDITOR_BG: XpEditorDict = {
     nameIt: 'наименувайте го',
     wait: 'изчакване',
     waitTitle: 'Секунди, преди този клавиш да работи пак, до {n}. Празно значи без.',
+    padTitle: 'Бутонът на геймпада',
     unbind: 'Освободи',
 
     architecture:

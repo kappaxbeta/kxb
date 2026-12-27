@@ -1,0 +1,21 @@
+{
+  "format": "xp/1",
+  "id": "kappa-paradise",
+  "name": "Kappa Paradise",
+  "blurb": "A little village of your own on a little round world. Be Kappa the dragon, the turtle or the butterfly, in any colour, and the other two move in next door. Plant flowers and fruit trees, shake the apples down, sell them at the stall and spend the shells on benches, beds and lanterns to put wherever you like. Walk into any house, sit on anything, lie down on the beach. The village saves itself, and the garden keeps growing while you are away.",
+  "finish": "shiny",
+  "hue": 140,
+  "capabilities": [
+    "freeplay"
+  ],
+  "rules": {
+    "preset": "freestyle",
+    "players": {
+      "min": 1,
+      "max": 1
+    }
+  },
+  "frame": {
+    "game": "kappa-paradise"
+  }
+}

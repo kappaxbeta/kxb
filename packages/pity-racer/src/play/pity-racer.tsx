@@ -2,6 +2,7 @@
 
 import { Canvas } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { usePad } from '@kxb/gamepad'
 import type { XpHost } from '@kxb/xp/host'
 import { choose, moveTo, myCar, openSession, start, stepOut, type Session } from '../net'
 import { DEFAULTS, placeOf, tidy, type Cue, type Settings } from '../race'
@@ -9,6 +10,7 @@ import { newStage, Scene, type Stage } from '../scene'
 import { courseCode, freshSeed } from '../track'
 import { Cover } from './cover'
 import { EndCard } from './end-card'
+import { padSheet } from './gamepad'
 import { newHands, steer } from './hands'
 import { Hud } from './hud'
 import { Keys } from './keys'
@@ -279,6 +281,8 @@ function Game({ session, ownsAddress, invite, onTogether, notice, started }: Gam
   )
 
   const racing = screen === 'race'
+  const [pad] = useState(() => padSheet(hands))
+  usePad(pad, racing && !paused)
   return (
     <div className="absolute inset-0" onPointerDown={wake} onKeyDown={wake}>
       {canvas}

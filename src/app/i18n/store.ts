@@ -112,6 +112,8 @@ export interface StoreDict {
   inTheSandbox: string
   rulesOnly: string
   playIt: string
+  /** The sticker on a game a gamepad or a joystick can play. */
+  gamepad: string
   yoursBecauseTeam: string
   notOpenYet: string
   notOpenBody: string
@@ -183,6 +185,7 @@ export const STORE_EN: StoreDict = {
   rulesOnly: 'rules only',
   builtFrom: 'Built from',
   playIt: 'Play it',
+  gamepad: 'Gamepad',
   yoursBecauseTeam:
     'Opens in the creator, which is yours because you are on the team. Nobody outside it can open this yet.',
   notOpenYet: 'Not open yet.',
@@ -262,6 +265,7 @@ export const STORE_DE: StoreDict = {
   rulesOnly: 'nur Regeln',
   builtFrom: 'Gebaut aus',
   playIt: 'Spielen',
+  gamepad: 'Gamepad',
   yoursBecauseTeam:
     'Öffnet sich im Creator, der Ihnen gehört, weil Sie im Team sind. Von außerhalb kann das noch niemand öffnen.',
   notOpenYet: 'Noch nicht offen.',
@@ -341,6 +345,7 @@ export const STORE_BG: StoreDict = {
   rulesOnly: 'само правила',
   builtFrom: 'Построено от',
   playIt: 'Играйте',
+  gamepad: 'Геймпад',
   yoursBecauseTeam:
     'Отваря се в креатора, който е ваш, защото сте в екипа. Отвън още никой не може да го отвори.',
   notOpenYet: 'Още не е отворено.',

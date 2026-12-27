@@ -1,0 +1,12 @@
+{
+  "name": "@kxb/kappa-jungle-run",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kappa Jungle Run: pick a colour of Kappa the dragon and run a jungle parkour that grows while you run it. Aura balls catch you when you fall; how far you got is the score. Rules that run in a test, and a three.js scene that draws them.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kxb/gamepad": "workspace:*"
+  }
+}

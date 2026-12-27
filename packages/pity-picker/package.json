@@ -5,5 +5,8 @@
   "description": "Pity Picker: a holographic maze grown from a seed, a prism that picks it clean, and four glitches that feel worse about catching you every time they do. Rules that run in a test, and a 2D canvas that draws them.",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kxb/gamepad": "workspace:*"
   }
 }

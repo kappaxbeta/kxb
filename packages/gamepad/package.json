@@ -1,0 +1,10 @@
+{
+  "name": "@kxb/gamepad",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One gamepad or joystick for every game: read once a frame, turned into the keys a game already answers to, a ring in its menus, and a cursor where a game points at a picture. Every button can be moved, and what was moved is kept.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./house": "./src/house.ts"
+  }
+}

@@ -54,7 +54,7 @@ arm that threw it is not.
 | To run it | [Getting started](#getting-started), below |
 
 Roughly 200k lines of TypeScript excluding tests, **close to 7,000 tests that
-need no database** and run in seconds, and 188 migrations.
+need no database** and run in seconds, and 266 migrations.
 
 ## Stack
 
@@ -87,11 +87,11 @@ fight in, and the backoffice at `/ovaloffice` is open to you.
 |---|---|
 | `bun install` | the app and the workspace packages under `packages/` |
 | `bun run setup` | starts Supabase in Docker, applies every migration and loads the seed — see [Seeding](#seeding) for what is in it |
-| `bun run dev` | writes the local stack's URL and keys into `.env.local` and starts Next on port 3000 |
+| `bun run dev` | applies any new migration, writes the local stack's URL and keys into `.env.local` and starts Next on port 3000 |
 
 The first `setup` pulls the Supabase images and takes a few minutes; after
-that it takes seconds. Run it again after every `git pull`: it applies only
-what is new and never re-seeds a database you have been using.
+that it takes seconds. Both `setup` and `dev` apply only the migrations that
+are new, and neither re-seeds a database you have been using.
 
 Use `localhost`, not `127.0.0.1`. The dev server only trusts the address it
 started on, and on the other one the page draws but never comes alive —
@@ -119,6 +119,28 @@ them keys.
 
 The lounge, the dummy and a starter cast ship with the clone; the rest of the
 kits are fetched — see [docs/assets.md](docs/assets.md).
+
+## When a new version comes
+
+```bash
+git pull
+bun install
+bun run dev
+```
+
+`dev` applies the new migrations before it starts, so there is nothing to
+remember. To do only that, with the stack running:
+
+```bash
+bun run db:migrate
+```
+
+It applies what your database has not seen, in order, and keeps everything you
+made. Nothing goes back by itself, so for a database you care about, take a copy
+first: `supabase db dump --local --data-only -f backup.sql`.
+
+[CHANGELOG.md](CHANGELOG.md) says what each version brings. For a server of your
+own, `supabase db push --db-url "$SUPABASE_DB_URL"` applies the same files there.
 
 ## Seeding
 
@@ -235,7 +257,9 @@ bunx eslint                                 # lint
 | `packages/xp/` | The engine: level format, character controller, script sandbox. No React, no three.js, no browser globals. |
 | `packages/boxing/`, `packages/maumau/` | Two games built on it. |
 | `packages/pity*/` | Nineteen small games, one package each. |
-| `supabase/migrations/` | 188 migrations. The schema is the log plus its read models. |
+| `packages/kappa-*/` | Three games with Kappa in them. |
+| `packages/gamepad/` | Reads gamepads and joysticks, for every game. |
+| `supabase/migrations/` | 266 migrations. The schema is the log plus its read models. |
 | `docs/` | Architecture, the XP manuals, and the world notes. |
 
 ## Contributing

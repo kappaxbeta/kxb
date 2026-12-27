@@ -5,5 +5,8 @@
   "description": "Pity Invasion: a holographic hyperwave fixed shooter in 2D. Waves of aliens march down over a striped sun; lose a ship and they feel sorry for you. Rules that run in a test, and a canvas that draws them.",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@kxb/gamepad": "workspace:*"
   }
 }

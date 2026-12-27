@@ -269,6 +269,10 @@
 .hintTouch {
   display: none;
 }
+/* With a stick in hand, only what the stick does. */
+.hint:has(.hintPad) :is(.hintDesk, .hintTouch) {
+  display: none;
+}
 
 @media (hover: none) and (pointer: coarse) {
   /* Above the warp button, which has the corner. */

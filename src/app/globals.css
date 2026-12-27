@@ -4972,6 +4972,13 @@ a.box:active,
   --key: var(--color-accent);
 }
 
+/* A gamepad's button: round where a key is square, which is how the two halves
+ * of one row are told apart. */
+.hud-key-pad {
+  --key: oklch(0.88 0.13 150);
+  border-radius: 999px;
+}
+
 /*
  * The filled one: a key that is the panel's answer rather than one of its
  * options.

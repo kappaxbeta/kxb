@@ -18,6 +18,8 @@ import { parseXpRef } from '@/domain/xps/ref'
  * switched off in the overlay, simply has no row to lift - nothing breaks.
  */
 export const FEATURED_XPS: readonly string[] = [
+  'kappa-paradise',
+  'kappa-jungle-run',
   'pity-huddle',
   'pity-dungeon',
   'pity-court',
@@ -31,6 +33,7 @@ export const FEATURED_XPS: readonly string[] = [
   'pity-asteroid',
   'pity-invasion',
   'pity-king',
+  'kappa-digital',
   'pity-pinball',
   'pity-golf',
   'pity-picker',

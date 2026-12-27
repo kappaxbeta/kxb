@@ -2,6 +2,7 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useState } from 'react'
+import { resting } from '@kxb/gamepad'
 import { autopilot } from './autopilot'
 import { Backdrop } from './backdrop'
 import { Bloom } from './bloom'
@@ -39,7 +40,7 @@ function advance(
   noise: Sounds | null,
 ): boolean {
   neonTime.value = seconds
-  const dt = Math.min(delta, 1 / 20)
+  const dt = resting() ? 0 : Math.min(delta, 1 / 20)
   if (cover && session.phase !== 'play' && session.phase !== 'gimme' && session.phaseTime > 1.4) {
     restart(session, session.seed)
   }

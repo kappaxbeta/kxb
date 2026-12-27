@@ -39,6 +39,10 @@ export interface XpDict {
   controls: {
     move: string
     dragToLook: string
+    /** What a gamepad's right stick does. */
+    look: string
+    /** The next round, on a gamepad's Start once this one is over. */
+    again: string
     /** Two jumps, because a second one nobody finds is a second one nobody has. */
     doubleJump: string
     sprint: string
@@ -77,6 +81,8 @@ export interface XpDict {
       rightClick: string
       dragAnywhere: string
       theStick: string
+      /** Before the name of a button on one: "gamepad X", not the key X. */
+      gamepad: string
       /** Joins two glyphs that do the same thing. */
       or: string
     }
@@ -290,6 +296,8 @@ export const XP_EN: XpDict = {
   controls: {
     move: 'Move',
     dragToLook: 'Drag to look',
+    look: 'Look around',
+    again: 'Play again',
     doubleJump: 'Jump ×2',
     sprint: 'Sprint',
     pushToRun: 'Push past the ring to run',
@@ -316,6 +324,7 @@ export const XP_EN: XpDict = {
       rightClick: 'right click',
       dragAnywhere: 'drag anywhere on the screen',
       theStick: 'the on-screen stick',
+      gamepad: 'gamepad',
       or: 'or',
     },
   },
@@ -469,6 +478,8 @@ export const XP_DE: XpDict = {
   controls: {
     move: 'Bewegen',
     dragToLook: 'Ziehen zum Umsehen',
+    look: 'Umsehen',
+    again: 'Noch einmal',
     doubleJump: 'Doppelsprung',
     sprint: 'Sprinten',
     pushToRun: 'Über den Ring hinaus: rennen',
@@ -495,6 +506,7 @@ export const XP_DE: XpDict = {
       rightClick: 'Rechtsklick',
       dragAnywhere: 'irgendwo über den Bildschirm ziehen',
       theStick: 'der Stick auf dem Bildschirm',
+      gamepad: 'Gamepad',
       or: 'oder',
     },
   },
@@ -665,6 +677,8 @@ export const XP_BG: XpDict = {
   controls: {
     move: 'Движение',
     dragToLook: 'Влачене за оглеждане',
+    look: 'Оглеждане',
+    again: 'Още веднъж',
     doubleJump: 'Двоен скок',
     sprint: 'Спринт',
     pushToRun: 'Отвъд пръстена: бягане',
@@ -691,6 +705,7 @@ export const XP_BG: XpDict = {
       rightClick: 'десен бутон',
       dragAnywhere: 'влачене където и да е по екрана',
       theStick: 'стикът на екрана',
+      gamepad: 'геймпад',
       or: 'или',
     },
   },

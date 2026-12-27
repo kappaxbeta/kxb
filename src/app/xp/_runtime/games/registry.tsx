@@ -329,6 +329,20 @@ export const GAMES: readonly FramedGame[] = [
     ),
   },
   {
+    id: 'kappa-digital',
+    label: 'Kappa Digital',
+    /**
+     * Nothing it cannot do without. Signed in, a village is kept with the
+     * account and can have visitors; otherwise it is kept in this browser, and
+     * going to see somebody else still works on a visitor's pass.
+     */
+    needs: [],
+    wants: ['identity', 'network', 'saves'],
+    mount: loaded('Kappa Digital', () =>
+      import('./kappa-digital').then((module) => ({ default: module.KappaDigitalFrame })),
+    ),
+  },
+  {
     id: 'pity-court',
     label: 'Pity Court',
     /** Both, like Pity Heist: the people are the game, and it takes three of them. */
@@ -397,6 +411,20 @@ export const GAMES: readonly FramedGame[] = [
     ),
   },
   {
+    id: 'kappa-paradise',
+    label: 'Kappa Paradise',
+    /**
+     * Nothing it cannot do without: one player, and a village that is kept in
+     * the browser when there is nowhere better. With `saves` it is kept with
+     * the account instead, and is there on the next machine too.
+     */
+    needs: [],
+    wants: ['saves'],
+    mount: loaded('Kappa Paradise', () =>
+      import('./kappa-paradise').then((module) => ({ default: module.KappaParadiseFrame })),
+    ),
+  },
+  {
     id: 'pity-deck',
     label: 'Pity Deck',
     /**
@@ -418,6 +446,18 @@ export const GAMES: readonly FramedGame[] = [
     needs: [],
     mount: loaded('Pity Asteroid', () =>
       import('./pity-asteroid').then((module) => ({ default: module.PityAsteroidFrame })),
+    ),
+  },
+  {
+    id: 'kappa-jungle-run',
+    label: 'Kappa Jungle Run',
+    /**
+     * Nothing: one dragon, one jungle, and the best distance kept in the
+     * browser along with the colour he was.
+     */
+    needs: [],
+    mount: loaded('Kappa Jungle Run', () =>
+      import('./kappa-jungle-run').then((module) => ({ default: module.KappaJungleRunFrame })),
     ),
   },
   {

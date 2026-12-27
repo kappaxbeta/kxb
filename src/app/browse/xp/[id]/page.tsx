@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { PadSticker } from '@/app/components/gamepad/sticker'
 import { MarketingShell } from '@/app/components/marketing-shell'
 import { describeCapability } from '@kxb/xp'
 import { PACKS } from '@kxb/xp/packs'
@@ -134,6 +135,8 @@ export default async function XpStorePage({ params }: { params: Promise<{ id: st
             {xp.blurb && (
               <p className="mt-4 max-w-[62ch] text-base leading-relaxed">{xp.blurb}</p>
             )}
+
+            {xp.gamepad && <PadSticker label={t.gamepad} className="mt-4" />}
 
             <PlayDoor t={t} id={xp.id} playable={xp.playable} viewer={viewer} />
 

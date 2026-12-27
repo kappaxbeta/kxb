@@ -1,6 +1,6 @@
 {
   "name": "kxb",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "workspaces": [
     "packages/*"
@@ -20,7 +20,7 @@
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:migrate": "supabase migration up --local --include-all y",
+    "db:migrate": "supabase migration up --local --include-all",
     "db:types": "./scripts/db-types.sh",
     "geo:update": "bun run scripts/update-geoip.ts",
     "worlds:seed": "bun run scripts/seed-worlds.ts",
@@ -60,6 +60,10 @@
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@kxb/community": "workspace:*",
     "@kxb/dream-restaurant": "workspace:*",
+    "@kxb/gamepad": "workspace:*",
+    "@kxb/kappa-digital": "workspace:*",
+    "@kxb/kappa-jungle-run": "workspace:*",
+    "@kxb/kappa-paradise": "workspace:*",
     "@kxb/maumau": "workspace:*",
     "@kxb/peepz-world": "workspace:*",
     "@kxb/pity": "workspace:*",

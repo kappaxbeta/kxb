@@ -7,6 +7,43 @@ one of those syncs, and says what actually changed *here*.
 
 Dates are the day the sync landed. Versions follow the root `package.json`.
 
+## 0.5.0 — 2026-12-27
+
+Every game plays with a gamepad or a joystick, and Kappa has moved in.
+
+- **Gamepads and joysticks.** Every game under `packages/`, every level and every
+  sketch, from the cover to the last card. A plain arcade stick counts as much as
+  a controller: `packages/gamepad` reads both.
+- **A Controls button in every game.** It shows what is on which button, drawn as
+  an arcade stick or as a controller, and lets a player move it. The choice stays
+  in the browser.
+- **A mapping of your own.** The backoffice has a Gamepad section: one mapping for
+  every game, and one for a single game. A level can carry its own in a `pad`
+  block, which the editor writes. The player always has the last word.
+- **A sticker in `/browse`** on whatever a gamepad plays. It replaces the joystick
+  list in `src/domain/xps/joystick.ts`, which was waiting for exactly this.
+- **Three Kappa games.** Kappa Paradise, Kappa Jungle Run and Kappa Digital, with
+  Kappa the dragon, the turtle and the butterfly in twelve colours each
+  (`public/xp/packs/critters`), and the few pieces of scenery Paradise is built from.
+- **Pity Asteroid** flies on a stick with one lever: left and right turn, up
+  burns, down warps.
+- **Kappa to wear.** The dragon, the turtle, the butterfly, a cowboy and a cowgirl
+  are on the skin shelf and in the scene studio, in all their colours.
+- **The database keeps up by itself.** `bun run dev` applies new migrations before it
+  starts; `bun run db:migrate` does only that. See "When a new version comes" in
+  the README.
+- **Fifteen migrations.** Fourteen catch up with upstream. Two close a hole: nobody
+  can spend, claim or give away somebody else's bucks. One ends an endless retry
+  when two people write at the same moment. Three bring the new characters. Most
+  of the rest are tables for things whose screens are not here yet: reports,
+  moderators, time-outs. The fifteenth is for the backoffice mapping.
+- **Three upstream migrations are left out on purpose**: `20270309000000`, which
+  caps every space at twenty people, and `20270316000000` and `20270317000000`,
+  which sell characters whose art is not in this repository.
+
+A browser may not count a button on a gamepad as a gesture, so the sound can wait
+for the first click or key.
+
 ## 0.4.0 — 2026-12-27
 
 Nineteen new games, and fixes from people who ran this version offline.

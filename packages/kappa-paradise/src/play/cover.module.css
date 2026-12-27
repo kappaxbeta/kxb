@@ -1,0 +1,172 @@
+/* Sized by the box it is in, never by the window: this runs full screen, in a room's panel and on a phone. */
+.cover {
+  --ink: #4a2f1b;
+  --cream: #fff6dc;
+  --leaf: #2f9e63;
+  --leaf-deep: #1f7a4a;
+  --coral: #ff7a5c;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  pointer-events: none;
+  color: var(--ink);
+  font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 430px);
+  padding: 16px 18px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 26px;
+  background: var(--cream);
+  box-shadow: 0 7px 0 rgb(74 47 27 / 0.3);
+  pointer-events: auto;
+}
+.title {
+  margin: 0;
+  font-size: clamp(30px, 9cqw, 44px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--leaf-deep);
+}
+.title span {
+  color: var(--coral);
+}
+.line {
+  margin: 0;
+  font-weight: 600;
+}
+.wait {
+  margin: 6px 0;
+  font-weight: 700;
+  opacity: 0.75;
+}
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.kind,
+.colour {
+  padding: 0;
+  border: 3px solid transparent;
+  background: #f1e2b6;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.kind {
+  display: grid;
+  justify-items: center;
+  padding: 4px 4px 7px;
+  border-radius: 18px;
+  font-weight: 800;
+}
+.kind img {
+  width: min(100%, 76px);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.colours {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.colour {
+  border-radius: 14px;
+}
+.colour img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.kind[aria-checked='true'],
+.colour[aria-checked='true'] {
+  border-color: var(--ink);
+  background: #fff;
+  box-shadow: 0 3px 0 rgb(74 47 27 / 0.35);
+}
+.go {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 56px;
+  margin-top: 2px;
+  padding: 10px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--leaf);
+  box-shadow: 0 5px 0 var(--leaf-deep);
+  color: #fff;
+  font: inherit;
+  font-size: 21px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.go small {
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+.go:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--leaf-deep);
+}
+.go:disabled {
+  background: #a9b8a0;
+  box-shadow: 0 5px 0 #7f8f78;
+  cursor: default;
+}
+.note {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.link {
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--leaf-deep);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.cover button:focus-visible {
+  outline: 3px solid #1b6fe0;
+  outline-offset: 2px;
+}
+
+/* A wide box has room to put the card beside whoever is being tried on, instead of under them. */
+@container (min-width: 820px) {
+  .cover {
+    align-items: center;
+    justify-content: flex-start;
+    padding-left: max(5cqw, 28px);
+  }
+}
+/* A short one has no room for the sentence. */
+@container (max-height: 560px) {
+  .line {
+    display: none;
+  }
+  .kind img {
+    width: 52px;
+  }
+  .card {
+    gap: 7px;
+    padding: 10px 14px 14px;
+  }
+}

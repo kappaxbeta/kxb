@@ -45,6 +45,7 @@ export function Hand({ view, desk }: { view: Pick<View, 'run' | 'busy'>; desk: {
             key={card.uid}
             type="button"
             className={cards.slot}
+            data-pad-first
             data-lifted={lifted === card.uid || undefined}
             data-dragged={dragged || undefined}
             data-ready={(dragged && mine.dy < -THROW) || undefined}

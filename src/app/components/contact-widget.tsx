@@ -107,6 +107,8 @@ export function ContactWidget({ variant = 'dock' }: { variant?: 'dock' | 'rail' 
           // is a decorative glyph has no accessible name at all.
           aria-label={dict.widget.open}
           className="corner-launcher"
+          // A gamepad starts on the game, and gets here if it is steered here.
+          data-pad-last
         >
           <EnvelopeIcon />
           <span className="corner-launcher-label">{dict.widget.open}</span>

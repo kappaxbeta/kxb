@@ -39,6 +39,10 @@ export const BACKOFFICE_SECTIONS: readonly BackofficeSection[] = [
   // the right shape: reviewing submissions and editing what we publish are
   // different jobs and different amounts of trust.
   { key: 'xps', label: 'Our XPs', path: '/ovaloffice/xps', group: 'Management' },
+  // Which button does what, for every game and for one. Apart from `xps` because
+  // half of it belongs to no level, and somebody who tunes a joystick need not be
+  // able to replace what we ship.
+  { key: 'gamepad', label: 'Gamepad', path: '/ovaloffice/gamepad', group: 'Management' },
   // A third queue of somebody else's work, next to `xp` and for the same
   // reason: a member submits, an operator reads it, and nothing goes out
   // unread. Separately grantable because reviewing a level and reading an

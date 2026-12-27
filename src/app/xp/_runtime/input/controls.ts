@@ -33,6 +33,7 @@ export type Glyph =
   | { kind: 'mouse'; button: 'left' | 'right' }
   | { kind: 'wasd' }
   | { kind: 'gesture'; motion: 'pan' | 'stick' }
+  | { kind: 'pad'; label: string }
 
 /** A key. Cyan by convention: movement, navigation, the passive half. */
 export function key(label: string): Glyph {
@@ -58,6 +59,11 @@ export function wasd(): Glyph {
 /** A thing you do with a finger, drawn rather than named. */
 export function gesture(motion: 'pan' | 'stick'): Glyph {
   return { kind: 'gesture', motion }
+}
+
+/** A button or a stick on a gamepad, by what is printed on it. */
+export function padButton(label: string): Glyph {
+  return { kind: 'pad', label }
 }
 
 /** A line in the panel: what you press, and what it does. */
@@ -107,6 +113,8 @@ export function keyLabel(code: string): string {
 }
 
 import { thumbKeys } from '@/app/xp/_runtime/input/touch-keys'
+import { BODY } from '@/app/xp/_runtime/input/pad-sheet'
+import type { PadCaps } from '@/app/xp/_runtime/input/use-pad-sheet'
 import { XP_EN, type XpDict } from '@/app/i18n/xp'
 
 export interface XpControlsInput {
@@ -153,6 +161,14 @@ export interface XpControlsInput {
    */
   canChat?: boolean
   /**
+   * The gamepad that is plugged in, if one is.
+   *
+   * Its buttons go *beside* the keys on the row they share, rather than on rows
+   * of their own: it is one action with two ways to ask for it, and somebody
+   * who picks a pad up has not put the keyboard away.
+   */
+  pad?: PadCaps | null
+  /**
    * What the rows say, in the reader's language.
    *
    * Defaulted rather than required, which keeps this callable from a test that
@@ -184,11 +200,16 @@ export function xpControls({
   canCallVote = false,
   canEmote = false,
   canChat = false,
+  pad = null,
   words = XP_EN.controls,
 }: XpControlsInput): ControlRow[] {
+  /** The pad's half of a row: one glyph, or nothing when there is no pad. */
+  const cap = (label: string | null | undefined): Glyph[] => (label ? [padButton(label)] : [])
+  const on = (id: string): Glyph[] => cap(pad?.of(id))
+
   if (isTouch) {
     const rows = [
-      row([gesture('stick')], words.move),
+      row([gesture('stick'), ...cap(pad?.stick)], words.move),
       /**
        * And the same stick again, for the thing it does past its ring.
        *
@@ -198,11 +219,11 @@ export function xpControls({
        * "and how do I go faster" occurs to them.
        */
       row([gesture('stick')], words.pushToRun),
-      row([gesture('pan')], words.dragToLook),
+      row([gesture('pan'), ...cap(pad?.look)], words.dragToLook),
       // "Jump ×2" rather than "Jump": a second jump you have to discover by
       // falling off something is a second jump most people never find, and the
       // control for it is the one they are already holding.
-      row([actionKey(words.faces.jump)], words.doubleJump),
+      row([actionKey(words.faces.jump), ...on(BODY.jump)], words.doubleJump),
     ]
 
     /**
@@ -219,11 +240,11 @@ export function xpControls({
      * rather than translating.
      */
     for (const action of thumbKeys(keys)) {
-      rows.push(row([actionKey(action.label)], action.title))
+      rows.push(row([actionKey(action.label), ...on(action.does)], action.title))
     }
 
     // Last and unconditional, exactly like the G row on a keyboard.
-    rows.push(row([actionKey(words.faces.dance)], words.dance))
+    rows.push(row([actionKey(words.faces.dance), ...on(BODY.dance)], words.dance))
     // And the faces, when there is anybody to pull one at. A thumb reaches the
     // button rather than a key, so the glyph is the button's own face.
     if (canEmote) rows.push(row([actionKey(words.faces.face)], words.emotes))
@@ -235,13 +256,16 @@ export function xpControls({
   }
 
   const rows = [
-    row([wasd()], words.move),
-    row([key('Space')], words.doubleJump),
-    row([key('Shift')], words.sprint),
+    row([wasd(), ...cap(pad?.stick)], words.move),
+    // A mouse has no row for looking, because moving one is how you find out. A
+    // stick that does nothing until it is pushed does not explain itself.
+    ...(pad?.look ? [row(cap(pad.look), words.look)] : []),
+    row([key('Space'), ...on(BODY.jump)], words.doubleJump),
+    row([key('Shift'), ...on(BODY.sprint)], words.sprint),
   ]
   // Only when there is something to fire. A row about the mouse in a level with
   // no weapon is the same promise-of-nothing the generated rows exist to avoid.
-  if (armed) rows.push(row([mouse('left')], words.fire))
+  if (armed) rows.push(row([mouse('left'), ...on(BODY.fire)], words.fire))
 
   /**
    * The document's bindings, in its own order, labelled with its own words.
@@ -254,13 +278,13 @@ export function xpControls({
    * same reason: it is the author's word, not ours.
    */
   for (const binding of keys) {
-    rows.push(row([actionKey(keyLabel(binding.key))], binding.does))
+    rows.push(row([actionKey(keyLabel(binding.key)), ...on(binding.does.trim())], binding.does))
   }
 
   // Dance last and always, because it is what a body can do rather than what a
   // level allowed - and because that is where the lounge puts it, and two
   // answers to "how do I dance" is one too many.
-  rows.push(row([actionKey('G')], words.dance))
+  rows.push(row([actionKey('G'), ...on(BODY.dance)], words.dance))
   // Beside dance, because they are the same kind of thing - what a body can do
   // rather than what a level allowed - and `Z` is where the lounge put it.
   if (canEmote) rows.push(row([actionKey('Z')], words.emotes))
@@ -269,7 +293,7 @@ export function xpControls({
   // with a chat box has put it.
   if (canChat) rows.push(row([actionKey('Enter')], words.saySomething))
   // What pressing it will do, not what it is called - see `view` above.
-  rows.push(row([key('V')], view === 'first' ? words.thirdPerson : words.firstPerson))
+  rows.push(row([key('V'), ...on(BODY.view)], view === 'first' ? words.thirdPerson : words.firstPerson))
   if (canCallVote) rows.push(row([actionKey('B')], words.callAVote))
   rows.push(row([key('H')], words.controls))
   if (canLeave) rows.push(row([key('Esc')], words.leave))

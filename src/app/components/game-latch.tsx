@@ -52,6 +52,7 @@ export function GameLatch({ home, t }: { home: string | null; t: LatchWords }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
+          data-pad-last
           aria-label={t.open}
           aria-expanded={false}
           className="rail-drawer-tab fixed top-[62%] left-0 z-[55] -translate-y-1/2 rounded-r-2xl border border-l-0 border-line bg-surface-raised/90 py-5 pr-2.5 pl-1.5 text-ink-muted shadow-lg backdrop-blur transition hover:border-accent hover:text-accent active:bg-surface"

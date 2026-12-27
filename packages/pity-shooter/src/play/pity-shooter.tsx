@@ -2,6 +2,7 @@
 
 import { Canvas } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { usePad } from '@kxb/gamepad'
 import type { XpHost } from '@kxb/xp/host'
 import { choose, mine, moveTo, play, stepOut, type Session } from '../net'
 import { addMatch, awardsFor, DEFAULTS, ranked, type Career, type Cue, type Settings } from '../rules'
@@ -11,6 +12,7 @@ import { readBoard } from './board'
 import { keepCareer, loadCareer } from './career-store'
 import { Cover } from './cover'
 import { EndCard, type Ending } from './end-card'
+import { padSheet } from './gamepad'
 import { newHands, settleHands, steer } from './hands'
 import { Hud } from './hud'
 import { grab, letMouseGo, Mouse } from './mouse'
@@ -245,6 +247,8 @@ function Game({ session, ownsAddress, invite, onTogether, notice, started }: Gam
   )
 
   const fighting = screen === 'fight' && !free
+  const pad = useMemo(() => padSheet(hands, letLoose), [hands, letLoose])
+  usePad(pad, fighting)
   return (
     <div ref={root} className="absolute inset-0" onPointerDown={wake}>
       {canvas}
