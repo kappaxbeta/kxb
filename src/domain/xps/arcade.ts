@@ -55,10 +55,15 @@ export interface ArcadeGame {
   gamepad: boolean
 }
 
+/** Whether this one is on the Arcade's wall, which is also where its page leads back to. */
+export function inArcade(xp: Pick<XpSummary, 'id' | 'playable'>): boolean {
+  return xp.playable && ARCADE_XPS.includes(xp.id)
+}
+
 /** The Arcade's games out of a catalogue already read, in the list's order. */
 export function arcadeFrom(catalogue: readonly XpSummary[]): ArcadeGame[] {
   return ARCADE_XPS.flatMap((id) => {
     const xp = catalogue.find((row) => row.id === id)
-    return xp?.playable ? [{ id: xp.id, name: xp.name, blurb: xp.blurb, cover: xp.cover, gamepad: xp.gamepad }] : []
+    return xp && inArcade(xp) ? [{ id: xp.id, name: xp.name, blurb: xp.blurb, cover: xp.cover, gamepad: xp.gamepad }] : []
   })
 }

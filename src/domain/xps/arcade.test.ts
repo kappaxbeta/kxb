@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { parseXp } from '@kxb/xp'
-import { ARCADE_XPS, arcadeFrom } from './arcade'
+import { ARCADE_XPS, arcadeFrom, inArcade } from './arcade'
 import type { XpSummary } from './catalogue'
 import { playableByAnyone } from './solo'
 
@@ -30,5 +30,11 @@ describe('the arcade', () => {
   it('keeps its own order, and leaves out what is off the shelf or no longer for one', () => {
     const games = arcadeFrom([row('pity'), row('pity-king', false), row('boxing'), row('pity-asteroid')])
     expect(games.map((game) => game.id)).toEqual(['pity-asteroid', 'pity'])
+  })
+
+  it('is where a game on the wall leads back to, and nothing else', () => {
+    expect(inArcade(row('pity-asteroid'))).toBe(true)
+    expect(inArcade(row('pity-king', false))).toBe(false)
+    expect(inArcade(row('boxing'))).toBe(false)
   })
 })

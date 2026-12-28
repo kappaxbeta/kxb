@@ -7,6 +7,22 @@ one of those syncs, and says what actually changed *here*.
 
 Dates are the day the sync landed. Versions follow the root `package.json`.
 
+## 0.5.1 — 2026-12-28
+
+Fixes only, no migrations.
+
+**Fixed**
+
+- The Play button on a game's page was a bare strip of colour. It has its padding
+  and round corners.
+- The link above a game from the Arcade leads back to the Arcade, not to the
+  Thingiverse.
+- The player no longer shakes on stairs in an XP level. The body leapt up a whole
+  step while the camera was still catching up; now they rise together. It showed
+  most in *Ladder Run*.
+- Walking up a stair no longer plays a jump, and the top of a jump no longer plays
+  a landing. Other players look right too, once they have reloaded the page.
+
 ## 0.5.0 — 2026-12-27
 
 Everything else upstream has, and one change of rules: there are no plans any more.

@@ -5,6 +5,7 @@ import { PadSticker } from '@/app/components/gamepad/sticker'
 import { MarketingShell } from '@/app/components/marketing-shell'
 import { describeCapability } from '@kxb/xp'
 import { PACKS } from '@kxb/xp/packs'
+import { inArcade } from '@/domain/xps/arcade'
 import { findXp, readXpDocument } from '@/domain/xps/catalogue'
 import { readXpViewer, type XpViewer } from '@/domain/xps/viewer'
 import { createClient, getUser } from '@/lib/supabase/server'
@@ -73,6 +74,10 @@ export default async function XpStorePage({ params }: { params: Promise<{ id: st
   ])
   if (!xp || !document) notFound()
 
+  // The Thingiverse lists everything, but a game with a place in the Arcade is
+  // mostly opened from there, so that is what "back" means for it.
+  const back = inArcade(xp) ? { href: '/arcade', label: `← ${t.arcade.title}` } : { href: '/browse', label: t.back }
+
   const user = await getUser()
   const viewer = await readXpViewer(supabase, user?.id ?? null)
 
@@ -87,8 +92,8 @@ export default async function XpStorePage({ params }: { params: Promise<{ id: st
     <MarketingShell locale={locale}>
       <div className="pb-4">
         <p className="pt-6 text-sm sm:pt-10">
-          <Link href="/browse" className="text-ink-muted transition hover:text-ink">
-            {t.back}
+          <Link href={back.href} className="text-ink-muted transition hover:text-ink">
+            {back.label}
           </Link>
         </p>
 
@@ -235,6 +240,9 @@ function Fact({ label, value, note }: { label: string; value: string; note: stri
   )
 }
 
+/** `.summon-cta` only paints; the size and the pill are each caller's to bring. */
+const PLAY_BUTTON = 'summon-cta inline-flex items-center rounded-full px-8 py-3 font-semibold transition'
+
 /**
  * Press play, or find out why not.
  *
@@ -247,7 +255,7 @@ function PlayDoor({ id, playable, viewer, t }: { id: string; playable: boolean; 
   if (playable) {
     return (
       <div className="mt-7">
-        <Link href={`/browse/xp/${id}/play`} className="summon-cta inline-flex">
+        <Link href={`/browse/xp/${id}/play`} className={PLAY_BUTTON}>
           {t.playIt}
         </Link>
       </div>
@@ -257,7 +265,7 @@ function PlayDoor({ id, playable, viewer, t }: { id: string; playable: boolean; 
   if (viewer.operator) {
     return (
       <div className="mt-7">
-        <Link href={`/xp/${id}`} className="summon-cta inline-flex">
+        <Link href={`/xp/${id}`} className={PLAY_BUTTON}>
           {t.playIt}
         </Link>
         <p className="mt-3 text-xs leading-relaxed text-ink-muted">

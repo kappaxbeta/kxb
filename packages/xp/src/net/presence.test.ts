@@ -63,6 +63,35 @@ describe('what goes on the wire', () => {
     expect('dance' in sampleAt({ x: 0, y: EYE_HEIGHT, z: 0 }, 0, { dance: false })).toBe(false)
   })
 
+  test('footing travels both ways, and is absent when nobody said', () => {
+    const at = { x: 0, y: EYE_HEIGHT, z: 0 }
+    expect(sampleAt(at, 0, { grounded: true }).grounded).toBe(true)
+    // `false` is a fact here and not a default - absent means an older client.
+    expect(sampleAt(at, 0, { grounded: false }).grounded).toBe(false)
+    expect('grounded' in sampleAt(at, 0)).toBe(false)
+  })
+
+  test('a body is in the air between two samples if either end is', () => {
+    const at = { x: 0, y: EYE_HEIGHT, z: 0 }
+    const between = (first: boolean, second: boolean) => {
+      const crowd = new Crowd(100)
+      crowd.remember('a', sampleAt(at, 0, { grounded: first }), 1000)
+      crowd.remember('a', sampleAt(at, 0, { grounded: second }), 1100)
+      return crowd.at('a', 1150)?.grounded
+    }
+    expect(between(true, true)).toBe(true)
+    expect(between(true, false)).toBe(false)
+    expect(between(false, true)).toBe(false)
+    expect(between(false, false)).toBe(false)
+  })
+
+  test('and an older client leaves the receiver to work it out', () => {
+    const crowd = new Crowd(100)
+    crowd.remember('a', sampleAt({ x: 0, y: EYE_HEIGHT, z: 0 }, 0), 1000)
+    crowd.remember('a', sampleAt({ x: 1, y: EYE_HEIGHT, z: 0 }, 0, { grounded: true }), 1100)
+    expect('grounded' in (crowd.at('a', 1150) ?? {})).toBe(false)
+  })
+
   test('a dance is carried through the buffer to whoever draws it', () => {
     // Interpolation has no midpoint between dancing and not, so the flag comes
     // off the sample being drawn *from* rather than being blended into nothing.

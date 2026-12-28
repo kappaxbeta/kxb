@@ -1498,6 +1498,15 @@ export function Running({
   const blockers = useRef<Blocker[]>([])
   /** Where the player ended up last frame - see the note above about ordering. */
   const playerAt = useRef<Vec3>({ x: arrival.x, y: arrival.y, z: arrival.z })
+  /**
+   * Where the player's body is *drawn*, which trails `playerAt` up a stair.
+   *
+   * The picture's copy and nobody else's: the ring and the body read it, and
+   * everything that decides something reads `playerAt`. See ./body/climb.
+   */
+  const drawnAt = useRef<Vec3>({ x: arrival.x, y: arrival.y, z: arrival.z })
+  /** Whether the player's feet are down, as the controller has it. */
+  const footing = useRef(true)
   /** Which way they are facing, in degrees, so the body turns with the camera. */
   const heading = useRef(arrival.facing)
   /**
@@ -5146,6 +5155,7 @@ export function Running({
           // The two animation facts the wire carries - see `Sample.dance`.
           dancing={dancingRef}
           down={down}
+          footing={footing}
           model={body.model}
           {...(xp.clips ? { clips: xp.clips } : {})}
           scale={body.scale}
@@ -5419,8 +5429,12 @@ export function Running({
         view={view}
         {...(xp.world.ground ? { ground: xp.world.floorY } : {})}
         onMove={onMove}
-        track={(position, facing, teleported) => {
+        track={(position, facing, teleported, drawnY, grounded) => {
           playerAt.current = position
+          drawnAt.current.x = position.x
+          drawnAt.current.y = drawnY
+          drawnAt.current.z = position.z
+          footing.current = grounded
           heading.current = facing
           // Bumped in the same breath as the position it refers to, so anything
           // reading both sees them together whichever frame loop runs first.
@@ -5445,18 +5459,17 @@ export function Running({
         learning it from the scoreboard after the first goal, is learning it too
         late to have played differently.
       */}
-      {side && shows ? <OwnRing at={playerAt} team={side} /> : null}
+      {side && shows ? <OwnRing at={drawnAt} team={side} /> : null}
 
       {/*
         Your own body, with bones, in third person only.
 
         Sampled from the same ref the controller fills, converted to feet - the
         wire carries feet and so does every other body, and one convention is
-        cheaper than two. Speed and footing are worked out inside `SkinnedBody`
-        from successive samples, exactly as they are for everybody else: the
-        controller does know the truth, but a second way of deriving the same
-        thing is a second way for the local body to disagree with how it looks
-        on somebody else's screen.
+        cheaper than two. Speed is worked out inside `SkinnedBody` from
+        successive samples, exactly as it is for everybody else. Footing was too,
+        and could not be: see `Sample.grounded`. It is handed over now, here and
+        on the wire, so both screens still tell the same story.
       */}
       {shows ? (
         <SkinnedBody
@@ -5468,10 +5481,11 @@ export function Running({
           {...(handHeld ? { holding: handHeld } : {})}
           {...(body.pose ? { rest: body.pose } : {})}
           sample={() => ({
-            x: playerAt.current.x,
-            y: playerAt.current.y - EYE_HEIGHT,
-            z: playerAt.current.z,
+            x: drawnAt.current.x,
+            y: drawnAt.current.y - EYE_HEIGHT,
+            z: drawnAt.current.z,
             facing: heading.current,
+            grounded: footing.current,
             /**
              * Asked once a frame rather than handed in as a prop.
              *

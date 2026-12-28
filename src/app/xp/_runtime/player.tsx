@@ -15,6 +15,7 @@ import {
   sideCamera,
   yawFor,
 } from '@/app/xp/_runtime/camera'
+import { CLIMB_SETTLE, climbLeft } from '@/app/xp/_runtime/body/climb'
 import { samePlace } from '@/app/xp/_runtime/spawn'
 import {
   NO_VR_INPUT,
@@ -399,8 +400,19 @@ export interface PlayerProps {
    * but cannot tell it from a very fast frame, and something has to, or the line
    * between where somebody died and where they respawned counts as travel
    * through everything in between. See `stepRun` in ./race.
+   *
+   * `drawnY` is the eye height to *draw* the body at, which trails `position.y`
+   * for a moment after a stair - see ./body/climb. `grounded` is whether the
+   * feet are down, which a body cannot tell from its own height: a stair is a
+   * rise with the feet down and the top of a jump is a standstill with them up.
    */
-  track?: (position: Vec3, facing: number, teleported: boolean) => void
+  track?: (
+    position: Vec3,
+    facing: number,
+    teleported: boolean,
+    drawnY: number,
+    grounded: boolean,
+  ) => void
 }
 
 /**
@@ -639,6 +651,8 @@ export function Player({
    * sinking rather than like you are.
    */
   const eyeY = useRef(spawn.y + EYE_HEIGHT)
+  /** How far below its feet the body is still drawn, after a stair. */
+  const climb = useRef(0)
   /**
    * How far back the chase camera is sitting right now. See `CHASE_EASE`.
    *
@@ -715,6 +729,7 @@ export function Player({
     (at: { x: number; y: number; z: number; facing: number }) => {
       position.current = { x: at.x, y: at.y + EYE_HEIGHT, z: at.z }
       eyeY.current = position.current.y
+      climb.current = 0
       placeRig(position.current.x, position.current.y, position.current.z)
       /**
        * The rig's own turn, reset by arriving.
@@ -1376,6 +1391,7 @@ export function Player({
      */
     if (result.restarted) {
       eyeY.current = result.position.y
+      climb.current = 0
       // The stride too: a fall carried at full sprint must not walk you off
       // the spawn the frame you arrive back on it.
       stride.current.x = 0
@@ -1401,11 +1417,12 @@ export function Player({
     if (target < eyeY.current) {
       eyeY.current = target
     } else {
-      eyeY.current += (target - eyeY.current) * (1 - Math.exp(-delta / 0.06))
+      eyeY.current += (target - eyeY.current) * (1 - Math.exp(-delta / CLIMB_SETTLE))
       // Close enough is close enough: without this it approaches forever and
       // the camera never quite settles.
       if (Math.abs(target - eyeY.current) < 0.001) eyeY.current = target
     }
+    climb.current = climbLeft(climb.current, result.climbed, delta)
 
     /**
      * Where the camera ends up.
@@ -1567,6 +1584,8 @@ export function Player({
       // to the spawn is a jump made *inside* the step, so the identity check
       // above cannot see it.
       put || result.restarted,
+      result.position.y - climb.current,
+      result.grounded,
     )
     tracked.current = result.position
 

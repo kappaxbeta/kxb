@@ -1292,3 +1292,34 @@ describe('a floor thinner than its cell', () => {
     expect(position.y - EYE_HEIGHT).toBeCloseTo(0.5, 4)
   })
 })
+
+describe('what a climb reports', () => {
+  /** A floor, and one cell more of it from x=2 on. */
+  const STAIR: SolidTest = (x, y) => y === 0 || (y === 1 && x >= 2)
+  const from = (over: Partial<StepInput>) =>
+    step({
+      position: { x: 1.65, y: 1 + EYE_HEIGHT, z: 0.5 },
+      velocityY: 0,
+      moveX: 0.1,
+      moveZ: 0,
+      jump: false,
+      grounded: true,
+      delta: FRAME,
+      isSolid: STAIR,
+      ...over,
+    })
+
+  test('a stair says how high it was, on the frame it is taken', () => {
+    const up = from({})
+    expect(up.position.y).toBeCloseTo(2 + EYE_HEIGHT, 6)
+    expect(up.climbed).toBeCloseTo(1, 6)
+    expect(up.grounded).toBe(true)
+  })
+
+  test('the flat and a jump are not climbs', () => {
+    expect(from({ position: { x: 0.5, y: 1 + EYE_HEIGHT, z: 0.5 } }).climbed).toBe(0)
+    const jumped = from({ position: { x: 0.5, y: 1 + EYE_HEIGHT, z: 0.5 }, jump: true })
+    expect(jumped.position.y).toBeGreaterThan(1 + EYE_HEIGHT)
+    expect(jumped.climbed).toBe(0)
+  })
+})
