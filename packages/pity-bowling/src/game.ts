@@ -1,3 +1,4 @@
+import { t } from './german'
 import { position, settled } from './score'
 
 /**
@@ -66,8 +67,8 @@ export function scoreBall(game: Game, pins: number, facing: number): Game {
   let message: Game['message']
   if (pins === facing && facing === 10) message = { text: 'STRIKE', tone: 'strike' }
   else if (pins === facing) message = { text: 'SPARE', tone: 'spare' }
-  else if (pins === 0) message = { text: CONSOLATIONS[pityTaken % CONSOLATIONS.length], tone: 'pity' }
-  else message = { text: pins === 1 ? '1 pin' : `${pins} pins`, tone: 'count' }
+  else if (pins === 0) message = { text: t.any(CONSOLATIONS[pityTaken % CONSOLATIONS.length]), tone: 'pity' }
+  else message = { text: pins === 1 ? t('1 pin') : t('{n} pins', { n: pins }), tone: 'count' }
 
   return {
     rolls,
@@ -83,8 +84,9 @@ export function scoreBall(game: Game, pins: number, facing: number): Game {
 export function nextBall(game: Game): Game {
   if (position(game.rolls).over) {
     const total = settled(game.rolls)
-    const help = game.pityTaken === 0 ? 'no pity taken' : game.pityTaken === 1 ? '1 pity ball' : `${game.pityTaken} pity balls`
-    return { ...game, phase: 'over', pity: false, message: { text: `${total} · ${help}`, tone: 'final' } }
+    const n = game.pityTaken
+    const text = n === 0 ? t('{total} · no pity taken', { total }) : n === 1 ? t('{total} · 1 pity ball', { total }) : t('{total} · {n} pity balls', { total, n })
+    return { ...game, phase: 'over', pity: false, message: { text, tone: 'final' } }
   }
   return { ...game, phase: 'ready' }
 }

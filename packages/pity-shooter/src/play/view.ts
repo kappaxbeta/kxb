@@ -1,4 +1,6 @@
 import { mine, othersHere, settled, type Session } from '../net'
+import { spoken } from '@kxb/tongue'
+import { called, t } from '../german'
 import {
   ARSENAL,
   giftFor,
@@ -77,7 +79,7 @@ export function readView(session: Session, zoom = 0): View {
       const own = session.playing && fighter.id === session.me.id
       return {
         id: fighter.id,
-        name: own ? 'YOU' : fighter.name.toUpperCase(),
+        name: own ? t('YOU') : called(fighter.name.toUpperCase(), fighter.isBot),
         tint: tintOf(fighter.id, own),
         score: fighter.score,
         deaths: fighter.deaths,
@@ -88,12 +90,15 @@ export function readView(session: Session, zoom = 0): View {
     winner: match.winner,
     owner: match.owner,
     settled: link ? settled(link) : true,
-    others: link ? othersHere(link).map((other) => other.name || 'SOMEONE') : [],
+    others: link ? othersHere(link).map((other) => called(other.name || 'SOMEONE')) : [],
     zoomed: zoom > 0.5,
   }
 }
 
 export const same = (a: View, b: View): boolean => JSON.stringify(a) === JSON.stringify(b)
+
+/** A decimal, with the comma German has there. */
+export const comma = (decimal: string): string => (spoken() === 'de' ? decimal.replace('.', ',') : decimal)
 
 export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 

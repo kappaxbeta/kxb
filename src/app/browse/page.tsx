@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { MarketingShell } from '@/app/components/marketing-shell'
-import { XpShelf, type StoreCartridge } from '@/app/browse/xp-shelf'
+import { StoreWall, type StoreGame } from '@/app/browse/store-wall'
 import { WorldCard } from '@/app/worlds/world-card'
 import { InkPad } from '@/app/world/_ink'
 import { worldDict } from '@/app/i18n/world'
@@ -84,7 +84,7 @@ export default async function BrowsePage() {
   const [xps, worlds, viewer] = await Promise.all([
     // The client, so the operator's overlay is applied: a level taken off the
     // shelf in /ovaloffice/xps is not in the shop window.
-    listXpCatalogue(supabase),
+    listXpCatalogue(supabase, locale),
     listPublicWorlds(supabase, { sort: 'used' }),
     readXpViewer(supabase, user?.id ?? null),
   ])
@@ -118,23 +118,12 @@ export default async function BrowsePage() {
             {t.xpBody}
           </p>
 
-          {/*
-            A shelf, not a grid of cards. See `xp-shelf.tsx` for why this page
-            was the last to change and what the trade was.
-          */}
           <div className="mt-6">
-            <XpShelf xps={shelf.map((xp) => storeCartridge(xp, t, locale))} t={t} />
+            <StoreWall games={shelf.map((xp) => storeGame(xp, t, locale))} t={t} />
           </div>
 
-          {/*
-            The create door, under the shelf rather than the last tile in it.
-
-            It was a tile because the grid had a hole to fill - a store with five
-            things in it must look like one that just opened rather than one that
-            failed - and a shelf has no hole: an unfinished row of cartridges
-            reads as a shelf with room on it, which is exactly right. So the door
-            can stop pretending to be a game and be a door.
-          */}
+          {/* The create door, under the games rather than the last card among
+              them: it is a door and should not look like something to play. */}
           <div className="mt-6 sm:max-w-md">
             <MakeOne viewer={viewer} t={t} />
           </div>
@@ -216,51 +205,39 @@ export default async function BrowsePage() {
   )
 }
 
-/**
- * One published level, as the shelf needs it.
- *
- * The counts and the capability words are composed here rather than in the
- * browser, which is the call every other shelf made: they are finished the
- * moment the page renders and never change again, and shipping `fill` plus a
- * dictionary into the client to reassemble them is a second bill on a component
- * already paying for a WebGL context.
- */
-function storeCartridge(xp: XpSummary, t: StoreDict, locale: Locale): StoreCartridge {
+/** One published level, as the store's wall needs it. */
+function storeGame(xp: XpSummary, t: StoreDict, locale: Locale): StoreGame {
+  /*
+    Pieces before things, and both before whether it is scripted, because "how
+    big" and "is anything happening" are the two questions a summary can answer
+    and the rest is trivia until you open it.
+  */
+  const counts = `${fill(xp.pieces === 1 ? t.pieceOne : t.pieces, {
+    n: xp.pieces.toLocaleString(locale),
+  })} · ${fill(xp.things === 1 ? t.thingOne : t.things, {
+    n: xp.things.toLocaleString(locale),
+  })}${xp.scripted ? ` ${t.scripted}` : ''}`
+
   return {
     id: xp.id,
     name: xp.name,
     blurb: xp.blurb,
     cover: xp.cover,
-    finish: xp.finish,
-    hue: xp.hue,
     href: `/browse/xp/${xp.id}`,
     playHref: xp.playable ? playAt(xp.id) : null,
-    /*
-      Pieces before things, and both before whether it is scripted, because
-      "how big" and "is anything happening" are the two questions a summary can
-      answer and the rest is trivia until you open it. The card made this
-      argument first; the ordering is its.
-    */
-    facts: `${fill(xp.pieces === 1 ? t.pieceOne : t.pieces, {
-      n: xp.pieces.toLocaleString(locale),
-    })} · ${fill(xp.things === 1 ? t.thingOne : t.things, {
-      n: xp.things.toLocaleString(locale),
-    })}${xp.scripted ? ` ${t.scripted}` : ''}`,
-    joystick: xp.gamepad,
-    // The joystick first: it is the one somebody standing at a cabinet looks for.
-    chips: [
-      ...(xp.gamepad ? [t.gamepad] : []),
-      ...xp.capabilities.map((capability) => CAPABILITY_WORDS[capability] ?? capability),
-    ],
+    gamepad: xp.gamepad,
+    // A game that is code has no pieces to count, and "0 pieces" says nothing.
+    facts:
+      xp.pieces === 0
+        ? null
+        : [counts, ...xp.capabilities.map((capability) => CAPABILITY_WORDS[capability] ?? capability)].join(' · '),
   }
 }
 
 /**
  * A short word per capability, which the long ones in `describeCapability` are
  * not: that function writes a sentence for an operator picking a level out of a
- * dropdown, and this is a chip on a panel somebody is scanning.
- *
- * Moved here with the card it used to live on.
+ * dropdown, and this is one word on a card somebody is scanning.
  */
 const CAPABILITY_WORDS: Record<string, string> = {
   freeplay: 'wander',

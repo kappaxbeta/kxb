@@ -60,8 +60,8 @@ export type XpWords = Readonly<Record<string, XpPhrases>>
  */
 export const MAX_LOCALES = 20
 export const MAX_PHRASES = 500
-/** A key is a sentence, so it is allowed to be one. */
-export const MAX_PHRASE_KEY = 200
+/** A key is a sentence, or a level's whole blurb. */
+export const MAX_PHRASE_KEY = 600
 export const MAX_PHRASE_TEXT = 1000
 
 /**

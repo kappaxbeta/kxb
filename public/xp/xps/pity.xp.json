@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity"
+  },
+  "words": {
+    "de": {
+      "Blocks fall into a pit and you make them fit. Fill a row and it goes; fill four at once and there is no pity at all. For one player, it gets faster, and it always ends the same way.": "Klötze fallen in eine Grube, und du machst, dass sie passen. Füll eine Reihe, und sie verschwindet; füll vier auf einmal, und es gibt gar kein Mitleid. Für eine Person, es wird schneller, und es endet immer gleich."
+    }
   }
 }

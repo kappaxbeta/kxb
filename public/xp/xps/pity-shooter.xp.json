@@ -18,5 +18,10 @@
   },
   "frame": {
     "game": "pity-shooter"
+  },
+  "words": {
+    "de": {
+      "A neon arena on an island grown from a five-letter code, a new one whenever you like. Fight bots on your own or fill the seats with friends: four guns, five boosters, jump pads and a contour map that lights up when somebody goes off. Keep losing and the island feels sorry for you - first a shield, then speed, then somebody leaves you a rail.": "Eine Neonarena auf einer Insel, die aus einem Code mit fünf Buchstaben wächst, und eine neue, wann immer du willst. Kämpf allein gegen Bots oder füll die Plätze mit Freunden: vier Waffen, fünf Booster, Sprungfelder und eine Höhenkarte, die aufleuchtet, wenn jemand losballert. Verlier immer weiter, und die Insel hat Mitleid: Erst gibt es einen Schild, dann Tempo, dann lässt dir jemand eine Rail liegen."
+    }
   }
 }

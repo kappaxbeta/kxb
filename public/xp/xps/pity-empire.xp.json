@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity-empire"
+  },
+  "words": {
+    "de": {
+      "Build a neon stronghold, tax the people who live in it, and take the galaxy one planet at a time. Farms, mills and restaurants feed the city, miners work the asteroids, and fleets carry your army to somebody else's front door. One player or two on the same save, together or against each other, with up to three computer lords who feel terrible every time they beat you.": "Bau eine Neonfestung, besteuere die Leute, die darin wohnen, und erobere die Galaxie Planet für Planet. Farmen, Mühlen und Restaurants ernähren die Stadt, Bergleute bearbeiten die Asteroiden, und Flotten tragen deine Armee vor fremde Haustüren. Allein oder zu zweit im selben Spielstand, miteinander oder gegeneinander, mit bis zu drei Computerfürsten, denen es jedes Mal furchtbar leidtut, wenn sie dich schlagen."
+    }
   }
 }

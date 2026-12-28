@@ -34,6 +34,8 @@ export interface CafeDict {
   noNewCustomers: string
   onTheMenu: string
   nothingCanBeMade: string
+  /** In front of the name of what you are holding. */
+  inHand: string
   waiting: string
 
   mouseHint: string
@@ -143,6 +145,7 @@ export const CAFE_EN: CafeDict = {
   takingCustomers: 'taking customers',
   noNewCustomers: 'no new customers',
   onTheMenu: 'On the menu',
+  inHand: 'Carrying',
   nothingCanBeMade:
     'Nothing can be made. Check you still have the crates and the equipment for a dish.',
   waiting: 'Waiting',
@@ -239,6 +242,7 @@ export const CAFE_DE: CafeDict = {
   takingCustomers: 'nimmt Gäste an',
   noNewCustomers: 'keine neuen Gäste',
   onTheMenu: 'Auf der Karte',
+  inHand: 'In der Hand:',
   nothingCanBeMade:
     'Es lässt sich nichts machen. Prüfen Sie, ob Sie noch die Kisten und die Geräte für ein Gericht haben.',
   waiting: 'Wartet',
@@ -427,6 +431,7 @@ export const CAFE_BG: CafeDict = {
   takingCustomers: 'приема гости',
   noNewCustomers: 'без нови гости',
   onTheMenu: 'В менюто',
+  inHand: 'В ръцете:',
   nothingCanBeMade:
     'Не може да се направи нищо. Проверете дали още имате касетките и уредите за някое ястие.',
   waiting: 'Чака',

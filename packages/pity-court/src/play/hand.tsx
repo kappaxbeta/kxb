@@ -1,3 +1,4 @@
+import { t } from '../german'
 import type { Clerk } from './clerk'
 import styles from './hand.module.css'
 import { SympathyCard } from './sympathy-card'
@@ -9,8 +10,8 @@ export function Hand({ view, clerk }: { view: View; clerk: Clerk }) {
   const cards = view.phase === 'voting' ? view.hand.filter((one) => one.open) : view.hand
   if (cards.length === 0) return null
   return (
-    <section className={styles.hand} aria-label="Your sympathy cards">
-      <h3>YOUR SYMPATHY CARDS</h3>
+    <section className={styles.hand} aria-label={t('Your sympathy cards')}>
+      <h3>{t('YOUR SYMPATHY CARDS')}</h3>
       <div>
         {cards.map(({ card, open }) => (
           <SympathyCard key={card} card={card} open={open} onPlay={() => clerk.play(card)} />

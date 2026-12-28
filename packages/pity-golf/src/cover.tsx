@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import styles from './box-art.module.css'
+import { t } from './german'
 import { COLOURWAYS, SKY } from './palette'
 
 /**
@@ -70,15 +71,15 @@ export function Cover({
       }}
     >
       <div className={styles.spine}>
-        <span className={styles.spineText}>NEON · SUNSET · 9 HOLE</span>
+        <span className={styles.spineText}>{t('NEON · SUNSET · 9 HOLE')}</span>
       </div>
 
       <div className={styles.body}>
         <div className={styles.header}>
           <span>KXB ARCADE</span>
           <span className={styles.course}>
-            COURSE {code}
-            <button type="button" className={styles.reroll} onClick={onReroll} aria-label="Grow a new course">
+            {t('COURSE {code}', { code })}
+            <button type="button" className={styles.reroll} onClick={onReroll} aria-label={t('Grow a new course')}>
               ↻
             </button>
           </span>
@@ -99,23 +100,23 @@ export function Cover({
             <polygon points={BURST} fill={colours.edge} stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
           </svg>
           <span className={styles.stickerText}>
-            MERCY
+            {t('MERCY')}
             <br />
-            INCLUDED*
-            <span className={styles.stickerSmall}>missed? the hole cares</span>
+            {t('INCLUDED*')}
+            <span className={styles.stickerSmall}>{t('missed? the hole cares')}</span>
           </span>
         </div>
 
         <div className={styles.foot}>
           <div className={styles.chips}>
             <button type="button" autoFocus className={styles.play} onClick={go}>
-              PLAY
+              {t('PLAY')}
             </button>
-            <span className={styles.chip}>TOUCH</span>
-            <span className={styles.chip}>9 HOLES</span>
-            <span className={styles.chip}>1 PLAYER</span>
+            <span className={styles.chip}>{t('TOUCH')}</span>
+            <span className={styles.chip}>{t('9 HOLES')}</span>
+            <span className={styles.chip}>{t('1 PLAYER')}</span>
           </div>
-          <span className={styles.footnote}>*the cup grows every time you miss</span>
+          <span className={styles.footnote}>{t('*the cup grows every time you miss')}</span>
         </div>
       </div>
     </div>

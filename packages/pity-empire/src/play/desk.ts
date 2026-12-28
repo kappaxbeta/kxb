@@ -1,9 +1,11 @@
 import type { XpHost, XpSaveInfo, XpSaves, XpSocket } from '@kxb/xp/host'
 import { SaveStale } from '@kxb/xp/host'
+import { t } from '../german'
 import { advance, askForSave, closeSession, command, company, mine, openSession, setPace, type Person, type Session } from '../net'
 import { begin, BUILDINGS, freshSeed, HZ, planetsOf, readGame, refusal, SIDE, step, type BuildingKind, type Command, type Game, type Stance } from '../sim'
 import { Theatre, type Hit, type Show } from '../scene'
 import { hintsFor } from './hints'
+import { titled } from './shelf'
 import { createSound, type Sound } from './sound'
 import { hear, hello, type Line, type News } from './talk'
 import { aimed } from './aim'
@@ -40,7 +42,7 @@ function inTime(joining: Promise<XpSocket>): Promise<XpSocket> {
     let late = false
     const timer = window.setTimeout(() => {
       late = true
-      reject(new Error('The other player cannot be reached just now. Your war is saved; try it again from LOAD.'))
+      reject(new Error(t('The other player cannot be reached just now. Your war is saved; try it again from LOAD.')))
     }, PATIENCE)
     joining.then(
       (socket) => {
@@ -50,7 +52,7 @@ function inTime(joining: Promise<XpSocket>): Promise<XpSocket> {
       },
       (error: unknown) => {
         window.clearTimeout(timer)
-        reject(error instanceof Error ? error : new Error('The other player cannot be reached just now.'))
+        reject(error instanceof Error ? error : new Error(t('The other player cannot be reached just now.')))
       },
     )
   })
@@ -186,7 +188,7 @@ export class Desk {
     try {
       return await what()
     } catch (error) {
-      this.toast({ text: error instanceof Error ? error.message : 'That did not work.', tone: 'bad' })
+      this.toast({ text: error instanceof Error ? t.any(error.message) : t('That did not work.'), tone: 'bad' })
       return null
     } finally {
       this.set({ busy: null })
@@ -197,41 +199,41 @@ export class Desk {
     this.sound.wake()
     const { settings } = this.ui
     const name = this.now.person?.name
-    return this.attempt('STARTING…', async () => {
+    return this.attempt(t('STARTING…'), async () => {
       const game = begin({ ...settings, names: name ? [name] : [] })
       if (settings.mode === 'solo') {
         this.sit(game, null, 0)
         this.say(hello(settings.level))
         return
       }
-      if (!this.saves?.share || !this.now.person) throw new Error('Two players share a save, so both of you need to be signed in.')
+      if (!this.saves?.share || !this.now.person) throw new Error(t('Two players share a save, so both of you need to be signed in.'))
       const save = await this.saves.save({ name: this.title(game), note: this.note(game), data: game })
       const code = await this.saves.share(save.id)
       await this.join(game, save)
       this.tell({ code })
       this.set({ panel: 'saves' })
-      this.say({ who: 'steward', name: 'Steward Rewind', text: `Give your friend this code: ${code}. Until they are here the computer keeps their chair warm.` })
+      this.say({ who: 'steward', name: 'Steward Rewind', text: t('Give your friend this code: {code}. Until they are here the computer keeps their chair warm.', { code }) })
     })
   }
 
   load(id: string): Promise<unknown> {
     this.sound.wake()
-    return this.attempt('LOADING…', async () => {
+    return this.attempt(t('LOADING…'), async () => {
       const { info, data } = await this.saves!.load(id)
       const game = readGame(data)
-      if (!game) throw new Error('That save cannot be read. It may be from a newer version of the game.')
+      if (!game) throw new Error(t('That save cannot be read. It may be from a newer version of the game.'))
       if (game.mode === 'solo') this.sit(game, info, 0)
       else await this.join(game, info)
     })
   }
 
   enter(code: string): Promise<unknown> {
-    return this.attempt('JOINING…', async () => {
-      if (!this.saves?.join) throw new Error('Sign in to open somebody else’s save.')
+    return this.attempt(t('JOINING…'), async () => {
+      if (!this.saves?.join) throw new Error(t('Sign in to open somebody else’s save.'))
       const info = await this.saves.join(code)
       const { data } = await this.saves.load(info.id)
       const game = readGame(data)
-      if (!game) throw new Error('That save cannot be read. It may be from a newer version of the game.')
+      if (!game) throw new Error(t('That save cannot be read. It may be from a newer version of the game.'))
       await this.join(game, info)
     })
   }
@@ -240,14 +242,14 @@ export class Desk {
   upload(name: string, game: Game): void {
     this.sound.wake()
     this.sit(game, null, 0)
-    this.toast({ text: `${name} is loaded. Save it to keep it here.`, tone: 'good' })
+    this.toast({ text: t('{name} is loaded. Save it to keep it here.', { name: titled(name) }), tone: 'good' })
   }
 
   /** Sits down at a shared save, with a wire to whoever else has it open. */
   private async join(game: Game, info: XpSaveInfo): Promise<void> {
     const joining = this.host?.network?.join(`save-${info.id}`)
     const socket = joining && (await inTime(joining))
-    if (!socket) throw new Error('There is no way to reach the other player from here.')
+    if (!socket) throw new Error(t('There is no way to reach the other player from here.'))
     this.sit(game, info, info.seat, socket)
   }
 
@@ -273,9 +275,9 @@ export class Desk {
   }
 
   share(): Promise<unknown> {
-    return this.attempt('SHARING…', async () => {
+    return this.attempt(t('SHARING…'), async () => {
       const { save } = this.now
-      if (!save || !this.saves?.share) throw new Error('Save it with your account first.')
+      if (!save || !this.saves?.share) throw new Error(t('Save it with your account first.'))
       this.tell({ code: await this.saves.share(save.id) })
     })
   }
@@ -301,7 +303,7 @@ export class Desk {
     if (!session.keeping && company(session).length > 0) {
       // The other machine has the clock, so it has the right copy.
       askForSave(session)
-      if (!quiet) this.toast({ text: 'Asked the other player’s machine to save.', tone: 'plain' })
+      if (!quiet) this.toast({ text: t('Asked the other player’s machine to save.'), tone: 'plain' })
       return
     }
     this.tell({ saving: true })
@@ -312,15 +314,15 @@ export class Desk {
       if (this.session !== session) return this.tell({ saving: false })
       session.version = save.version
       this.tell({ saving: false, save: { ...save } })
-      if (!quiet) this.toast({ text: (await saves.kept()) === 'account' ? 'Saved with your account.' : 'Saved in this browser. Sign in to have it everywhere.', tone: 'good' })
+      if (!quiet) this.toast({ text: (await saves.kept()) === 'account' ? t('Saved with your account.') : t('Saved in this browser. Sign in to have it everywhere.'), tone: 'good' })
     } catch (error) {
       this.tell({ saving: false })
       if (error instanceof SaveStale && this.session === session) {
         // Somebody went on with this war on another device. Both are worth keeping.
         this.tell({ save: null })
-        this.toast({ text: 'This war went on somewhere else meanwhile. This one is kept as a save of its own.', tone: 'plain' })
+        this.toast({ text: t('This war went on somewhere else meanwhile. This one is kept as a save of its own.'), tone: 'plain' })
         if (!session.socket) return this.keep(quiet, `${write.name} (2)`.slice(0, 60))
-      } else this.toast({ text: error instanceof Error ? error.message : 'It was not saved.', tone: 'bad' })
+      } else this.toast({ text: error instanceof Error ? t.any(error.message) : t('It was not saved.'), tone: 'bad' })
     }
   }
 
@@ -361,7 +363,7 @@ export class Desk {
   order(what: Command, quiet = false): boolean {
     const no = command(this.session, what)
     if (no && !quiet) {
-      this.toast({ text: no, tone: 'bad' })
+      this.toast({ text: t.any(no), tone: 'bad' })
       this.sound.no()
     } else if (!no) this.sound.yes()
     this.tell()

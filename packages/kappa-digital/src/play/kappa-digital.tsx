@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { usePad } from '@kxb/gamepad'
 import type { XpHost } from '@kxb/xp/host'
+import { t } from '../german'
 import { Cover } from './cover'
 import { Desk } from './desk'
 import { padSheets } from './gamepad'
@@ -71,7 +72,7 @@ export function KappaDigital({ host, seed, linkTo, scan, visit }: KappaDigitalPr
       <div ref={stick} className={styles.stick} aria-hidden="true" />
       {lost && (
         <p className={styles.lost} role="alert">
-          This browser cannot draw in 3D, and this village is only that.
+          {t('This browser cannot draw in 3D, and this village is only that.')}
         </p>
       )}
       {desktop.screen === 'village' ? <Hud desk={desk} desktop={desktop} linkTo={linkTo} scan={scan} visit={visit} /> : <Cover desk={desk} desktop={desktop} visit={visit} />}

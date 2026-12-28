@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { XpScene } from '@/app/xp/_runtime/scene'
 import { useIsTouch } from '@/app/xp/_runtime/hud/touch-controls'
-import { teamsOf } from '@kxb/xp'
+import { teamsOf, translator } from '@kxb/xp'
 import {
   joinBattle,
   restartBattle,
@@ -172,7 +172,9 @@ export function XpMatchRoom({
   staff: boolean
 }) {
   const refusal = useRefusal()
-  const t = battleDict(useLocale()).xpRoom
+  const locale = useLocale()
+  const t = battleDict(locale).xpRoom
+  const levelName = translator(xp.words, locale)(xp.name)
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -280,7 +282,7 @@ export function XpMatchRoom({
       slug,
       battleId: battle.id,
       name: battle.name,
-      xpName: xp.name,
+      xpName: levelName,
       preset: rules.preset,
       status: battle.status,
       joined,
@@ -307,7 +309,7 @@ export function XpMatchRoom({
     battle.name,
     battle.status,
     battle.participants,
-    xp.name,
+    levelName,
     rules.preset,
     joined,
     isHost,
@@ -1167,7 +1169,7 @@ export function XpMatchRoom({
                     n: needed,
                     tag:
                       needed > MIN_PLAYERS
-                        ? fill(t.builtFor, { name: xp.name, n: needed })
+                        ? fill(t.builtFor, { name: levelName, n: needed })
                         : '',
                   })
                 : isHost

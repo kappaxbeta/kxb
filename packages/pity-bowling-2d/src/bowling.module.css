@@ -289,6 +289,8 @@
   gap: 4px;
   text-align: center;
   white-space: nowrap;
+  width: max-content;
+  max-width: calc(100% - 24px);
 }
 
 .hintMain {
@@ -305,6 +307,7 @@
 
 .hintKeys {
   font-size: 11px;
+  white-space: normal;
   opacity: 0.6;
 }
 

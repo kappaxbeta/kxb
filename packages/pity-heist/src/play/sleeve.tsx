@@ -1,3 +1,4 @@
+import { t } from '../german'
 import styles from './sleeve.module.css'
 
 /** The printed part of the box, in the hand all the Pity games are printed in. Nothing here can be pressed. */
@@ -11,7 +12,7 @@ const BURST = Array.from({ length: 48 }, (_, index) => {
 export function Spine() {
   return (
     <div className={styles.spine} aria-hidden="true">
-      <span className={styles.spineText}>NEON · LOOT · SOME PITY</span>
+      <span className={styles.spineText}>{t('NEON · LOOT · SOME PITY')}</span>
     </div>
   )
 }
@@ -45,11 +46,11 @@ export function Sticker() {
         <polygon points={BURST} fill="#ffd23d" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
       </svg>
       <span className={styles.stickerText}>
-        GET CAUGHT,
+        {t('GET CAUGHT,')}
         <br />
-        GET A
+        {t('GET A')}
         <br />
-        BISCUIT
+        {t('BISCUIT')}
         <span className={styles.stickerFace}>(;_;)</span>
       </span>
     </div>

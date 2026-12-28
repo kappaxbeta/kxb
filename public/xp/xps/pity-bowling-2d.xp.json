@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity-bowling-2d"
+  },
+  "words": {
+    "de": {
+      "Ten frames on a rainbow lane in a room that is not there. Flick toward the pins and curl it to hook. Throw a gutter ball and the bumpers come up for your next one, because everybody deserves a little pity.": "Zehn Frames auf einer Regenbogenbahn in einem Raum, den es nicht gibt. Schnipp in Richtung der Pins und zieh eine Kurve für den Hook. Wirf in die Rinne, und beim nächsten Wurf fahren die Banden hoch, denn ein bisschen Mitleid hat jeder verdient."
+    }
   }
 }

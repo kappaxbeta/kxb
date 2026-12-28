@@ -1,4 +1,5 @@
 import type { Amount, Effect, Face, Tally } from './face'
+import { t } from '../german'
 
 /**
  * What a card says on its face, read off what it does.
@@ -27,12 +28,18 @@ function amount(n: Amount, now: Now | undefined, extra = 0): string {
   return `${n.base}`
 }
 
+/** The sentence put together here is the English, and the key to the German one. ../german.test goes through every card there is. */
+function said(sentence: string, n: string, of?: Amount): string {
+  const per = typeof of === 'object' ? of.per : 1
+  return t.any(sentence, { n, per, every: 1 / per })
+}
+
 /** On offer, how it grows. In your hand, that it does: the number there has already grown. */
 function grows(n: Amount, now?: Now): string {
   if (typeof n === 'number') return ''
   const of = GROWS[n.of]
   if (now) return `, grows with ${of.with}`
-  return n.per < 1 ? `, +1 for every ${1 / n.per} ${of.each}` : `, +${n.per} for every ${of.each}`
+  return n.per < 1 ? `, +1 for every {every} ${of.each}` : `, +{per} for every ${of.each}`
 }
 
 export function line(effect: Effect, now?: Now): string {
@@ -40,39 +47,43 @@ export function line(effect: Effect, now?: Now): string {
     case 'hit': {
       const n = amount(effect.n, now, now?.hype ?? 0)
       const times = effect.times ?? 1
-      return `Hit ${n}${TIMES[times] ?? `, ${times} times`}${grows(effect.n, now)}`
+      return said(`Hit {n}${TIMES[times] ?? `, ${times} times`}${grows(effect.n, now)}`, n, effect.n)
     }
     case 'guard':
-      return `Guard ${amount(effect.n, now)}${grows(effect.n, now)}`
+      return said(`Guard {n}${grows(effect.n, now)}`, amount(effect.n, now), effect.n)
     case 'guilt':
-      return `Guilt ${effect.n}`
+      return t('Guilt {n}', effect)
     case 'static':
-      return `Static ${effect.n}`
+      return t('Static {n}', effect)
     case 'hype':
-      return `Hype ${effect.n}`
+      return t('Hype {n}', effect)
     case 'heal':
-      return `Heal ${effect.n}`
+      return t('Heal {n}', effect)
     case 'draw':
-      return `Draw ${effect.n}`
+      return effect.n === 1 ? t('Draw 1') : t('Draw {n}', effect)
     case 'nerve':
-      return `Nerve +${effect.n}`
+      return effect.n === 1 ? t('Nerve +1') : t('Nerve +{n}', effect)
     case 'hurt':
-      return `Lose ${effect.n} health`
+      return t('Lose {n} health', effect)
   }
 }
 
 export function lines(face: Face, now?: Now): string[] {
   const said = face.effects.map((effect) => line(effect, now))
-  if (face.kind === 'junk') said.push('Does nothing. Play it to get rid of it')
-  else if (face.once) said.push('Once a fight')
+  if (face.kind === 'junk') said.push(t('Does nothing. Play it to get rid of it'))
+  else if (face.once) said.push(t('Once a fight'))
   return said
 }
 
-/** The words with a rule behind them, for whoever has not met them yet. */
+/**
+ * The words with a rule behind them, for whoever has not met them yet. `word`
+ * is English, because it is what a mark is looked up by; `means` is read in the
+ * reader's language.
+ */
 export const WORDS: readonly { word: string; means: string }[] = [
-  { word: 'Nerve', means: 'What cards cost. You get three a turn.' },
-  { word: 'Guard', means: 'Stops damage until your next turn.' },
-  { word: 'Guilt', means: 'Takes that much off every hit they make. One wears off each turn.' },
-  { word: 'Static', means: 'Damage at the start of their turn, past their guard. Fades by one.' },
-  { word: 'Hype', means: 'Added to every hit for the rest of the fight.' },
+  { word: 'Nerve', get means() { return t('What cards cost. You get three a turn.') } },
+  { word: 'Guard', get means() { return t('Stops damage until your next turn.') } },
+  { word: 'Guilt', get means() { return t('Takes that much off every hit they make. One wears off each turn.') } },
+  { word: 'Static', get means() { return t('Damage at the start of their turn, past their guard. Fades by one.') } },
+  { word: 'Hype', get means() { return t('Added to every hit for the rest of the fight.') } },
 ]

@@ -1,4 +1,5 @@
 import { Judge } from '../art/judge'
+import { t } from '../german'
 import { Button } from './button'
 import { CaseLine } from './case-line'
 import type { Clerk } from './clerk'
@@ -25,14 +26,14 @@ export function WritingScreen({ view, drafts, clerk }: { view: View; drafts: rea
           </div>
           <div className={styles.main}>
             {watching ? (
-              <p className={screen.case}>You came in halfway. Watch this one, and you play from the next case.</p>
+              <p className={screen.case}>{t('You came in halfway. Watch this one, and you play from the next case.')}</p>
             ) : handedIn ? (
               <div className={styles.handed}>
-                <h2>HANDED IN</h2>
+                <h2>{t('HANDED IN')}</h2>
                 {drafts.slice(0, writing.pages).filter((one) => one.trim()).map((one, index) => (
                   <p key={index}>{one}</p>
                 ))}
-                {writing.may && <Button onClick={clerk.takeBack}>TAKE IT BACK</Button>}
+                {writing.may && <Button onClick={clerk.takeBack}>{t('TAKE IT BACK')}</Button>}
               </div>
             ) : writing.may ? (
               <form
@@ -42,16 +43,16 @@ export function WritingScreen({ view, drafts, clerk }: { view: View; drafts: rea
                   clerk.handIn()
                 }}
               >
-                {late && <p className={styles.late}>Take your time. The doctor says 30 seconds.</p>}
+                {late && <p className={styles.late}>{t('Take your time. The doctor says 30 seconds.')}</p>}
                 {([0, 1] as const).slice(0, writing.pages).map((page) => (
                   <WritingPage key={page} page={page} view={view} text={drafts[page]} clerk={clerk} />
                 ))}
                 <Button kind="big" type="submit" disabled={!ready}>
-                  HAND IT IN
+                  {t('HAND IT IN')}
                 </Button>
               </form>
             ) : (
-              <p className={screen.case}>{late ? `Everybody is waiting for ${late.map((one) => one.name).join(' and ')}, who has a note from the doctor.` : 'Time is up. No excuse.'}</p>
+              <p className={screen.case}>{late ? t('Everybody is waiting for {names}, who has a note from the doctor.', { names: late.map((one) => one.name).join(t(' and ')) }) : t('Time is up. No excuse.')}</p>
             )}
             <Plays view={view} />
             {!watching && !handedIn && <Hand view={view} clerk={clerk} />}
@@ -59,7 +60,7 @@ export function WritingScreen({ view, drafts, clerk }: { view: View; drafts: rea
         </div>
       </div>
       <footer className={`${screen.foot} ${styles.foot}`}>
-        <PeopleStrip view={view} doing="Everybody has an excuse" waiting="still writing" />
+        <PeopleStrip view={view} doing={t('Everybody has an excuse')} waiting={t('still writing')} />
       </footer>
     </main>
   )

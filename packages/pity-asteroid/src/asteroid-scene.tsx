@@ -8,6 +8,7 @@ import { keepBest, readBest } from './best'
 import { Cover } from './cover'
 import { startEngine, type Engine } from './engine'
 import { START_LIVES } from './game'
+import { t } from './german'
 import { Hud } from './hud'
 import { sorryLine, verdict } from './pity'
 
@@ -77,13 +78,13 @@ export function AsteroidScene() {
         case 'lost':
           setLives(e.lives)
           setPity(e.pity)
-          if (e.lives > 0) say('SHIP DOWN', sorryLine(e.pity))
+          if (e.lives > 0) say(t('SHIP DOWN'), sorryLine(e.pity))
           break
         case 'spare':
           setLives(e.lives)
           break
         case 'cleared':
-          say(`WAVE ${e.wave} CLEAR`, 'more rocks are on their way')
+          say(t('WAVE {n} CLEAR', { n: e.wave }), t('more rocks are on their way'))
           break
         case 'wave':
           setWave(e.wave)
@@ -121,7 +122,7 @@ export function AsteroidScene() {
 
   return (
     <div className={`${styles.root} font-pixel`}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-label="Pity Asteroid: the field" />
+      <canvas ref={canvasRef} className={styles.canvas} aria-label={t('Pity Asteroid: the field')} />
       <div className={styles.scan} />
 
       {card === null && (
@@ -154,12 +155,12 @@ export function AsteroidScene() {
       {card === null && score === 0 && (
         <div className={styles.hint}>
           <PadHint />
-          <span className={`${styles.hintMain} ${styles.hintDesk}`}>Arrows to fly, space to fire</span>
+          <span className={`${styles.hintMain} ${styles.hintDesk}`}>{t('Arrows to fly, space to fire')}</span>
           <span className={`${styles.hintKeys} ${styles.hintDesk}`}>
-            down to warp · or point, left click to fire, right click to burn
+            {t('down to warp · or point, left click to fire, right click to burn')}
           </span>
-          <span className={`${styles.hintMain} ${styles.hintTouch}`}>Left thumb flies, right thumb fires</span>
-          <span className={`${styles.hintKeys} ${styles.hintTouch}`}>push past the ring to burn</span>
+          <span className={`${styles.hintMain} ${styles.hintTouch}`}>{t('Left thumb flies, right thumb fires')}</span>
+          <span className={`${styles.hintKeys} ${styles.hintTouch}`}>{t('push past the ring to burn')}</span>
         </div>
       )}
 
@@ -168,12 +169,12 @@ export function AsteroidScene() {
       {card === 'over' && ending && (
         <div className={styles.over}>
           <div className={styles.card}>
-            <span className={styles.kicker}>game over</span>
+            <span className={styles.kicker}>{t('game over')}</span>
             <span className={`${styles.final} ${styles.tapeText}`}>{ending.score}</span>
             <p className={styles.line}>{verdict(ending.score, ending.pity)}</p>
             <div className={styles.facts}>
-              <span>wave {ending.wave}</span>
-              <span>best {ending.best}</span>
+              <span>{t('wave {n}', { n: ending.wave })}</span>
+              <span>{t('best {n}', { n: ending.best })}</span>
             </div>
             <button
               type="button"
@@ -184,7 +185,7 @@ export function AsteroidScene() {
                 setCard(null)
               }}
             >
-              PLAY AGAIN
+              {t('PLAY AGAIN')}
             </button>
           </div>
         </div>
@@ -201,8 +202,8 @@ function PadHint() {
   const stick = kind === 'joystick'
   return (
     <>
-      <span className={`${styles.hintMain} ${styles.hintPad}`}>{stick ? `Left and right turn, ${fire} fires` : `Stick to fly, ${fire} to fire`}</span>
-      <span className={styles.hintKeys}>{stick ? `up to burn · down or ${warp} to warp` : `push it all the way or ${burn} to burn · ${warp} to warp`}</span>
+      <span className={`${styles.hintMain} ${styles.hintPad}`}>{stick ? t('Left and right turn, {fire} fires', { fire }) : t('Stick to fly, {fire} to fire', { fire })}</span>
+      <span className={styles.hintKeys}>{stick ? t('up to burn · down or {warp} to warp', { warp }) : t('push it all the way or {burn} to burn · {warp} to warp', { burn, warp })}</span>
     </>
   )
 }

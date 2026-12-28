@@ -11,6 +11,7 @@ import { OutCard } from './out-card'
 import { Roster } from './roster'
 import { ThingIcon } from './thing-icon'
 import type { View } from './view'
+import { t } from '../german'
 
 /** Everything round the room. In a wide box it stands to the left and right of it, in a tall one above and below. */
 export function Hud({ view, desk }: { view: View; desk: Desk }) {
@@ -24,19 +25,19 @@ export function Hud({ view, desk }: { view: View; desk: Desk }) {
       <div className={styles.first} data-side="first" inert={busy}>
         <Hearts you={run.you} />
         <p className={styles.where}>
-          <span className={styles.floor}>{FLOORS[floorOf(run.room)].name}</span>
+          <span className={styles.floor}>{t(FLOORS[floorOf(run.room)].name)}</span>
           <span>
-            {roomName(run.room)} <small>of {LAST_ROOM + 1}</small>
+            {roomName(run.room)} <small>{t('of {n}', { n: LAST_ROOM + 1 })}</small>
           </span>
         </p>
-        <ul className={styles.things} aria-label="What you carry">
+        <ul className={styles.things} aria-label={t('What you carry')}>
           {run.things.map((thing, index) => (
             <li key={index}>
               <ThingIcon thing={thing} className={styles.thing} />
             </li>
           ))}
         </ul>
-        <button type="button" className={styles.menu} aria-label="Menu" onClick={() => desk.turnTo('menu')}>
+        <button type="button" className={styles.menu} aria-label={t('Menu')} onClick={() => desk.turnTo('menu')}>
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" strokeWidth="2.4" />
           </svg>
@@ -48,14 +49,14 @@ export function Hud({ view, desk }: { view: View; desk: Desk }) {
         </p>
         <Roster run={run} />
         <button type="button" className={styles.wait} disabled={at !== 'play'} onClick={desk.wait}>
-          WAIT
+          {t('WAIT')}
         </button>
       </div>
 
       {title !== null && !busy && (
         <p key={title} className={styles.title} role="status">
-          <strong>{FLOORS[floorOf(title)].name}</strong>
-          <span>{FLOORS[floorOf(title)].sub}</span>
+          <strong>{t(FLOORS[floorOf(title)].name)}</strong>
+          <span>{t(FLOORS[floorOf(title)].sub)}</span>
         </p>
       )}
       {card && !panel && at === 'offer' && <OfferCard things={run.stage.at === 'offer' ? run.stage.things : []} run={run} desk={desk} />}
@@ -73,21 +74,21 @@ function Line({ view }: { view: View }) {
     const { name, does } = BEASTS[look.kind]
     return (
       <>
-        <b>{name}</b> {does}
+        <b>{t.any(name)}</b> {t.any(does)}
       </>
     )
   }
   if (run.stage.at !== 'play') return null
   const soon = untilLate(run)
-  if (soon <= 5) return <b>Somebody else is coming in {soon === 1 ? 'next turn' : `in ${soon} turns`}</b>
+  if (soon <= 5) return <b>{soon === 1 ? t('Somebody else is coming in next turn') : t('Somebody else is coming in in {n} turns', { n: soon })}</b>
   return hint(run)
 }
 
 function hint(run: Run): string {
   if (run.no > 2 || run.room > 1) return ''
-  if (run.room === 0 && run.here < 3) return 'Swipe, tap or use the arrows. Walk into somebody to hit them.'
-  if (run.room === 0) return 'Red tiles hurt whoever stands there at the end of your turn. Them too.'
-  return 'Arrows on the floor show where they go next.'
+  if (run.room === 0 && run.here < 3) return t('Swipe, tap or use the arrows. Walk into somebody to hit them.')
+  if (run.room === 0) return t('Red tiles hurt whoever stands there at the end of your turn. Them too.')
+  return t('Arrows on the floor show where they go next.')
 }
 
 /** Measures what the two sides cover, so that ../scene can put the room in what is left. */

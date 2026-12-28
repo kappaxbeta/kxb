@@ -1,3 +1,4 @@
+import { t } from '../german'
 import { PLANTS } from './plants'
 import type { Item, Village } from './state'
 import { THINGS } from './things'
@@ -10,9 +11,9 @@ export const cropOf = (kind: string): Item => `${PLANTS[kind].tree ? 'fruit' : '
 
 export function nameOf(item: Item): string {
   const kind = kindOf(item)
-  if (sortOf(item) === 'thing') return THINGS[kind].name
-  if (isTreat(kind)) return TREATS[kind].name
-  return sortOf(item) === 'seed' ? `${PLANTS[kind].name} ${PLANTS[kind].tree ? 'sapling' : 'seed'}` : PLANTS[kind].crop
+  if (sortOf(item) === 'thing') return t.any(THINGS[kind].name)
+  if (isTreat(kind)) return t.any(TREATS[kind].name)
+  return t.any(sortOf(item) === 'seed' ? `${PLANTS[kind].name} ${PLANTS[kind].tree ? 'sapling' : 'seed'}` : PLANTS[kind].crop)
 }
 export function isItem(word: unknown): word is Item {
   if (typeof word !== 'string') return false

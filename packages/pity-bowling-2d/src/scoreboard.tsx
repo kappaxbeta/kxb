@@ -1,3 +1,4 @@
+import { t } from './german'
 import { frameRolls, FRAMES, marks, progress, totals } from './score'
 import styles from './bowling.module.css'
 
@@ -13,7 +14,7 @@ export function Scoreboard({ rolls }: { rolls: number[] }) {
   const sums = totals(rolls)
   const now = progress(rolls)
   return (
-    <ol className={styles.sheet} aria-label="Scoresheet">
+    <ol className={styles.sheet} aria-label={t('Scoresheet')}>
       {Array.from({ length: FRAMES }, (_, f) => {
         const tenth = f === FRAMES - 1
         const shown = frames[f] ? marks(frames[f], tenth) : []

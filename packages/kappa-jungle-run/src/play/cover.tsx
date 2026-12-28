@@ -4,6 +4,7 @@ import { DRAGONS } from '../dragons'
 import styles from './cover.module.css'
 import type { Desk, Desktop } from './desk'
 import { Egg } from './egg'
+import { balls, t } from '../german'
 
 /**
  * The first thing there is: him, looking at you, and twelve eggs.
@@ -28,20 +29,20 @@ export function Cover({ desk, desktop }: { desk: Desk; desktop: Desktop }) {
           <span className={styles.name}>KAPPA</span>
           <span className={styles.run}>JUNGLE RUN</span>
         </h1>
-        <p className={styles.line}>Run, flap and slide through a jungle that grows as you go. Catch aura balls: a full charge catches you.</p>
+        <p className={styles.line}>{t('Run, flap and slide through a jungle that grows as you go. Catch aura balls: a full charge catches you.')}</p>
       </header>
 
       <div className={styles.foot}>
         <fieldset className={styles.eggs}>
           <legend className={styles.legend}>
-            Your Kappa: <b>{dragon.name}</b>
-            {!dressed && !lost && <span className={styles.soft}> is hatching…</span>}
-            {lost && <span className={styles.soft}> did not hatch. Tap the egg to try again.</span>}
+            {t('Your Kappa:')} <b>{dragon.name}</b>
+            {!dressed && !lost && <span className={styles.soft}>{` ${t('is hatching…')}`}</span>}
+            {lost && <span className={styles.soft}>{` ${t('did not hatch. Tap the egg to try again.')}`}</span>}
           </legend>
           <div className={styles.nest}>
             {DRAGONS.map((one) => (
               <label key={one.id} className={styles.egg} title={one.name}>
-                <input type="radio" name="kappa" value={one.id} checked={one.id === dragon.id} onChange={() => desk.wear(one)} onClick={() => lost && desk.wear(one)} aria-label={`${one.name}, ${one.id}`} />
+                <input type="radio" name="kappa" value={one.id} checked={one.id === dragon.id} onChange={() => desk.wear(one)} onClick={() => lost && desk.wear(one)} aria-label={`${one.name}, ${t.any(one.id)}`} />
                 <Egg dragon={one} />
               </label>
             ))}
@@ -49,12 +50,12 @@ export function Cover({ desk, desktop }: { desk: Desk; desktop: Desktop }) {
         </fieldset>
         <div className={styles.go}>
           <button type="submit" className={styles.start} autoFocus>
-            RUN
+            {t('RUN')}
           </button>
           {best > 0 && (
             <p className={styles.best}>
-              Best <b>{best} m</b>
-              <span className={styles.soft}> · {bestFound} balls</span>
+              {t('Best')} <b>{best} m</b>
+              <span className={styles.soft}>{` · ${balls(bestFound)}`}</span>
             </p>
           )}
         </div>

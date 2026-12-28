@@ -4,6 +4,7 @@ import { KIND_NAMES } from './card'
 import type { Desk } from './desk'
 import styles from './table.module.css'
 import type { View } from './view'
+import { t } from '../german'
 
 /**
  * Losing on purpose. Says what it would get you right now, and asks once,
@@ -29,8 +30,8 @@ export function LieDown({ view, desk }: { view: View; desk: Desk }) {
         setSure(!sure)
       }}
     >
-      <span className={styles.big}>{sure ? 'SURE?' : last ? 'GIVE UP' : 'LIE DOWN'}</span>
-      <span className={styles.small}>{sure ? (last ? 'ends the run' : 'costs 1 ♥') : last ? 'your last ♥' : `for a ${KIND_NAMES[giftNow(view.run)]} card`}</span>
+      <span className={styles.big}>{sure ? t('SURE?') : last ? t('GIVE UP') : t('LIE DOWN')}</span>
+      <span className={styles.small}>{sure ? (last ? t('ends the run') : t('costs 1 ♥')) : last ? t('your last ♥') : t.any(`for a ${KIND_NAMES[giftNow(view.run)]} card`)}</span>
     </button>
   )
 }
@@ -39,9 +40,9 @@ export function EndTurn({ view, desk }: { view: View; desk: Desk }) {
   const { nerve } = view.run.fight.you
   return (
     <div className={styles.end}>
-      <span className={styles.nerve} aria-label={`${nerve} nerve left`}>
+      <span className={styles.nerve} aria-label={t('{n} nerve left', { n: nerve })}>
         <span className={styles.nerveCount}>{nerve}</span>
-        <span className={styles.small}>NERVE</span>
+        <span className={styles.small}>{t('NERVE')}</span>
         <span className={styles.nervePips} aria-hidden="true">
           {Array.from({ length: Math.max(NERVE, nerve) }, (_, i) => (
             <i key={i} data-on={i < nerve || undefined} />
@@ -49,7 +50,7 @@ export function EndTurn({ view, desk }: { view: View; desk: Desk }) {
         </span>
       </span>
       <button type="button" className={styles.endButton} data-pad-first aria-disabled={view.busy} onClick={() => desk.do({ do: 'end' })}>
-        END TURN
+        {t('END TURN')}
       </button>
     </div>
   )

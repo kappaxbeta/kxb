@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
+import { t } from '../german'
 import { paintOf } from '../scene'
-import type { Course } from '../track'
+import { readName, type Course } from '../track'
 import type { Standing } from './view'
 
 /** The course from above, small, with everybody on it. Loopings are drawn as what they are: a ring. */
@@ -31,7 +32,7 @@ export function CourseMap({ course, cars = [], className }: { course: Course; ca
 
   const [startX, startY] = drawn.place(0)
   return (
-    <svg viewBox="0 0 100 100" className={className} role="img" aria-label={`Map of ${course.name}`}>
+    <svg viewBox="0 0 100 100" className={className} role="img" aria-label={t('Map of {name}', { name: readName(course.name) })}>
       <path d={drawn.path} fill="none" stroke={mood.left} strokeOpacity="0.35" strokeWidth="5" strokeLinejoin="round" />
       <path d={drawn.path} fill="none" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
       {drawn.loops.map(([x, y], index) => (

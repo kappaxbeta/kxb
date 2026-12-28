@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext } from 'react'
+import { speak } from '@kxb/tongue'
 import { DEFAULT_LOCALE, type Locale, localeFromPath } from '@/domain/i18n/locale'
 
 /**
@@ -38,6 +39,8 @@ export function LocaleProvider({
   locale: Locale
   children: React.ReactNode
 }) {
+  // For what is said from outside a component: a level's ticker, a save that failed. See `@kxb/tongue`.
+  speak(locale)
   return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>
 }
 

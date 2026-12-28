@@ -1,4 +1,6 @@
 import { ITEMS, ITEM_NAMES } from '../race'
+import { spoken } from '@kxb/tongue'
+import { t } from '../german'
 import { paintOf } from '../scene'
 import type { Course } from '../track'
 import styles from './hud.module.css'
@@ -16,23 +18,23 @@ export function Hud({ view, news, course, glass, muted, onMute, onPause }: { vie
         {you && (
           <div className={styles.laps}>
             <span>
-              LAP <b>{you.lap}</b>/{settings.laps}
+              {t('LAP')} <b>{you.lap}</b>/{settings.laps}
             </span>
             <span className={styles.time}>{clock(you.finished ?? view.time)}</span>
           </div>
         )}
         {you && <Slot view={view} />}
         <div className={styles.corner}>
-          <button type="button" onClick={onMute} aria-label={muted ? 'Sound on' : 'Sound off'} aria-pressed={muted}>
-            {muted ? 'MUTED' : 'SOUND'}
+          <button type="button" onClick={onMute} aria-label={muted ? t('Sound on') : t('Sound off')} aria-pressed={muted}>
+            {muted ? t('MUTED') : t('SOUND')}
           </button>
-          <button type="button" onClick={onPause} aria-label="Pause">
+          <button type="button" onClick={onPause} aria-label={t('Pause')}>
             II
           </button>
         </div>
       </div>
 
-      <ol className={styles.board} aria-label="Order">
+      <ol className={styles.board} aria-label={t('Order')}>
         {board.map((car, index) => (
           <li key={car.id} data-me={car.me || undefined}>
             <i>{index + 1}</i>
@@ -52,15 +54,15 @@ export function Hud({ view, news, course, glass, muted, onMute, onPause }: { vie
       )}
       {view.phase === 'count' && !glass && (
         <p className={styles.keys}>
-          <b>↑</b> GAS <b>← →</b> STEER <b>SPACE</b> HOLD TO DRIFT <b>E</b> ITEM <b>C</b> LOOK BACK
+          <b>↑</b> {t('GAS')} <b>← →</b> {t('STEER')} <b>{t('SPACE')}</b> {t('HOLD TO DRIFT')} <b>E</b> {t('ITEM')} <b>C</b> {t('LOOK BACK')}
         </p>
       )}
 
       {you && you.finished === null && (
         <>
-          <p className={styles.place} data-first={you.place === 1 || undefined} aria-label={`Place ${you.place} of ${board.length}`}>
+          <p className={styles.place} data-first={you.place === 1 || undefined} aria-label={t('Place {n} of {m}', { n: you.place, m: board.length })}>
             <b key={you.place}>{you.place}</b>
-            <sup>{nth(you.place)}</sup>
+            {spoken() === 'de' ? nth(you.place) : <sup>{nth(you.place)}</sup>}
           </p>
           <div className={styles.dash}>
             <p className={styles.speed}>
@@ -80,7 +82,7 @@ function Slot({ view }: { view: View }) {
   const you = view.you!
   const item = you.item
   return (
-    <div className={styles.slot} data-full={item ? true : undefined} style={item ? { borderColor: ITEMS[item].colour } : undefined} role="status" aria-label={item ? ITEMS[item].label : 'No item'}>
+    <div className={styles.slot} data-full={item ? true : undefined} style={item ? { borderColor: ITEMS[item].colour } : undefined} role="status" aria-label={item ? t.any(ITEMS[item].label) : t('No item')}>
       {you.rolling ? (
         <span className={styles.reel} aria-hidden="true">
           {[...ITEM_NAMES, ITEM_NAMES[0]].map((name, index) => (

@@ -1536,13 +1536,14 @@ function TouchActions({
      not scene state, and threading it through a prop would mean every component
      between the two knowing about somebody's thumbs. */
   const { hand } = useHand()
+  const words = homeDict(useLocale())
 
   return (
     <div className={`pointer-events-none ${actionsAnchor(hand)}`}>
       {mode === 'decorate' && (
         <div className="pointer-events-auto flex gap-3">
-          <TapButton label="Sell" tone="red" onPress={onSell} />
-          <TapButton label="Turn" tone="cyan" onPress={onRotate} />
+          <TapButton label={words.panel.sell} tone="red" onPress={onSell} />
+          <TapButton label={words.controls.turn} tone="cyan" onPress={onRotate} />
         </div>
       )}
 

@@ -8,7 +8,7 @@ import { Ball } from './ball'
 import { CameraRig } from './camera-rig'
 import { Cover, PityStyles } from './cover'
 import { usePad } from '@kxb/gamepad'
-import { PAD } from './gamepad'
+import { padSheet } from './gamepad'
 import { FlickInput } from './flick-input'
 import type { Game } from './game'
 import { holoTime } from './holo-material'
@@ -132,7 +132,8 @@ export function PityBowling() {
   const [game, setGame] = useState<Game>(session.game)
   const [cover, setCover] = useState(true)
   const [spin, setSpin] = useState(0)
-  usePad(PAD, !cover && game.phase !== 'over')
+  const [pad] = useState(padSheet)
+  usePad(pad, !cover && game.phase !== 'over')
   const sounds = useRef<Sounds | null>(null)
 
   /** Audio may only start from a gesture, so the first one starts it. */

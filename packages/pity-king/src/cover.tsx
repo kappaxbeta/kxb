@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import styles from './box-art.module.css'
 import type { Look } from './camera-rig'
+import { t } from './german'
 import { HOLO } from './palette'
 
 /**
@@ -75,15 +76,15 @@ export function Cover({
       }}
     >
       <div className={styles.spine}>
-        <span className={styles.spineText}>HOLO · HYPERWAVE · 3 TOWERS</span>
+        <span className={styles.spineText}>{t('HOLO · HYPERWAVE · 3 TOWERS')}</span>
       </div>
 
       <div className={styles.body}>
         <div className={styles.header}>
           <span>KXB ARCADE</span>
           <span className={styles.course}>
-            TOWERS {code}
-            <button type="button" className={styles.reroll} onClick={onReroll} aria-label="Grow new towers">
+            {t('TOWERS {code}', { code })}
+            <button type="button" className={styles.reroll} onClick={onReroll} aria-label={t('Grow new towers')}>
               ↻
             </button>
           </span>
@@ -104,31 +105,31 @@ export function Cover({
             <polygon points={BURST} fill={HOLO.pink} stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
           </svg>
           <span className={styles.stickerText}>
-            LONG LIVE
+            {t('LONG LIVE')}
             <br />
-            YOU*
-            <span className={styles.stickerSmall}>fell? the king feels bad</span>
+            {t('YOU*')}
+            <span className={styles.stickerSmall}>{t('fell? the king feels bad')}</span>
           </span>
         </div>
 
         <div className={styles.foot}>
           <div className={styles.chips}>
             <button type="button" autoFocus className={styles.play} onClick={go}>
-              PLAY
+              {t('PLAY')}
             </button>
             <button
               type="button"
               className={`${styles.chip} ${styles.chipButton}`}
               aria-pressed={look === '3d'}
-              aria-label={look === '3d' ? 'Play it deep, in 3D' : 'Play it flat, in 2D'}
+              aria-label={t(look === '3d' ? 'Play it deep, in 3D' : 'Play it flat, in 2D')}
               onClick={onLook}
             >
               {look === '3d' ? '2D · [3D]' : '[2D] · 3D'}
             </button>
-            <span className={styles.chip}>3 TOWERS</span>
-            <span className={styles.chip}>1 PLAYER</span>
+            <span className={styles.chip}>{t('3 TOWERS')}</span>
+            <span className={styles.chip}>{t('1 PLAYER')}</span>
           </div>
-          <span className={styles.footnote}>*the rings slow down every time you fall</span>
+          <span className={styles.footnote}>{t('*the rings slow down every time you fall')}</span>
         </div>
       </div>
     </div>

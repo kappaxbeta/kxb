@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity-picker"
+  },
+  "words": {
+    "de": {
+      "A holographic maze grown fresh every round, a prism that picks it clean, and four glitches on your tail. Swipe to steer. Every time they catch you they feel a little worse about it: slower, then a shard magnet, then they won't hunt you at all.": "Ein holografisches Labyrinth, jede Runde frisch gewachsen, ein Prisma, das es leer sammelt, und vier Glitches auf deinen Fersen. Wisch zum Steuern. Jedes Mal, wenn sie dich erwischen, tut es ihnen ein bisschen mehr leid: Erst werden sie langsamer, dann gibt es einen Splittermagneten, dann jagen sie dich gar nicht mehr."
+    }
   }
 }

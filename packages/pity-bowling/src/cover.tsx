@@ -1,5 +1,7 @@
 'use client'
 
+import { t } from './german'
+
 /**
  * The cover: what the game opens on.
  *
@@ -12,14 +14,14 @@
 export function Cover({ onPlay, vrButton }: { onPlay: () => void; vrButton: React.ReactNode }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(ellipse_at_center,transparent_20%,rgba(5,2,14,0.75)_80%)] px-6 text-center font-pixel text-white">
-      <p className="mb-2 text-sm tracking-[0.4em] text-cyan-200/80 sm:text-base">KXB ARCADE · LANE 1</p>
+      <p className="mb-2 text-sm tracking-[0.4em] text-cyan-200/80 sm:text-base">{t('KXB ARCADE · LANE 1')}</p>
       <h1 className="pity-rainbow pity-float text-[17vw] leading-[0.85] drop-shadow-[0_0_30px_rgba(255,90,220,0.55)] sm:text-[11vw] lg:text-[9rem]">
         PITY
         <br />
         BOWLING
       </h1>
       <p className="mt-5 max-w-md text-lg leading-snug text-fuchsia-100/90 sm:text-2xl">
-        throw a gutter ball and the lane feels sorry for you.
+        {t('throw a gutter ball and the lane feels sorry for you.')}
       </p>
       <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
         <button
@@ -27,11 +29,11 @@ export function Cover({ onPlay, vrButton }: { onPlay: () => void; vrButton: Reac
           onClick={onPlay}
           className="pity-glow rounded-full border-2 border-white/80 bg-white/10 px-10 py-3.5 text-3xl backdrop-blur transition-transform hover:scale-105 active:scale-95"
         >
-          PLAY
+          {t('PLAY')}
         </button>
         {vrButton}
       </div>
-      <p className="mt-6 text-xs text-white/45 sm:text-sm">phone, mouse, keyboard or headset</p>
+      <p className="mt-6 text-xs text-white/45 sm:text-sm">{t('phone, mouse, keyboard or headset')}</p>
     </div>
   )
 }

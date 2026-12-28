@@ -1,4 +1,5 @@
 import { Heart } from '../art/heart'
+import { t } from '../german'
 import { CaseLine } from './case-line'
 import type { Clerk } from './clerk'
 import { Hand } from './hand'
@@ -29,15 +30,15 @@ export function VotingScreen({ view, clerk }: { view: View; clerk: Clerk }) {
                     foot={
                       <div className={styles.foot}>
                         {one.mine ? (
-                          <span className={styles.yours}>YOURS. IT IS VERY GOOD.</span>
+                          <span className={styles.yours}>{t('YOURS. IT IS VERY GOOD.')}</span>
                         ) : (
                           <>
                             <button type="button" className={styles.vote} aria-pressed={chosen} disabled={!may || one.text === null} onClick={() => clerk.vote(one.index)}>
-                              <Heart broken={!chosen} /> {chosen ? 'YOUR VOTE' : 'VOTE FOR THIS'}
+                              <Heart broken={!chosen} /> {chosen ? t('YOUR VOTE') : t('VOTE FOR THIS')}
                             </button>
                             {one.text !== null && (
-                              <button type="button" className={styles.hide} aria-label={`Hide exhibit ${one.letter}`} onClick={() => clerk.hideExhibit(one.index)}>
-                                HIDE
+                              <button type="button" className={styles.hide} aria-label={t('Hide exhibit {letter}', { letter: one.letter })} onClick={() => clerk.hideExhibit(one.index)}>
+                                {t('HIDE')}
                               </button>
                             )}
                           </>
@@ -54,7 +55,7 @@ export function VotingScreen({ view, clerk }: { view: View; clerk: Clerk }) {
         </div>
       </div>
       <footer className={screen.foot}>
-        <PeopleStrip view={view} doing="Everybody has voted" waiting="still thinking" />
+        <PeopleStrip view={view} doing={t('Everybody has voted')} waiting={t('still thinking')} />
       </footer>
     </main>
   )

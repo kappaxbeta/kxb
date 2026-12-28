@@ -1,4 +1,5 @@
 import { generateCourse } from './generate'
+import { t } from './german'
 import { HOLES, type Hole, type Point } from './hole'
 import { KICKS, launchSpeed, newBall, step, type Ball, type Cup, type Hit } from './physics'
 import {
@@ -121,7 +122,7 @@ function startHole(session: Session, index: number): void {
   session.yaw = headingFrom(hole, hole.tee)
   session.aim = { dx: 0, dz: 0, power: 0, active: false }
   setPhase(session, 'aim')
-  say(session, `hole ${hole.number} · par ${hole.par}`)
+  say(session, t('hole {n} · par {par}', { n: hole.number, par: hole.par }))
   session.cues.push('hole')
 }
 
@@ -199,7 +200,7 @@ function cameToRest(session: Session): void {
   if (wantsGimme(session.strokes, hole.par)) {
     session.cupFrom = { ...session.cupAt }
     setPhase(session, 'gimme')
-    say(session, GIMME_LINE)
+    say(session, t(GIMME_LINE))
     session.cues.push('gimme')
     return
   }
@@ -251,7 +252,7 @@ export function tick(session: Session, delta: number): boolean {
         session.strokes += 1
         session.ball.moving = false
         setPhase(session, 'fall')
-        say(session, VOID_LINE)
+        say(session, t(VOID_LINE))
         session.cues.push('fall')
         break
       }
@@ -288,7 +289,7 @@ export function tick(session: Session, delta: number): boolean {
     if (session.index + 1 < session.course.length) startHole(session, session.index + 1)
     else {
       setPhase(session, 'done')
-      say(session, 'round over')
+      say(session, t('round over'))
       session.cues.push('done')
     }
   }

@@ -2513,5 +2513,17 @@
     "scale": 1
    }
   ]
- }
+ },
+  "words": {
+    "de": {
+      "Take theirs, get it home. Hit the carrier and it drops where they stood - and yours has to be fetched back.": "Hol dir ihre und bring sie nach Hause. Triff den Träger, und sie fällt dort, wo er stand. Deine musst du dann auch wieder zurückholen.",
+      "attack": "angriff",
+      "take": "nehmen",
+      "drop": "ablegen",
+      "blue": "blau",
+      "red": "rot",
+      "red-flag": "die rote Flagge",
+      "blue-flag": "die blaue Flagge"
+    }
+  }
 }

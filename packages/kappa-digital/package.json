@@ -6,6 +6,7 @@
   "dependencies": {
     "@kxb/gamepad": "workspace:*",
     "@kxb/pity-deck": "workspace:*",
+    "@kxb/tongue": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

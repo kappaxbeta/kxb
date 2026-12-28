@@ -1,4 +1,5 @@
 import type { Sheet } from '@kxb/gamepad'
+import { t } from '../german'
 import type { Tab } from '../scene'
 import type { Desk } from './desk'
 
@@ -35,7 +36,7 @@ export function padSheet(desk: Desk, over: HTMLElement): Sheet {
       // With something in hand the list it came from may stay up; the hand is on the ground all the same.
       return ui.screen === 'war' && (ui.tool !== null || (ui.panel === null && ui.building === null))
     },
-    sticks: { move: { says: 'Move the cursor' }, look: { says: 'Look around', takes: (x, y, dt) => desk.theatre?.eye.push(x * dt, y * dt) } },
+    sticks: { move: { says: t('Move the cursor') }, look: { says: t('Look around'), takes: (x, y, dt) => desk.theatre?.eye.push(x * dt, y * dt) } },
     pointing: () => ({
       over,
       moved: (x, y) => (laying ? desk.paint(x, y) : desk.busyHands && desk.hover(x, y)),
@@ -43,30 +44,30 @@ export function padSheet(desk: Desk, over: HTMLElement): Sheet {
     }),
     frame: (_pad, dt) => zooming !== 0 && desk.theatre?.eye.zoom(Math.exp(zooming * 1.2 * dt)),
     actions: [
-      { says: 'Press what is under the cursor. Twice for all of a kind, held to lay a street', on: 'a', id: 'press', points: true, does: lift },
-      { says: 'Send them there', on: 'x', id: 'order', points: true },
+      { says: t('Press what is under the cursor. Twice for all of a kind, held to lay a street'), on: 'a', id: 'press', points: true, does: lift },
+      { says: t('Send them there'), on: 'x', id: 'order', points: true },
       {
-        says: 'Never mind', on: 'b', id: 'back',
+        says: t('Never mind'), on: 'b', id: 'back',
         does: (down) => {
           if (!down) return
           if (desk.busyHands) desk.take(null)
           else if (desk.read().view.ui.chosen.size > 0) desk.choose([])
         },
       },
-      { says: 'Build', on: 'y', key: 'KeyB' },
-      { says: 'Everybody', on: 'rb', key: 'KeyG' },
-      { says: 'Turn the view', on: 'lb', key: 'KeyE' },
-      { says: 'Closer', on: 'rt', id: 'closer', does: zoom(-1) },
-      { says: 'Further away', on: 'lt', id: 'further', does: zoom(1) },
+      { says: t('Build'), on: 'y', key: 'KeyB' },
+      { says: t('Everybody'), on: 'rb', key: 'KeyG' },
+      { says: t('Turn the view'), on: 'lb', key: 'KeyE' },
+      { says: t('Closer'), on: 'rt', id: 'closer', does: zoom(-1) },
+      { says: t('Further away'), on: 'lt', id: 'further', does: zoom(1) },
       {
-        says: 'Ground, orbit, galaxy', on: 'rs', id: 'view',
+        says: t('Ground, orbit, galaxy'), on: 'rs', id: 'view',
         does: (down) => {
           const { ui } = desk.read().view
           if (down) desk.visit(ui.planet, VIEWS[(VIEWS.indexOf(ui.tab) + 1) % VIEWS.length])
         },
       },
-      { says: 'Hold the war still', on: 'ls', key: 'Space' },
-      { says: 'Menu', on: 'start', id: 'menu', stops: true, does: (down) => down && desk.set({ panel: 'menu' }) },
+      { says: t('Hold the war still'), on: 'ls', key: 'Space' },
+      { says: t('Menu'), on: 'start', id: 'menu', stops: true, does: (down) => down && desk.set({ panel: 'menu' }) },
     ],
   }
 }

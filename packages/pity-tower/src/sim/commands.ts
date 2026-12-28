@@ -1,3 +1,4 @@
+import { t } from '../german'
 import { GUESTS, type GuestKind } from './guests'
 import { buzzOf } from './income'
 import { landOf, mayStand } from './land'
@@ -105,7 +106,7 @@ function rewind(game: Game, cues: Cue[]): string | null {
 export function sendRefusal(game: Game, kind: GuestKind): string | null {
   if (!Object.hasOwn(GUESTS, kind)) return 'Nobody by that name'
   const { cost, from } = GUESTS[kind]
-  if (from > Math.max(0, hourOf(game))) return `Not before ${from} AM`
+  if (from > Math.max(0, hourOf(game))) return t('Not before {n} AM', { n: from })
   if (game.hype < cost) return 'Not enough hype'
   return game.guests.length >= MOST_GUESTS ? 'The street is full' : null
 }

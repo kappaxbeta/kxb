@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { called } from '../german'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
@@ -212,7 +213,7 @@ export class Stage {
       const [first = 'hands', second = first] = thief.jobs
       figure.wear(JOB_COLOURS[first], JOB_COLOURS[second])
       figure.stand(pose.x, pose.y, pose.fx, pose.fy, pose.moving && heist.phase === 'night', dt)
-      if (!me) this.tag(`name${thief.id}`, 'name', thief.name, pose.x, 1.35, pose.y)
+      if (!me) this.tag(`name${thief.id}`, 'name', called(thief.name), pose.x, 1.35, pose.y)
       if (thief.meter > 0.02 && thief.held < 0) this.tag(`meter${thief.id}`, 'meter', '!', pose.x, me ? 1.4 : 1.85, pose.y, thief.meter)
     }
   }

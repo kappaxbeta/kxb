@@ -3,6 +3,7 @@
 import { CHARGES } from '../run'
 import type { Desk, Desktop } from './desk'
 import styles from './hud.module.css'
+import { balls, t } from '../german'
 
 /** What lies over the run: how far, the aura, and now and then a word. */
 export function Hud({ desk, desktop }: { desk: Desk; desktop: Desktop }) {
@@ -15,24 +16,24 @@ export function Hud({ desk, desktop }: { desk: Desk; desktop: Desktop }) {
             {far}
             <small> m</small>
           </span>
-          <span className={styles.small}>{record ? 'new best!' : best > 0 ? `best ${best} m` : region}</span>
+          <span className={styles.small}>{record ? t('new best!') : best > 0 ? t('best {n} m', { n: best }) : t.any(region)}</span>
         </div>
-        <div className={styles.aura} role="img" aria-label={`${charges} of ${CHARGES} aura charges, ${found} balls`}>
+        <div className={styles.aura} role="img" aria-label={t('{n} of {all} aura charges, {balls} balls', { n: charges, all: CHARGES, balls: found })}>
           <span className={styles.balls}>
             {Array.from({ length: CHARGES }, (_, n) => (
               <i key={n} className={styles.ball} data-full={n < charges || undefined} style={{ '--full': n < charges ? 1 : n === charges ? filling : 0 } as React.CSSProperties} />
             ))}
           </span>
-          <span className={styles.small}>{found} balls</span>
+          <span className={styles.small}>{balls(found)}</span>
         </div>
         <div className={styles.keys}>
-          <button type="button" className={styles.key} aria-label={muted ? 'Sound on' : 'Sound off'} onClick={(event) => (event.currentTarget.blur(), desk.mute())}>
+          <button type="button" className={styles.key} aria-label={muted ? t('Sound on') : t('Sound off')} onClick={(event) => (event.currentTarget.blur(), desk.mute())}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
               {muted ? <path d="M16 9l6 6m0-6l-6 6" /> : <path d="M16.5 8.5c2 2 2 5 0 7M19 6c3.4 3.4 3.4 8.6 0 12" />}
             </svg>
           </button>
-          <button type="button" className={styles.key} aria-label="Pause" onClick={(event) => (event.currentTarget.blur(), desk.pause())}>
+          <button type="button" className={styles.key} aria-label={t('Pause')} onClick={(event) => (event.currentTarget.blur(), desk.pause())}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M8 5v14M16 5v14" strokeWidth="4" />
             </svg>
@@ -50,28 +51,28 @@ export function Hud({ desk, desktop }: { desk: Desk; desktop: Desktop }) {
       {learning && (
         <ul className={styles.how}>
           <li className={styles.byKey}>
-            <kbd>◀</kbd> <kbd>▶</kbd> steer
+            <kbd>◀</kbd> <kbd>▶</kbd> {t('steer')}
           </li>
           <li className={styles.byKey}>
-            <kbd>SPACE</kbd> jump, again to flap, hold to glide
+            <kbd>{t('SPACE')}</kbd> {t('jump, again to flap, hold to glide')}
           </li>
           <li className={styles.byKey}>
-            <kbd>▼</kbd> slide
+            <kbd>▼</kbd> {t('slide')}
           </li>
-          <li className={styles.byThumb}>Drag to steer</li>
-          <li className={styles.byThumb}>Flick up to jump, again to flap, keep holding to glide</li>
-          <li className={styles.byThumb}>Flick down to slide</li>
+          <li className={styles.byThumb}>{t('Drag to steer')}</li>
+          <li className={styles.byThumb}>{t('Flick up to jump, again to flap, keep holding to glide')}</li>
+          <li className={styles.byThumb}>{t('Flick down to slide')}</li>
         </ul>
       )}
 
       {paused && (
         <div className={styles.pause}>
-          <h2>PAUSED</h2>
+          <h2>{t('PAUSED')}</h2>
           <button type="button" className={styles.main} autoFocus onClick={() => desk.goOn()}>
-            KEEP RUNNING
+            {t('KEEP RUNNING')}
           </button>
           <button type="button" className={styles.other} onClick={() => desk.home()}>
-            Change Kappa
+            {t('Change Kappa')}
           </button>
         </div>
       )}

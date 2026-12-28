@@ -3283,5 +3283,49 @@
         ]
       }
     }
+  },
+  "words": {
+    "de": {
+      "Four colours, four pieces each, one dice on the table. Roll it, walk to a piece, and send it round. First colour home wins.": "Vier Farben, je vier Figuren, ein Würfel auf dem Tisch. Würfle, geh zu einer Figur und schick sie auf die Runde. Wer zuerst alle zu Hause hat, gewinnt.",
+      "use": "benutzen",
+      "roll": "würfeln",
+      "done": "fertig",
+      "blue": "blau",
+      "red": "rot",
+      "green": "grün",
+      "yellow": "gelb",
+      "move": "ziehen",
+      "over-blue": "Blau gewinnt",
+      "over-green": "Grün gewinnt",
+      "over-red": "Rot gewinnt",
+      "over-yellow": "Gelb gewinnt",
+      "blue home": "blau zu Hause",
+      "red home": "rot zu Hause",
+      "green home": "grün zu Hause",
+      "yellow home": "gelb zu Hause",
+      "blue wins": "Blau gewinnt",
+      "red wins": "Rot gewinnt",
+      "green wins": "Grün gewinnt",
+      "yellow wins": "Gelb gewinnt",
+      "a blue piece leaves home": "eine blaue Figur zieht los",
+      "a red piece leaves home": "eine rote Figur zieht los",
+      "a green piece leaves home": "eine grüne Figur zieht los",
+      "a yellow piece leaves home": "eine gelbe Figur zieht los",
+      "a blue piece is home": "eine blaue Figur ist zu Hause",
+      "a red piece is home": "eine rote Figur ist zu Hause",
+      "a green piece is home": "eine grüne Figur ist zu Hause",
+      "a yellow piece is home": "eine gelbe Figur ist zu Hause",
+      "blue has all four home - blue wins": "Blau hat alle vier zu Hause und gewinnt",
+      "red has all four home - red wins": "Rot hat alle vier zu Hause und gewinnt",
+      "green has all four home - green wins": "Grün hat alle vier zu Hause und gewinnt",
+      "yellow has all four home - yellow wins": "Gelb hat alle vier zu Hause und gewinnt",
+      "Blue has all four pieces home. Blue wins.": "Blau hat alle vier Figuren zu Hause. Blau gewinnt.",
+      "Red has all four pieces home. Red wins.": "Rot hat alle vier Figuren zu Hause. Rot gewinnt.",
+      "Green has all four pieces home. Green wins.": "Grün hat alle vier Figuren zu Hause. Grün gewinnt.",
+      "Yellow has all four pieces home. Yellow wins.": "Gelb hat alle vier Figuren zu Hause. Gelb gewinnt.",
+      "R rolls your die · E picks up and puts down · F ends your turn": "R würfelt · E nimmt auf und setzt ab · F beendet deinen Zug",
+      "Press R to throw your die, from wherever you are standing.": "Drück R zum Würfeln, egal wo du stehst.",
+      "E takes a piece and E puts it down — or hold E to carry it. Then F ends your turn.": "E nimmt eine Figur und E setzt sie ab, oder halte E, um sie zu tragen. Dann beendet F deinen Zug."
+    }
   }
 }

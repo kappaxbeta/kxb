@@ -1,5 +1,6 @@
 import { Face } from '../art/face'
 import { Judge } from '../art/judge'
+import { t } from '../german'
 import { Button } from './button'
 import type { Clerk } from './clerk'
 import styles from './done-screen.module.css'
@@ -12,7 +13,7 @@ export function DoneScreen({ view, clerk }: { view: View; clerk: Clerk }) {
   const first = people.filter((one) => one.score === people[0]?.score)
   const pity = Math.max(0, ...people.map((one) => one.pitied))
   const pitied = pity > 0 ? people.filter((one) => one.pitied === pity) : []
-  const names = (list: typeof people) => list.map((one) => (one.me ? 'YOU' : one.name)).join(' AND ')
+  const names = (list: typeof people) => list.map((one) => (one.me ? t('YOU') : one.name)).join(t(' AND '))
   return (
     <main className={screen.screen} data-page="done">
       <div className={screen.scroll}>
@@ -20,7 +21,7 @@ export function DoneScreen({ view, clerk }: { view: View; clerk: Clerk }) {
           <section className={styles.head}>
             <Judge className={styles.judge} temper="glad" />
             <div>
-              <p>BEST LIAR IN THE ROOM</p>
+              <p>{t('BEST LIAR IN THE ROOM')}</p>
               <h2>{names(first)}</h2>
             </div>
           </section>
@@ -28,26 +29,24 @@ export function DoneScreen({ view, clerk }: { view: View; clerk: Clerk }) {
             {people.map((one) => (
               <li key={one.id} data-me={one.me || undefined}>
                 <Face seat={one.seat} mood={one.here ? (first.includes(one) ? 'glad' : pitied.includes(one) ? 'sad' : 'calm') : 'gone'} />
-                <span className={styles.name}>{one.me ? 'YOU' : one.name}</span>
-                {pitied.includes(one) && <span className={styles.pity}>MOST PITIED</span>}
+                <span className={styles.name}>{one.me ? t('YOU') : one.name}</span>
+                {pitied.includes(one) && <span className={styles.pity}>{t('MOST PITIED')}</span>}
                 <b>{one.score}</b>
               </li>
             ))}
           </ol>
           {best && (
             <figure className={styles.best}>
-              <figcaption>EXCUSE OF THE EVENING, BY {best.name}</figcaption>
+              <figcaption>{t('EXCUSE OF THE EVENING, BY {name}', { name: best.name })}</figcaption>
               <blockquote>{best.text}</blockquote>
-              <p>
-                For {best.crime}. {best.votes} {best.votes === 1 ? 'vote' : 'votes'}.
-              </p>
+              <p>{best.votes === 1 ? t('For {crime}. {n} vote.', { crime: best.crime, n: best.votes }) : t('For {crime}. {n} votes.', { crime: best.crime, n: best.votes })}</p>
             </figure>
           )}
         </div>
       </div>
       <footer className={screen.foot}>
         <Button kind="big" className={styles.again} disabled={!enough} onClick={clerk.start}>
-          {enough ? 'ANOTHER SESSION' : 'IT TAKES THREE'}
+          {enough ? t('ANOTHER SESSION') : t('IT TAKES THREE')}
         </Button>
       </footer>
     </main>

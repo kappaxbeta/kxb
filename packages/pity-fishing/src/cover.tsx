@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import styles from './box-art.module.css'
+import { t } from './german'
 import { INK } from './palette'
 
 /**
@@ -59,13 +60,13 @@ export function Cover({ best, onPlay, onGone }: { best: number; onPlay: () => vo
       }}
     >
       <div className={styles.spine}>
-        <span className={styles.spineText}>VAPORWAVE · NEON · SEASIDE</span>
+        <span className={styles.spineText}>{t('VAPORWAVE · NEON · SEASIDE')}</span>
       </div>
 
       <div className={styles.body}>
         <div className={styles.header}>
           <span>KXB ARCADE</span>
-          <span>BEST {String(best).padStart(5, '0')}</span>
+          <span>{t('BEST {n}', { n: String(best).padStart(5, '0') })}</span>
         </div>
         <div className={styles.rule} />
 
@@ -87,24 +88,24 @@ export function Cover({ best, onPlay, onGone }: { best: number; onPlay: () => vo
             <polygon points={BURST} fill={INK.sun} stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
           </svg>
           <span className={styles.stickerText}>
-            FISH
+            {t('FISH')}
             <br />
-            THAT LET
+            {t('THAT LET')}
             <br />
-            YOU WIN*
-            <span className={styles.stickerSmall}>they jump right in</span>
+            {t('YOU WIN*')}
+            <span className={styles.stickerSmall}>{t('they jump right in')}</span>
           </span>
         </div>
 
         <div className={styles.foot}>
           <div className={styles.chips}>
             <button type="button" autoFocus className={styles.play} onClick={go} disabled={leaving}>
-              PLAY
+              {t('PLAY')}
             </button>
-            <span className={styles.chip}>ONE BUTTON</span>
-            <span className={styles.chip}>1 PLAYER</span>
+            <span className={styles.chip}>{t('ONE BUTTON')}</span>
+            <span className={styles.chip}>{t('1 PLAYER')}</span>
           </div>
-          <span className={styles.footnote}>*after three of them got away</span>
+          <span className={styles.footnote}>{t('*after three of them got away')}</span>
         </div>
       </div>
     </div>

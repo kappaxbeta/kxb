@@ -1766,5 +1766,32 @@
         0.0
       ]
     }
+  },
+  "words": {
+    "de": {
+      "Two goals, one ball, and nobody has hands. Run into the ball and it goes along in front of you; E kicks it and it rolls away along the ground, Q dashes. Kick off, score, back to the middle, first to three. If the ball ends up somewhere nobody can play it, the Room tab brings it back.": "Zwei Tore, ein Ball, und niemand hat Hände. Lauf in den Ball, und er rollt vor dir her; E schießt ihn flach davon, Q ist ein Sprint. Anstoß, Tor, zurück in die Mitte, wer zuerst drei hat. Landet der Ball irgendwo, wo ihn niemand spielen kann, holt ihn der Reiter „Raum“ zurück.",
+      "kick": "schießen",
+      "dash": "sprint",
+      "blue": "blau",
+      "red": "rot",
+      "kickoff": "Anstoß",
+      "playing": "läuft",
+      "celebrate": "Jubel",
+      "blue-win": "Blau gewinnt",
+      "red-win": "Rot gewinnt",
+      "blue wins": "Blau gewinnt",
+      "red wins": "Rot gewinnt",
+      "goal": "Tor",
+      "ball back": "Ball zurück",
+      "unstuck": "befreit",
+      "ball": "der Ball",
+      "Kick off. The ball is on the spot — get to it. Q dashes; you cannot kick yet.": "Anstoß. Der Ball liegt auf dem Punkt, hin da. Q ist ein Sprint, schießen geht noch nicht.",
+      "E kicks — as hard as you were running when you hit it. First to three.": "E schießt, so fest, wie du gerade läufst. Wer zuerst drei hat.",
+      "Goal. Back to the middle.": "Tor. Zurück in die Mitte.",
+      "Blue wins it, three goals.": "Blau gewinnt mit drei Toren.",
+      "Red wins it, three goals.": "Rot gewinnt mit drei Toren.",
+      "thump": "rums",
+      "kicked": "geschossen"
+    }
   }
 }

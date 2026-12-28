@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { t } from '../german'
 import styles from './judge.module.css'
 
 /**
@@ -19,7 +20,7 @@ export function Judge({ temper = 'stern', className }: { temper?: Temper; classN
   // Its own names for its own paint: with two of these on a page, the one that is hidden would otherwise take the colour out of the other.
   const id = useId().replace(/\W/g, '')
   return (
-    <svg viewBox="0 0 240 250" className={className} role="img" aria-label="The judge">
+    <svg viewBox="0 0 240 250" className={className} role="img" aria-label={t('The judge')}>
       <defs>
         <linearGradient id={`${id}-marble`} x1="0" x2="1" y1="0" y2="1">
           <stop offset="0" stopColor="#fff" />

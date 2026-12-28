@@ -11,6 +11,7 @@ import {
   type XpPlayer,
   type XpSocket,
 } from '@kxb/xp/host'
+import { t } from './german'
 
 /**
  * A host made of two browser tabs.
@@ -61,7 +62,7 @@ function readIdentity(): XpPlayer {
     const stored = window.localStorage.getItem(IDENTITY_KEY)
     if (stored) {
       const parsed = JSON.parse(stored) as XpPlayer
-      if (typeof parsed?.id === 'string' && typeof parsed?.name === 'string') return parsed
+      if (typeof parsed?.id === 'string' && typeof parsed?.name === 'string') return called(parsed)
     }
   } catch {
     // A private window, a quota, a half-written value. None of them are worth
@@ -80,7 +81,16 @@ function readIdentity(): XpPlayer {
     // Nothing to do. The session still works; it just will not be the same
     // person after a reload.
   }
-  return player
+  return called(player)
+}
+
+/**
+ * The name we made up, in the reader's language. Kept in English, so that
+ * changing the language changes it, and only ever seen in this one browser.
+ */
+function called(player: XpPlayer): XpPlayer {
+  const number = /^Player (\d+)$/.exec(player.name)?.[1]
+  return number ? { ...player, name: t('Player {n}', { n: number }) } : player
 }
 
 /** What one tab shouts to the others. */

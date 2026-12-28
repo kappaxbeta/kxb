@@ -8,6 +8,7 @@ import { Pops } from './pops-layer'
 import styles from './table.module.css'
 import { Tokens } from './tokens'
 import type { View } from './view'
+import { t } from '../german'
 
 export function moodOf({ run, wince }: View): Mood {
   const { them, you } = run.fight
@@ -22,7 +23,7 @@ export function RivalStage({ view, desk }: { view: View; desk: Desk }) {
   const { them } = run.fight
   const rival = rivalOf(run)
   return (
-    <section className={styles.rival} aria-label={rival.name}>
+    <section className={styles.rival} aria-label={t.any(rival.name)}>
       <Intent run={run} />
       <div className={styles.figureBox}>
         <div className={styles.shadow} />
@@ -37,7 +38,7 @@ export function RivalStage({ view, desk }: { view: View; desk: Desk }) {
         {says?.text}
       </p>
       <div className={styles.plate}>
-        <Bar tone="them" label={rival.name} value={them.hp} max={them.max} ghost={them.static} />
+        <Bar tone="them" label={t.any(rival.name)} value={them.hp} max={them.max} ghost={them.static} />
         <Tokens on={{ guard: them.guard, guilt: them.guilt, static: them.static, hype: them.hype }} />
       </div>
     </section>

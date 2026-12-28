@@ -10,6 +10,7 @@ import {
   openHomesteadFrame,
 } from '@/domain/homestead/frame-actions'
 import type { PlaceId } from '@/domain/homestead/events'
+import { t } from './german'
 import type { PlaceId as WorldPlace } from '@kxb/peepz-world/places'
 
 /**
@@ -22,10 +23,10 @@ import type { PlaceId as WorldPlace } from '@kxb/peepz-world/places'
 const PLACES_HERE: readonly WorldPlace[] = ['cafe', 'home', 'outdoor']
 
 /** What is being opened, said in the words of the room being opened. */
-const OPENING: Record<PlaceId, string> = {
-  cafe: 'Opening the café…',
-  home: 'Opening the house…',
-  outdoor: 'Going outside…',
+const OPENING: Record<PlaceId, () => string> = {
+  cafe: () => t('Opening the café…'),
+  home: () => t('Opening the house…'),
+  outdoor: () => t('Going outside…'),
 }
 
 /**
@@ -219,8 +220,8 @@ export function HomesteadWorld({ start }: { start: PlaceId }) {
    */
   const travel = useMemo(() => ({ to: PLACES_HERE, go }), [go])
 
-  if (load.state === 'pending') return <FrameNote>{OPENING[place]}</FrameNote>
-  if (load.state === 'refused') return <FrameNote>{load.error}</FrameNote>
+  if (load.state === 'pending') return <FrameNote>{OPENING[place]()}</FrameNote>
+  if (load.state === 'refused') return <FrameNote>{t.any(load.error)}</FrameNote>
 
   const { frame } = load
 

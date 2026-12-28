@@ -1,5 +1,7 @@
 import type { Rival } from '@kxb/pity-deck/rivals'
+import { spoken } from '@kxb/tongue'
 import { NAMES } from './colours'
+import { GERMAN_FOES } from './german/foes'
 import type { Who } from './state'
 
 /**
@@ -66,9 +68,11 @@ const FOES: Record<Who, Pick<Rival, 'turns' | 'talk'>> = {
   },
 }
 
+const inGerman = (who: Who): Pick<Rival, 'turns' | 'talk'> => ({ talk: GERMAN_FOES[who].talk, turns: FOES[who].turns.map((turn, index) => ({ ...turn, name: GERMAN_FOES[who].turns[index] })) })
+
 /** A neighbour as they are after being beaten this often: they practise. */
 export function foeOf(who: Who, beaten: number): Rival {
-  const { turns, talk } = FOES[who]
+  const { turns, talk } = spoken() === 'de' ? inGerman(who) : FOES[who]
   const better = Math.min(beaten, 10)
   return {
     id: who, name: NAMES[who], act: better >= 6 ? 3 : better >= 2 ? 2 : 1, health: 48 + better * 9, talk,

@@ -25,5 +25,5 @@ export const metadata: Metadata = {
 }
 
 export default async function HomeBg() {
-  return <Landing {...(await landingTerms())} dict={BG} locale="bg" contest={await contestIsLive()} />
+  return <Landing {...(await landingTerms('bg'))} dict={BG} locale="bg" contest={await contestIsLive()} />
 }

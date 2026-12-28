@@ -1,3 +1,4 @@
+import { t } from '../german'
 import type { Clerk } from './clerk'
 import type { View } from './view'
 import styles from './writing-page.module.css'
@@ -12,7 +13,7 @@ export function WritingPage({ page, view, text, clerk }: { page: 0 | 1; view: Vi
   const used = [...text].length
   return (
     <div className={styles.page}>
-      <label htmlFor={`pc-page-${page}`}>{page === 1 ? 'YOUR SECOND EXCUSE' : view.accused?.me ? 'YOUR EXCUSE' : `YOUR EXCUSE FOR ${view.accused?.name ?? 'THEM'}`}</label>
+      <label htmlFor={`pc-page-${page}`}>{page === 1 ? t('YOUR SECOND EXCUSE') : view.accused?.me ? t('YOUR EXCUSE') : t('YOUR EXCUSE FOR {name}', { name: view.accused?.name ?? t('THEM') })}</label>
       <textarea
         id={`pc-page-${page}`}
         rows={3}
@@ -29,15 +30,15 @@ export function WritingPage({ page, view, text, clerk }: { page: 0 | 1; view: Vi
       />
       <span className={styles.count} data-over={used > letters || undefined}>
         {used}/{letters}
-        {letters < 100 && ' · OBJECTION!'}
+        {letters < 100 && ` · ${t('OBJECTION!')}`}
       </span>
       {/* Gone once there is something on the page: with a keyboard up, the button to hand it in needs the room. */}
       {page === 0 && openers.length > 0 && !text.trim() && (
         <div className={styles.lawyer}>
-          <span>YOUR LAWYER WHISPERS</span>
+          <span>{t('YOUR LAWYER WHISPERS')}</span>
           {openers.map((one) => (
             <button key={one} type="button" onClick={() => clerk.draft(0, `${one} `)}>
-              {one}…
+              {t('{opener}…', { opener: one })}
             </button>
           ))}
         </div>

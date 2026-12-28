@@ -1,4 +1,5 @@
 import { FACES } from '../cases'
+import { t } from '../german'
 import styles from './plays.module.css'
 import type { View } from './view'
 
@@ -9,11 +10,11 @@ export function Plays({ view }: { view: View }) {
     <ul className={styles.plays} aria-live="polite">
       {view.plays.map(({ by, card, at }) => (
         <li key={by.id + card}>
-          <b>{by.me ? 'YOU' : by.name}</b>: {FACES[card].played}
+          <b>{by.me ? t('YOU') : by.name}</b>: {t.any(FACES[card].played)}
           {at && (
             <>
               {' '}
-              to <b>{at.me ? 'YOU' : at.name}</b>
+              {t('to|whom an objection is made')} <b>{at.me ? t('YOU|against whom') : at.name}</b>
             </>
           )}
         </li>

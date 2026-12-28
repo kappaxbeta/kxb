@@ -1,4 +1,5 @@
 import { THINGS, type Thing } from '../rules'
+import { t } from '../german'
 
 /** What you carry, drawn in five colours on a square the size of a sticker. */
 const ICONS: Record<Thing, React.ReactNode> = {
@@ -89,7 +90,7 @@ const ICONS: Record<Thing, React.ReactNode> = {
 
 export function ThingIcon({ thing, className }: { thing: Thing; className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 32 32" role="img" aria-label={THINGS[thing].name}>
+    <svg className={className} viewBox="0 0 32 32" role="img" aria-label={t(THINGS[thing].name)}>
       {ICONS[thing]}
     </svg>
   )

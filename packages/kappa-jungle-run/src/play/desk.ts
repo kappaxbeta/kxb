@@ -4,6 +4,7 @@ import { CHARGE, CHARGES, farOf, letGo, newHands, newRun, STEP, step, type Cue, 
 import { Theatre, type Instant } from '../scene'
 import { createSounds, type Sounds } from './sound'
 import { keep, recall } from './store'
+import { t } from '../german'
 
 /** What the screens show. A new one only when something on it changed. */
 export interface Desktop {
@@ -201,7 +202,7 @@ export class Desk {
     const charges = Math.floor(run.aura / CHARGE)
     const far = farOf(run)
     const record = this.desktop.best > 0 && far > this.desktop.best
-    if (record && !this.desktop.record) this.say('NEW BEST', 'every metre from here is new')
+    if (record && !this.desktop.record) this.say(t('NEW BEST'), t('every metre from here is new'))
     this.set({
       far,
       found: run.found,
@@ -223,9 +224,9 @@ export class Desk {
 
   private tell(cues: readonly Cue[]): void {
     for (const cue of cues) {
-      if (cue.type === 'rescue') this.say('AURA SAVE', cue.charges > 0 ? `${cue.charges} left` : 'that was the last one')
-      else if (cue.type === 'charge') this.say('AURA CHARGED', 'it catches one fall')
-      else if (cue.type === 'region') this.say(cue.name.toUpperCase(), `${farOf(this.run)} m`)
+      if (cue.type === 'rescue') this.say(t('AURA SAVE'), cue.charges > 0 ? t('{n} left', { n: cue.charges }) : t('that was the last one'))
+      else if (cue.type === 'charge') this.say(t('AURA CHARGED'), t('it catches one fall'))
+      else if (cue.type === 'region') this.say(t.any(cue.name).toUpperCase(), `${farOf(this.run)} m`)
       else if (cue.type === 'over') {
         const { best, bestFound } = this.desktop
         const kept = keep({ far: Math.max(best, cue.far), found: Math.max(bestFound, cue.found) })

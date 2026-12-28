@@ -1,4 +1,5 @@
 import type { StoreDict } from '@/app/i18n/store'
+import type { Locale } from '@/domain/i18n/locale'
 import type { XpSummary } from '@/domain/xps/catalogue'
 import { spotlightFrom } from '@/domain/xps/spotlight'
 import { Spotlight } from './spotlight'
@@ -13,11 +14,13 @@ import { Spotlight } from './spotlight'
 export function ArcadeTop({
   catalogue,
   playAt,
+  locale,
   t,
 }: {
   catalogue: readonly XpSummary[]
   /** Where a game is played from this page. */
   playAt: (id: string) => string
+  locale: Locale
   t: StoreDict
 }) {
   const spotlight = spotlightFrom(catalogue)
@@ -25,6 +28,7 @@ export function ArcadeTop({
     <>
       {spotlight.length > 0 && (
         <Spotlight
+          locale={locale}
           games={spotlight.map((game) => ({ ...game, playHref: playAt(game.id) }))}
           words={{ kicker: t.spotlight.kicker, playing: t.spotlight.playing, play: t.playIt, look: t.openIt }}
         />

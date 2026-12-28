@@ -448,5 +448,10 @@
         "height": 4
       }
     ]
+  },
+  "words": {
+    "de": {
+      "A race up a ladder of platforms. Four legs, each a different colour, each asking one more thing than the last: walk the stairs, jump the gaps, sprint the wide ones, then the gate. Miss a jump and you are back at the start — there is nothing under the course to land on, which is what makes it a platformer rather than a stroll.": "Ein Rennen eine Leiter aus Plattformen hinauf. Vier Abschnitte, jeder in einer anderen Farbe, und jeder verlangt eins mehr als der letzte: Treppe steigen, Lücken springen, die breiten im Sprint, dann das Tor. Ein Sprung daneben, und du bist wieder am Start. Unter der Strecke gibt es nichts zum Landen, und genau das macht sie zum Plattformer und nicht zum Spaziergang."
+    }
   }
 }

@@ -2,12 +2,16 @@
 
 import { useMemo } from 'react'
 import { backgroundOf, type XpDocument } from '@kxb/xp'
-import { describeNeed, missingCapabilities, type HostCapability } from '@kxb/xp/host'
+import { missingCapabilities, type HostCapability } from '@kxb/xp/host'
+import { Speaking } from '@kxb/tongue'
 
+import { useLocale } from '@/app/i18n/locale-context'
 import { localHost } from '@/app/xp/_hosts/local'
 import { personalHost } from '@/app/xp/_hosts/personal'
 import { realtimeHost } from '@/app/xp/_hosts/realtime'
 import { gameNamed } from '@/app/xp/_runtime/games/registry'
+import { t } from '@/app/xp/_runtime/german'
+import { needed } from '@/app/xp/_runtime/needed'
 
 /**
  * A cartridge, mounted - whichever cartridge it turns out to be.
@@ -122,6 +126,7 @@ function Refused({ children }: { children: React.ReactNode }) {
 }
 
 export function Framed({ xp, room, me, startedAt, match }: FramedProps) {
+  const locale = useLocale()
   const frame = xp.frame
   const game = frame ? gameNamed(frame.game) : undefined
 
@@ -213,9 +218,7 @@ export function Framed({ xp, room, me, startedAt, match }: FramedProps) {
   if (!game) {
     return (
       <Refused>
-        This game is called <span className="font-mono text-white/80">{frame.game}</span>,
-        and nothing here knows what that is. The document is fine; this deployment
-        cannot run it.
+        {t('This game is called “{game}”, and nothing here knows what that is. The document is fine; this deployment cannot run it.', { game: frame.game })}
       </Refused>
     )
   }
@@ -230,8 +233,7 @@ export function Framed({ xp, room, me, startedAt, match }: FramedProps) {
   if (!host) {
     return (
       <Refused>
-        {xp.name} is played with other people, so it needs to know who you are. Sign
-        in, or open it from an invite link.
+        {t('{name} is played with other people, so it needs to know who you are. Sign in, or open it from an invite link.', { name: xp.name })}
       </Refused>
     )
   }
@@ -241,11 +243,7 @@ export function Framed({ xp, room, me, startedAt, match }: FramedProps) {
   if (missing.length > 0) {
     return (
       <Refused>
-        {xp.name} needs something this page cannot give it:{' '}
-        <span className="text-white/80">
-          {missing.map((need) => describeNeed(need).toLowerCase()).join(', ')}
-        </span>
-        .
+        {t('{name} needs something this page cannot give it: {needs}.', { name: xp.name, needs: missing.map((need) => needed(need, locale)).join(', ') })}
       </Refused>
     )
   }
@@ -272,39 +270,41 @@ export function Framed({ xp, room, me, startedAt, match }: FramedProps) {
 
   return (
     <div className={`h-full w-full ${transparent ? 'bg-transparent' : 'bg-neutral-950'}`}>
-      <Game
-        host={host}
-        /*
-          The room *is* the instance, and the topic is the room's own name.
+      <Speaking locale={locale}>
+        <Game
+          host={host}
+          /*
+            The room *is* the instance, and the topic is the room's own name.
 
-          Not prefixed: `realtimeHost` was handed this room and already scopes its
-          channel by it, so a second name here would be a channel inside the room
-          that nobody else is on.
-        */
-        topic={room ?? xp.id}
-        /*
-          Where a game's package publishes its art. One folder per game id, by
-          convention rather than by configuration - a path in the document would
-          be a document that can point at somebody else's files.
-        */
-        assets={`/${frame.game}`}
-        transparent={transparent}
-        /*
-          Whether somebody else is running a lobby, and whether they have
-          started. Three states rather than two - see `FrameProps.started`.
+            Not prefixed: `realtimeHost` was handed this room and already scopes its
+            channel by it, so a second name here would be a channel inside the room
+            that nobody else is on.
+          */
+          topic={room ?? xp.id}
+          /*
+            Where a game's package publishes its art. One folder per game id, by
+            convention rather than by configuration - a path in the document would
+            be a document that can point at somebody else's files.
+          */
+          assets={`/${frame.game}`}
+          transparent={transparent}
+          /*
+            Whether somebody else is running a lobby, and whether they have
+            started. Three states rather than two - see `FrameProps.started`.
 
-          `undefined` here means this was not opened inside anything that has
-          one, so the game runs its own. A battle room always passes a value,
-          `null` before the whistle and a time after it.
-        */
-        started={startedAt === undefined ? null : startedAt !== null}
-        /*
-          Nulls when nothing outside has an opinion - a shared link, the
-          workbench - which every game is expected to read as "you decide".
-        */
-        match={match ?? { timeLimit: null, scoreLimit: null }}
-        settings={frame.settings}
-      />
+            `undefined` here means this was not opened inside anything that has
+            one, so the game runs its own. A battle room always passes a value,
+            `null` before the whistle and a time after it.
+          */
+          started={startedAt === undefined ? null : startedAt !== null}
+          /*
+            Nulls when nothing outside has an opinion - a shared link, the
+            workbench - which every game is expected to read as "you decide".
+          */
+          match={match ?? { timeLimit: null, scoreLimit: null }}
+          settings={frame.settings}
+        />
+      </Speaking>
     </div>
   )
 }

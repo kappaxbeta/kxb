@@ -1,6 +1,7 @@
-import { faceOf } from '@kxb/pity-deck/cards'
+import { faceOf, nameOf } from '@kxb/pity-deck/cards'
 import { act, begin, hear, lay, meet, pass, standing, type Beat, type Command, type Happening, type Match, type Run } from '@kxb/pity-deck/rules'
 import { popFor } from '@kxb/pity-deck/pops'
+import { t } from '../../german'
 import type { DuelWord, Guest, Word } from '../../net'
 import type { Theatre } from '../../scene'
 import { foeOf, freshSeed, keepCard, offerOf, tally, type Place, type Ring, type Village, type Who } from '../../village'
@@ -91,7 +92,7 @@ export class Duels {
     const theirs = this.person !== null && !this.person.game.mine
     this.office.show({
       panel: 'duel', talk: null, dare: null,
-      bout: { who, name, run, busy: theirs, theirs, says, tells: { id: ++this.ids, text: theirs ? `${name.toUpperCase()} GOES FIRST` : 'YOUR TURN' }, pops: [], cast: null, result: null },
+      bout: { who, name, run, busy: theirs, theirs, says, tells: { id: ++this.ids, text: theirs ? t('{name} GOES FIRST', { name: name.toUpperCase() }) : t('YOUR TURN') }, pops: [], cast: null, result: null },
     })
   }
   fight(who: Who): void {
@@ -146,7 +147,7 @@ export class Duels {
       if (word.does === 'stand' && dare.ours) this.versus(word.from, dare.name, word.match, false)
       else if (word.does !== 'stand') {
         this.office.show({ dare: null })
-        return this.office.say(dare.ours ? `${dare.name} would rather not. Nobody has to.` : `${dare.name} has thought better of it.`)
+        return this.office.say(dare.ours ? t('{name} would rather not. Nobody has to.', { name: dare.name }) : t('{name} has thought better of it.', { name: dare.name }))
       }
     }
     const { person: other } = this
@@ -218,7 +219,7 @@ export class Duels {
     const card = this.truth?.fight.hand.find((one) => one.uid === uid)
     if (!card || !this.truth) return
     this.office.sound.play('no')
-    this.tell(faceOf(card.id).cost > this.truth.fight.you.nerve ? 'NOT ENOUGH NERVE. END YOUR TURN.' : 'NOT THAT ONE, NOT NOW.')
+    this.tell(faceOf(card.id).cost > this.truth.fight.you.nerve ? t('NOT ENOUGH NERVE. END YOUR TURN.') : t('NOT THAT ONE, NOT NOW.'))
   }
   nth(index: number): void {
     const card = this.bout?.run.fight.hand[index]
@@ -266,18 +267,18 @@ export class Duels {
       part.tells = { id: ++this.ids, text: what.name.toUpperCase() }
       const aimed = coming?.type === 'hit' || coming?.type === 'static'
       if (coming?.type !== 'junk') show.cast('them', null, aimed ? 0.45 : 0.6, aimed)
-    } else if (what.type === 'turn') part.tells = { id: ++this.ids, text: 'YOUR TURN' }
-    else if (what.type === 'late') part.tells = { id: ++this.ids, text: 'IT IS LATE. EVERYBODY HITS HARDER.' }
-    else if (what.type === 'crowd') part.tells = { id: ++this.ids, text: `SOMEBODY THROWS YOU ${faceOf(what.id).name.toUpperCase()}` }
+    } else if (what.type === 'turn') part.tells = { id: ++this.ids, text: t('YOUR TURN') }
+    else if (what.type === 'late') part.tells = { id: ++this.ids, text: t('IT IS LATE. EVERYBODY HITS HARDER.') }
+    else if (what.type === 'crowd') part.tells = { id: ++this.ids, text: t('SOMEBODY THROWS YOU {card}', { card: nameOf(what.id).toUpperCase() }) }
     show.happen(what)
     const talk = run.foe?.talk
     if (what.type === 'won') {
       part.says = talk?.beaten || null
-      part.tells = { id: ++this.ids, text: 'YOU WIN!' }
+      part.tells = { id: ++this.ids, text: t('YOU WIN!') }
       if (this.ring) for (const side of [-1.6, 1.6]) this.lend.rocket({ x: this.ring.x + side, y: this.ring.y, z: this.ring.z - 0.8 })
     } else if (what.type === 'lost') {
       part.says = null
-      part.tells = { id: ++this.ids, text: 'YOU LOSE. BEAUTIFULLY.' }
+      part.tells = { id: ++this.ids, text: t('YOU LOSE. BEAUTIFULLY.') }
     } else if (!this.low && talk?.low && run.fight.them.hp > 0 && run.fight.them.hp < run.fight.them.max * 0.35) {
       this.low = true
       part.says = talk.low
@@ -293,7 +294,7 @@ export class Duels {
       this.asked.for += dt
       if (!this.lend.guests().has(dare.id) || this.asked.for > ASKS) {
         this.office.show({ dare: null })
-        if (dare.ours) this.office.say(`${dare.name} has not answered. Perhaps they are dancing.`)
+        if (dare.ours) this.office.say(t('{name} has not answered. Perhaps they are dancing.', { name: dare.name }))
       } else if (dare.ours && this.asked.since > AGAIN) {
         this.asked.since = 0
         this.lend.send({ does: 'dare', to: dare.id, match: dare.match })
@@ -307,7 +308,7 @@ export class Duels {
       person.quiet += dt
       if (person.since > AGAIN) this.tellThem()
       if (!this.ended && this.truth.stage.at === 'fight' && person.quiet > GONE) {
-        this.office.say(`${bout.name} has wandered off. Nobody lost.`)
+        this.office.say(t('{name} has wandered off. Nobody lost.', { name: bout.name }))
         return this.close()
       }
     }
@@ -327,7 +328,7 @@ export class Duels {
     const won = stage.at === 'won'
     const bits = tally(this.lend.mine(), this.bout?.who ?? null, won)
     const offer = this.feigned ? offerOf('sorry', Math.random) : 'offer' in stage && stage.offer.length > 0 ? [...stage.offer] : offerOf('plain', Math.random)
-    const sorry = this.feigned ? 'You lay down before I had even started. Suspicious. But sorry.' : stage.at === 'lost' ? this.truth.foe?.talk.sorry[stage.sorry] : undefined
+    const sorry = this.feigned ? t('You lay down before I had even started. Suspicious. But sorry.') : stage.at === 'lost' ? this.truth.foe?.talk.sorry[stage.sorry] : undefined
     this.office.changed()
     this.lend.keep()
     if (bits) this.office.sound.play('coin')
@@ -344,7 +345,7 @@ export class Duels {
       this.lend.keep()
     }
     this.close()
-    if (card) this.office.say(`${faceOf(card).name} is in your deck.`)
+    if (card) this.office.say(t('{card} is in your deck.', { card: nameOf(card) }))
   }
   close(): void {
     if (!this.bout) return

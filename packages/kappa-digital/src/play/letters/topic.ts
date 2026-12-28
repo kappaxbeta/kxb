@@ -1,3 +1,5 @@
+import { spoken } from '@kxb/tongue'
+import { GERMAN_ABOUT } from './german/topic'
 import type { Topic } from './pen'
 
 const ABOUT: [Topic, RegExp][] = [
@@ -12,7 +14,7 @@ const ABOUT: [Topic, RegExp][] = [
 export function topicOf(text: string): Topic {
   const letters = text.replace(/[^\p{L}]/gu, '')
   if (letters.length >= 8 && letters === letters.toUpperCase() && letters !== letters.toLowerCase()) return 'shout'
-  for (const [topic, words] of ABOUT) if (words.test(text)) return topic
+  for (const [topic, words] of spoken() === 'de' ? [...GERMAN_ABOUT, ...ABOUT] : ABOUT) if (words.test(text)) return topic
   if (text.includes('?')) return 'question'
   if (text.length > 180) return 'long'
   return text.length < 14 ? 'short' : 'plain'
@@ -20,5 +22,5 @@ export function topicOf(text: string): Topic {
 /** The word they will not stop thinking about. */
 export function wordOf(text: string): string {
   const words = text.match(/\p{L}{4,18}/gu) ?? []
-  return words.reduce((best, word) => (word.length > best.length ? word : best), '') || 'hello'
+  return words.reduce((best, word) => (word.length > best.length ? word : best), '') || (spoken() === 'de' ? 'hallo' : 'hello')
 }

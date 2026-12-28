@@ -1,3 +1,4 @@
+import { t } from '../german'
 import { TOWERS } from '../sim'
 import type { Desk } from './desk'
 import styles from './hud.module.css'
@@ -8,15 +9,15 @@ import type { View } from './view'
 export function TowerCard({ tower, desk }: { tower: NonNullable<View['chosen']>; desk: Desk }) {
   const rule = TOWERS[tower.kind]
   return (
-    <Pane title={`${rule.name} ${'★'.repeat(tower.level)}`} label={`${rule.name}, level ${tower.level}`} onClose={() => desk.choose(null)} className={styles.card}>
-      <p>{rule.does}</p>
-      <p className={styles.quiet}>{tower.fallen === 1 ? '1 guest sent home' : `${tower.fallen} guests sent home`}</p>
+    <Pane title={`${t.any(rule.name)} ${'★'.repeat(tower.level)}`} label={t('{name}, level {n}', { name: t.any(rule.name), n: tower.level })} onClose={() => desk.choose(null)} className={styles.card}>
+      <p>{t.any(rule.does)}</p>
+      <p className={styles.quiet}>{tower.fallen === 1 ? t('1 guest sent home') : t('{n} guests sent home', { n: tower.fallen })}</p>
       <div className={styles.deals}>
         <button type="button" className={styles.main} disabled={!tower.can} onClick={() => desk.upgrade()}>
-          {tower.more === null ? 'AS GOOD AS IT GETS' : `UPGRADE ${tower.more}`}
+          {tower.more === null ? t('AS GOOD AS IT GETS') : t('UPGRADE {n}', { n: tower.more })}
         </button>
         <button type="button" onClick={() => desk.sell()}>
-          SELL {tower.refund}
+          {t('SELL {n}', { n: tower.refund })}
         </button>
       </div>
     </Pane>

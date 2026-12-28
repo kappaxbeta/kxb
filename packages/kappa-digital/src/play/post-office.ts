@@ -1,3 +1,4 @@
+import { t } from '../german'
 import { deliver, have, NAMES, nameOf, neighbours, post, present, readLetter, tear, unwrap, WRAPS, type Item, type Who } from '../village'
 import { onGift, write } from './letters'
 import type { Office } from './office'
@@ -33,7 +34,7 @@ export class PostOffice {
     office.burst('#ffffff', 26)
     office.show({ draft: blank(draft.to), panel: null })
     office.changed()
-    office.say(`On its way to ${NAMES[draft.to]}. The answer comes to your mailbox.`)
+    office.say(t('On its way to {name}. The answer comes to your mailbox.', { name: NAMES[draft.to] }))
   }
   /** Hands a present to whoever is being talked to. */
   hand(item: Item): void {
@@ -71,7 +72,7 @@ export class PostOffice {
     office.sound.play('close')
     office.show({ letter: null, found: null })
     office.changed()
-    if (gift) office.say(`The ${nameOf(gift)} inside is in your pockets.`)
+    if (gift) office.say(t('The {item} inside is in your pockets.', { item: nameOf(gift) }))
   }
   /** Writes back to whoever wrote. */
   reply(who: Who): void {
@@ -89,8 +90,8 @@ export class PostOffice {
     if (came.length === 0) return
     office.sound.play('post')
     office.changed()
-    const from = [...new Set(came.map((one) => NAMES[one.from]))].join(' and ')
-    office.say(`You have mail from ${from}${came.some((one) => one.gift) ? ', and there is a parcel' : ''}.`)
+    const names = [...new Set(came.map((one) => NAMES[one.from]))].join(` ${t('and')} `)
+    office.say(came.some((one) => one.gift) ? t('You have mail from {names}, and there is a parcel.', { names }) : t('You have mail from {names}.', { names }))
   }
   /** Whoever moves in as somebody else has other neighbours. */
   address(): void {

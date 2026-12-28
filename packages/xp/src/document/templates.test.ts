@@ -455,13 +455,16 @@ describe('taking a flag home', () => {
  *     bun -e "…templateById('a-shot').build('a-shot','A shot')…" > the file
  */
 describe('the shipped example', () => {
-  test('is byte for byte what the template builds', async () => {
-    const file = await Bun.file('public/xp/xps/a-shot.xp.json').text()
+  test('is what the template builds, and the words it is translated with', async () => {
+    // The translations are the shelf's: a level somebody starts from the template
+    // has a name of its own, and no use for the German of ours.
+    const { words, ...file } = JSON.parse(await Bun.file('public/xp/xps/a-shot.xp.json').text())
+    expect(Object.keys(words)).toContain('de')
     const built = parseXp(
       JSON.parse(JSON.stringify(templateById('a-shot')!.build('a-shot', 'A shot'))),
     )
     expect(built.ok).toBe(true)
     if (!built.ok) return
-    expect(file).toBe(`${JSON.stringify(built.document, null, 2)}\n`)
+    expect(JSON.stringify(file)).toBe(JSON.stringify(built.document))
   })
 })

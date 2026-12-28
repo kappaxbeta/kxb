@@ -1,3 +1,4 @@
+import { t } from '../german'
 import type { Desk, Desktop } from './desk'
 import styles from './hud.module.css'
 import { Portrait } from './portrait'
@@ -10,7 +11,7 @@ export function NewsStack({ desktop, desk }: { desktop: Desktop; desk: Desk }) {
     <div className={styles.news}>
       {fleets.map((one) => (
         <button key={one.id} type="button" className={styles.toast} data-tone="bad" onClick={() => desk.visit(one.toId, 'orbit')}>
-          {one.by}: {one.ships} ships reach {one.to} in {one.secs}s
+          {t(one.ships === 1 ? '{who}: {n} ships reach {planet} in {secs}s|one' : '{who}: {n} ships reach {planet} in {secs}s', { who: one.by, n: one.ships, planet: one.to, secs: one.secs })}
         </button>
       ))}
       <div role="status" aria-live="polite">

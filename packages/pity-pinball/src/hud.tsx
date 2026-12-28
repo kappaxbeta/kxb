@@ -1,5 +1,7 @@
 'use client'
 
+import { numeral } from '@kxb/tongue'
+import { t } from './german'
 import { KINDNESSES, kindnessesLit } from './pity'
 import type { View } from './session'
 import { WORDS } from './table'
@@ -54,16 +56,16 @@ export function Hud({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="pinball-panel rounded-2xl px-4 py-2.5">
-          <div className="pinball-chrome text-3xl leading-none tabular-nums sm:text-4xl">{view.score.toLocaleString('en-US')}</div>
+          <div className="pinball-chrome text-3xl leading-none tabular-nums sm:text-4xl">{numeral(view.score)}</div>
           <div className="mt-1.5 flex gap-3 text-xs tracking-[0.2em] text-white/70 sm:text-sm">
             <span>
               BALL {view.ball}/{view.balls}
             </span>
             <span className={view.multiplier > 1 ? 'pinball-lit' : undefined}>{view.multiplier}X</span>
             {view.hyperwave > 0 && <span className="pinball-lit pinball-breathe">HYPERWAVE {view.hyperwave}</span>}
-            {view.saving && <span className="text-emerald-300">SAVE</span>}
+            {view.saving && <span className="text-emerald-300">{t('SAVE')}</span>}
           </div>
-          <div className="mt-1.5 flex gap-[0.2em] text-base tracking-[0.15em] sm:text-lg" aria-label="Letters">
+          <div className="mt-1.5 flex gap-[0.2em] text-base tracking-[0.15em] sm:text-lg" aria-label={t('Letters')}>
             {LETTERS.map((letter, index) => (
               <span
                 key={index}
@@ -75,18 +77,18 @@ export function Hud({
             {view.sunLit && <span className="pinball-lit pinball-breathe ml-2">☀</span>}
           </div>
           {view.pity > 0 && (
-            <div className="mt-1.5 flex flex-wrap gap-1 text-[10px] tracking-[0.12em]" aria-label="What the machine is doing for you">
+            <div className="mt-1.5 flex flex-wrap gap-1 text-[10px] tracking-[0.12em]" aria-label={t('What the machine is doing for you')}>
               {KINDNESSES.map((name, index) =>
                 kind[index] ? (
                   <span key={name} className="rounded-full border border-amber-300/50 px-1.5 py-0.5 text-amber-200">
-                    {name}
+                    {t(name)}
                   </span>
                 ) : null,
               )}
             </div>
           )}
         </div>
-        <IconButton label={muted ? 'Sound on' : 'Sound off'} onClick={onMute}>
+        <IconButton label={t(muted ? 'Sound on' : 'Sound off')} onClick={onMute}>
           {muted ? '🔇' : '🔊'}
         </IconButton>
       </div>
@@ -102,13 +104,13 @@ export function Hud({
         <div className="pinball-breathe absolute inset-x-0 bottom-[max(18px,env(safe-area-inset-bottom))] text-center text-xs tracking-[0.25em] text-amber-100 sm:text-sm">
           {/* Names the arrows on a keyboard: the flippers are on ← and →, and
               a hint that only says SPACE left people thinking they were not. */}
-          {touch ? 'HOLD TO PULL · LET GO TO LAUNCH' : 'HOLD ↓ OR SPACE TO PULL · ← → FLIP'}
+          {t(touch ? 'HOLD TO PULL · LET GO TO LAUNCH' : 'HOLD ↓ OR SPACE TO PULL · ← → FLIP')}
         </div>
       )}
       {!view.inLane && view.phase === 'play' && touch && (
         <div className="absolute inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] flex justify-between px-6 text-xs tracking-[0.3em] text-white/30">
-          <span>◀ FLIP</span>
-          <span>FLIP ▶</span>
+          <span>{t('◀ FLIP')}</span>
+          <span>{t('FLIP ▶')}</span>
         </div>
       )}
     </div>

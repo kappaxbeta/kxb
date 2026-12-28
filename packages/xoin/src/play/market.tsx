@@ -2,16 +2,19 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { usePad } from '@kxb/gamepad'
+import { numeral } from '@kxb/tongue'
 
+import { t } from '../german'
 import { EPOCH_MS } from '../market/drift'
 import { OPENING_COINS, OPENING_SPECKS, settle, type Quote, type Reserves } from '../market/pool'
 import { changeOver, floatAt, priceAt, seriesAt, type Market } from '../market/price'
 import { formatXoin } from '../market/units'
 import { applyFill, openPosition, profitAt, worthAt, type Position } from '../market/position'
 import { MODE_LABELS, rulesOf, type XoinMode } from '../modes'
+import { decimal } from './decimal'
 import { Desk } from './desk'
 import { Ticker } from './ticker'
-import { PAD } from './gamepad'
+import { padSheet } from './gamepad'
 
 /**
  * The xoin cartridge.
@@ -74,7 +77,8 @@ export function XoinMarket({ id, startedAt, mode, transparent, port }: XoinMarke
    * `Date.now()` and a handful of pure functions, no canvas and no request.
    */
   const [now, setNow] = useState(() => Date.now())
-  usePad(PAD)
+  const [pad] = useState(padSheet)
+  usePad(pad)
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1_000)
     return () => clearInterval(timer)
@@ -113,7 +117,7 @@ export function XoinMarket({ id, startedAt, mode, transparent, port }: XoinMarke
     }
 
     const next = applyFill(position, quote)
-    if (!next) return 'That does not fit what you are holding.'
+    if (!next) return t('That does not fit what you are holding.')
     setLocalPosition(next)
     setLocalReserves(settle(reserves, quote))
     setNote(null)
@@ -143,18 +147,18 @@ export function XoinMarket({ id, startedAt, mode, transparent, port }: XoinMarke
                 : 'bg-white/10 text-white/50'
             }`}
           >
-            {MODE_LABELS[mode]}
+            {t(MODE_LABELS[mode])}
           </span>
         </header>
 
-        <Ticker price={price} change={change} ticks={ticks} window="last hour" />
+        <Ticker price={price} change={change} ticks={ticks} window={t('last hour')} />
 
         <dl className="grid grid-cols-3 gap-2 rounded-lg bg-white/5 p-3 text-center">
-          <Stat label={rules.spendsPurse ? 'Purse' : 'Stake'} value={position.coins.toLocaleString()} />
-          <Stat label="Xoin" value={formatXoin(position.specks)} />
+          <Stat label={t(rules.spendsPurse ? 'Purse' : 'Stake')} value={numeral(position.coins)} />
+          <Stat label="Xoin" value={decimal(formatXoin(position.specks))} />
           <Stat
-            label="Profit"
-            value={`${profit >= 0 ? '+' : ''}${profit.toLocaleString()}`}
+            label={t('Profit')}
+            value={`${profit >= 0 ? '+' : ''}${numeral(profit)}`}
             tone={profit > 0 ? 'up' : profit < 0 ? 'down' : undefined}
           />
         </dl>
@@ -167,13 +171,13 @@ export function XoinMarket({ id, startedAt, mode, transparent, port }: XoinMarke
           onTrade={trade}
         />
 
-        {note && <p className="text-xs text-amber-300/80">{note}</p>}
+        {note && <p className="text-xs text-amber-300/80">{t.any(note)}</p>}
 
         <footer className="flex items-baseline justify-between gap-3 border-t border-white/10 pt-3 text-[10px] uppercase tracking-widest text-white/25">
           <span>
             {rules.spendsPurse
-              ? 'Real coins. No cash value.'
-              : 'Play money. Nothing leaves this screen.'}
+              ? t('Real coins. No cash value.')
+              : t('Play money. Nothing leaves this screen.')}
           </span>
           {/*
             One number, labelled. This was two - the holding and the total, bare,
@@ -182,7 +186,7 @@ export function XoinMarket({ id, startedAt, mode, transparent, port }: XoinMarke
             the only thing missing was "what would I have if I closed it now".
           */}
           <span className="font-mono normal-case">
-            worth {worthAt(position, price).toLocaleString()}
+            {t('worth {n}', { n: numeral(worthAt(position, price)) })}
           </span>
         </footer>
       </div>

@@ -1,3 +1,4 @@
+import { called } from '../german'
 import { codeOf, LOOT, type LootKind } from '../night'
 import { mine, nightOf, poseOf, type Session } from '../net'
 import { carried, LEAST, onMat, PICK, won, type Ending, type Job } from '../rules'
@@ -46,7 +47,7 @@ export function readView(session: Session): View {
     code: codeOf(heist.seed),
     people: heist.thieves.map((one) => {
       const { x, y } = poseOf(session, one)
-      return { id: one.id, name: one.name, jobs: one.jobs, me: one === me, held: one.held >= 0, biscuits: one.biscuits, hauled: one.hauled, x: near(x), y: near(y) }
+      return { id: one.id, name: called(one.name), jobs: one.jobs, me: one === me, held: one.held >= 0, biscuits: one.biscuits, hauled: one.hauled, x: near(x), y: near(y) }
     }),
     jobs: me?.jobs ?? null,
     carrying: has >= 0 ? night.loot[has].kind : null,

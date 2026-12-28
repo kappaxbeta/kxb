@@ -1,4 +1,5 @@
 import type { XpHost } from '@kxb/xp/host'
+import { t } from '../german'
 import { advance, closeSession, command, here, mySide, openSession, setPace, start, type Session } from '../net'
 import { begin, buildRefusal, CALM, far, HIGH, landOf, mayStand, step, WIDE, type Command, type Cue, type Game, type GuestKind, type Level, type Side, type TowerKind } from '../sim'
 import { NOTHING, Theatre } from '../scene'
@@ -256,7 +257,7 @@ export class Desk {
     if (this.side === 0) this.try({ do: 'rewind' })
     else if (this.side === 1) {
       if (aiming) this.set({ aiming: false })
-      else if (view && view.trick > 0) this.refuse(`Ready in ${view.trick}`)
+      else if (view && view.trick > 0) this.refuse(t('Ready in {n}', { n: view.trick }))
       else this.set({ aiming: true })
       this.tile = null
     }

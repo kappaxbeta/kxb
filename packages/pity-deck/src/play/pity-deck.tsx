@@ -11,7 +11,7 @@ import { Cover } from './cover'
 import { DeckPanel } from './deck-panel'
 import { Desk } from './desk'
 import { EndScreen } from './end-screen'
-import { PAD } from './gamepad'
+import { padSheet } from './gamepad'
 import { Hand } from './hand'
 import { HelpPanel } from './help-panel'
 import { Hint } from './hint'
@@ -23,6 +23,7 @@ import styles from './table.module.css'
 import { TopBar } from './top-bar'
 import { WonScreen } from './won-screen'
 import { YouPanel } from './you-panel'
+import { t } from '../german'
 
 /**
  * Pity Deck: a card battler for one, where losing gives you better cards than
@@ -38,7 +39,8 @@ export function PityDeck() {
   const [desk] = useState(() => new Desk())
   const view = useSyncExternalStore(desk.subscribe, desk.look, desk.first)
   const root = useRef<HTMLDivElement>(null)
-  usePad(PAD)
+  const [sheet] = useState(padSheet)
+  usePad(sheet)
   const over = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -87,9 +89,9 @@ export function PityDeck() {
 
       {title !== null && !cover && (
         <div className={styles.act} role="status">
-          <span>ACT {title + 1}</span>
-          <strong>{ACTS[title].name}</strong>
-          <span className={styles.actSub}>{ACTS[title].sub}</span>
+          <span>{t('ACT {n}', { n: title + 1 })}</span>
+          <strong>{t(ACTS[title].name)}</strong>
+          <span className={styles.actSub}>{t(ACTS[title].sub)}</span>
         </div>
       )}
 

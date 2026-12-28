@@ -9,6 +9,7 @@ import { giveHands } from './hands'
 import { Hud } from './hud'
 import { giveKeys } from './keys'
 import styles from './stage.module.css'
+import { t } from '../german'
 
 /**
  * Pity Dungeon: tiny rooms, one at a time, and everybody you have been so far.
@@ -56,7 +57,7 @@ export function PityDungeon({ seed }: PityDungeonProps) {
       <div ref={stage} className={`${styles.stage} font-pixel`} data-stage />
       {blind && (
         <p className="absolute inset-0 grid place-items-center p-8 text-center" role="alert">
-          This browser cannot draw in 3D, and this game is mostly that.
+          {t('This browser cannot draw in 3D, and this game is mostly that.')}
         </p>
       )}
       {!blind && (view.screen === 'play' ? <Hud view={view} desk={desk} /> : <Cover view={view} desk={desk} />)}

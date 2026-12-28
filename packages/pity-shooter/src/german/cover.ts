@@ -1,0 +1,40 @@
+/** On the box, and what there is to choose. */
+export const COVER = {
+  'NEON · {n} SKIES · NO MERCY, SOME PITY': '{n} HIMMEL · ETWAS MITLEID',
+  'ISLAND {code}': 'INSEL {code}',
+  'Grow another island': 'Eine andere Insel wachsen lassen',
+  LOSE: 'BESSER',
+  'BETTER*': 'VERLIEREN*',
+  '*free guns': '*Gratiswaffen',
+  'for the hopeless': 'für Hoffnungslose',
+
+  'Finding the room…': 'Der Raum wird gesucht …',
+  'Finding the island…': 'Die Insel wird gesucht …',
+  'Here with {names}': 'Hier mit {names}',
+  'Here with {names} · they are choosing the match': 'Hier mit {names} · das Match stellt jemand anders ein',
+  'Just you so far. Send somebody the link.': 'Bisher nur du. Schick jemandem den Link.',
+  'Could not reach the room, so this is just you and the bots.': 'Der Raum ist nicht erreichbar, also bist du mit den Bots allein.',
+
+  PLAY: 'SPIELEN',
+  'JOIN IN': 'MITMACHEN',
+  'Seats on the island': 'Plätze auf der Insel',
+  '{n} SEATS': '{n} PLÄTZE',
+  '{n} FIGHTERS': '{n} KÄMPFER',
+  'How good the bots are': 'Wie gut die Bots sind',
+  'SOFT BOTS': 'SANFTE BOTS',
+  'FAIR BOTS': 'FAIRE BOTS',
+  'MEAN BOTS': 'GEMEINE BOTS',
+  'Kills to win': 'Kills zum Sieg',
+  'FIRST TO {n}': 'BIS {n}',
+  'Open a room and send the link to somebody': 'Raum öffnen und jemandem den Link schicken',
+  'WITH FRIENDS': 'MIT FREUNDEN',
+  'Send this to somebody': 'Schick das jemandem',
+  'LINK COPIED': 'LINK KOPIERT',
+  'COPY INVITE': 'EINLADUNG KOPIEREN',
+
+  // What you have done so far: SIEGE 3 VON 7.
+  WON: 'SIEGE',
+  OF: 'VON',
+  'PER DEATH': 'PRO TOD',
+  'BEST RUN': 'BESTE SERIE',
+} as const

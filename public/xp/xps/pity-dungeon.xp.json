@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity-dungeon"
+  },
+  "words": {
+    "de": {
+      "A roguelike in tiny rooms, one step at a time. Whatever knocks you out decides what your ghost is like, and your ghost comes along on the next try to help: it hugs people, points at them, screams, or sleeps in a corner. By the tenth try there are nine of them, and none of them is very good at it.": "Ein Roguelike in winzigen Räumen, Schritt für Schritt. Was dich umhaut, bestimmt, wie dein Geist wird, und der kommt beim nächsten Versuch mit, um zu helfen: Er umarmt Leute, zeigt auf sie, schreit oder schläft in der Ecke. Beim zehnten Versuch sind es neun, und keiner davon kann es besonders gut."
+    }
   }
 }

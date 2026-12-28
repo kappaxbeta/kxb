@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useState, type ComponentType } from 'react'
+import { Speaking } from '@kxb/tongue'
 
 /**
  * The games at the top of the store, playing.
@@ -78,7 +79,7 @@ export interface SpotlightWords {
   playing: string
 }
 
-export function Spotlight({ games, words }: { games: readonly SpotlightGame[]; words: SpotlightWords }) {
+export function Spotlight({ games, locale, words }: { games: readonly SpotlightGame[]; locale: string; words: SpotlightWords }) {
   const shown = games.filter(game => PREVIEWS[game.id])
   const [at, setAt] = useState(0)
   const [held, setHeld] = useState(false)
@@ -116,7 +117,9 @@ export function Spotlight({ games, words }: { games: readonly SpotlightGame[]; w
             <img src={game.cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
           )}
           <div className="absolute inset-0">
-            <Playing label={words.playing.replace('{name}', game.name)} {...(game.cover ? { poster: game.cover } : {})} />
+            <Speaking locale={locale}>
+              <Playing label={words.playing.replace('{name}', game.name)} {...(game.cover ? { poster: game.cover } : {})} />
+            </Speaking>
           </div>
         </div>
 

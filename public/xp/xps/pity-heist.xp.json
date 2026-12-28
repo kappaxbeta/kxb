@@ -24,5 +24,10 @@
   },
   "frame": {
     "game": "pity-heist"
+  },
+  "words": {
+    "de": {
+      "Two to four thieves, one neon museum, and a different night every night. One of you sees the guards coming, one opens the doors, one carries the loot and is terribly slow about it. Get caught and a guard walks you to the exit with a biscuit, feeling awful, and the rest of them start paying attention.": "Zwei bis vier Diebe, ein Neonmuseum und jede Nacht eine andere Nacht. Einer von euch sieht die Wachen kommen, einer öffnet die Türen, einer trägt die Beute und ist dabei schrecklich langsam. Lass dich erwischen, und eine Wache bringt dich mit einem Keks zum Ausgang und fühlt sich furchtbar, und die anderen fangen an aufzupassen."
+    }
   }
 }

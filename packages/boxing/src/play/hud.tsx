@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import { MAX_HEALTH, MAX_STAMINA, ROUNDS } from '../rules/fight'
 import type { Fight, Verdict } from '../rules/fight'
+import { NOBODY_YET } from '../net/session'
 import { CONTROLS } from './keys'
 import { useWords } from './words-context'
 import { say } from './words'
@@ -119,6 +120,7 @@ function Corner({
   you: boolean
 }) {
   const t = useWords()
+  const name = fighter.name === NOBODY_YET.name ? t.lobby.waitingName : fighter.name
   const health = Math.max(0, Math.min(1, fighter.health / MAX_HEALTH))
   const stamina = Math.max(0, Math.min(1, fighter.stamina / MAX_STAMINA))
   const right = align === 'right'
@@ -128,7 +130,7 @@ function Corner({
       <div
         className={`flex items-baseline gap-2 ${right ? 'flex-row-reverse' : 'flex-row'}`}
       >
-        <span className="truncate text-sm font-medium text-white">{fighter.name}</span>
+        <span className="truncate text-sm font-medium text-white">{name}</span>
         {you ? (
           <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-white/70">
             {t.seat.you}
@@ -154,7 +156,7 @@ function Corner({
         aria-valuenow={Math.round(fighter.health)}
         aria-valuemin={0}
         aria-valuemax={MAX_HEALTH}
-        aria-label={say(t.aria.health, { name: fighter.name })}
+        aria-label={say(t.aria.health, { name })}
       >
         <div
           className="h-full transition-[width] duration-200 ease-out"
@@ -178,7 +180,7 @@ function Corner({
         aria-valuenow={Math.round(fighter.stamina)}
         aria-valuemin={0}
         aria-valuemax={MAX_STAMINA}
-        aria-label={say(t.aria.stamina, { name: fighter.name })}
+        aria-label={say(t.aria.stamina, { name })}
       >
         <div
           className="h-full bg-amber-400/80 transition-[width] duration-100"

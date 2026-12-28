@@ -1,5 +1,6 @@
 import { HABIT_FACTS, type Habit } from '../rules'
 import { HABIT_COLOURS } from '../scene'
+import { t } from '../german'
 
 /** One of your ghosts, small: the same shape as on the floor, and what it holds or does with its face says which. */
 const FACES: Record<Habit, { face: string; round?: string }> = {
@@ -14,7 +15,7 @@ const FACES: Record<Habit, { face: string; round?: string }> = {
 
 export function GhostFace({ habit, className }: { habit: Habit; className?: string }) {
   return (
-    <svg className={className} viewBox="-1 0 34 34" role="img" aria-label={HABIT_FACTS[habit].name}>
+    <svg className={className} viewBox="-1 0 34 34" role="img" aria-label={t.any(HABIT_FACTS[habit].name)}>
       <path d="M6 31V14a10 10 0 0 1 20 0v17l-3.3-3-3.4 3-3.3-3-3.3 3-3.4-3z" fill={HABIT_COLOURS[habit]} stroke="#fff" strokeWidth="1" />
       <path d="M8 8q8-9 16 0z" fill="#fff" opacity="0.7" />
       <g fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

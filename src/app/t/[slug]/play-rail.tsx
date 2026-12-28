@@ -78,7 +78,8 @@ export function PlayRail({
   canKeepRooms: boolean
 }) {
   const refusal = useRefusal()
-  const t = railDict(useLocale()).play
+  const locale = useLocale()
+  const t = railDict(locale).play
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [rail, setRail] = useState<PlayableRail | null>(null)
@@ -124,7 +125,7 @@ export function PlayRail({
 
     // `attempt` rather than a bare call: a throw inside a rail rendered over a
     // running scene reaches the error boundary and takes the world with it.
-    void attempt(() => findPlayableXps(slug)).then((result) => {
+    void attempt(() => findPlayableXps(slug, locale)).then((result) => {
       if (!live) return
       // `attempt` answers either what was asked for or its own refusal, and
       // this is the one caller whose success shape has no `ok` on it to tell
@@ -136,7 +137,7 @@ export function PlayRail({
     return () => {
       live = false
     }
-  }, [slug, refusal])
+  }, [slug, locale, refusal])
 
   /**
    * Keep it, or take it down.

@@ -1,3 +1,4 @@
+import { t } from '../german'
 import styles from './sleeve.module.css'
 
 /**
@@ -16,7 +17,7 @@ const BURST = Array.from({ length: 48 }, (_, index) => {
 export function Spine() {
   return (
     <div className={styles.spine} aria-hidden="true">
-      <span className={styles.spineText}>NEON · TAXES · SOME PITY</span>
+      <span className={styles.spineText}>{t('NEON · TAXES · SOME PITY')}</span>
     </div>
   )
 }
@@ -50,11 +51,11 @@ export function Sticker() {
         <polygon points={BURST} fill="#ffd23d" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
       </svg>
       <span className={styles.stickerText}>
-        LOSE A
+        {t('LOSE A')}
         <br />
-        PLANET, GET
+        {t('PLANET, GET')}
         <br />
-        A BASKET*
+        {t('A BASKET*')}
         <span className={styles.stickerFace}>(T_T)</span>
       </span>
     </div>
@@ -62,5 +63,5 @@ export function Sticker() {
 }
 
 export function Footnote() {
-  return <span className={styles.footnote}>*fruit, planks, a sincere apology</span>
+  return <span className={styles.footnote}>{t('*fruit, planks, a sincere apology')}</span>
 }

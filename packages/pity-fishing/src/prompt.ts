@@ -1,4 +1,5 @@
 import type { Game } from './game'
+import { t } from './german'
 
 /**
  * What to do with the one button right now, in as few words as fit.
@@ -19,20 +20,20 @@ const LEARNED = 3
 export function promptFor(g: Game): Prompt | null {
   if (g.phase === 'fighting' && g.fight) {
     const { mood, tension } = g.fight
-    if (mood !== 'calm') return { text: 'LET GO', hand: 'free' }
-    if (tension < 0.16) return { text: 'PULL', hand: 'hold' }
+    if (mood !== 'calm') return { text: t('LET GO'), hand: 'free' }
+    if (tension < 0.16) return { text: t('PULL'), hand: 'hold' }
   }
   const caught = Object.values(g.bucket).reduce((sum, n) => sum + n, 0)
   if (caught >= LEARNED) return null
   switch (g.phase) {
     case 'ready':
-      return { text: 'HOLD TO CAST', hand: 'hold' }
+      return { text: t('HOLD TO CAST'), hand: 'hold' }
     case 'winding':
-      return { text: 'LET GO TO THROW', hand: 'free' }
+      return { text: t('LET GO TO THROW'), hand: 'free' }
     case 'sinking':
-      return { text: 'LET GO TO SINK, HOLD TO REEL', hand: null }
+      return { text: t('LET GO TO SINK, HOLD TO REEL'), hand: null }
     case 'fighting':
-      return { text: 'HOLD TO PULL IT IN', hand: 'hold' }
+      return { text: t('HOLD TO PULL IT IN'), hand: 'hold' }
     default:
       return null
   }

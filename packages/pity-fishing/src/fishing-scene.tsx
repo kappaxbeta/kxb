@@ -9,7 +9,8 @@ import { Cover } from './cover'
 import { startEngine, type Engine } from './engine'
 import styles from './fishing.module.css'
 import { START_LURES } from './game'
-import { PAD } from './gamepad'
+import { padSheet } from './gamepad'
+import { t } from './german'
 import { Hud } from './hud'
 import { LastCard, type Ending } from './last-card'
 import { quota } from './night'
@@ -58,7 +59,8 @@ export function FishingScene() {
   const [pity, setPity] = useState(0)
   const [light, setLight] = useState(1)
   const [prompt, setPrompt] = useState<Prompt | null>(null)
-  usePad(PAD, card === null)
+  const [pad] = useState(padSheet)
+  usePad(pad, card === null)
   const [caught, setCaught] = useState<Caught | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
   const [ending, setEnding] = useState<Ending | null>(null)
@@ -90,25 +92,25 @@ export function FishingScene() {
           case 'snap':
             setLures(e.lures)
             setPity(e.pity)
-            say('SNAP', e.lures > 0 ? sorryLine(e.pity) : 'that was the last lure')
+            say(t('SNAP'), e.lures > 0 ? sorryLine(e.pity) : t('that was the last lure'))
             break
           case 'slip':
             setPity(e.pity)
             break
           case 'enough':
-            say('ENOUGH', 'fish on until the sun is down')
+            say(t('ENOUGH'), t('fish on until the sun is down'))
             break
           case 'late':
-            say('LAST LIGHT', 'land it and it counts')
+            say(t('LAST LIGHT'), t('land it and it counts'))
             break
           case 'cleared':
             setLures(e.lures)
-            say(`NIGHT ${e.night} DONE`, e.spare ? 'somebody left a spare lure' : 'the sea is a bit deeper tomorrow')
+            say(t('NIGHT {n} DONE', { n: e.night }), e.spare ? t('somebody left a spare lure') : t('the sea is a bit deeper tomorrow'))
             break
           case 'short':
             setLures(e.lures)
             setPity(e.pity)
-            say('SUNSET', `${e.missing} short, and it cost a lure`)
+            say(t('SUNSET'), t('{n} short, and it cost a lure', { n: e.missing }))
             break
           case 'night':
             setNight(e.night)
@@ -149,7 +151,7 @@ export function FishingScene() {
 
   return (
     <div className={`${styles.root} font-pixel`}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-label="Pity Fishing: the pier and the sea" />
+      <canvas ref={canvasRef} className={styles.canvas} aria-label={t('Pity Fishing: the pier and the sea')} />
       <div className={styles.scan} />
 
       {card === null && (

@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity-king"
+  },
+  "words": {
+    "de": {
+      "Climb a hologram tower of neon girders while a king made of light rolls rings down at you. Jump them, take the ladders, grab the prism, reach the crown - flat like an arcade cabinet or deep in 3D. Fall enough and the king feels sorry for you: the rings slow down, the floors go soft, and at last he floats the crown down himself.": "Klettere auf einen Hologrammturm aus Neonträgern, während ein König aus Licht Ringe zu dir herunterrollt. Spring darüber, nimm die Leitern, schnapp dir das Prisma, erreich die Krone, flach wie am Automaten oder mitten in 3D. Fall oft genug, und der König hat Mitleid: Die Ringe werden langsamer, die Böden weich, und am Ende lässt er die Krone selbst herunterschweben."
+    }
   }
 }

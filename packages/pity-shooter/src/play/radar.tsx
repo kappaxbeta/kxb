@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { t } from '../german'
 import { mine, type Session } from '../net'
 import { THINGS, tintOf } from '../scene'
 import { CELLS, HALF, RIM, type Island } from '../world'
@@ -109,5 +110,5 @@ export function Radar({ session, loud }: { session: Session; loud: Map<string, n
     }, 50)
     return () => window.clearInterval(timer)
   }, [session, loud])
-  return <canvas ref={canvas} className={styles.radar} role="img" aria-label="Radar" />
+  return <canvas ref={canvas} className={styles.radar} role="img" aria-label={t('Radar')} />
 }

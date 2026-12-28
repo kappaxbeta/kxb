@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "kappa-digital"
+  },
+  "words": {
+    "de": {
+      "A small vaporwave village on a world that bends. Plant flowers, shake trees, sell the fruit to a vending machine and build yourself a house. Form shapes into sculptures, write letters, dance in the cellar club, set off fireworks, and fight your neighbours with cards - losing pays better. Friends can visit with a code, and need no account.": "Ein kleines Vaporwave-Dorf auf einer Welt, die sich krümmt. Pflanz Blumen, schüttel Bäume, verkauf das Obst an einen Automaten und bau dir ein Haus. Form Skulpturen, schreib Briefe, tanz im Kellerclub, zünd ein Feuerwerk und tritt mit Karten gegen deine Nachbarn an, wobei Verlieren sich mehr lohnt. Freunde kommen mit einem Code zu Besuch und brauchen kein Konto."
+    }
   }
 }

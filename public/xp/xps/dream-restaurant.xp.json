@@ -38,5 +38,10 @@
   },
   "frame": {
     "game": "dream-restaurant"
+  },
+  "words": {
+    "de": {
+      "Run the lunch service. Take an order, cook it, carry it out before the customer gives up - and spend the takings on a bigger kitchen. Out of the front door is the garden, and past the garden is the house you are earning it for: one purse, one plot of land, two cartridges. Not a level - this document names a game the host runs, and the host is the space it is opened in.": "Schmeiß den Mittagsservice. Bestellung aufnehmen, kochen und servieren, bevor der Gast aufgibt, und die Einnahmen in eine größere Küche stecken. Vor der Tür liegt der Garten, und hinter dem Garten das Haus, für das du das alles verdienst: ein Geldbeutel, ein Grundstück, zwei Kassetten. Kein Level: Dieses Dokument nennt ein Spiel, das der Host ausführt, und der Host ist der Space, in dem es geöffnet wird."
+    }
   }
 }

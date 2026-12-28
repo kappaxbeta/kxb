@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity-pinball"
+  },
+  "words": {
+    "de": {
+      "A holographic hyperwave pinball machine floating in a neon void. Spell HYPER and WAVE, shoot the sun, ride the HYPERWAVE. Drain enough and the machine feels sorry for you: a ball saver, kickbacks, a mercy post between the flippers, and one more ball.": "Ein holografischer Hyperwave-Flipper, der in einer Neonleere schwebt. Buchstabiere HYPER und WAVE, triff die Sonne, reite die HYPERWAVE. Verlier genug Bälle, und der Automat hat Mitleid: ein Ballretter, Kickbacks, ein Gnadenpfosten zwischen den Flippern und noch ein Ball."
+    }
   }
 }

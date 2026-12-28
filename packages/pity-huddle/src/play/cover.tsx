@@ -1,3 +1,4 @@
+import { t } from '../german'
 import styles from './cover.module.css'
 import type { Desk } from './desk'
 import { record } from './lines'
@@ -13,20 +14,20 @@ export function Cover({ view, desk }: { view: View; desk: Desk }) {
       <div className={styles.body}>
         <header className={styles.head}>
           <span>KXB ARCADE</span>
-          <span className={styles.who}>1 PLAYER</span>
+          <span className={styles.who}>{t('1 PLAYER')}</span>
         </header>
         <div className={styles.rule} />
         <Title />
         <Kana />
         <Sticker />
 
-        <section className={styles.which} aria-label="Which puzzle">
+        <section className={styles.which} aria-label={t('Which puzzle')}>
           <div className={styles.number}>
-            <button type="button" aria-label="The one before" disabled={no <= 1} onClick={() => desk.choose(-1)}>
+            <button type="button" aria-label={t('The one before')} disabled={no <= 1} onClick={() => desk.choose(-1)}>
               <Arrow back />
             </button>
-            <h2>PUZZLE {no}</h2>
-            <button type="button" aria-label="The one after" disabled={no >= far} onClick={() => desk.choose(1)}>
+            <h2>{t('PUZZLE {no}', { no })}</h2>
+            <button type="button" aria-label={t('The one after')} disabled={no >= far} onClick={() => desk.choose(1)}>
               <Arrow />
             </button>
           </div>
@@ -34,7 +35,7 @@ export function Cover({ view, desk }: { view: View; desk: Desk }) {
         </section>
 
         <button type="button" className={styles.start} onClick={desk.enter}>
-          {way.length > 0 ? 'GO ON' : 'GO IN'}
+          {t(way.length > 0 ? 'GO ON' : 'GO IN')}
         </button>
       </div>
     </div>

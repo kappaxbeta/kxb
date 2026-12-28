@@ -7,7 +7,8 @@ import { keepBest, readBest } from './best'
 import { Cover } from './cover'
 import { startEngine, type Engine } from './engine'
 import { pityOf, START_LIVES } from './game'
-import { PAD } from './gamepad'
+import { padSheet } from './gamepad'
+import { t } from './german'
 import { Hud } from './hud'
 import styles from './invasion.module.css'
 import { sorryLine, verdict } from './pity'
@@ -57,7 +58,8 @@ export function InvasionScene() {
   const [ending, setEnding] = useState<Ending | null>(null)
   const [muted, setMuted] = useState(false)
   const [played, setPlayed] = useState(false)
-  usePad(PAD, card === null)
+  const [pad] = useState(padSheet)
+  usePad(pad, card === null)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -78,14 +80,14 @@ export function InvasionScene() {
           setLives(e.lives)
           setPity(e.pity)
           if (e.lives > 0) {
-            say(e.landed ? 'THEY LANDED' : 'SHIP DOWN', sorryLine(e.pity))
+            say(t(e.landed ? 'THEY LANDED' : 'SHIP DOWN'), sorryLine(e.pity))
           }
           break
         case 'spare':
           setLives(e.lives)
           break
         case 'cleared':
-          say(`WAVE ${e.wave} CLEAR`, 'hyperwave engaged')
+          say(t('WAVE {n} CLEAR', { n: e.wave }), t('hyperwave engaged'))
           break
         case 'wave':
           setWave(e.wave)
@@ -125,7 +127,7 @@ export function InvasionScene() {
 
   return (
     <div className={`${styles.root} font-pixel`}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-label="Pity Invasion: the board" />
+      <canvas ref={canvasRef} className={styles.canvas} aria-label={t('Pity Invasion: the board')} />
       <div className={styles.scan} />
 
       {card === null && (
@@ -148,8 +150,8 @@ export function InvasionScene() {
 
       {played && card === null && score === 0 && (
         <div className={styles.hint}>
-          <span className={styles.hintMain}>Hold to fire, slide to steer</span>
-          <span className={styles.hintKeys}>or arrows / A D to move · space to fire</span>
+          <span className={styles.hintMain}>{t('Hold to fire, slide to steer')}</span>
+          <span className={styles.hintKeys}>{t('or arrows / A D to move · space to fire')}</span>
         </div>
       )}
 
@@ -158,12 +160,12 @@ export function InvasionScene() {
       {card === 'over' && ending && (
         <div className={styles.over}>
           <div className={styles.card}>
-            <span className={styles.kicker}>{ending.landed ? 'they landed' : 'game over'}</span>
+            <span className={styles.kicker}>{t(ending.landed ? 'they landed' : 'game over')}</span>
             <span className={`${styles.final} ${styles.holoText}`}>{ending.score}</span>
             <p className={styles.line}>{verdict(ending.score, ending.pity)}</p>
             <div className={styles.facts}>
-              <span>wave {ending.wave}</span>
-              <span>best {ending.best}</span>
+              <span>{t('wave {n}', { n: ending.wave })}</span>
+              <span>{t('best {n}', { n: ending.best })}</span>
             </div>
             <button
               type="button"
@@ -174,7 +176,7 @@ export function InvasionScene() {
                 setCard(null)
               }}
             >
-              PLAY AGAIN
+              {t('PLAY AGAIN')}
             </button>
           </div>
         </div>

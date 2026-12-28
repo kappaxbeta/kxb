@@ -6,6 +6,7 @@ import type { FrameProps } from '@kxb/xp'
 import { demoBirth, rulesOf, type Quote } from '@kxb/xoin'
 import { XoinMarket, type MarketPort } from '@kxb/xoin/play'
 
+import { t } from './german'
 import { useSpace } from '@/app/t/[slug]/space-context'
 import { readXoinDesk, tradeXoin, type DeskView } from '@/domain/xoin/actions'
 
@@ -85,7 +86,7 @@ export function XoinFrame({ topic, transparent }: FrameProps) {
 
   const trade = useCallback(
     async (quote: Quote): Promise<string | null> => {
-      if (!slug) return 'This market is not attached to a space.'
+      if (!slug) return t('This market is not attached to a space.')
 
       /*
        * The size, and the floor. A buy is sized in coins and a sale in specks -
@@ -142,7 +143,7 @@ export function XoinFrame({ topic, transparent }: FrameProps) {
       />
       {refusal && (
         <p className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-xs text-amber-300/80">
-          {refusal}
+          {t.any(refusal)}
         </p>
       )}
     </>

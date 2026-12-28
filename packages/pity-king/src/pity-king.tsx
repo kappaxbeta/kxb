@@ -4,7 +4,7 @@ import { Canvas } from '@react-three/fiber'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Look } from './camera-rig'
 import { usePad } from '@kxb/gamepad'
-import { PAD } from './gamepad'
+import { padSheet } from './gamepad'
 import { Controls } from './controls'
 import { Cover } from './cover'
 import { Hud } from './hud'
@@ -103,7 +103,8 @@ export function PityKing({
   const flip = useCallback(() => setLook((was) => (was === '3d' ? '2d' : '3d')), [])
 
   const finished = !cover && snapshot.phase === 'done'
-  usePad(PAD, !cover && !card && !finished)
+  const [pad] = useState(padSheet)
+  usePad(pad, !cover && !card && !finished)
 
   return (
     <div className="relative h-full w-full touch-none select-none overflow-hidden" style={{ background: HOLO.void }}>

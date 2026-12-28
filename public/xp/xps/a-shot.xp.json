@@ -463,5 +463,14 @@
         }
       ]
     }
+  },
+  "words": {
+    "de": {
+      "A shot": "Eine Einstellung",
+      "A movie, already cut.": "Ein Film, schon fertig geschnitten.",
+      "He does this every time.": "Das macht er jedes Mal.",
+      "I meant to do that.": "Das war Absicht.",
+      "The vault": "Der Tresorraum"
+    }
   }
 }

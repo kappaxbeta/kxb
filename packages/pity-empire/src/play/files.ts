@@ -1,3 +1,4 @@
+import { t } from '../german'
 import { readGame, type Game } from '../sim'
 
 /** A war as a file on somebody's own disk. Plain JSON: it can be read, mailed and kept for ever. */
@@ -11,15 +12,15 @@ export function downloadGame(game: Game, name: string): void {
 }
 
 export async function readFile(file: File): Promise<{ name: string; game: Game }> {
-  if (file.size > 3_000_000) throw new Error('That file is too big to be a Pity Empire save.')
+  if (file.size > 3_000_000) throw new Error(t('That file is too big to be a Pity Empire save.'))
   let raw: unknown
   try {
     raw = JSON.parse(await file.text())
   } catch {
-    throw new Error('That file is not a Pity Empire save.')
+    throw new Error(t('That file is not a Pity Empire save.'))
   }
   const box = raw as { state?: unknown; name?: unknown } | null
   const game = readGame(box && typeof box === 'object' && 'state' in box ? box.state : raw)
-  if (!game) throw new Error('That file is not a Pity Empire save, or it is from a newer version.')
-  return { name: typeof box?.name === 'string' && box.name.trim() ? box.name.trim().slice(0, 60) : file.name.replace(/(\.pity-empire)?\.json$/, '').slice(0, 60) || 'Uploaded war', game }
+  if (!game) throw new Error(t('That file is not a Pity Empire save, or it is from a newer version.'))
+  return { name: typeof box?.name === 'string' && box.name.trim() ? box.name.trim().slice(0, 60) : file.name.replace(/(\.pity-empire)?\.json$/, '').slice(0, 60) || t('Uploaded war'), game }
 }

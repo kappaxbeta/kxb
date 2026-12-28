@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { called } from '../german'
 import { sparkOf } from '../race'
 import { spotAt } from '../track'
 import { makeBody, makeShapes, type Body } from './body'
@@ -50,7 +51,7 @@ export const makeCars: MakePiece = ({ mood, road }) => {
         if (!one) {
           const body = makeBody(shapes, mood, paintOf(car.slot))
           body.object.matrixAutoUpdate = false
-          const tag = car.bot || car.id === session.me.id ? null : nametag(car.name, paintOf(car.slot))
+          const tag = car.bot || car.id === session.me.id ? null : nametag(called(car.name), paintOf(car.slot))
           if (tag) body.object.add(tag)
           one = { body, hop: 0, roll: 0, name: car.name, slot: car.slot, tag, spun: 0 }
           bodies.set(car.id, one)

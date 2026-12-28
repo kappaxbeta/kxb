@@ -2,9 +2,12 @@
 
 import { useMemo, useState } from 'react'
 
+import { numeral } from '@kxb/tongue'
+import { t } from '../german'
 import { MIN_TRADE, quoteBuy, quoteSell, slippage, type Quote, type Reserves } from '../market/pool'
 import { formatXoin, SPECKS } from '../market/units'
 import type { Position } from '../market/position'
+import { decimal, typed } from './decimal'
 
 /**
  * Where a trade is actually made.
@@ -45,7 +48,7 @@ export function Desk({ reserves, float, position, spot, onTrade, disabled }: Des
   const [refusal, setRefusal] = useState<string | null>(null)
 
   const quote = useMemo(() => {
-    const value = Number(amount)
+    const value = typed(amount)
     if (!Number.isFinite(value) || value <= 0) return null
     return side === 'buy'
       ? quoteBuy(reserves, float, Math.floor(value))
@@ -57,7 +60,7 @@ export function Desk({ reserves, float, position, spot, onTrade, disabled }: Des
    * a player: nothing typed yet, and a size this market will not take. Only the
    * second is worth a sentence, so the empty field says nothing at all.
    */
-  const tooSmall = amount.trim() !== '' && Number(amount) > 0 && quote === null
+  const tooSmall = amount.trim() !== '' && typed(amount) > 0 && quote === null
 
   const affordable =
     quote === null ||
@@ -75,20 +78,20 @@ export function Desk({ reserves, float, position, spot, onTrade, disabled }: Des
             onClick={() => {
               setSide(option)
               setRefusal(null)
-              setAmount(option === 'buy' ? '20' : formatXoin(position.specks))
+              setAmount(option === 'buy' ? '20' : decimal(formatXoin(position.specks)))
             }}
             className={`rounded-md py-2 text-sm font-medium capitalize transition-colors ${
               side === option ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white/80'
             }`}
           >
-            {option}
+            {t(option)}
           </button>
         ))}
       </div>
 
       <label className="flex flex-col gap-1">
         <span className="text-[10px] uppercase tracking-widest text-white/40">
-          {side === 'buy' ? 'Coins to spend' : 'Xoin to sell'}
+          {t(side === 'buy' ? 'Coins to spend' : 'Xoin to sell')}
         </span>
         <input
           value={amount}
@@ -105,30 +108,32 @@ export function Desk({ reserves, float, position, spot, onTrade, disabled }: Des
         {quote ? (
           <dl className="flex flex-col gap-1 text-white/60">
             <Row
-              label="You get"
+              label={t('You get')}
               value={
                 side === 'buy'
-                  ? `${formatXoin(quote.specks)} xoin`
+                  ? `${decimal(formatXoin(quote.specks))} xoin`
                   : coins(quote.coins)
               }
               strong
             />
-            <Row label="Price" value={`${quote.price.toFixed(3)} / xoin`} />
-            <Row label="Fee" value={coins(quote.fee)} />
+            <Row label={t('Price')} value={`${decimal(quote.price.toFixed(3))} / xoin`} />
+            <Row label={t('Fee')} value={coins(quote.fee)} />
             <Row
-              label="Slippage"
-              value={`${(slippage(quote, spot) * 100).toFixed(2)}%`}
+              label={t('Slippage')}
+              value={`${decimal((slippage(quote, spot) * 100).toFixed(2))}%`}
               /* Over a tenth is the point at which the size, not the market, is the story. */
               warn={slippage(quote, spot) > 0.1}
             />
           </dl>
         ) : tooSmall ? (
           <p className="text-white/40">
-            Too small. This market takes trades worth {MIN_TRADE} coins or more — under that, the
-            fee rounds to a whole coin and you would be paying most of it.
+            {t(
+              'Too small. This market takes trades worth {n} coins or more — under that, the fee rounds to a whole coin and you would be paying most of it.',
+              { n: MIN_TRADE },
+            )}
           </p>
         ) : (
-          <p className="text-white/30">Enter an amount.</p>
+          <p className="text-white/30">{t('Enter an amount.')}</p>
         )}
       </div>
 
@@ -149,14 +154,14 @@ export function Desk({ reserves, float, position, spot, onTrade, disabled }: Des
         }}
         className="rounded-lg bg-white px-3 py-2.5 text-sm font-semibold text-black transition-opacity disabled:cursor-not-allowed disabled:opacity-30"
       >
-        {side === 'buy' ? 'Buy xoin' : 'Sell xoin'}
+        {t(side === 'buy' ? 'Buy xoin' : 'Sell xoin')}
       </button>
 
       {(disabled || refusal || (!affordable && quote)) && (
         <p className="text-xs text-amber-300/80">
           {disabled ??
             refusal ??
-            (side === 'buy' ? 'Not enough coins for that.' : 'You do not hold that much.')}
+            t(side === 'buy' ? 'Not enough coins for that.' : 'You do not hold that much.')}
         </p>
       )}
     </div>
@@ -164,7 +169,7 @@ export function Desk({ reserves, float, position, spot, onTrade, disabled }: Des
 }
 
 /** One coin is not "1 coins". The market talks about money all day; it can count. */
-const coins = (amount: number) => `${amount.toLocaleString()} ${amount === 1 ? 'coin' : 'coins'}`
+const coins = (amount: number) => t(amount === 1 ? '{n} coin' : '{n} coins', { n: numeral(amount) })
 
 function Row({
   label,

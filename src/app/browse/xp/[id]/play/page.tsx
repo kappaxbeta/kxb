@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { readLocale } from '@/app/i18n/preference'
 import { notFound, redirect } from 'next/navigation'
 import { GameWayOut } from '@/app/components/game-way-out'
 import { XpScene } from '@/app/xp/_runtime/scene'
@@ -25,7 +26,7 @@ export const dynamic = 'force-dynamic'
 type Params = { params: Promise<{ id: string }> }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const xp = await findXp((await params).id, await createClient())
+  const xp = await findXp((await params).id, await createClient(), await readLocale())
   return {
     title: xp?.name ?? 'XP',
     ...(xp?.blurb ? { description: xp.blurb } : {}),

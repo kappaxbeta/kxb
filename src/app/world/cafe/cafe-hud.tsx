@@ -306,9 +306,9 @@ export function CafeHud({
           }`}
         >
           <div className={`${PANEL} text-sm`}>
-            Carrying{' '}
+            {t.inHand}{' '}
             <span className="font-medium text-amber-300">
-              {ITEMS[state.carried]?.name ?? state.carried}
+              {cafeItemName(t, ITEMS[state.carried]) || state.carried}
             </span>
           </div>
         </div>

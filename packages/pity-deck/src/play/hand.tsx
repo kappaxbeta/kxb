@@ -4,6 +4,7 @@ import { canPlay, worth } from '../rules'
 import { Card } from './card'
 import cards from './card.module.css'
 import type { View } from './view'
+import { t } from '../german'
 
 /**
  * Your hand. A mouse clicks a card to play it. A thumb covers what it is
@@ -35,7 +36,7 @@ export function Hand({ view, desk }: { view: Pick<View, 'run' | 'busy'>; desk: {
   }
 
   return (
-    <div className={cards.hand} role="group" aria-label="Your hand" style={{ '--n': hand.length } as React.CSSProperties}>
+    <div className={cards.hand} role="group" aria-label={t('Your hand')} style={{ '--n': hand.length } as React.CSSProperties}>
       {hand.map((card, i) => {
         const face = faceOf(card.id)
         const mine = held?.uid === card.uid ? held : null

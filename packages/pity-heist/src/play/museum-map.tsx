@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { t } from '../german'
 import { at, growNight, HIGH, WALL, WIDE } from '../night'
 import { HOT, JOB_COLOURS } from '../scene'
 import type { View } from './view'
@@ -21,7 +22,7 @@ export function MuseumMap({ view, className }: { view: View; className?: string 
   }, [night])
   const { mat, doors } = night.plan
   return (
-    <svg className={className} viewBox={`0 0 ${WIDE} ${HIGH}`} role="img" aria-label="Map of the museum">
+    <svg className={className} viewBox={`0 0 ${WIDE} ${HIGH}`} role="img" aria-label={t('Map of the museum')}>
       <rect width={WIDE} height={HIGH} fill="#0b0628" />
       <path d={walls} fill="#7a63d8" />
       <rect x={mat.x} y={mat.y} width={mat.wide} height={mat.high} fill="#4dffb0" />

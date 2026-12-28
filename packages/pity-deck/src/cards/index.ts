@@ -3,6 +3,7 @@ import type { Face, Kind } from './face'
 import { PITY } from './pity'
 import { PLAIN } from './plain'
 import { STARTER } from './starter'
+import { t } from '../german'
 
 export * from './face'
 export { STARTING_DECK } from './starter'
@@ -17,6 +18,9 @@ export function faceOf(id: string): Face {
   if (!face) throw new Error(`no card called ${id}`)
   return face
 }
+
+/** What it is called, in the reader's language. */
+export const nameOf = (id: string): string => t.any(faceOf(id).name)
 
 export const isFace = (id: string) => byId.has(id)
 export const ofKind = (kind: Kind) => FACES.filter((face) => face.kind === kind)

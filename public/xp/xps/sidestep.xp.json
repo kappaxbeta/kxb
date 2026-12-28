@@ -304,5 +304,10 @@
         "height": 4
       }
     ]
+  },
+  "words": {
+    "de": {
+      "A run seen from the side, the way a platformer is meant to be. Everything happens along one axis and inside one screen of height — walk the steps, jump the gaps, sprint the long one, time the saw, and drop to the gate. Miss and you are back at the start; there is nothing under it to land on.": "Ein Lauf von der Seite gesehen, so wie ein Plattformer gedacht ist. Alles passiert auf einer Achse und in einer Bildschirmhöhe: Stufen steigen, Lücken springen, die lange im Sprint, die Säge abpassen und zum Tor hinunter. Daneben, und du bist wieder am Start, denn darunter gibt es nichts zum Landen."
+    }
   }
 }

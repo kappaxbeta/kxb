@@ -1,4 +1,5 @@
 import { accuracy, type Tally } from './stats'
+import { t } from '../german'
 
 /**
  * Something for nearly everybody, at the end.
@@ -18,43 +19,43 @@ const PRIZES: readonly Prize[] = [
     title: 'ON A RUN',
     score: (tally) => tally.bestStreak,
     least: 3,
-    say: (tally) => `${tally.bestStreak} in a row`,
+    say: (tally) => t('{n} in a row', { n: tally.bestStreak }),
   },
   {
     title: 'LONG DISTANCE',
     score: (tally) => tally.longest,
     least: 35,
-    say: (tally) => `from ${Math.round(tally.longest)} m`,
+    say: (tally) => t('from {n} m', { n: Math.round(tally.longest) }),
   },
   {
     title: 'STEADY HAND',
     score: (tally) => (tally.shots >= 20 ? accuracy(tally) : 0),
     least: 0.3,
-    say: (tally) => `${Math.round(accuracy(tally) * 100)}% on target`,
+    say: (tally) => t('{n}% on target', { n: Math.round(accuracy(tally) * 100) }),
   },
   {
     title: 'HEADHUNTER',
     score: (tally) => tally.heads,
     least: 4,
-    say: (tally) => `${tally.heads} head shots`,
+    say: (tally) => t('{n} head shots', { n: tally.heads }),
   },
   {
     title: 'BOOSTER HOG',
     score: (tally) => tally.boosters,
     least: 4,
-    say: (tally) => `${tally.boosters} picked up`,
+    say: (tally) => t('{n} picked up', { n: tally.boosters }),
   },
   {
     title: 'MOST PITIED',
     score: (tally) => tally.mostPity,
     least: 3,
-    say: (tally) => `${tally.mostPity} deaths, no kill`,
+    say: (tally) => t('{n} deaths, no kill', { n: tally.mostPity }),
   },
   {
     title: 'PUNCHBAG',
     score: (tally) => tally.taken,
     least: 400,
-    say: (tally) => `took ${Math.round(tally.taken)}`,
+    say: (tally) => t('took {n}', { n: Math.round(tally.taken) }),
   },
 ]
 

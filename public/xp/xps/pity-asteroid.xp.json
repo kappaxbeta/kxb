@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity-asteroid"
+  },
+  "words": {
+    "de": {
+      "Neon rocks drift over a vaporwave sun, and what leaves one side of the screen comes back on the other. Turn, burn, shoot them to gravel, and warp when it gets tight. Lose a ship and the rocks feel sorry for you: they slow down, then steer around you, then hand you a bubble.": "Neonfelsen treiben über eine Vaporwave-Sonne, und was auf einer Seite den Bildschirm verlässt, kommt auf der anderen zurück. Dreh dich, gib Schub, schieß sie zu Kies und spring in den Warp, wenn es eng wird. Verlier ein Schiff, und die Felsen haben Mitleid: Erst werden sie langsamer, dann weichen sie dir aus, dann schenken sie dir eine Blase."
+    }
   }
 }

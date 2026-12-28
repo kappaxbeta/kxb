@@ -1283,5 +1283,20 @@
     "y": 1,
     "z": 0,
     "facing": 0
+  },
+  "words": {
+    "de": {
+      "One of you is a bug, and only the bug's gun works. The rest have work to do: finish every task, or call a meeting and vote it out before it finishes you.": "Einer von euch ist ein Bug, und nur die Waffe des Bugs funktioniert. Die anderen haben zu tun: Erledigt alle Aufgaben, oder ruft eine Versammlung ein und wählt ihn raus, bevor er euch erledigt.",
+      "use": "benutzen",
+      "bug": "der Bug",
+      "crew": "Crew",
+      "Tasks finished": "Aufgaben erledigt",
+      "Cargo delivered": "Fracht geliefert",
+      "Shifts worked": "Schichten geschafft",
+      "task-done": "Aufgabe erledigt",
+      "cargo-delivered": "Fracht geliefert",
+      "shift-over": "Schicht vorbei",
+      "meeting called": "Versammlung einberufen"
+    }
   }
 }

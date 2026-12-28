@@ -1,10 +1,11 @@
 import { INK } from '../art/ink'
-import { faceOf } from '../cards'
+import { faceOf, nameOf } from '../cards'
 import { RIVALS } from '../rivals'
 import { Card } from './card'
 import styles from './cover.module.css'
 import type { Desk } from './desk'
 import type { View } from './view'
+import { t } from '../german'
 
 /**
  * The cover, as the Pity shelf's box: a spine down the left, a rule across the
@@ -26,12 +27,12 @@ export function Cover({ view, desk }: { view: View; desk: Desk }) {
   return (
     <div className={`${styles.cover} font-pixel`} data-cover>
       <div className={styles.spine}>
-        <span>NEO VAPORWAVE · CARDS</span>
+        <span>{t('NEO VAPORWAVE · CARDS')}</span>
       </div>
       <div className={styles.body}>
         <header className={styles.header}>
           <span>KXB ARCADE</span>
-          <span>BEST {String(shelf.best).padStart(5, '0')}</span>
+          <span>{t('BEST {n}', { n: String(shelf.best).padStart(5, '0') })}</span>
         </header>
         <div className={styles.rule} />
 
@@ -60,11 +61,11 @@ export function Cover({ view, desk }: { view: View; desk: Desk }) {
             <polygon points={BURST} fill={INK.butter} stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
           </svg>
           <span>
-            LOSERS
+            {t('LOSERS')}
             <br />
-            DRAW
+            {t('DRAW')}
             <br />
-            BETTER*
+            {t('BETTER*')}
           </span>
         </div>
 
@@ -73,33 +74,31 @@ export function Cover({ view, desk }: { view: View; desk: Desk }) {
             {saved ? (
               <>
                 <button type="button" autoFocus className={styles.play} onClick={desk.resume}>
-                  CONTINUE
+                  {t('CONTINUE')}
                 </button>
                 <button type="button" className={styles.chip} onClick={desk.newRun}>
-                  NEW RUN
+                  {t('NEW RUN')}
                 </button>
-                <span className={styles.note}>
-                  You are at rival {saved.rung + 1} of {RIVALS.length}
-                </span>
+                <span className={styles.note}>{t('You are at rival {n} of {all}', { n: saved.rung + 1, all: RIVALS.length })}</span>
               </>
             ) : (
               <>
                 <button type="button" autoFocus className={styles.play} onClick={desk.newRun}>
-                  PLAY
+                  {t('PLAY')}
                 </button>
                 {shelf.keepsakes.length > 0 ? (
-                  <span className={styles.note}>Kept for you: {shelf.keepsakes.map((id) => faceOf(id).name).join(', ')}</span>
+                  <span className={styles.note}>{t('Kept for you: {cards}', { cards: shelf.keepsakes.map(nameOf).join(', ') })}</span>
                 ) : (
                   <>
-                    <span className={styles.chip}>TOUCH</span>
-                    <span className={styles.chip}>MOUSE</span>
-                    <span className={styles.chip}>1 PLAYER</span>
+                    <span className={styles.chip}>{t('TOUCH')}</span>
+                    <span className={styles.chip}>{t('MOUSE')}</span>
+                    <span className={styles.chip}>{t('1 PLAYER')}</span>
                   </>
                 )}
               </>
             )}
           </div>
-          <span className={styles.footnote}>*lose a fight and they give you a card out of pity</span>
+          <span className={styles.footnote}>{t('*lose a fight and they give you a card out of pity')}</span>
         </footer>
       </div>
     </div>

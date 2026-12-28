@@ -42,5 +42,11 @@
     "y": 0,
     "z": 0,
     "facing": 0
+  },
+  "words": {
+    "de": {
+      "A lit 3D yard: your own peep, real pack props, a golden ball to chase.": "Ein beleuchteter Hof in 3D: dein eigener Peep, echte Requisiten und ein goldener Ball zum Hinterherlaufen.",
+      "boost": "schub"
+    }
   }
 }

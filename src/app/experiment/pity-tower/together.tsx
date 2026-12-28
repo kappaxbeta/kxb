@@ -2,6 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from 'react'
 import { PityTower } from '@kxb/pity-tower'
+import { t } from '../_room/german'
 import { realtimeHost } from '@/app/xp/_hosts/realtime'
 
 /**
@@ -31,7 +32,7 @@ export function Together({ seed, me, room }: { seed: number; me: { id: string; n
       topic={room ?? ''}
       invite={invite}
       onTogether={me && !room ? openRoom : undefined}
-      notice={me ? null : room ? 'You were sent a room. Sign in and open the link again to join it.' : 'Sign in to play with friends.'}
+      notice={me ? null : room ? t('You were sent a room. Sign in and open the link again to join it.') : t('Sign in to play with friends.')}
     />
   )
 }

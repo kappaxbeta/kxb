@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { flagOf } from '../scene'
+import { t } from '../german'
 import type { Desk } from './desk'
 import styles from './hud.module.css'
 import type { View } from './view'
@@ -11,7 +12,7 @@ export function Names({ view, desk }: { view: View; desk: Desk }) {
       {view.planets.map((one) => (
         <Name key={one.id} desk={desk} id={one.id} x={one.x} y={one.y}>
           <b style={{ color: flagOf(one.owner) }}>{one.name}</b>
-          <small>{one.trouble ? 'UNDER ATTACK' : one.mine ? 'yours' : one.ownerName}</small>
+          <small>{one.trouble ? t('UNDER ATTACK') : one.mine ? t('yours') : one.ownerName}</small>
         </Name>
       ))}
     </div>

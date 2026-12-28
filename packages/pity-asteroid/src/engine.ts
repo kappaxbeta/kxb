@@ -7,6 +7,7 @@ import { fieldFor, type Field } from './field'
 import { newGame, pityOf, refit, tick, type Game, type GameEvent } from './game'
 import { resting, takePad } from '@kxb/gamepad'
 import { padSheet } from './gamepad'
+import { t } from './german'
 import { attachInput } from './input'
 import { INK, ROCK_INK } from './palette'
 import { burst, drawFx, label, makeFx, moveFx, shard } from './particles'
@@ -158,7 +159,7 @@ export function startEngine(canvas: HTMLCanvasElement, onEvent: (e: GameEvent, g
         urgency = e.urgency
         break
       case 'spare':
-        label(fx, game.ship.x, game.ship.y - 14, '+1 SHIP', INK.mint)
+        label(fx, game.ship.x, game.ship.y - 14, t('+1 SHIP'), INK.mint)
         break
     }
   }

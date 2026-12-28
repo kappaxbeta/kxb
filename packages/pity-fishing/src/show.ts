@@ -1,4 +1,5 @@
 import type { Game, GameEvent } from './game'
+import { t } from './german'
 import { INK, KIND_INK } from './palette'
 import { bubbles, burst, label, splash, type Fx } from './particles'
 import { BUCKET, TIP } from './sea'
@@ -44,7 +45,7 @@ export function show(stage: Stage, e: GameEvent, g: Game, calm: boolean) {
       break
     case 'sting':
       burst(fx, e.x, e.y, [INK.sun, INK.hot], 26, 110)
-      label(fx, e.x, e.y - 14, 'ZAP', INK.sun)
+      label(fx, e.x, e.y - 14, t('ZAP'), INK.sun)
       jolt(0.5, 0.15)
       break
     case 'snap':
@@ -55,7 +56,7 @@ export function show(stage: Stage, e: GameEvent, g: Game, calm: boolean) {
       break
     case 'slip':
       bubbles(fx, e.x, e.y, INK.ice, 14)
-      label(fx, e.x, e.y - 16, 'IT LEFT', INK.lilac)
+      label(fx, e.x, e.y - 16, t('IT LEFT'), INK.lilac)
       break
     case 'landed':
       burst(fx, BUCKET.x, BUCKET.y, [KIND_INK[e.kind], INK.sun, INK.ice], 24, 80)

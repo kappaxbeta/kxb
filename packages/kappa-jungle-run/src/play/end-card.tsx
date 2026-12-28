@@ -2,9 +2,10 @@
 
 import type { Desk, Desktop } from './desk'
 import styles from './hud.module.css'
+import { t } from '../german'
 
 /** What a run is called, by how far it went. */
-const TITLES: readonly [from: number, line: string][] = [
+export const TITLES: readonly [from: number, line: string][] = [
   [2400, 'The jungle is telling stories about you.'],
   [1400, 'All the way through the night, and out again.'],
   [1050, 'You ran until the fireflies came out.'],
@@ -19,31 +20,31 @@ export function EndCard({ desk, desktop }: { desk: Desk; desktop: Desktop }) {
   return (
     <div className={styles.over} style={{ '--aura': dragon.aura } as React.CSSProperties}>
       <div className={styles.card}>
-        <p className={styles.kicker}>{record ? 'New best' : `${dragon.name} got`}</p>
+        <p className={styles.kicker}>{record ? t('New best') : t('{name} got', { name: dragon.name })}</p>
         <p className={styles.final}>
           {far}
           <small> m</small>
         </p>
-        <p className={styles.verdict}>{TITLES.find(([from]) => far >= from)?.[1]}</p>
+        <p className={styles.verdict}>{t.any(TITLES.find(([from]) => far >= from)?.[1] ?? '')}</p>
         <dl className={styles.facts}>
           <div>
-            <dt>Aura balls</dt>
+            <dt>{t('Aura balls')}</dt>
             <dd>{found}</dd>
           </div>
           <div>
-            <dt>Best run</dt>
+            <dt>{t('Best run')}</dt>
             <dd>{best} m</dd>
           </div>
           <div>
-            <dt>Most balls</dt>
+            <dt>{t('Most balls')}</dt>
             <dd>{bestFound}</dd>
           </div>
         </dl>
         <button type="button" className={styles.main} autoFocus onClick={() => desk.start()}>
-          RUN AGAIN
+          {t('RUN AGAIN')}
         </button>
         <button type="button" className={styles.other} onClick={() => desk.home()}>
-          Change Kappa
+          {t('Change Kappa')}
         </button>
       </div>
     </div>

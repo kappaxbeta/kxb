@@ -1,3 +1,4 @@
+import { t, type Words } from '../german'
 import { SHAPES, STANCES, type Shape, type Stance } from '../sim'
 import type { Desk } from './desk'
 import styles from './hud.module.css'
@@ -8,7 +9,7 @@ import type { View } from './view'
  * of it, FRAME turns the next drag into a box, and once somebody is chosen the
  * second row appears: what they do by themselves, and the shape they walk in.
  */
-const STANCE: Record<Stance, { name: string; does: string }> = {
+const STANCE: Record<Stance, { name: Words; does: Words }> = {
   attack: { name: 'ATTACK', does: 'Goes and finds the enemy' },
   guard: { name: 'GUARD', does: 'Fights whoever comes near, then goes back' },
   hold: { name: 'HOLD', does: 'Does not move an inch' },
@@ -31,16 +32,16 @@ export function ArmyBar({ view, desk }: { view: View; desk: Desk }) {
       {landing && <Landing view={view} desk={desk} />}
       {here.chosen > 0 && (
         <div className={styles.orders}>
-          <div role="group" aria-label="How they fight">
+          <div role="group" aria-label={t('How they fight')}>
             {STANCES.map((stance) => (
-              <button key={stance} type="button" title={STANCE[stance].does} aria-pressed={here.stance === stance} data-stance={stance} onClick={() => desk.stance(stance)}>
-                {STANCE[stance].name}
+              <button key={stance} type="button" title={t(STANCE[stance].does)} aria-pressed={here.stance === stance} data-stance={stance} onClick={() => desk.stance(stance)}>
+                {t(STANCE[stance].name)}
               </button>
             ))}
           </div>
-          <div role="group" aria-label="Formation">
+          <div role="group" aria-label={t('Formation')}>
             {SHAPES.map((shape) => (
-              <button key={shape} type="button" title={shape} aria-label={shape} aria-pressed={ui.shape === shape} onClick={() => desk.set({ shape })}>
+              <button key={shape} type="button" title={t(shape)} aria-label={t(shape)} aria-pressed={ui.shape === shape} onClick={() => desk.set({ shape })}>
                 <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
                   <path d={SHAPE[shape]} />
                 </svg>
@@ -58,20 +59,20 @@ export function ArmyBar({ view, desk }: { view: View; desk: Desk }) {
         {kinds.length > 0 && (
           <>
             <button type="button" onClick={() => desk.chooseKind(null)}>
-              ALL
+              {t('ALL')}
             </button>
-            <button type="button" aria-pressed={ui.boxing} onClick={() => desk.set({ boxing: !ui.boxing })} title="Then drag a frame round them">
-              FRAME
+            <button type="button" aria-pressed={ui.boxing} onClick={() => desk.set({ boxing: !ui.boxing })} title={t('Then drag a frame round them')}>
+              {t('FRAME')}
             </button>
           </>
         )}
         {here.chosen > 0 && (
-          <button type="button" aria-label="Let them go" onClick={() => desk.choose([])}>
+          <button type="button" aria-label={t('Let them go')} onClick={() => desk.choose([])}>
             ✕
           </button>
         )}
       </div>
-      {(ui.boxing || here.chosen > 0) && <p className={styles.hint}>{ui.boxing ? 'Drag a frame round whoever you want.' : 'Tap where they should go, or whom they should go for.'}</p>}
+      {(ui.boxing || here.chosen > 0) && <p className={styles.hint}>{ui.boxing ? t('Drag a frame round whoever you want.') : t('Tap where they should go, or whom they should go for.')}</p>}
     </div>
   )
 }
@@ -80,9 +81,9 @@ function Landing({ view, desk }: { view: View; desk: Desk }) {
   const { here } = view
   if (here.landWhy) return <p className={styles.hint}>{here.landWhy}</p>
   return (
-    <div className={styles.landing} role="group" aria-label={`Land ${here.aboard} troops`}>
-      <b>LAND {here.aboard}</b>
-      {['NORTH', 'EAST', 'SOUTH', 'WEST'].map((side, index) => (
+    <div className={styles.landing} role="group" aria-label={t('Land {n} troops', { n: here.aboard })}>
+      <b>{t('LAND {n}', { n: here.aboard })}</b>
+      {(['NORTH', 'EAST', 'SOUTH', 'WEST'] as const).map((side, index) => (
         <button
           key={side}
           type="button"
@@ -90,7 +91,7 @@ function Landing({ view, desk }: { view: View; desk: Desk }) {
             if (desk.order({ do: 'land', planet: here.id, side: index })) desk.visit(here.id, 'surface')
           }}
         >
-          {side}
+          {t(side)}
         </button>
       ))}
     </div>

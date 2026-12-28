@@ -15,5 +15,10 @@
   },
   "frame": {
     "game": "pity-huddle"
+  },
+  "words": {
+    "de": {
+      "A puzzle that never runs out. A room full of marble people on wheels, every one of them alone. Tilt the floor and they all slide at once, and whoever stops next to somebody holds on. Get them into one huddle. There is always a way, there is always another room, and if you are stuck you can have a little pity.": "Ein Rätsel, das nie ausgeht. Ein Zimmer voller Marmorleute auf Rollen, und jeder von ihnen ist allein. Kipp den Boden, und alle rutschen auf einmal, und wer neben jemandem stehen bleibt, hält sich fest. Bring sie alle auf einen Haufen. Es gibt immer einen Weg, es gibt immer noch ein Zimmer, und wenn du feststeckst, bekommst du ein bisschen Mitleid."
+    }
   }
 }

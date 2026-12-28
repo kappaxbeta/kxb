@@ -5,6 +5,7 @@ import { localHost } from './local'
 import { realtimeNetwork } from './realtime'
 import { gameSaves, whoIsHere } from './saves'
 import { visitorPass, type Pass } from './visitor'
+import { t } from './german'
 
 /**
  * A host for a game somebody keeps, rather than one they happen to be in.
@@ -33,7 +34,7 @@ export function personalHost(game: string): XpHost {
       async join(topic) {
         const who = await current()
         if (!who && pass) return realtimeNetwork(pass.me, pass.client).join(topic)
-        if (!who) throw new Error('Sign in to play with somebody else.')
+        if (!who) throw new Error(t('Sign in to play with somebody else.'))
         return realtimeNetwork(who).join(topic)
       },
     },

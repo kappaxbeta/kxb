@@ -1,6 +1,7 @@
 import { faceOf } from '../cards'
 import { Card } from './card'
 import styles from './screens.module.css'
+import { t } from '../german'
 
 /** Cards to pick one of. `kept` is the one already picked, where it stays on show. */
 export function Offer({ ids, kept, onTake }: { ids: readonly string[]; kept?: string | null; onTake: (id: string) => void }) {
@@ -19,7 +20,7 @@ export function Offer({ ids, kept, onTake }: { ids: readonly string[]; kept?: st
             onClick={() => onTake(id)}
           >
             <Card face={face} />
-            <span className={styles.quip}>{face.quip}</span>
+            <span className={styles.quip}>{t.any(face.quip)}</span>
           </button>
         )
       })}

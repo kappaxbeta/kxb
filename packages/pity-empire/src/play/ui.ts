@@ -1,3 +1,4 @@
+import type { Words } from '../german'
 import type { BuildingKind, Level, Mode, Shape } from '../sim'
 import type { Tab } from '../scene'
 
@@ -37,7 +38,7 @@ export type Ui = {
 export const LAID: readonly BuildingKind[] = ['street', 'wall', 'gate']
 export const isLaid = (kind: Tool | null): kind is 'street' | 'wall' | 'gate' => kind !== null && kind !== 'raze' && LAID.includes(kind)
 
-export const DRAWERS: Record<Drawer, { name: string; kinds: BuildingKind[] }> = {
+export const DRAWERS: Record<Drawer, { name: Words; kinds: BuildingKind[] }> = {
   home: { name: 'LIVE', kinds: ['home', 'street', 'club', 'depot'] },
   food: { name: 'EAT', kinds: ['farm', 'mill', 'diner', 'brewery', 'granary'] },
   dig: { name: 'DIG', kinds: ['lumber', 'quarry', 'mine', 'goldmine', 'depot'] },

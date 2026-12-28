@@ -26,10 +26,10 @@ export default async function ArcadePage() {
   const t = storeDict(locale)
   const playAt = (id: string) => `/browse/xp/${id}/play`
   // With the client, so a game an operator took off the shelf is not on the wall.
-  const catalogue = await listXpCatalogue(await createClient())
+  const catalogue = await listXpCatalogue(await createClient(), locale)
   return (
     <MarketingShell locale={locale} active="arcade">
-      <ArcadeTop catalogue={catalogue} playAt={playAt} t={t} />
+      <ArcadeTop catalogue={catalogue} playAt={playAt} locale={locale} t={t} />
       <Arcade games={arcadeFrom(catalogue)} playAt={playAt} t={t} />
     </MarketingShell>
   )

@@ -47,5 +47,10 @@
   },
   "frame": {
     "game": "peepz-world"
+  },
+  "words": {
+    "de": {
+      "Four rooms and the garden behind them, and a catalogue to fill both with. Buy the floor before you buy the sofa; step out of the front door and you are outside, and down the garden is the café that pays for all of it. One purse, one plot of land, two cartridges. Not a level - this document names a game the host runs.": "Vier Zimmer und der Garten dahinter, und ein Katalog, um beides zu füllen. Kauf erst den Boden und dann das Sofa. Tritt aus der Haustür, und du bist draußen, und hinten im Garten steht das Café, das alles bezahlt. Ein Geldbeutel, ein Grundstück, zwei Kassetten. Kein Level: Dieses Dokument nennt ein Spiel, das der Host ausführt."
+    }
   }
 }

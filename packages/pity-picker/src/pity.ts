@@ -1,3 +1,5 @@
+import { t, type Said } from './german'
+
 /**
  * The joke: the glitches feel bad about catching you.
  *
@@ -38,7 +40,7 @@ export function mercyFor(caught: number): Mercy {
   }
 }
 
-const SORRY = [
+const SORRY: readonly (Said | '')[] = [
   '',
   'the glitches feel bad.',
   'the maze is rooting for you.',
@@ -46,20 +48,20 @@ const SORRY = [
 ]
 
 export function sorryLine(caught: number): string {
-  return SORRY[Math.min(caught, SORRY.length - 1)]
+  return t.any(SORRY[Math.min(caught, SORRY.length - 1)])
 }
 
 /** What the mercy does, in three words, for the pill under the score. */
-const SHORT = ['', 'slower glitches', 'shard magnet', 'shy glitches']
+const SHORT: readonly (Said | '')[] = ['', 'slower glitches', 'shard magnet', 'shy glitches']
 
 export function mercyShort(caught: number): string {
-  return SHORT[Math.min(caught, SHORT.length - 1)]
+  return t.any(SHORT[Math.min(caught, SHORT.length - 1)])
 }
 
 export function verdict(score: number, mazes: number, caught: number): string {
-  if (mazes >= 3) return 'the maze ran out of ideas before you did.'
-  if (mazes >= 1 && caught === 0) return 'not one catch. the glitches are filing a complaint.'
-  if (mazes >= 1) return 'picked clean. pity helped. pity always helps.'
-  if (score > 1500) return 'so close. the glitches are sorry, honestly.'
-  return 'the glitches would like to apologise.'
+  if (mazes >= 3) return t('the maze ran out of ideas before you did.')
+  if (mazes >= 1 && caught === 0) return t('not one catch. the glitches are filing a complaint.')
+  if (mazes >= 1) return t('picked clean. pity helped. pity always helps.')
+  if (score > 1500) return t('so close. the glitches are sorry, honestly.')
+  return t('the glitches would like to apologise.')
 }

@@ -1,4 +1,5 @@
 import type { XpHost, XpSocket } from '@kxb/xp/host'
+import { t } from '../german'
 import { noDuels, REST, type Rocket, type Village } from '../village'
 import { DUEL, readDuel, type DuelWord, type Word } from './duel-wire'
 import { newCode, topicOf } from './invite'
@@ -79,14 +80,14 @@ export class Gate {
   /** `name` is what somebody without an account would like to be called. */
   private async enter(code: string, name?: string): Promise<XpSocket> {
     const me = (await this.who()) ?? (name && this.xp?.identity?.guest ? await this.xp.identity.guest(name) : null)
-    if (!me || !this.xp?.network) throw new Error('Sign in first to have visitors.')
+    if (!me || !this.xp?.network) throw new Error(t('Sign in first to have visitors.'))
     this.shut()
     this.me = me
     const joining = this.xp.network.join(topicOf(code))
     const socket = await Promise.race([joining, new Promise<null>((done) => setTimeout(() => done(null), WAIT))])
     if (!socket) {
       void joining.then((late) => late.leave(), () => {})
-      throw new Error('The line is dead. Try again in a moment.')
+      throw new Error(t('The line is dead. Try again in a moment.'))
     }
     this.socket = socket
     this.code = code
@@ -131,7 +132,7 @@ export class Gate {
     })
     if (text === null) {
       this.shut()
-      throw new Error('Nobody is at home. The gate is only open while they are playing.')
+      throw new Error(t('Nobody is at home. The gate is only open while they are playing.'))
     }
     socket.on(VILLAGE, (raw) => {
       const parcel = readParcel(raw)
@@ -157,7 +158,7 @@ export class Gate {
     socket.on(SAY, (raw) => {
       const said = readSay(raw)
       const guest = said && this.guests.get(said.from)
-      if (said && guest) guest.says = { text: SAYINGS[said.word], until: Date.now() + TALKS }
+      if (said && guest) guest.says = { text: t.any(SAYINGS[said.word]), until: Date.now() + TALKS }
     })
     socket.on(CLUB, (raw) => {
       const club = readClub(raw)

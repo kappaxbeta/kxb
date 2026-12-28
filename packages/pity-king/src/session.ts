@@ -1,4 +1,5 @@
 import { generateRound, TOWERS } from './generate'
+import type { Said } from './german'
 import { BONUS_STEP, clearName, GIMME_AT, GIMME_LINE, mercy, POINTS, sorryLine } from './pity'
 import { seeded, towerCode, type Random } from './random'
 import { stepRing, throwRing, type Ring } from './rings'
@@ -39,7 +40,7 @@ export type Cue =
 
 export type Burst = { x: number; y: number; kind: 'fall' | 'smash' | 'prism' | 'crown' }
 
-export type TowerResult = { falls: number; points: number; name: string }
+export type TowerResult = { falls: number; points: number; name: Said }
 
 /** How long the prism lasts once picked up. */
 export const PRISM_SECONDS = 7
@@ -82,7 +83,7 @@ export type Session = {
   stamp: number
 }
 
-function setMessage(session: Session, text: string): void {
+function setMessage(session: Session, text: Said): void {
   session.message = text
   session.messageId += 1
 }

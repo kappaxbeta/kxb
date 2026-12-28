@@ -2,6 +2,7 @@
 
 import { FishIcon } from './fish-icon'
 import styles from './fishing.module.css'
+import { t } from './german'
 import { SPECIES, type Kind } from './species'
 
 export interface Caught {
@@ -25,7 +26,7 @@ export function CatchWindow({ caught, onGone }: { caught: Caught; onGone: () => 
       }}
     >
       <div className={styles.windowBar}>
-        <span>{name.replace(' ', '_')}.EXE</span>
+        <span>{t.any(name).replace(' ', '_')}.EXE</span>
         <span className={styles.windowX} aria-hidden="true">
           x
         </span>
@@ -34,8 +35,8 @@ export function CatchWindow({ caught, onGone }: { caught: Caught; onGone: () => 
         <FishIcon kind={caught.kind} size={58} />
         <div className={styles.windowText}>
           <span className={styles.windowPoints}>+{caught.points}</span>
-          <span>{caught.gift ? 'it jumped in by itself.' : says}</span>
-          {caught.streak > 1 && !caught.gift && <span className={styles.windowStreak}>{caught.streak} in a row</span>}
+          <span>{caught.gift ? t('it jumped in by itself.') : t.any(says)}</span>
+          {caught.streak > 1 && !caught.gift && <span className={styles.windowStreak}>{t('{n} in a row', { n: caught.streak })}</span>}
         </div>
       </div>
     </div>

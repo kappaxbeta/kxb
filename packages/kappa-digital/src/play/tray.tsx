@@ -1,3 +1,4 @@
+import { t } from '../german'
 import { TREATS, type TreatKind } from '../village'
 import type { Desk, Desktop } from './desk'
 import styles from './hud.module.css'
@@ -10,12 +11,12 @@ export function Tray({ desk, desktop }: { desk: Desk; desktop: Desktop }) {
   return (
     <>
       <button type="button" className={styles.key} aria-expanded={open} aria-pressed={open} onClick={() => desk.panel('stash')}>
-        TREATS <kbd>T</kbd>
+        {t('TREATS')} <kbd>T</kbd>
       </button>
       {open &&
         got.map((kind) => (
           <button key={kind} type="button" className={styles.key} onClick={() => desk.stash.use(kind)}>
-            {TREATS[kind].verb} {TREATS[kind].name.toUpperCase()} ×{desktop.stash[kind]}
+            {t('{verb} {treat} ×{n}', { verb: t.any(TREATS[kind].verb), treat: t.any(TREATS[kind].name).toUpperCase(), n: desktop.stash[kind] })}
           </button>
         ))}
     </>

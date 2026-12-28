@@ -1,3 +1,4 @@
+import { t } from './german'
 import { CUP_RADIUS, type Point } from './hole'
 import type { Cup } from './physics'
 
@@ -45,7 +46,7 @@ const SORRY = [
 ]
 
 export function sorryLine(pity: number): string {
-  return SORRY[Math.min(pity, SORRY.length - 1)]
+  return t.any(SORRY[Math.min(pity, SORRY.length - 1)])
 }
 
 export const GIMME_LINE = 'fine. the hole comes to you.'
@@ -55,17 +56,17 @@ export const VOID_LINE = 'the void took it. +1'
 export function scoreName(strokes: number, par: number): string {
   if (strokes === 1) return 'HOLE IN ONE'
   const over = strokes - par
-  if (over <= -3) return 'ALBATROSS'
+  if (over <= -3) return t('ALBATROSS')
   if (over === -2) return 'EAGLE'
   if (over === -1) return 'BIRDIE'
   if (over === 0) return 'PAR'
   if (over === 1) return 'BOGEY'
-  if (over === 2) return 'DOUBLE BOGEY'
-  return 'PITY'
+  if (over === 2) return t('DOUBLE BOGEY')
+  return t('PITY')
 }
 
 /** "+3", "-1", "E". */
 export function relative(over: number): string {
-  if (over === 0) return 'E'
+  if (over === 0) return t('E')
   return over > 0 ? `+${over}` : `${over}`
 }

@@ -1,0 +1,9 @@
+{
+  "name": "@kxb/tongue",
+  "version": "0.1.0",
+  "private": true,
+  "description": "How a game says things in the reader's language: the English sentence is the key, each game brings its own German, and whoever mounts the game says which one is wanted.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

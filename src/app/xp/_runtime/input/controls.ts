@@ -112,7 +112,7 @@ export function keyLabel(code: string): string {
   return arrows[code] ?? code
 }
 
-import { thumbKeys } from '@/app/xp/_runtime/input/touch-keys'
+import { faceOf, thumbKeys } from '@/app/xp/_runtime/input/touch-keys'
 import { BODY } from '@/app/xp/_runtime/input/pad-sheet'
 import type { PadCaps } from '@/app/xp/_runtime/input/use-pad-sheet'
 import { XP_EN, type XpDict } from '@/app/i18n/xp'
@@ -181,6 +181,8 @@ export interface XpControlsInput {
    * either - see the note on `does` below.
    */
   words?: XpDict['controls']
+  /** The level's own words in the reader's language. See `../own-words`. */
+  own?: (text: string) => string
 }
 
 /**
@@ -202,6 +204,7 @@ export function xpControls({
   canChat = false,
   pad = null,
   words = XP_EN.controls,
+  own = (text) => text,
 }: XpControlsInput): ControlRow[] {
   /** The pad's half of a row: one glyph, or nothing when there is no pad. */
   const cap = (label: string | null | undefined): Glyph[] => (label ? [padButton(label)] : [])
@@ -240,7 +243,7 @@ export function xpControls({
      * rather than translating.
      */
     for (const action of thumbKeys(keys)) {
-      rows.push(row([actionKey(action.label), ...on(action.does)], action.title))
+      rows.push(row([actionKey(faceOf(own(action.does))), ...on(action.does)], own(action.title)))
     }
 
     // Last and unconditional, exactly like the G row on a keyboard.
@@ -274,11 +277,11 @@ export function xpControls({
    * and the rules match on it exactly, so "open the hatch" should read as "open
    * the hatch" - title-casing it here would make the panel and the script
    * disagree about what the action is called, which is the one thing a
-   * generated panel exists to prevent. It is not translated either, and for the
-   * same reason: it is the author's word, not ours.
+   * generated panel exists to prevent. For the same reason only the author can
+   * translate it: `own` looks in the document's `words` and nowhere else.
    */
   for (const binding of keys) {
-    rows.push(row([actionKey(keyLabel(binding.key)), ...on(binding.does.trim())], binding.does))
+    rows.push(row([actionKey(keyLabel(binding.key)), ...on(binding.does.trim())], own(binding.does)))
   }
 
   // Dance last and always, because it is what a body can do rather than what a

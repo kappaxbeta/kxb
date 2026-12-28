@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { XpPicker } from '@/app/t/[slug]/xp-picker'
 import { LoadMore } from '@/app/t/[slug]/arcade/load-more'
 import { attempt } from '@/app/components/connection'
+import { CARD_LEAD } from '@/app/components/game-card'
 import type { ShelfRow } from '@/domain/magazine/shelf'
 import { remixXp } from '@/domain/xps/actions'
 import { openXpHere, pinXp } from '@/domain/xps/place-actions'
@@ -178,6 +179,23 @@ export function MagazineSection({
     })
   }
 
+  /**
+   * Whether a match can be had in this at all.
+   *
+   * `fightable` and not "is it a cartridge": half the shelf declares only
+   * `freeplay` and every one of those opens by starting a match, because a
+   * match is the room mechanism this product has. What it refuses is a
+   * cartridge whose rules are code and which has no match in it, like the café
+   * and the house. Asked here so the button is absent rather than drawn and
+   * then refused by `createBattle`.
+   *
+   * Guarded on what is missing too: a level this space cannot satisfy is one
+   * where *Remix* is the useful control, and offering a match beside that
+   * sentence would be offering the thing it just said no to.
+   */
+  const canStart = (row: ShelfRow) =>
+    row.xp !== null && fightable(row.xp) && unsupported(row.needs, OFFERED_IN_A_ROOM).length === 0
+
   return (
     <>
       <XpPicker
@@ -188,13 +206,25 @@ export function MagazineSection({
         blocked={blocked}
         show={show}
         footer={more ? <LoadMore href={more} label={t.loadMore} /> : undefined}
-        /*
-          Cartridges, not rows. This is the page with room for the object -
-          the Play rail is a column beside a scene and keeps the list. See the
-          prop's own note on the picker.
-        */
-        view="shelf"
-        controls={(row) => {
+        /* Cards, not rows. This is the page with room for the picture - the
+           Play rail is a column beside a scene and keeps the list. */
+        view="cards"
+        /* Playing is what a magazine is for, so on its cards that button is the
+           loud one and `controls` below leaves it out. */
+        lead={(row) =>
+          canStart(row) ? (
+            <button
+              type="button"
+              onClick={() => start(row)}
+              disabled={pending}
+              aria-label={`${t.runBattle}: ${row.name}`}
+              className={CARD_LEAD}
+            >
+              {starting === row.ref ? t.starting : t.runBattle}
+            </button>
+          ) : null
+        }
+        controls={(row, shelved) => {
           const missing = unsupported(row.needs, OFFERED_IN_A_ROOM)
           const here = placed.includes(row.ref)
           /*
@@ -209,34 +239,21 @@ export function MagazineSection({
            * not exist. A row that names something gone has nothing to copy.
            */
           const remixable = row.xp !== null
-          /**
-           * Whether a match can be had in this at all.
-           *
-           * `fightable` and not "is it a cartridge": half the shelf declares
-           * only `freeplay` and every one of those opens by starting a match,
-           * because a match is the room mechanism this product has. What it
-           * refuses is the other asymmetry that function exists for - a
-           * cartridge whose rules are code and which has no match in it, like
-           * the café and the house. Asked here so the button is absent rather
-           * than drawn and then refused by `createBattle`.
-           *
-           * Guarded on `missing` too: a level this space cannot satisfy is one
-           * where *Remix* is the useful control, and offering a match beside
-           * that sentence would be offering the thing it just said no to.
-           */
-          const playable = row.xp !== null && fightable(row.xp) && missing.length === 0
+          const playable = canStart(row)
 
           return (
             <div className="flex flex-wrap items-center gap-2">
               {playable ? (
-                <button
-                  type="button"
-                  onClick={() => start(row)}
-                  disabled={pending}
-                  className="rounded-full border border-accent bg-accent/10 px-3 py-1 text-xs font-medium text-accent transition hover:bg-accent/20 disabled:opacity-50"
-                >
-                  {starting === row.ref ? t.starting : t.runBattle}
-                </button>
+                !shelved && (
+                  <button
+                    type="button"
+                    onClick={() => start(row)}
+                    disabled={pending}
+                    className="min-h-11 rounded-full border border-accent bg-accent/10 px-4 text-xs font-medium text-accent transition hover:bg-accent/20 disabled:opacity-50"
+                  >
+                    {starting === row.ref ? t.starting : t.runBattle}
+                  </button>
+                )
               ) : row.xp !== null && missing.length === 0 ? (
                 <p className="text-[11px] text-ink-muted/80">{t.roomOnly}</p>
               ) : null}
@@ -268,7 +285,7 @@ export function MagazineSection({
                   type="button"
                   onClick={() => place(row)}
                   disabled={pending}
-                  className="rounded-full border border-accent/60 px-3 py-1 text-xs text-accent transition hover:bg-accent/10 disabled:opacity-50"
+                  className="min-h-11 rounded-full border border-accent/60 px-4 text-xs text-accent transition hover:bg-accent/10 disabled:opacity-50"
                 >
                   {placing === row.ref ? t.puttingOut : t.putOut}
                 </button>
@@ -281,8 +298,8 @@ export function MagazineSection({
                   disabled={pending}
                   className={
                     missing.length > 0
-                      ? 'rounded-full border border-accent/60 px-3 py-1 text-xs text-accent transition hover:bg-accent/10 disabled:opacity-50'
-                      : 'rounded-full border border-line px-3 py-1 text-xs text-ink-muted transition hover:border-ink-muted hover:text-ink disabled:opacity-50'
+                      ? 'min-h-11 rounded-full border border-accent/60 px-4 text-xs text-accent transition hover:bg-accent/10 disabled:opacity-50'
+                      : 'min-h-11 rounded-full border border-line px-4 text-xs text-ink-muted transition hover:border-ink-muted hover:text-ink disabled:opacity-50'
                   }
                 >
                   {remixing === row.ref ? t.takingCopy : t.remix}

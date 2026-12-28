@@ -248,5 +248,12 @@
         }
       ]
     }
+  },
+  "words": {
+    "de": {
+      "Two rooms": "Zwei Räume",
+      "A hand-written document with more than one place in it. Walk onto the blue pad and the whole room goes down to the cellar together - the level does not change, only which room of it everybody is standing in. The orange pad down there brings you back, and it is the one door only `scene` can spell: the front room is called `main` and `main` is not in the scenes table, so a door naming it as an xp would go looking for a file nobody wrote.": "Ein von Hand geschriebenes Dokument mit mehr als einem Ort darin. Tritt auf das blaue Feld, und der ganze Raum geht zusammen in den Keller. Das Level bleibt dasselbe, nur der Raum darin wechselt. Das orange Feld dort unten bringt euch zurück, und es ist die eine Tür, die nur `scene` schreiben kann: Der vordere Raum heißt `main`, und `main` steht nicht in der Tabelle der Szenen, also würde eine Tür, die ihn als XP nennt, nach einer Datei suchen, die niemand geschrieben hat.",
+      "The cellar": "Der Keller"
+    }
   }
 }

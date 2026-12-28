@@ -6,6 +6,7 @@ import { useRef } from 'react'
 import * as THREE from 'three'
 import { worldTransform, type EntityWorld } from '@kxb/xp/engine'
 import { linesAt, type XpTimeline } from '@kxb/xp/movie'
+import { useOwnWords } from '@/app/xp/_runtime/own-words'
 import { LEVEL_FONT } from '@/app/xp/_runtime/world/lettering'
 
 /**
@@ -78,6 +79,7 @@ export function Bubbles({
   const plates = useRef<(THREE.Mesh | null)[]>([])
   /** What each slot is currently showing, so `sync()` is called only on a change. */
   const shown = useRef<string[]>([])
+  const own = useOwnWords()
 
   useFrame(() => {
     const live = linesAt(timeline, now())
@@ -105,7 +107,7 @@ export function Bubbles({
       // moving.
       if (shown.current[slot] !== say.text) {
         shown.current[slot] = say.text
-        label.text = say.text
+        label.text = own(say.text)
         label.sync()
       }
       if (plate) plate.visible = true

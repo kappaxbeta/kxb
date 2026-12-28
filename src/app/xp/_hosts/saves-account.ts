@@ -3,6 +3,7 @@
 import { SaveStale, type XpSaveInfo, type XpSaves } from '@kxb/xp/host'
 import { createClient } from '@/lib/supabase/client'
 import type { Json } from '@/lib/supabase/types'
+import { t } from './german'
 
 /**
  * Saves in `game_saves`: on any device the player signs in on, and open to a
@@ -30,7 +31,7 @@ export function accountSaves(game: string): XpSaves {
 
   const me = async (): Promise<string> => {
     const { data } = await db().auth.getSession()
-    if (!data.session) throw new Error('Sign in to keep saves with your account.')
+    if (!data.session) throw new Error(t('Sign in to keep saves with your account.'))
     return data.session.user.id
   }
 
@@ -48,18 +49,18 @@ export function accountSaves(game: string): XpSaves {
   const read = async (id: string): Promise<XpSaveInfo> => {
     const mine = await me()
     const { data, error } = await db().from('game_saves').select(COLUMNS).eq('id', id).eq('game', game).maybeSingle()
-    if (error) throw new Error(`That save could not be read: ${error.message}`)
-    if (!data) throw new Error('That save is gone.')
+    if (error) throw new Error(t('That save could not be read: {why}', { why: error.message }))
+    if (!data) throw new Error(t('That save is gone.'))
     return info(data as unknown as Row, mine)
   }
 
   /** A function's answer: the save it was about, or its refusal thrown. */
   const settled = async (answer: Json, failed: { message: string } | null): Promise<XpSaveInfo> => {
-    if (failed) throw new Error(`The save did not get through: ${failed.message}`)
+    if (failed) throw new Error(t('The save did not get through: {why}', { why: failed.message }))
     const said = answer as { ok?: boolean; id?: string; why?: string; message?: string } | null
     if (said?.ok && said.id) return read(said.id)
-    if (said?.why === 'stale') throw new SaveStale(said.message)
-    throw new Error(said?.message ?? 'The save did not get through.')
+    if (said?.why === 'stale') throw new SaveStale(said.message && t.any(said.message))
+    throw new Error(t.any(said?.message ?? 'The save did not get through.'))
   }
 
   return {
@@ -69,15 +70,15 @@ export function accountSaves(game: string): XpSaves {
       const mine = await me()
       // Without `data`: forty wars is several megabytes, and a list needs none of it.
       const { data, error } = await db().from('game_saves').select(COLUMNS).eq('game', game).order('updated_at', { ascending: false })
-      if (error) throw new Error(`Your saves could not be read: ${error.message}`)
+      if (error) throw new Error(t('Your saves could not be read: {why}', { why: error.message }))
       return (data as unknown as Row[]).map((row) => info(row, mine))
     },
 
     async load(id) {
       const mine = await me()
       const { data, error } = await db().from('game_saves').select(`${COLUMNS}, data`).eq('id', id).eq('game', game).maybeSingle()
-      if (error) throw new Error(`That save could not be read: ${error.message}`)
-      if (!data) throw new Error('That save is gone.')
+      if (error) throw new Error(t('That save could not be read: {why}', { why: error.message }))
+      if (!data) throw new Error(t('That save is gone.'))
       const row = data as unknown as Row & { data: unknown }
       return { info: info(row, mine), data: row.data }
     },
@@ -85,7 +86,7 @@ export function accountSaves(game: string): XpSaves {
     async save({ id, version, name, note = '', data }) {
       const { data: answer, error } = await db().rpc('game_save_put', {
         p_game: game,
-        p_name: name.trim().slice(0, 60) || 'Untitled',
+        p_name: name.trim().slice(0, 60) || t('Untitled'),
         p_note: note,
         p_data: data as Json,
         ...(id ? { p_id: id, p_version: version ?? 0 } : {}),
@@ -99,7 +100,7 @@ export function accountSaves(game: string): XpSaves {
       const { error } = owned
         ? await db().from('game_saves').delete().eq('id', id)
         : await db().from('game_save_players').delete().eq('save_id', id).eq('account_id', mine)
-      if (error) throw new Error(`That save could not be deleted: ${error.message}`)
+      if (error) throw new Error(t('That save could not be deleted: {why}', { why: error.message }))
     },
 
     async share(id) {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { FoilCard } from './foil-card'
+import { t } from './german'
 import { relative, scoreName } from './pity'
 import type { View } from './session'
 
@@ -14,11 +15,11 @@ import type { View } from './session'
  */
 
 function verdict(over: number): string {
-  if (over <= -3) return 'SUNSET LEGEND'
-  if (over <= 0) return 'SMOOTH OPERATOR'
-  if (over <= 8) return 'AESTHETIC'
-  if (over <= 18) return 'GENTLY PITIED'
-  return 'THE HOLES WEPT FOR YOU'
+  if (over <= -3) return t('SUNSET LEGEND')
+  if (over <= 0) return t('SMOOTH OPERATOR')
+  if (over <= 8) return t('AESTHETIC')
+  if (over <= 18) return t('GENTLY PITIED')
+  return t('THE HOLES WEPT FOR YOU')
 }
 
 function tone(strokes: number, par: number): string {
@@ -59,15 +60,15 @@ export function Scorecard({
       <div className="w-full">
         {final ? (
           <div className="mb-4 text-center">
-            <p className="text-sm tracking-[0.4em] text-cyan-200/80">ROUND OVER · COURSE {view.code}</p>
+            <p className="text-sm tracking-[0.4em] text-cyan-200/80">{t('ROUND OVER · COURSE {code}', { code: view.code })}</p>
             <p className="golf-chrome mt-2 text-4xl sm:text-5xl">{verdict(over)}</p>
           </div>
         ) : (
-          <p className="mb-3 text-center text-sm tracking-[0.4em] text-cyan-200/80">COURSE {view.code}</p>
+          <p className="mb-3 text-center text-sm tracking-[0.4em] text-cyan-200/80">{t('COURSE {code}', { code: view.code })}</p>
         )}
 
         <div className="grid grid-cols-[auto_repeat(9,minmax(0,1fr))] gap-x-1 gap-y-1.5 text-center text-sm sm:text-lg">
-          <span className="pr-2 text-left text-white/50">HOLE</span>
+          <span className="pr-2 text-left text-white/50">{t('HOLE')}</span>
           {view.pars.map((_, index) => (
             <span
               key={`n${index}`}
@@ -82,7 +83,7 @@ export function Scorecard({
               {par}
             </span>
           ))}
-          <span className="pr-2 text-left text-white/50">YOU</span>
+          <span className="pr-2 text-left text-white/50">{t('YOU')}</span>
           {view.card.map((strokes, index) => (
             <span
               key={`s${index}`}
@@ -96,7 +97,7 @@ export function Scorecard({
 
         <div className="mt-4 flex items-baseline justify-center gap-4 text-xl sm:text-2xl">
           <span>
-            TOTAL <span className="text-cyan-200">{total}</span>
+            {t('TOTAL')} <span className="text-cyan-200">{total}</span>
           </span>
           <span className="text-fuchsia-300">{relative(over)}</span>
         </div>
@@ -109,14 +110,14 @@ export function Scorecard({
                 onClick={onAgain}
                 className="golf-glow rounded-full border-2 border-white/80 bg-white/10 px-6 py-2 active:scale-95"
               >
-                SAME COURSE
+                {t('SAME COURSE')}
               </button>
               <button
                 type="button"
                 onClick={onNew}
                 className="rounded-full border-2 border-cyan-200/70 bg-white/5 px-6 py-2 active:scale-95"
               >
-                NEW COURSE
+                {t('NEW COURSE')}
               </button>
             </>
           ) : (
@@ -125,7 +126,7 @@ export function Scorecard({
               onClick={onClose}
               className="golf-glow rounded-full border-2 border-white/80 bg-white/10 px-6 py-2 active:scale-95"
             >
-              BACK TO IT
+              {t('BACK TO IT')}
             </button>
           )}
           <button
@@ -133,7 +134,7 @@ export function Scorecard({
             onClick={share}
             className="rounded-full bg-white/5 px-4 py-2 text-base text-white/70 active:scale-95"
           >
-            {copied ? 'LINK COPIED' : 'COPY LINK'}
+            {copied ? t('LINK COPIED') : t('COPY LINK')}
           </button>
         </div>
       </div>

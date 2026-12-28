@@ -1,6 +1,6 @@
 {
   "name": "kxb",
-  "version": "0.5.2",
+  "version": "0.5.4",
   "private": true,
   "workspaces": [
     "packages/*"
@@ -86,6 +86,7 @@
     "@kxb/pity-racer": "workspace:*",
     "@kxb/pity-shooter": "workspace:*",
     "@kxb/pity-tower": "workspace:*",
+    "@kxb/tongue": "workspace:*",
     "@kxb/xoin": "workspace:*",
     "@kxb/xp": "workspace:*",
     "@mediapipe/tasks-vision": "0.10.17",

@@ -13,6 +13,7 @@ import {
   placeOnShelf,
   sharpness,
   shelfExtent,
+  sideLimit,
   standBack,
 } from '@/app/components/cartridge/grid'
 
@@ -118,6 +119,8 @@ export function CartridgeShelf({
   const [width, setWidth] = useState(0)
   /** The drawer's measured height, in CSS pixels. */
   const [drawerPx, setDrawerPx] = useState(0)
+  /** The longest side this GPU draws. Unknown until there is a context. */
+  const [side, setSide] = useState<number | undefined>(undefined)
 
   useEffect(() => {
     const node = frame.current
@@ -243,7 +246,8 @@ export function CartridgeShelf({
             frameloop="demand"
             // Not `[1, 2]`: a long shelf at 2 is more canvas than a browser
             // gives, and then the picture and the clicks part. See `sharpness`.
-            dpr={sharpness(width, heightPx, window.devicePixelRatio)}
+            dpr={sharpness(width, heightPx, window.devicePixelRatio, side)}
+            onCreated={({ gl }) => setSide(sideLimit(gl.getContext()))}
             gl={{ antialias: true, alpha: true }}
           >
             {/*
