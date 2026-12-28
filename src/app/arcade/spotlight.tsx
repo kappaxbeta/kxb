@@ -3,7 +3,6 @@
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useState, type ComponentType } from 'react'
-import { PadSticker } from '@/app/components/gamepad/sticker'
 
 /**
  * The games at the top of the store, playing.
@@ -67,7 +66,6 @@ export interface SpotlightGame {
   name: string
   blurb: string | null
   cover: string | null
-  gamepad: boolean
   /** Where Play goes: the shop front's own page, or the space's, whichever band this is. */
   playHref: string
 }
@@ -76,7 +74,6 @@ export interface SpotlightWords {
   kicker: string
   play: string
   look: string
-  gamepad: string
   /** What the moving picture is, for anybody who cannot see it. `{name}` is the game. */
   playing: string
 }
@@ -148,7 +145,6 @@ export function Spotlight({ games, words }: { games: readonly SpotlightGame[]; w
             <Link href={`/browse/xp/${game.id}`} className="text-sm font-medium text-accent transition hover:opacity-80">
               {words.look} →
             </Link>
-            {game.gamepad && <PadSticker label={words.gamepad} />}
           </div>
           {shown.length > 1 && (
             <div className="mt-1 flex gap-2">

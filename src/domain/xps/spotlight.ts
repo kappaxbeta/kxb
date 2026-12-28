@@ -20,13 +20,12 @@ export interface SpotlightRow {
   name: string
   blurb: string | null
   cover: string | null
-  gamepad: boolean
 }
 
 /** The spotlight's games out of a catalogue already read, in the list's order. */
 export function spotlightFrom(catalogue: readonly XpSummary[]): SpotlightRow[] {
   return SPOTLIGHT_XPS.flatMap((id) => {
     const xp = catalogue.find((row) => row.id === id)
-    return xp ? [{ id: xp.id, name: xp.name, blurb: xp.blurb, cover: xp.cover, gamepad: xp.gamepad }] : []
+    return xp ? [{ id: xp.id, name: xp.name, blurb: xp.blurb, cover: xp.cover }] : []
   })
 }
