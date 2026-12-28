@@ -7,6 +7,18 @@ one of those syncs, and says what actually changed *here*.
 
 Dates are the day the sync landed. Versions follow the root `package.json`.
 
+## 0.5.2 — 2026-12-28
+
+Fixes only, no migrations.
+
+**Fixed**
+
+- *Pity Dungeon* could get stuck after you died. A step pressed while the last hit
+  was still being shown lost the card with *Go again* on it, and there was no way
+  on. The same could happen after clearing a room and after getting out.
+- The banner at the top of the Arcade no longer wears the gamepad sticker, which cut
+  its description in half. The cards below it and each game's page still have it.
+
 ## 0.5.1 — 2026-12-28
 
 Fixes only, no migrations.

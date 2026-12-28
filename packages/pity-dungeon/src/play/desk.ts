@@ -128,12 +128,15 @@ export class Desk {
     if (at !== 'play') this.after('card', LINGER[at], () => this.set({ card: true }))
   }
 
-  /** Whatever was still being shown has now been shown. */
+  /**
+   * Whatever was still being shown has now been shown. It lands like any other
+   * turn, because it may have been the last one: the press that got here is
+   * then refused, and the card is the only way on.
+   */
   private catchUp(): void {
     if (!this.timers.has('beat')) return
     this.cancel('beat')
-    this.stage?.settle(this.truth)
-    this.set({ run: this.truth })
+    this.land(this.truth)
   }
 
   private nextRoom(run: Run, out: Happening[]): void {

@@ -26,7 +26,7 @@ export function ArcadeTop({
       {spotlight.length > 0 && (
         <Spotlight
           games={spotlight.map((game) => ({ ...game, playHref: playAt(game.id) }))}
-          words={{ kicker: t.spotlight.kicker, playing: t.spotlight.playing, play: t.playIt, look: t.openIt, gamepad: t.gamepad }}
+          words={{ kicker: t.spotlight.kicker, playing: t.spotlight.playing, play: t.playIt, look: t.openIt }}
         />
       )}
       <header className="pt-6 pb-8 sm:pt-10">
