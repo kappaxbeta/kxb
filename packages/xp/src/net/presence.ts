@@ -85,9 +85,9 @@ export interface Sample {
   /**
    * Whether they have gone down, on the same terms as `dance` above.
    *
-   * The second stance that cannot be derived, and the pair is the whole list: a
-   * corpse and somebody standing still report identical positions, so a receiver
-   * watching the buffer has no way to tell them apart. Without this a peer who
+   * The second stance that cannot be derived: a corpse and somebody standing
+   * still report identical positions, so a receiver watching the buffer has no
+   * way to tell them apart. Without this a peer who
    * died simply stopped moving, which reads as somebody idling - and the fall
    * that says what happened to them never played on anybody's screen but their
    * own.
@@ -97,6 +97,19 @@ export interface Sample {
    * the one counting it. This says only that they are down now.
    */
   down?: boolean
+  /**
+   * Whether their feet are down, as their own controller has it.
+   *
+   * This one looks derivable and is not. A receiver only sees a height, and a
+   * height says the wrong thing in both directions: climbing a stair is a rise
+   * with the feet down, and the top of a jump is a standstill with them up. So a
+   * body walking up a staircase played a jump and a landing on every step, and
+   * one that jumped landed in mid-air and took off again.
+   *
+   * Absent from a client that has not reloaded since this shipped, and then the
+   * receiver goes back to guessing from the height.
+   */
+  grounded?: boolean
 }
 
 /**
@@ -117,7 +130,11 @@ export interface Sample {
  * the format, and a convention that lives in a component is one the next sender
  * will not know about.
  */
-export function sampleAt(eye: Vec3, facing: number, doing?: { dance?: boolean; down?: boolean }): Sample {
+export function sampleAt(
+  eye: Vec3,
+  facing: number,
+  doing?: { dance?: boolean; down?: boolean; grounded?: boolean },
+): Sample {
   // Omitted rather than sent as false, so the ordinary packet is the four
   // numbers it has always been and only a body doing one of these two things
   // costs an extra key.
@@ -128,6 +145,9 @@ export function sampleAt(eye: Vec3, facing: number, doing?: { dance?: boolean; d
     facing,
     ...(doing?.dance ? { dance: true } : {}),
     ...(doing?.down ? { down: true } : {}),
+    // Both answers are sent, unlike the two above: here absent means "an older
+    // client, work it out", so it cannot also mean "in the air".
+    ...(doing?.grounded === undefined ? {} : { grounded: doing.grounded }),
   }
 }
 
@@ -326,6 +346,12 @@ export class Crowd {
         // the position it changed at.
         ...(before.dance ? { dance: true } : {}),
         ...(before.down ? { down: true } : {}),
+        // Down only when both ends are. A jump leaves the ground just after the
+        // earlier sample and lands just before the later one, so either end in
+        // the air means the stretch between them is.
+        ...(before.grounded === undefined || after.grounded === undefined
+          ? {}
+          : { grounded: before.grounded && after.grounded }),
         settled: false,
       }
     }
@@ -365,13 +391,14 @@ export class Crowd {
   }
 }
 
-const strip = ({ x, y, z, facing, dance, down }: Held): Sample => ({
+const strip = ({ x, y, z, facing, dance, down, grounded }: Held): Sample => ({
   x,
   y,
   z,
   facing,
   ...(dance ? { dance } : {}),
   ...(down ? { down } : {}),
+  ...(grounded === undefined ? {} : { grounded }),
 })
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t

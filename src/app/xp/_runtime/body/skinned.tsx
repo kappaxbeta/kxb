@@ -322,6 +322,13 @@ function Body({
      */
     settled?: boolean
     /**
+     * Whether the feet are down, from whoever knows.
+     *
+     * Absent is worked out from the height, which is right for a body that only
+     * walks and wrong twice for one that climbs - see `Sample.grounded`.
+     */
+    grounded?: boolean
+    /**
      * Where in its clip this body should be, in seconds.
      *
      * When present the mixer stops running on its own and is *placed*: the clip
@@ -719,10 +726,6 @@ function Body({
      * the *interpolated* position, which is what is actually drawn - so the walk
      * cycle stays in step with the feet somebody is looking at rather than with
      * the packets behind them.
-     *
-     * Footing is the honest approximation: a body whose height is changing is in
-     * the air. Right whenever it matters - a jump, a fall - and wrong only in a
-     * case nobody can see.
      */
     const lastY = was.current ? (spot.y - was.current.y) / delta : 0
     /**
@@ -741,11 +744,11 @@ function Body({
 
     const motive: Motive = {
       speed: pace.current,
-      // Footing is the honest approximation: a body whose height is changing is
-      // in the air. Right whenever it matters - a jump, a fall - and wrong only
-      // in a case nobody can see. Held through a settled sample for the same
-      // reason the speed is: a frozen `y` is not a measurement of standing.
-      grounded: spot.settled ? true : Math.abs(lastY) < 0.5,
+      // Told, when somebody knows. Otherwise a body whose height is changing is
+      // in the air, which is a guess: it plays a jump on every stair and a
+      // landing at the top of every jump. Held through a settled sample for the
+      // same reason the speed is: a frozen `y` is not a measurement of standing.
+      grounded: spot.settled ? true : (spot.grounded ?? Math.abs(lastY) < 0.5),
       velocityY: spot.settled ? 0 : lastY,
     }
     was.current = { x: spot.x, y: spot.y, z: spot.z }
@@ -1286,6 +1289,7 @@ export function SkinnedCrowd({
         facing: number
         dance?: boolean
         down?: boolean
+        grounded?: boolean
       } | null
     }
   }

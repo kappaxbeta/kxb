@@ -113,6 +113,7 @@ export function Together({
   heading,
   dancing,
   down,
+  footing,
   model,
   clips,
   scale,
@@ -175,6 +176,8 @@ export function Together({
   dancing?: { readonly current: boolean }
   /** Whether the local body has gone down. Beside `dancing`, on its terms. */
   down?: { readonly current: boolean }
+  /** Whether the local body's feet are down. See `Sample.grounded`. */
+  footing?: { readonly current: boolean }
   /** What a person looks like here - the document's body, or the dummy. */
   model: string
   /**
@@ -619,6 +622,7 @@ export function Together({
           f?: number
           d?: boolean
           k?: boolean
+          g?: number
         }
         if (
           typeof sample?.x !== 'number' ||
@@ -644,6 +648,9 @@ export function Together({
             // `k` for knocked down: `d` was already a dance by the time this
             // needed a letter, and `down` would have collided with it on sight.
             ...(sample.k === true ? { down: true } : {}),
+            // `g` for the ground: one or zero, and anything else is a client
+            // from before it was sent.
+            ...(sample.g === 1 || sample.g === 0 ? { grounded: sample.g === 1 } : {}),
           },
           performance.now(),
         )
@@ -1367,6 +1374,7 @@ export function Together({
     const body = sampleAt(at.current, heading.current, {
       dance: dancing?.current === true,
       down: down?.current === true,
+      ...(footing ? { grounded: footing.current } : {}),
     })
     /**
      * Short keys, because this is the one message that repeats.
@@ -1385,6 +1393,8 @@ export function Together({
       // `Sample.dance` for why this is the one animation fact that travels.
       ...(body.dance ? { d: true } : {}),
       ...(body.down ? { k: true } : {}),
+      // A digit rather than a boolean, because this one goes in every packet.
+      ...(body.grounded === undefined ? {} : { g: body.grounded ? 1 : 0 }),
     })
   })
 

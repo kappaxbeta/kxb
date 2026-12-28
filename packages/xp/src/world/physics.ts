@@ -514,6 +514,15 @@ export interface StepResult {
   /** Feed back in as `jumps` next frame. Zero whenever `grounded` is true. */
   jumps: number
   /**
+   * How much height a stair gave this frame, in cells. Zero on every other one.
+   *
+   * Said rather than left to be worked out, because from outside a climb and the
+   * first frame of a jump are the same thing - the body is higher than it was.
+   * They need opposite pictures: a jump is drawn as it happens, and a cell of
+   * stair taken in one frame has to be eased or the body visibly leaps.
+   */
+  climbed: number
+  /**
    * True on the frame a fall was sent back to the start.
    *
    * So a caller can count it, say so, or reset a clock. Nothing here does any
@@ -828,6 +837,7 @@ export function step(input: StepInput): StepResult {
   let velocityY = input.velocityY
   let grounded = input.grounded
   let jumps = input.jumps ?? 0
+  let climbed = 0
 
   /**
    * Carried by whatever you are standing on.
@@ -883,6 +893,7 @@ export function step(input: StepInput): StepResult {
 
     x = nx
     z = nz
+    climbed += stepped - y
     y = stepped
     return true
   }
@@ -1003,6 +1014,7 @@ export function step(input: StepInput): StepResult {
       // fall twice, and the second one lands on somebody who has just been put
       // somewhere they did not ask to be.
       jumps: 0,
+      climbed: 0,
       restarted: true,
     }
   }
@@ -1054,5 +1066,5 @@ export function step(input: StepInput): StepResult {
   if (grounded) jumps = 0
   else if (jumps === 0) jumps = 1
 
-  return { position: { x, y, z }, velocityY, grounded, jumps, restarted: false }
+  return { position: { x, y, z }, velocityY, grounded, jumps, climbed, restarted: false }
 }
