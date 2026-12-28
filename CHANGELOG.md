@@ -7,6 +7,17 @@ one of those syncs, and says what actually changed *here*.
 
 Dates are the day the sync landed. Versions follow the root `package.json`.
 
+## 0.5.1 — 2026-12-28
+
+Fixes only, no migrations.
+
+**Fixed**
+
+- The Play button on a game's page was a bare strip of colour. It has its padding
+  and round corners.
+- The link above a game from the Arcade leads back to the Arcade, not to the
+  Thingiverse.
+
 ## 0.5.0 — 2026-12-27
 
 Everything else upstream has, and one change of rules: there are no plans any more.
