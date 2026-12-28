@@ -6,7 +6,8 @@ import { usePad } from '@kxb/gamepad'
 import styles from './bowling.module.css'
 import { Cover, CoverTitle, Emblem } from './cover'
 import { startEngine, type Engine } from './engine'
-import { PAD } from './gamepad'
+import { padSheet } from './gamepad'
+import { t } from './german'
 import { Scoreboard } from './scoreboard'
 import { toastFor, verdict, type Toast } from './toast'
 
@@ -35,7 +36,8 @@ export function BowlingScene() {
   const [card, setCard] = useState<Card>('cover')
   const [final, setFinal] = useState(0)
   const [thrown, setThrown] = useState(false)
-  usePad(PAD, card === null)
+  const [pad] = useState(padSheet)
+  usePad(pad, card === null)
   const [muted, setMuted] = useState(false)
 
   useEffect(() => {
@@ -80,19 +82,19 @@ export function BowlingScene() {
 
   return (
     <div className={styles.root}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-label="Bowling lane" />
+      <canvas ref={canvasRef} className={styles.canvas} aria-label={t('Bowling lane')} />
       <div className={styles.scan} />
 
       <div className={styles.top}>
         <div className={styles.titleRow}>
           <span className={`${styles.title} ${styles.holoText}`}>Pity Bowling 2D</span>
-          {bumpers && <span className={styles.pill}>pity bumpers up</span>}
+          {bumpers && <span className={styles.pill}>{t('pity bumpers up')}</span>}
           <span className={styles.spacer} />
           <button
             type="button"
             className={styles.iconButton}
             onClick={toggleMute}
-            aria-label={muted ? 'Sound on' : 'Sound off'}
+            aria-label={muted ? t('Sound on') : t('Sound off')}
             aria-pressed={muted}
           >
             {muted ? '🔇' : '🔊'}
@@ -120,25 +122,25 @@ export function BowlingScene() {
 
       {!thrown && card === null && (
         <div className={styles.hint}>
-          <span className={styles.hintMain}>Flick toward the pins</span>
-          <span className={styles.hintKeys}>curl the flick to hook · keys: arrows, A D aim, Q E spin, hold Space</span>
+          <span className={styles.hintMain}>{t('Flick toward the pins')}</span>
+          <span className={styles.hintKeys}>{t('curl the flick to hook · keys: arrows, A D aim, Q E spin, hold Space')}</span>
         </div>
       )}
 
       {card === 'cover' && (
-        <Cover action="Bowl" onPress={open} onGo={() => setCard(null)}>
+        <Cover action={t('Bowl')} onPress={open} onGo={() => setCard(null)}>
           <Emblem />
           <CoverTitle />
           <p className={styles.coverLine}>
-            A rainbow lane, a room that isn&apos;t there, and bumpers for anyone who needs them.
+            {t("A rainbow lane, a room that isn't there, and bumpers for anyone who needs them.")}
           </p>
-          <span className={styles.coverKeys}>flick toward the pins · curl it to hook</span>
+          <span className={styles.coverKeys}>{t('flick toward the pins · curl it to hook')}</span>
         </Cover>
       )}
 
       {card === 'over' && (
-        <Cover action="Bowl again" onPress={open} onGo={() => setCard(null)}>
-          <span className={styles.coverKicker}>final score</span>
+        <Cover action={t('Bowl again')} onPress={open} onGo={() => setCard(null)}>
+          <span className={styles.coverKicker}>{t('final score')}</span>
           <span className={`${styles.finalScore} ${styles.holoText}`}>{final}</span>
           <p className={styles.coverLine}>{verdict(final)}</p>
         </Cover>

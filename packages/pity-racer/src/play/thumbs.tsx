@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { t } from '../german'
 import type { Hands } from './hands'
 import styles from './hud.module.css'
 
@@ -70,14 +71,14 @@ export function Thumbs({ hands, armed }: { hands: Hands; armed: boolean }) {
             <i style={{ transform: `translateX(${knob.off * 38}px)` }} />
           </span>
         ) : (
-          <span className={styles.steerHint}>SLIDE TO STEER</span>
+          <span className={styles.steerHint}>{t('SLIDE TO STEER')}</span>
         )}
       </div>
       <button type="button" className={`${styles.pad} ${styles.padUse}`} data-armed={armed || undefined} {...hold('thumbUse')}>
-        ITEM
+        {t('ITEM')}
       </button>
       <button type="button" className={`${styles.pad} ${styles.padDrift}`} {...hold('thumbDrift')}>
-        DRIFT
+        {t('DRIFT')}
       </button>
     </div>
   )

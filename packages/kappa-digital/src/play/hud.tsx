@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { t } from '../german'
 import { BARS, nameOf, unread } from '../village'
 import type { Desk, Desktop } from './desk'
 import { DareBox } from './duel/dare-box'
@@ -35,28 +36,28 @@ export function Hud({ desk, desktop, linkTo, scan, visit }: { desk: Desk; deskto
     <div className={`${styles.hud} font-pixel`}>
       <div className={styles.status}>
         {company.host === null ? (
-          <button type="button" className={styles.bits} onClick={() => desk.money()} aria-label={`${village.bits} bits. How do I get more?`}>
-            {village.bits} bits <i aria-hidden="true">?</i>
+          <button type="button" className={styles.bits} onClick={() => desk.money()} aria-label={t('{n} bits. How do I get more?', { n: village.bits })}>
+            {t('{n} bits', { n: village.bits })} <i aria-hidden="true">?</i>
           </button>
         ) : (
-          <span className={styles.bits}>AT {company.host.toUpperCase()}’S</span>
+          <span className={styles.bits}>{t('AT {host}’S', { host: company.host.toUpperCase() })}</span>
         )}
         <Signal bars={desktop.bars} />
       </div>
       <button type="button" className={`${styles.key} ${styles.menu}`} onClick={() => desk.panel('menu')} aria-expanded={panel === 'menu'}>
-        MENU
+        {t('MENU')}
       </button>
 
       {!held && (
         <div className={styles.side}>
           {hazy && (
             <button type="button" className={`${styles.key} ${styles.water}`} onClick={() => desk.haze.water()}>
-              DRINK WATER
+              {t('DRINK WATER')}
             </button>
           )}
           {free && (company.host !== null || company.names.length > 0) && (
             <button type="button" className={styles.key} onClick={() => desk.panel('say')}>
-              SAY
+              {t('SAY')}
             </button>
           )}
           {free && <Tray desk={desk} desktop={desktop} />}
@@ -74,24 +75,24 @@ export function Hud({ desk, desktop, linkTo, scan, visit }: { desk: Desk; deskto
               {company.host === null && (
                 <>
                   <button type="button" className={styles.key} onClick={() => desk.panel('pockets')}>
-                    POCKETS <kbd>I</kbd>
+                    {t('POCKETS')} <kbd>I</kbd>
                   </button>
                   <button type="button" className={styles.key} onClick={() => desk.panel('lab')}>
-                    SHAPES <kbd>B</kbd>
+                    {t('SHAPES')} <kbd>B</kbd>
                   </button>
                   <button type="button" className={styles.key} data-news={news > 0 || undefined} onClick={() => desk.panel('mail')}>
-                    MAIL{news > 0 ? ` (${news})` : ''} <kbd>L</kbd>
+                    {news > 0 ? t('MAIL ({n})', { n: news }) : t('MAIL')} <kbd>L</kbd>
                   </button>
                 </>
               )}
               <button type="button" className={styles.key} data-news={company.host !== null || company.code !== null || undefined} onClick={() => desk.panel('friends')}>
-                {company.host !== null ? 'GO HOME' : 'FRIENDS'} <kbd>O</kbd>
+                {company.host !== null ? t('GO HOME') : t('FRIENDS')} <kbd>O</kbd>
               </button>
             </div>
           )}
           <div className={styles.deeds} data-lab={panel === 'lab' || undefined}>
             {hand && (
-              <button type="button" className={styles.hand} onClick={() => desk.take(null)} aria-label={`Put ${nameOf(hand)} back in your pocket`}>
+              <button type="button" className={styles.hand} onClick={() => desk.take(null)} aria-label={t('Put {item} back in your pocket', { item: nameOf(hand) })}>
                 {nameOf(hand)} ×{village.pockets[hand] ?? 0} <span aria-hidden="true">×</span>
               </button>
             )}
@@ -105,16 +106,16 @@ export function Hud({ desk, desktop, linkTo, scan, visit }: { desk: Desk; deskto
           {panel !== 'lab' && (
             <div className={styles.right}>
               <button type="button" className={styles.key} aria-pressed={resting} onClick={() => desk.lay('sit')}>
-                SIT <kbd>Z</kbd>
+                {t('SIT')} <kbd>Z</kbd>
               </button>
               <button type="button" className={styles.key} onClick={() => desk.lay('lie')}>
-                LIE <kbd>X</kbd>
+                {t('LIE')} <kbd>X</kbd>
               </button>
               <button type="button" className={styles.key} onClick={() => desk.boogie()}>
-                DANCE <kbd>C</kbd>
+                {t('DANCE')} <kbd>C</kbd>
               </button>
               <button type="button" className={styles.key} onPointerDown={() => desk.jump()}>
-                JUMP <kbd>SPACE</kbd>
+                {t('JUMP')} <kbd>{t('SPACE')}</kbd>
               </button>
             </div>
           )}
@@ -138,7 +139,7 @@ export function Hud({ desk, desktop, linkTo, scan, visit }: { desk: Desk; deskto
 
 function Signal({ bars }: { bars: number }) {
   return (
-    <span className={styles.signal} role="img" aria-label={`Signal ${bars} of 5`}>
+    <span className={styles.signal} role="img" aria-label={t('Signal {n} of 5', { n: bars })}>
       {BARS.map((_, index) => (
         <i key={index} data-on={index < bars || undefined} style={{ height: `${30 + index * 17}%` }} />
       ))}

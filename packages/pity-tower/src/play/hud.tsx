@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from '../german'
 import { portraits, type Portraits } from '../scene'
 import { LIGHTS } from '../sim'
 import type { Desk, Desktop } from './desk'
@@ -44,10 +45,10 @@ export function Hud({ desk, desktop }: { desk: Desk; desktop: Desktop }) {
     <div className={`${styles.hud} font-pixel`} data-hud>
       <div ref={top} className={styles.top}>
         <div className={styles.tape}>
-          <span className={styles.play}>{view.paused ? '❚❚ PAUSE' : view.speed === 2 ? '▶▶ FAST' : '▶ PLAY'}</span>
+          <span className={styles.play}>{view.paused ? t('❚❚ PAUSE') : view.speed === 2 ? t('▶▶ FAST') : t('▶ PLAY')}</span>
           <time>{view.clock}</time>
         </div>
-        <div className={styles.house} role="img" aria-label={`${view.lights} of ${LIGHTS} lights on`} data-low={view.lights <= 6}>
+        <div className={styles.house} role="img" aria-label={t('{n} of {m} lights on', { n: view.lights, m: LIGHTS })} data-low={view.lights <= 6}>
           <span className={styles.panes} aria-hidden="true">
             {Array.from({ length: LIGHTS }, (_, index) => (
               <i key={index} data-on={index < view.lights} />
@@ -55,7 +56,7 @@ export function Hud({ desk, desktop }: { desk: Desk; desktop: Desktop }) {
           </span>
           <b>{view.lights}</b>
         </div>
-        <button type="button" className={styles.menu} aria-label="Menu" onClick={() => desk.openWindow('menu')}>
+        <button type="button" className={styles.menu} aria-label={t('Menu')} onClick={() => desk.openWindow('menu')}>
           <svg viewBox="0 0 16 12" aria-hidden="true">
             <path d="M0 1h16M0 6h16M0 11h16" stroke="currentColor" strokeWidth="2" />
           </svg>
@@ -73,14 +74,14 @@ export function Hud({ desk, desktop }: { desk: Desk; desktop: Desktop }) {
         {view.calm > 0 && !said && (
           <p className={styles.said} data-kind="hour">
             {view.calm}
-            <small>{view.side === 1 ? 'until the gates open. They can queue already' : 'until the gates open'}</small>
+            <small>{view.side === 1 ? t('until the gates open. They can queue already') : t('until the gates open')}</small>
           </p>
         )}
       </div>
 
       <div ref={bottom} className={styles.bottom}>
         <p className={styles.hint} data-no={no !== null} role={no ? 'alert' : undefined} key={no?.key ?? 'hint'}>
-          {no?.text ?? hint ?? ''}
+          {no ? t.any(no.text) : (hint ?? '')}
         </p>
         {view.side !== null && <Tray desk={desk} desktop={desktop} view={view} faces={faces} />}
       </div>

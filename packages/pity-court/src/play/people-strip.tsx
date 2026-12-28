@@ -1,4 +1,5 @@
 import { Face, type Mood } from '../art/face'
+import { t } from '../german'
 import styles from './people-strip.module.css'
 import type { Someone, View } from './view'
 
@@ -8,15 +9,15 @@ export function PeopleStrip({ view, doing, waiting }: { view: View; doing: strin
   const due = (view.late ?? seated).filter((one) => !one.done && one.here)
   return (
     <div className={styles.strip}>
-      <ul aria-label="Who is done">
+      <ul aria-label={t('Who is done')}>
         {seated.map((one) => (
           <li key={one.id} data-done={one.done || undefined}>
             <Face seat={one.seat} mood={moodOf(one)} size={34} />
-            <span>{one.me ? 'YOU' : one.name}</span>
+            <span>{one.me ? t('YOU') : one.name}</span>
           </li>
         ))}
       </ul>
-      <p aria-live="polite">{due.length === 0 ? doing : due.length === 1 ? `Waiting for ${due[0].me ? 'you' : due[0].name}` : `${due.length} ${waiting}`}</p>
+      <p aria-live="polite">{due.length === 0 ? doing : due.length === 1 ? due[0].me ? t('Waiting for you') : t('Waiting for {name}', { name: due[0].name }) : `${due.length} ${waiting}`}</p>
     </div>
   )
 }

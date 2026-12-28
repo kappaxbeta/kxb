@@ -21,4 +21,10 @@ export interface Voice {
   thanks: readonly string[]
   wish: string
 }
+/** The same in another language: line for line, and `when` stays with the English. */
+export interface Words {
+  wish: string
+  thanks: readonly string[]
+  chats: readonly Omit<Chat, 'when'>[]
+}
 export const outside = (village: Village, kind: string): number => village.things.filter((one) => one.place === 'out' && one.kind === kind).length

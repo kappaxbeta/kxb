@@ -1,4 +1,4 @@
-import { faceOf } from '../cards'
+import { faceOf, nameOf } from '../cards'
 import { act, begin, freshSeed, rivalOf, scoreOf, sorryNow, type Beat, type Command, type Happening, type Run } from '../rules'
 import { startMusic } from './music'
 import { popFor } from './pops'
@@ -6,6 +6,7 @@ import { EMPTY, keepRun, keepShelf, KEEPSAKES, readRun, readShelf } from './shel
 import { sound } from './sound'
 import { makeSynth, type Synth } from './synth'
 import { FIRST, type Said, type View } from './view'
+import { t } from '../german'
 
 /**
  * The game as the screen sees it, outside React.
@@ -141,7 +142,8 @@ export class Desk {
     const card = this.truth.fight.hand.find((one) => one.uid === uid)
     if (!card || this.truth.stage.at !== 'fight') return
     const cost = faceOf(card.id).cost
-    this.tell(`${faceOf(card.id).name} costs ${cost} nerve. You have ${this.truth.fight.you.nerve}.`)
+    const slots = { card: nameOf(card.id), cost, n: this.truth.fight.you.nerve }
+    this.tell(cost === 1 ? t('{card} costs 1 nerve. You have {n}.', slots) : t('{card} costs {cost} nerve. You have {n}.', slots))
   }
 
   /** Jumps to the end of whatever is still being shown. */
@@ -177,11 +179,11 @@ export class Desk {
         this.say(run.tries > 1 ? rival.talk.again : rival.talk.hello)
         return this.announce(run)
       case 'move':
-        return this.tell(what.name)
+        return this.tell(t.any(what.name))
       case 'late':
-        return this.tell('It is getting late. They are getting cranky.')
+        return this.tell(t('It is getting late. They are getting cranky.'))
       case 'crowd':
-        return this.tell(`The crowd feels bad and throws ${thrown(what.id)}`)
+        return this.tell(t.any(`The crowd feels bad and throws ${thrown(what.id)}`))
       case 'hit':
       case 'zap':
         if (what.who !== 'them') return
@@ -243,7 +245,7 @@ export class Desk {
 
   private words = (text: string): Said => ({ id: ++this.ids, text })
   private say(text: string) {
-    this.show({ says: this.words(text) })
+    this.show({ says: this.words(t.any(text)) })
     this.after('says', SPEECH, () => this.show({ says: null }))
   }
   private tell(text: string) {

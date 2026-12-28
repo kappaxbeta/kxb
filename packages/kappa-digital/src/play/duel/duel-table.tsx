@@ -1,6 +1,7 @@
 import { faceOf } from '@kxb/pity-deck/cards'
 import { incoming, nextTurn, type Run } from '@kxb/pity-deck/rules'
 import { Card, Defs, Hand, said, WORDS } from '@kxb/pity-deck/table'
+import { t } from '../../german'
 import type { Desk } from '../desk'
 import type { Bout, Seat } from './bout'
 import { DuelResult } from './duel-result'
@@ -15,7 +16,7 @@ export function DuelTable({ desk, bout }: { desk: Desk; bout: Bout }) {
     <div className={styles.table}>
       <Defs />
       <div className={styles.plates}>
-        <Plate run={run} who="you" name="YOU" />
+        <Plate run={run} who="you" name={t('YOU')} />
         <div className={styles.them}>
           <Plate run={run} who="them" name={name.toUpperCase()} />
           {bout.who !== null && run.stage.at === 'fight' && <Next run={run} />}
@@ -50,23 +51,23 @@ export function DuelTable({ desk, bout }: { desk: Desk; bout: Bout }) {
       ) : (
         <div className={styles.bottom}>
           <div className={styles.keys}>
-            <span className={styles.nerve} role="img" aria-label={`${you.nerve} nerve left`}>
+            <span className={styles.nerve} role="img" aria-label={t('{n} nerve left', { n: you.nerve })}>
               {Array.from({ length: Math.max(3, you.nerve) }, (_, index) => (
                 <i key={index} data-on={index < you.nerve || undefined} />
               ))}
-              <b>NERVE</b>
+              <b>{t('NERVE')}</b>
             </span>
             <button type="button" className={styles.small} onClick={() => duels.giveUp()}>
-              LIE DOWN
+              {t('LIE DOWN')}
             </button>
             <button type="button" className={styles.end} disabled={busy} onClick={duels.end}>
-              {theirs ? 'THEIR TURN' : 'END TURN'} <kbd>E</kbd>
+              {theirs ? t('THEIR TURN') : t('END TURN')} <kbd>E</kbd>
             </button>
           </div>
           <div className={styles.hand} data-wait={busy || undefined}>
             <Hand view={{ run, busy }} desk={duels} />
           </div>
-          <span className={styles.pile}>{draw.length} to draw</span>
+          <span className={styles.pile}>{t('{n} to draw', { n: draw.length })}</span>
         </div>
       )}
     </div>
@@ -83,7 +84,7 @@ function Plate({ run, who, name }: { run: Run; who: Seat; name: string }) {
       <span className={styles.name}>
         {name} <b>{side.hp}</b>
       </span>
-      <span className={styles.bar} role="img" aria-label={`${side.hp} of ${side.max} health`}>
+      <span className={styles.bar} role="img" aria-label={t('{n} of {all} health', { n: side.hp, all: side.max })}>
         {/* The pale one follows slowly, which is how much that hurt. */}
         <i style={{ transform: `scaleX(${left})` }} />
         <i style={{ transform: `scaleX(${left})` }} data-low={left < 0.35 || undefined} />
@@ -92,7 +93,7 @@ function Plate({ run, who, name }: { run: Run; who: Seat; name: string }) {
         {(Object.keys(MARKS) as (keyof typeof MARKS)[]).map((mark) =>
           marks[mark] ? (
             <span key={`${mark}${marks[mark]}`} data-mark={mark} title={WORDS.find(({ word }) => word.toLowerCase() === mark)?.means}>
-              {MARKS[mark]} {marks[mark]} {mark}
+              {MARKS[mark]} {t(`{n} ${mark}`, { n: marks[mark] })}
             </span>
           ) : null,
         )}
@@ -107,7 +108,7 @@ function Next({ run }: { run: Run }) {
   const deadly = incoming(run) - run.fight.you.guard >= run.fight.you.hp
   return (
     <p className={styles.next} data-deadly={deadly || undefined}>
-      <b>NEXT: {turn.name}</b>
+      <b>{t('NEXT: {turn}', { turn: turn.name })}</b>
       {turn.moves.map((move, index) => (
         <span key={index}>{said(run, move)}</span>
       ))}

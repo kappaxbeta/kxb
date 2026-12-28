@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { takePad } from '@kxb/gamepad'
+import { t } from '../german'
 import { Cover } from './cover'
 import { Desk } from './desk'
 import { padSheet } from './gamepad'
@@ -52,7 +53,7 @@ export function PityHuddle() {
       <div ref={stage} className={`${styles.stage} font-pixel`} data-stage />
       {blind && (
         <p className="absolute inset-0 grid place-items-center p-8 text-center" role="alert">
-          This browser cannot draw in 3D, and this game is mostly that.
+          {t('This browser cannot draw in 3D, and this game is mostly that.')}
         </p>
       )}
       {!blind && (view.screen === 'play' ? <Hud view={view} desk={desk} /> : <Cover view={view} desk={desk} />)}

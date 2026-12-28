@@ -5,6 +5,7 @@ import { createXRStore, useXR, XR, XROrigin, type XRStore } from '@react-three/x
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import * as THREE from 'three'
 import type { Game } from './game'
+import { t } from './german'
 import { bowl, carry, grab, setVr, type Session } from './session'
 import { letGo } from './throw'
 
@@ -140,14 +141,14 @@ export function EnterVr({ className }: { className?: string }) {
             .enterVR()
             .then(
               (session) => {
-                if (!session) setFailed('The headset did not start a session.')
+                if (!session) setFailed(t('The headset did not start a session.'))
               },
               (error: unknown) => setFailed(String((error as Error)?.message ?? error)),
             )
         }}
         className="pointer-events-auto rounded-full border border-white/20 bg-black/50 px-5 py-2.5 font-pixel text-lg text-white backdrop-blur transition-colors hover:border-white/60"
       >
-        Enter VR
+        {t('Enter VR')}
       </button>
       {failed && <p className="mt-1.5 max-w-[14rem] text-[11px] leading-relaxed text-rose-300/90">{failed}</p>}
     </div>

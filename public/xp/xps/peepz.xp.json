@@ -1247,5 +1247,22 @@
         "facing": 0
       }
     ]
+  },
+  "words": {
+    "de": {
+      "You are an animal in a park with a ball in it. Run into the ball and it rolls; E kicks it properly, and it goes as fast as you were running when you hit it. F is a dash, which is how you catch it. Eat the apples the trees drop. Knock over the critters and the strength bar fills - full, your dash goes rainbow, twice as far, and takes down whatever it touches.": "Du bist ein Tier in einem Park mit einem Ball darin. Lauf in den Ball, und er rollt; E schießt ihn richtig, und zwar so schnell, wie du gerade gelaufen bist. F ist ein Sprint, damit holst du ihn ein. Iss die Äpfel, die von den Bäumen fallen. Wirf die Viecher um, und die Kraftleiste füllt sich. Ist sie voll, wird dein Sprint zum Regenbogen, geht doppelt so weit und haut um, was er berührt.",
+      "kick": "schießen",
+      "dash": "sprint",
+      "strength": "Kraft",
+      "goals": "Tore",
+      "apples": "Äpfel",
+      "mega dash": "Mega-Sprint",
+      "goal": "Tor",
+      "a critter is down": "ein Viech liegt um",
+      "apples fall": "Äpfel fallen",
+      "ball": "der Ball",
+      "thump": "rums",
+      "kicked": "geschossen"
+    }
   }
 }

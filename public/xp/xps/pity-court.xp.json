@@ -24,5 +24,10 @@
   },
   "frame": {
     "game": "pity-court"
+  },
+  "words": {
+    "de": {
+      "Three to eight people, one marble judge, and a charge you cannot possibly explain. Everybody writes the accused an excuse, nobody signs it, and the room votes for the one it would like to believe. The least loved excuse earns its writer a sympathy card: a lawyer, sort of, a note from the doctor, or their mum.": "Drei bis acht Leute, ein Richter aus Marmor und eine Anklage, die sich unmöglich erklären lässt. Alle schreiben dem Angeklagten eine Ausrede, niemand unterschreibt, und der Raum stimmt ab, welche er am liebsten glauben würde. Die unbeliebteste bringt ihrem Verfasser eine Mitleidskarte: eine Art Anwalt, ein Attest vom Arzt oder die eigene Mama."
+    }
   }
 }

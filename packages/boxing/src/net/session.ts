@@ -199,6 +199,9 @@ export interface BoxingOptions {
   matchSeconds?: number | null
 }
 
+/** Who is in a corner nobody has come to. The bars say so in the reader's words. */
+export const NOBODY_YET: XpPlayer = { id: 'waiting', name: 'Waiting…' }
+
 /**
  * Join a fight.
  *
@@ -231,7 +234,7 @@ export async function joinBoxing(options: BoxingOptions): Promise<BoxingSession>
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     return {
       red: everybody[0] ?? me,
-      blue: everybody[1] ?? { id: 'waiting', name: 'Waiting…' },
+      blue: everybody[1] ?? NOBODY_YET,
     }
   }
 

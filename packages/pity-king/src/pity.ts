@@ -1,3 +1,5 @@
+import type { Said } from './german'
+
 /**
  * The joke: the king feels sorry for you.
  *
@@ -40,7 +42,7 @@ export function mercy(tower: number, falls: number): Mercy {
   }
 }
 
-const SORRY = [
+const SORRY: readonly (Said | '')[] = [
   '',
   'the king noticed.',
   'the king feels sorry for you.',
@@ -48,14 +50,14 @@ const SORRY = [
   'the king is basically begging.',
 ]
 
-export function sorryLine(falls: number): string {
+export function sorryLine(falls: number): Said | '' {
   return SORRY[Math.min(falls, SORRY.length - 1)]
 }
 
-export const GIMME_LINE = 'fine. the crown comes to you.'
+export const GIMME_LINE: Said = 'fine. the crown comes to you.'
 
 /** What clearing a tower is called. */
-export function clearName(falls: number, gimme: boolean): string {
+export function clearName(falls: number, gimme: boolean): Said {
   if (gimme) return 'ABDICATED'
   if (falls === 0) return 'LONG LIVE YOU'
   if (falls <= 2) return 'CROWNED'

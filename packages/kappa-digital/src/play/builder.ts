@@ -1,3 +1,5 @@
+import { spoken } from '@kxb/tongue'
+import { t } from '../german'
 import { HOUSES, invest, nextStage, ROOFTOPS, WALLS } from '../village'
 import type { Office } from './office'
 
@@ -15,7 +17,7 @@ export class Builder {
     office.burst('#fffb96', built ? 90 : 24, { x, y: built ? 3 : 1.5, z: z + 3 })
     office.sound.play(built ? 'bar' : 'build')
     office.changed()
-    if (built && next) office.say(`Built: ${next.name.toLowerCase()}. It is a good deal larger on the inside.`)
+    if (built && next) office.say(t('Built: {stage}. It is a good deal larger on the inside.', { stage: spoken() === 'de' ? t.any(next.name) : next.name.toLowerCase() }))
   }
   wall(index: number): void {
     this.office.village().home.wall = index % WALLS.length

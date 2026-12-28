@@ -35,5 +35,10 @@
       "mau": true,
       "finish": "kxb"
     }
+  },
+  "words": {
+    "de": {
+      "The German card game, for two to five. A seven makes the next player draw two and a seven answers a seven, an eight skips, a nine turns the play around and a jack asks for a suit - but never onto another jack. Down to one card, say Mau, and if you forget, anybody may catch you for two. Not a level: this document names a game the host runs, and the deck is held somewhere no player can reach.": "Das Kartenspiel für zwei bis fünf. Bei einer Sieben zieht der Nächste zwei, und eine Sieben kontert eine Sieben, eine Acht lässt aussetzen, eine Neun dreht die Richtung um, und ein Bube wünscht sich eine Farbe, aber nie auf einen anderen Buben. Bei der letzten Karte sag Mau, und wenn du es vergisst, darf dich jeder dafür zwei ziehen lassen. Kein Level: Dieses Dokument nennt ein Spiel, das der Host ausführt, und der Stapel liegt dort, wo kein Spieler hinkommt."
+    }
   }
 }

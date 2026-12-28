@@ -5,7 +5,8 @@ import { usePad } from '@kxb/gamepad'
 import { Cover } from './cover'
 import { EndCard } from './end-card'
 import { startEngine, type Engine, type Snapshot } from './engine'
-import { PAD } from './gamepad'
+import { padSheet } from './gamepad'
+import { t } from './german'
 import { Hud } from './hud'
 import { sorryLine } from './pity'
 import styles from './picker.module.css'
@@ -86,8 +87,8 @@ export function PityPicker({
     const engine = startEngine(canvas, root, initial, (e, s) => {
       setSnapshot(s)
       if (e.type === 'pick' || e.type === 'prism') setMoved(true)
-      if (e.type === 'pity') say(`PITY ×${e.caught}`, sorryLine(e.caught))
-      if (e.type === 'clear') say('MAZE CLEAN', s.lives > 0 ? '+1 life · a new maze grows' : 'a new maze grows')
+      if (e.type === 'pity') say(t('PITY ×{n}', { n: e.caught }), sorryLine(e.caught))
+      if (e.type === 'clear') say(t('MAZE CLEAN'), t(s.lives > 0 ? '+1 life · a new maze grows' : 'a new maze grows'))
       if (e.type === 'over') {
         setBest(recordBest(s.score))
         // Let the shatter finish before the card comes up.
@@ -129,17 +130,18 @@ export function PityPicker({
   }
 
   const playing = !cover && snapshot !== null
-  usePad(PAD, playing && !over)
+  const [pad] = useState(padSheet)
+  usePad(pad, playing && !over)
 
   return (
     <div ref={rootRef} className={`${styles.root} font-pixel`}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-label="Pity Picker maze" />
+      <canvas ref={canvasRef} className={styles.canvas} aria-label={t('Pity Picker maze')} />
       <div className={styles.scan} />
 
       {playing && <Hud snapshot={snapshot} muted={muted} onMute={mute} />}
 
       {playing && !moved && snapshot.phase !== 'over' && (
-        <div className={styles.hint}>SWIPE · OR ARROW KEYS</div>
+        <div className={styles.hint}>{t('SWIPE · OR ARROW KEYS')}</div>
       )}
 
       {toast && (

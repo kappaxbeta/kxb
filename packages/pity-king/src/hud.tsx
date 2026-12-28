@@ -1,6 +1,8 @@
 'use client'
 
 import type { Look } from './camera-rig'
+import { numeral } from '@kxb/tongue'
+import { t } from './german'
 import { GIMME_AT } from './pity'
 import type { View } from './session'
 
@@ -62,17 +64,17 @@ export function Hud({
       <div className="absolute left-3 top-[max(0.75rem,env(safe-area-inset-top))] flex flex-col gap-1.5">
         <div className="king-panel rounded-xl px-3.5 py-2">
           <p className="text-xl leading-none sm:text-2xl">
-            TOWER <span className="text-fuchsia-300">{view.tower}</span>
+            {t('TOWER')} <span className="text-fuchsia-300">{view.tower}</span>
             <span className="text-white/40">/{view.towers}</span>
           </p>
           <p className="mt-1 text-sm text-white/70 sm:text-base">
-            SCORE <span className="text-cyan-200">{view.score.toLocaleString('en')}</span> · BONUS{' '}
+            {t('SCORE')} <span className="text-cyan-200">{numeral(view.score)}</span> · BONUS{' '}
             <span className="text-amber-200">{view.bonus}</span>
           </p>
         </div>
         {view.falls > 0 && (
           <div key={view.falls} className="king-panel king-pop flex items-center gap-2 self-start rounded-xl px-3 py-1.5 text-sm">
-            <span className="text-orange-300">PITY</span>
+            <span className="text-orange-300">{t('PITY')}</span>
             <span className="tracking-[0.15em]">
               {Array.from({ length: GIMME_AT - 1 }, (_, index) => (
                 <span key={index} className={index < view.falls ? 'text-fuchsia-300' : 'text-white/20'}>
@@ -82,18 +84,18 @@ export function Hud({
             </span>
           </div>
         )}
-        {view.prism && <div className="king-panel king-pop self-start rounded-xl px-3 py-1.5 text-sm text-cyan-200">PRISM</div>}
+        {view.prism && <div className="king-panel king-pop self-start rounded-xl px-3 py-1.5 text-sm text-cyan-200">{t('PRISM')}</div>}
       </div>
 
       <div className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] flex gap-1.5">
-        <IconButton label={look === '3d' ? 'Look flat' : 'Look deep'} active={look === '3d'} onClick={onLook}>
+        <IconButton label={t(look === '3d' ? 'Look flat' : 'Look deep')} active={look === '3d'} onClick={onLook}>
           {look === '3d' ? '3D' : '2D'}
         </IconButton>
-        <IconButton label={muted ? 'Sound on' : 'Sound off'} active={!muted} onClick={onMute}>
+        <IconButton label={t(muted ? 'Sound on' : 'Sound off')} active={!muted} onClick={onMute}>
           {muted ? '♪̸' : '♪'}
         </IconButton>
-        <IconButton label="Scorecard" onClick={onCard}>
-          CARD
+        <IconButton label={t('Scorecard')} onClick={onCard}>
+          {t('CARD')}
         </IconButton>
       </div>
 
@@ -103,13 +105,13 @@ export function Hud({
             key={view.messageId}
             className={`king-fade ${big ? 'king-gold text-5xl sm:text-6xl' : 'text-xl text-fuchsia-100 sm:text-2xl'}`}
           >
-            {view.message}
+            {t.any(view.message)}
           </p>
         )}
         {view.fresh && view.phase === 'play' && (
           <p className="text-sm text-white/55 sm:text-base">
-            <span className="[@media(pointer:coarse)]:hidden">← → run · ↑ ↓ climb · space jump · </span>
-            reach the crown
+            <span className="[@media(pointer:coarse)]:hidden">{t('← → run · ↑ ↓ climb · space jump ·')} </span>
+            {t('reach the crown')}
           </p>
         )}
       </div>

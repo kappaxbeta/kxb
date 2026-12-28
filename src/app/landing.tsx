@@ -147,9 +147,9 @@ export interface AccessTerms {
  * The games, or none. The shelf is one section of this page, so a failed read
  * leaves the section out and not the whole page.
  */
-async function readFrontArcade(supabase: Client): Promise<FrontGames> {
+async function readFrontArcade(supabase: Client, locale: Locale): Promise<FrontGames> {
   try {
-    return frontArcade(arcadeFrom(await listXpCatalogue(supabase)))
+    return frontArcade(arcadeFrom(await listXpCatalogue(supabase, locale)))
   } catch (error) {
     console.error('The front page has no arcade:', error)
     return frontArcade([])
@@ -164,7 +164,7 @@ async function readFrontArcade(supabase: Client): Promise<FrontGames> {
  * installation that is invitation-only, which is exactly the failure the flags
  * exist to prevent.
  */
-export async function landingTerms(): Promise<AccessTerms> {
+export async function landingTerms(locale: Locale): Promise<AccessTerms> {
   const supabase = await createClient()
   const user = await getUser()
   if (user) redirect(await landingPath(supabase, user))
@@ -174,7 +174,7 @@ export async function landingTerms(): Promise<AccessTerms> {
     globalSeatLimit(supabase),
     listFeaturedDoors(createAdminClient() as unknown as Client),
     readSpaceSale(supabase),
-    readFrontArcade(supabase),
+    readFrontArcade(supabase, locale),
   ])
 
   return { registrationOpen, seatLimit, featured, sale, arcade }

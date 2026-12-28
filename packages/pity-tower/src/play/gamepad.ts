@@ -1,4 +1,5 @@
 import type { Sheet } from '@kxb/gamepad'
+import { t } from '../german'
 import { TOWER_KINDS } from '../sim'
 import type { Desk } from './desk'
 
@@ -24,7 +25,7 @@ export function padSheet(desk: Desk, over: HTMLElement): Sheet {
       const { screen, window: open, view } = desk.read()
       return screen === 'night' && open === null && view?.winner === null
     },
-    sticks: { move: { says: 'Move the cursor' }, look: { says: 'Look around', takes: (x, y, dt) => desk.theatre?.eye.push(x * 1.2 * dt, y * 1.2 * dt) } },
+    sticks: { move: { says: t('Move the cursor') }, look: { says: t('Look around'), takes: (x, y, dt) => desk.theatre?.eye.push(x * 1.2 * dt, y * 1.2 * dt) } },
     pointing: () => ({
       over,
       moved: (x, y) => {
@@ -35,24 +36,24 @@ export function padSheet(desk: Desk, over: HTMLElement): Sheet {
     }),
     frame: (_pad, dt) => zooming !== 0 && desk.theatre?.eye.zoom(Math.exp(zooming * 1.1 * dt)),
     actions: [
-      { says: 'Put it there, or press what is under the cursor', on: 'a', id: 'press', points: true },
+      { says: t('Put it there, or press what is under the cursor'), on: 'a', id: 'press', points: true },
       {
-        says: 'Never mind', on: 'b', id: 'back',
+        says: t('Never mind'), on: 'b', id: 'back',
         does: (down) => {
           if (!down) return
           if (desk.holding) desk.take(null)
           else if (desk.read().view?.chosen) desk.choose(null)
         },
       },
-      { says: 'Next tower, or the other gate', on: 'rb', id: 'next', does: along(1) },
-      { says: 'Tower before', on: 'lb', id: 'before', does: along(-1) },
-      { says: 'Upgrade this tower', on: 'x', key: 'KeyU' },
-      { says: 'Sell this tower', on: 'ls', key: 'KeyX' },
-      { says: 'Rewind, or glitch', on: 'y', key: 'KeyR' },
-      { says: 'Closer', on: 'rt', id: 'closer', does: zoom(-1) },
-      { says: 'Further away', on: 'lt', id: 'further', does: zoom(1) },
-      { says: 'Hold the night still', on: 'rs', key: 'Space' },
-      { says: 'Menu', on: 'start', id: 'menu', stops: true, does: (down) => down && desk.openWindow('menu') },
+      { says: t('Next tower, or the other gate'), on: 'rb', id: 'next', does: along(1) },
+      { says: t('Tower before'), on: 'lb', id: 'before', does: along(-1) },
+      { says: t('Upgrade this tower'), on: 'x', key: 'KeyU' },
+      { says: t('Sell this tower'), on: 'ls', key: 'KeyX' },
+      { says: t('Rewind, or glitch'), on: 'y', key: 'KeyR' },
+      { says: t('Closer'), on: 'rt', id: 'closer', does: zoom(-1) },
+      { says: t('Further away'), on: 'lt', id: 'further', does: zoom(1) },
+      { says: t('Hold the night still'), on: 'rs', key: 'Space' },
+      { says: t('Menu'), on: 'start', id: 'menu', stops: true, does: (down) => down && desk.openWindow('menu') },
     ],
   }
 }

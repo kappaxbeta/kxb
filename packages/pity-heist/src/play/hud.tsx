@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../german'
 import { LOOT } from '../night'
 import { ENOUGH } from '../rules'
 import type { Crew, Desktop } from './crew'
@@ -16,23 +17,23 @@ export function Hud({ desktop, view, crew }: { desktop: Desktop; view: View; cre
     <div className={`${styles.hud} font-pixel`} data-hud data-ringing={ringing || undefined}>
       <div className={styles.top}>
         <div className={styles.stats}>
-          <span className={styles.clock} role="timer" aria-label={ringing ? 'Until the shutters' : 'Until dawn'}>
+          <span className={styles.clock} role="timer" aria-label={ringing ? t('Until the shutters') : t('Until dawn')}>
             {ringing ? `0:${String(view.alarm).padStart(2, '0')}` : view.clock}
           </span>
           <span className={styles.bank} data-enough={view.bank >= view.need || undefined}>
-            LOOT {view.bank}/{view.need}
+            {t('LOOT {n}/{m}', { n: view.bank, m: view.need })}
           </span>
-          <span className={styles.alert} role="img" aria-label={`Guards' alertness ${view.alert} of ${ENOUGH}`}>
+          <span className={styles.alert} role="img" aria-label={t('Guards\' alertness {n} of {m}', { n: view.alert, m: ENOUGH })}>
             {Array.from({ length: ENOUGH }, (_, step) => (
               <i key={step} data-on={step < view.alert || undefined} />
             ))}
           </span>
         </div>
         <div className={styles.corner}>
-          <button type="button" aria-label={desktop.muted ? 'Sound on' : 'Sound off'} aria-pressed={desktop.muted} onClick={() => crew.mute()}>
-            {desktop.muted ? 'MUTED' : 'SOUND'}
+          <button type="button" aria-label={desktop.muted ? t('Sound on') : t('Sound off')} aria-pressed={desktop.muted} onClick={() => crew.mute()}>
+            {desktop.muted ? t('MUTED') : t('SOUND')}
           </button>
-          <button type="button" className={styles.map} aria-label={big ? 'Smaller map' : 'Bigger map'} aria-expanded={big} data-big={big || undefined} onClick={() => setBig(!big)}>
+          <button type="button" className={styles.map} aria-label={big ? t('Smaller map') : t('Bigger map')} aria-expanded={big} data-big={big || undefined} onClick={() => setBig(!big)}>
             <MuseumMap view={view} />
           </button>
         </div>
@@ -44,11 +45,11 @@ export function Hud({ desktop, view, crew }: { desktop: Desktop; view: View; cre
       </ul>
       <div className={styles.foot}>
         <div className={styles.card}>
-          {view.jobs ? <Now view={view} /> : <p>You are watching. There are four of them already.</p>}
+          {view.jobs ? <Now view={view} /> : <p>{t('You are watching. There are four of them already.')}</p>}
         </div>
         {view.carrying && (
           <button type="button" className={styles.drop} onClick={() => crew.drop()}>
-            PUT DOWN
+            {t('PUT DOWN')}
           </button>
         )}
       </div>
@@ -60,17 +61,17 @@ export function Hud({ desktop, view, crew }: { desktop: Desktop; view: View; cre
 function Now({ view }: { view: View }) {
   const jobs = inOrder(view.jobs ?? [])
   const say = view.held
-    ? 'You are being walked to the door. Enjoy the biscuit.'
+    ? t('You are being walked to the door. Enjoy the biscuit.')
     : view.leaving
-      ? 'Everybody is here. Leaving…'
+      ? t('Everybody is here. Leaving…')
       : view.alarm >= 0
-        ? 'Get to the green mat before the shutters come down!'
+        ? t('Get to the green mat before the shutters come down!')
         : view.carrying
-          ? `You have ${LOOT[view.carrying].name}. Take it to the green mat.`
+          ? t.any(`You have ${LOOT[view.carrying].name}. Take it to the green mat.`)
           : view.bank >= view.need
-            ? 'That is enough. Everybody to the green mat, or go back for more.'
+            ? t('That is enough. Everybody to the green mat, or go back for more.')
             : jobs.includes('keys') && view.lock > 0
-              ? 'Picking the lock…'
+              ? t('Picking the lock…')
               : null
   return (
     <>
@@ -79,7 +80,7 @@ function Now({ view }: { view: View }) {
           <JobChip key={job} job={job} />
         ))}
       </p>
-      {say ? <p>{say}</p> : jobs.map((job) => <p key={job}>{JOB_LINES[job]}</p>)}
+      {say ? <p>{say}</p> : jobs.map((job) => <p key={job}>{t.any(JOB_LINES[job])}</p>)}
     </>
   )
 }

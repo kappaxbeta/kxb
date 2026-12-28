@@ -41,6 +41,10 @@
 import type { Match } from '@/app/xp/_runtime/match/match'
 import type { Run } from '@/app/xp/_runtime/match/race'
 import { bindingsFor, VR_JUMP, type VrButton } from '@/app/xp/_runtime/input/vr'
+import { t } from '@/app/xp/_runtime/german'
+
+/** How a level says a thing in the reader's language: see `../own-words`. */
+const asWritten = (text: string): string => text
 
 /**
  * How far in front of the wearer the panel sits, in metres.
@@ -203,11 +207,11 @@ export function hudLines(state: {
    */
   turn?: { seat: string | null; mine: boolean } | null
   rolled?: { seat: string | null; face: number; at: number } | null
-}): HudLine[] {
+}, own = asWritten): HudLine[] {
   const lines: HudLine[] = []
 
   if (state.downFor !== null) {
-    lines.push({ text: `DOWN ${state.downFor}`, tone: 'loud' })
+    lines.push({ text: t('DOWN {n}', { n: state.downFor }), tone: 'loud' })
   }
 
   /**
@@ -231,7 +235,7 @@ export function hudLines(state: {
    * together anyway. Quiet, because they are context for the loud line rather
    * than the thing that just changed.
    */
-  const who = [state.seat, state.phase].filter((one) => one).join('  ·  ')
+  const who = [state.seat, state.phase].flatMap((one) => (one ? [own(one)] : [])).join('  ·  ')
   if (who.length > 0) lines.push({ text: who.toUpperCase(), tone: 'quiet' })
 
   /**
@@ -244,9 +248,9 @@ export function hudLines(state: {
    * want it shouting at you for the minute it lasts.
    */
   if (state.turn) {
-    const named = state.turn.seat ? state.turn.seat.toUpperCase() : 'SOMEBODY'
+    const named = state.turn.seat ? own(state.turn.seat).toUpperCase() : t('SOMEBODY')
     lines.push({
-      text: state.turn.mine ? 'YOUR TURN' : `${named}'S TURN`,
+      text: state.turn.mine ? t('YOUR TURN') : t("{name}'S TURN", { name: named }),
       tone: state.turn.mine ? 'loud' : 'quiet',
     })
   }
@@ -260,13 +264,13 @@ export function hudLines(state: {
    * tally still carries the standing value - this is the *event*.
    */
   if (state.rolled) {
-    const named = state.rolled.seat ? state.rolled.seat.toUpperCase() : 'SOMEBODY'
-    lines.push({ text: `${named} ROLLED ${state.rolled.face}`, tone: 'plain' })
+    const named = state.rolled.seat ? own(state.rolled.seat).toUpperCase() : t('SOMEBODY')
+    lines.push({ text: t('{name} ROLLED {n}', { name: named, n: state.rolled.face }), tone: 'plain' })
   }
 
   state.tally?.forEach((field, at) => {
     lines.push({
-      text: `${field.label.toUpperCase()} ${field.value}`,
+      text: `${own(field.label).toUpperCase()} ${field.value}`,
       tone: at === 0 && state.downFor === null ? 'loud' : 'plain',
     })
   })
@@ -274,19 +278,19 @@ export function hudLines(state: {
   if (state.match) {
     const { score, remaining, phase } = state.match
     const over = phase === 'over'
-    lines.push({ text: `SCORE ${score}`, tone: state.downFor === null ? 'loud' : 'plain' })
+    lines.push({ text: t('SCORE {n}', { n: score }), tone: state.downFor === null ? 'loud' : 'plain' })
     // Only while it is running. A clock on a finished match is a number nobody
     // has a use for, and the same rule the DOM HUD follows - the user asked for
     // it there and it is not less true in a headset.
     if (!over && remaining !== null) lines.push({ text: clock(remaining), tone: 'plain' })
-    if (over) lines.push({ text: 'FULL TIME', tone: 'plain' })
+    if (over) lines.push({ text: t('FULL TIME'), tone: 'plain' })
   }
 
   if (state.run?.phase === 'running') lines.push({ text: runTime(state.run.time), tone: 'plain' })
 
   const vitals: string[] = []
-  if (state.vitals.hp !== undefined) vitals.push(`HP ${Math.max(0, Math.round(state.vitals.hp))}`)
-  if (state.vitals.ammo !== undefined) vitals.push(`AMMO ${state.vitals.ammo}`)
+  if (state.vitals.hp !== undefined) vitals.push(t('HP {n}', { n: Math.max(0, Math.round(state.vitals.hp)) }))
+  if (state.vitals.ammo !== undefined) vitals.push(t('AMMO {n}', { n: state.vitals.ammo }))
   if (vitals.length > 0) lines.push({ text: vitals.join('   '), tone: 'plain' })
 
   /**
@@ -298,7 +302,7 @@ export function hudLines(state: {
    * and drops the rest.
    */
   const latest = state.said.at(-1)
-  if (latest) lines.push({ text: latest.text, tone: 'quiet' })
+  if (latest) lines.push({ text: own(latest.text), tone: 'quiet' })
 
   return lines
 }
@@ -351,21 +355,21 @@ const BUTTON_LABEL: Record<VrButton, string> = {
  * level binds something they cannot press. Saying nothing would be the silent
  * failure that file was written to prevent.
  */
-export function controlLines(keys: readonly { key: string; does: string }[]): HudLine[] {
+export function controlLines(keys: readonly { key: string; does: string }[], own = asWritten): HudLine[] {
   const { bound, unreachable } = bindingsFor(keys)
 
   const lines: HudLine[] = [
-    { text: 'CONTROLS', tone: 'loud' },
-    { text: 'thumbstick   move', tone: 'plain' },
-    { text: `${BUTTON_LABEL[VR_JUMP]}   jump`, tone: 'plain' },
+    { text: t('CONTROLS'), tone: 'loud' },
+    { text: t('thumbstick   move'), tone: 'plain' },
+    { text: t('{button}   jump', { button: t.any(BUTTON_LABEL[VR_JUMP]) }), tone: 'plain' },
   ]
 
   for (const binding of bound) {
-    lines.push({ text: `${BUTTON_LABEL[binding.button]}   ${binding.does}`, tone: 'plain' })
+    lines.push({ text: `${t.any(BUTTON_LABEL[binding.button])}   ${own(binding.does)}`, tone: 'plain' })
   }
 
   for (const does of unreachable) {
-    lines.push({ text: `${does} — no button left for this`, tone: 'quiet' })
+    lines.push({ text: t('{does} — no button left for this', { does: own(does) }), tone: 'quiet' })
   }
 
   return lines

@@ -1,3 +1,5 @@
+import { t } from './german'
+
 /**
  * The joke: the fish feel sorry for you.
  *
@@ -45,15 +47,15 @@ const SORRY = [
 ]
 
 export function sorryLine(pity: number): string {
-  return SORRY[Math.min(Math.max(pity, 0), SORRY.length - 1)]
+  return t.any(SORRY[Math.min(Math.max(pity, 0), SORRY.length - 1)])
 }
 
 /** What the last card says about a final score. */
 export function verdict(score: number, pity: number): string {
-  if (score === 0) return 'the fish would like to know if you are ok.'
-  if (pity >= PITY_MAX && score < 1500) return 'they jumped into the bucket and it still was not enough.'
-  if (score < 800) return 'the sea is very big. you got it wet.'
-  if (score < 3000) return 'a nice evening out. the fish thought so too.'
-  if (score < 9000) return 'the bucket is heavy. the fish are impressed.'
-  return 'the sea would like some of those back.'
+  if (score === 0) return t('the fish would like to know if you are ok.')
+  if (pity >= PITY_MAX && score < 1500) return t('they jumped into the bucket and it still was not enough.')
+  if (score < 800) return t('the sea is very big. you got it wet.')
+  if (score < 3000) return t('a nice evening out. the fish thought so too.')
+  if (score < 9000) return t('the bucket is heavy. the fish are impressed.')
+  return t('the sea would like some of those back.')
 }

@@ -145,6 +145,8 @@ import { carryHeld } from '@/app/xp/_runtime/net/carried'
 import { motionOf, tickStance, useStance } from '@/app/xp/_runtime/body/stance'
 import { fresh, say, useTicker } from '@/app/xp/_runtime/hud/ticker'
 import { isNews } from '@/app/xp/_runtime/told'
+import { t } from '@/app/xp/_runtime/german'
+import { useOwnWords } from '@/app/xp/_runtime/own-words'
 import type { XpArbiter, XpNetwork, XpPlayer } from '@kxb/xp/host'
 
 /**
@@ -2116,6 +2118,11 @@ export function Running({
   const heard = useRef(0)
   /** A number per message, because two identical ones are still two messages. */
   const ticker = useTicker()
+  const own = useOwnWords()
+  const ownRef = useRef(own)
+  useEffect(() => {
+    ownRef.current = own
+  }, [own])
 
   /**
    * Shooting.
@@ -3420,7 +3427,7 @@ export function Running({
     for (const back of stepReturns(live, elapsed.current)) {
       effects.push(...fire(live, blueprints, back, 'returned', null, clockNow()))
       const name = live.name.get(back)
-      if (name) say(ticker, onSay, `${name} is back`)
+      if (name) say(ticker, onSay, t('{name} is back', { name: ownRef.current(name) }))
     }
 
     /**
@@ -4236,7 +4243,7 @@ export function Running({
         const land = (face: number) => {
           if (!data) return
           data.current.set(key, face)
-          lines.push(`rolled ${face}`)
+          lines.push(t('rolled {n}', { n: face }))
           /**
            * Said here as well as from the poll, because a second is a long time
            * to wait to see your own dice.
@@ -4299,7 +4306,7 @@ export function Running({
             .then((verdict) => {
               if (verdict.ok) {
                 setSeat(wanted)
-                lines.push(`you are ${wanted}`)
+                lines.push(t('you are {side}', { side: ownRef.current(wanted) }))
                 return
               }
               lines.push(verdict.message)
@@ -4309,7 +4316,7 @@ export function Running({
             })
         } else {
           setSeat(wanted)
-          lines.push(`you are ${wanted}`)
+          lines.push(t('you are {side}', { side: ownRef.current(wanted) }))
         }
       }
       else if (effect.kind === 'pass') {
@@ -4412,8 +4419,8 @@ export function Running({
                * anything, and the plant would come back an hour later.
                */
               if (key && typeof mine === 'number' && data) data.current.set(key, mine)
-              const who = roster.find((peer) => peer.id === from)?.name ?? 'somebody'
-              lines.push(`took ${took ?? 1} from ${who}`)
+              const who = roster.find((peer) => peer.id === from)?.name ?? t('somebody')
+              lines.push(t('took {n} from {name}', { n: took ?? 1, name: who }))
             })
             .catch(() => {
               lines.push('that did not reach anybody')
@@ -4450,7 +4457,7 @@ export function Running({
         // Said out loud, because a save point you cannot tell you took is a save
         // point you do not trust - and the whole value of one is the confidence
         // to try the jump again.
-        lines.push(`checkpoint ${effect.order}`)
+        lines.push(t('checkpoint {n}', { n: effect.order }))
       } else if (effect.kind === 'teleport' && effect.id === PLAYER_ID) {
         /**
          * The one effect the engine cannot carry out itself.

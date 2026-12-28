@@ -76,7 +76,7 @@ export interface PlayableRail {
 // claim to be updating itself.
 const NOTHING: Shelf = { inMagazine: [], catalogue: [], hidden: 0, follow: false }
 
-export async function findPlayableXps(slug: string): Promise<PlayableRail> {
+export async function findPlayableXps(slug: string, locale?: string): Promise<PlayableRail> {
   const context = await requireTenant(slug, { guests: true })
 
   // Not `requireFeature`: this is an action behind a tab the caller already
@@ -117,7 +117,7 @@ export async function findPlayableXps(slug: string): Promise<PlayableRail> {
   }
 
   const [magazine, rooms] = await Promise.all([
-    readShelf(context.supabase, context.tenant.id, true),
+    readShelf(context.supabase, context.tenant.id, true, undefined, locale),
     // Private ones too: a level kept as an unlisted room is still kept, and the
     // card saying "keep it" for something already standing would open a second.
     listRooms(context.supabase, context.tenant.id, { includePrivate: true }),

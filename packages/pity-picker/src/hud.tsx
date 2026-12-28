@@ -1,6 +1,7 @@
 'use client'
 
 import type { Snapshot } from './engine'
+import { t } from './german'
 import { mercyShort } from './pity'
 import styles from './picker.module.css'
 
@@ -13,18 +14,18 @@ export function Hud({ snapshot, muted, onMute }: { snapshot: Snapshot; muted: bo
   return (
     <div className={styles.hud}>
       <div className={styles.score}>
-        <span className={styles.label}>SCORE</span>
+        <span className={styles.label}>{t('SCORE')}</span>
         <span className={`${styles.scoreValue} ${styles.holo}`}>{snapshot.score}</span>
       </div>
       <div className={styles.middle}>
-        <div className={styles.lives} aria-label={`${snapshot.lives} lives`}>
+        <div className={styles.lives} aria-label={t('{n} lives', { n: snapshot.lives })}>
           {Array.from({ length: Math.max(0, snapshot.lives) }, (_, i) => (
             <span key={i} className={styles.life} />
           ))}
         </div>
         {snapshot.caught > 0 && (
           <span className={styles.pill}>
-            PITY ×{snapshot.caught} · {mercyShort(snapshot.caught)}
+            {t('PITY ×{n}', { n: snapshot.caught })} · {mercyShort(snapshot.caught)}
           </span>
         )}
       </div>
@@ -32,7 +33,7 @@ export function Hud({ snapshot, muted, onMute }: { snapshot: Snapshot; muted: bo
         type="button"
         className={styles.iconButton}
         onClick={onMute}
-        aria-label={muted ? 'Sound on' : 'Sound off'}
+        aria-label={t(muted ? 'Sound on' : 'Sound off')}
         aria-pressed={muted}
       >
         {muted ? '🔇' : '🔊'}

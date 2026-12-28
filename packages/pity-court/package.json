@@ -5,6 +5,7 @@
   "description": "Pity Court: a party game for three to eight. Somebody is charged with something silly, everybody writes an excuse, the room votes, and the least loved excuse earns a sympathy card for the next case.",
   "dependencies": {
     "@kxb/gamepad": "workspace:*",
+    "@kxb/tongue": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

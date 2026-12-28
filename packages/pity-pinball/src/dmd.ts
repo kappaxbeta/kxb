@@ -1,4 +1,6 @@
 import { centre, DMD, measure, write } from './dmd-font'
+import { numeral } from '@kxb/tongue'
+import { t, type Said } from './german'
 import type { Session } from './session'
 
 /**
@@ -12,7 +14,7 @@ import type { Session } from './session'
 
 const MESSAGE_SECONDS = 2.6
 
-const ATTRACT = [
+const ATTRACT: readonly (readonly [Said, Said])[] = [
   ['PITY PINBALL', 'HYPERWAVE EDITION'],
   ['DRAIN ALL YOU LIKE', 'THE MACHINE CARES'],
   ['PRESS PLAY', 'NO COINS. NO SHAME.'],
@@ -41,14 +43,14 @@ export function paint(dots: Uint8Array, session: Session, attract: boolean): voi
 
   if (attract) {
     const page = ATTRACT[Math.floor(session.time / 3) % ATTRACT.length]
-    centre(dots, page[0], 6)
-    centre(dots, page[1], 19, 1, 170)
+    centre(dots, t(page[0]), 6)
+    centre(dots, t(page[1]), 19, 1, 170)
     return
   }
 
   write(dots, `BALL ${session.ball}/${session.balls}`, 1, 1, 1, 170)
   const right = session.hyperwave > 0 ? `HW ${Math.ceil(session.hyperwave)}` : `${session.multiplier}X`
   write(dots, right, DMD.width - measure(right) - 1, 1, 1, 170)
-  const score = session.score.toLocaleString('en-US')
+  const score = numeral(session.score)
   if (!big(dots, score, 14)) centre(dots, score, 18)
 }

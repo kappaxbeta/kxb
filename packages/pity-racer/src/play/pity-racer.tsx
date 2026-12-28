@@ -4,6 +4,7 @@ import { Canvas } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { usePad } from '@kxb/gamepad'
 import type { XpHost } from '@kxb/xp/host'
+import { t } from '../german'
 import { choose, moveTo, myCar, openSession, start, stepOut, type Session } from '../net'
 import { DEFAULTS, placeOf, tidy, type Cue, type Settings } from '../race'
 import { newStage, Scene, type Stage } from '../scene'
@@ -65,12 +66,12 @@ export function PityRacer({ seed, settings, host = null, topic = '', ownsAddress
           ownsAddress={ownsAddress}
           invite={invite}
           onTogether={onTogether}
-          notice={lost ? 'Could not reach the room, so this is just you and the bots.' : notice}
+          notice={lost ? t('Could not reach the room, so this is just you and the bots.') : notice}
           started={started}
         />
       ) : (
         <p className="grid h-full place-items-center font-pixel text-xl text-white/80" role="status">
-          Warming up the engine…
+          {t('Warming up the engine…')}
         </p>
       )}
     </div>

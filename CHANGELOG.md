@@ -7,6 +7,35 @@ one of those syncs, and says what actually changed *here*.
 
 Dates are the day the sync landed. Versions follow the root `package.json`.
 
+## 0.5.4 — 2026-12-28
+
+No migrations. Run `bun install`: there is one new package in the workspace. There
+is no 0.5.3; the number was skipped.
+
+**New**
+
+- The games speak German when the reader's language is German: every packaged game,
+  every level, and the names and descriptions on the shelves. Names of games, people
+  and creatures stay as they are, and so does the English text. A German and an
+  English player can share a room: what travels between them stays English and is
+  translated where it is drawn.
+- A packaged game says its words through the new `@kxb/tongue`. The English sentence
+  is the key, and the German sits in the game's own `src/german.ts`. A level carries
+  its German in the `words` block it already had, which may now hold its name and
+  description too; a key there can be 600 characters long.
+
+**Changed**
+
+- The magazine, the store tab and `/browse` show the Arcade's cards: a picture, the
+  name, a line of facts and the buttons. The drawn cassettes were hard to read on a
+  phone. They are still there in the battle wizard and on the project shelf.
+
+**Fixed**
+
+- Pressing a game on a phone could open the one above it. The cassettes were drawn in
+  one tall picture, taller than many phones can draw, so it slid away from the places
+  you press. The shelves that still draw cassettes now stay inside the phone's limit.
+
 ## 0.5.2 — 2026-12-28
 
 Fixes only, no migrations.

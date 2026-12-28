@@ -1,4 +1,6 @@
 import type { Land } from './land'
+import { spoken } from '@kxb/tongue'
+import { t } from '../german'
 import { pick, seeded } from './random'
 
 /** What an island is called. Out of the seed, like everything else about it, and never cheerful. */
@@ -23,6 +25,12 @@ const PLACE: Record<Land, readonly string[]> = {
   mesas: ['STEPS', 'TERRACES', 'SHELVES'],
   craters: ['CRATERS', 'BOWLS', 'HOLLOWS'],
   shards: ['SHARDS', 'BLADES', 'TEETH'],
+}
+
+/** The same name for whoever reads German. */
+export function readName(name: string): string {
+  if (spoken() !== 'de') return name
+  return name.split(' ').map((half) => t.any(half)).join(' ')
 }
 
 export function islandName(seed: number, land: Land): string {

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type PointerEvent as Touch } from 'react'
+import { t } from '../german'
 import { becomeThumbs, letGo, steerWith, turn, type Hands } from './hands'
 import styles from './thumbs.module.css'
 
@@ -99,14 +100,14 @@ export function Thumbs({ hands, onGesture }: { hands: Hands; onGesture: () => vo
         onPointerCancel={blink}
         onLostPointerCapture={blink}
       />
-      <Button label="Fire" className={styles.fire} onHold={(on) => pull(hands, on)} onGesture={touched}>
-        FIRE
+      <Button label={t('Fire')} className={styles.fire} onHold={(on) => pull(hands, on)} onGesture={touched}>
+        {t('FIRE')}
       </Button>
-      <Button label="Jump" className={styles.jump} onHold={(on) => on && hop(hands)} onGesture={touched}>
-        JUMP
+      <Button label={t('Jump')} className={styles.jump} onHold={(on) => on && hop(hands)} onGesture={touched}>
+        {t('JUMP')}
       </Button>
-      <Button label="Other gun" className={styles.swap} onHold={(on) => on && other(hands)} onGesture={touched}>
-        GUN
+      <Button label={t('Other gun')} className={styles.swap} onHold={(on) => on && other(hands)} onGesture={touched}>
+        {t('GUN')}
       </Button>
     </div>
   )

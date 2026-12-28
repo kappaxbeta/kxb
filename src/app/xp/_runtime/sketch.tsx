@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { XpDocument } from '@kxb/xp'
 import {
-  describeNeed,
   missingCapabilities,
   type HostCapability,
   type XpSocket,
@@ -11,6 +10,9 @@ import {
 
 import { realtimeHost } from '@/app/xp/_hosts/realtime'
 import { SketchStage } from '@/app/xp/_sketch/stage'
+import { useLocale } from '@/app/i18n/locale-context'
+import { t } from '@/app/xp/_runtime/german'
+import { needed } from '@/app/xp/_runtime/needed'
 
 /**
  * A sketch, mounted - the document-carried sibling of `./framed`.
@@ -98,14 +100,14 @@ export function Sketch({ xp, room, me, onLog, touch, match, startedAt }: SketchP
     }
   }, [host, room])
 
+  const locale = useLocale()
   if (!xp.sketch) return null
 
   const needsWire = asked.length > 0
   if (needsWire && !host) {
     return (
       <Refused>
-        {xp.name} is played with other people, so it needs to know who you are. Sign
-        in, or open it from an invite link.
+        {t('{name} is played with other people, so it needs to know who you are. Sign in, or open it from an invite link.', { name: xp.name })}
       </Refused>
     )
   }
@@ -115,11 +117,7 @@ export function Sketch({ xp, room, me, onLog, touch, match, startedAt }: SketchP
     if (missing.length > 0) {
       return (
         <Refused>
-          {xp.name} needs something this page cannot give it:{' '}
-          <span className="text-white/80">
-            {missing.map((need) => describeNeed(need).toLowerCase()).join(', ')}
-          </span>
-          .
+          {t('{name} needs something this page cannot give it: {needs}.', { name: xp.name, needs: missing.map((need) => needed(need, locale)).join(', ') })}
         </Refused>
       )
     }

@@ -1,4 +1,5 @@
 import type { Sheet } from '@kxb/gamepad'
+import { t } from './german'
 import type { Session } from './session'
 
 /**
@@ -9,12 +10,12 @@ export const padSheet = (session: Session): Sheet => ({
   game: 'pity-golf',
   title: 'Pity Golf',
   sticks: {
-    move: { says: 'Turn, and set the power', keys: 'arrows', ways: 4 },
-    look: { says: 'Fine aim, and tilt the view', takes: (x, y, dt) => glance(session, x, y, dt) },
+    move: { says: t('Turn, and set the power'), keys: 'arrows', ways: 4 },
+    look: { says: t('Fine aim, and tilt the view'), takes: (x, y, dt) => glance(session, x, y, dt) },
   },
   actions: [
-    { says: 'Putt', on: 'a', key: 'Space' },
-    { says: 'Map', on: 'y', key: 'KeyM' },
+    { says: t('Putt'), on: 'a', key: 'Space' },
+    { says: t('Map'), on: 'y', key: 'KeyM' },
   ],
 })
 

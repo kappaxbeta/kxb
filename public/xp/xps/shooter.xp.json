@@ -2295,5 +2295,26 @@
         "z": -17.4
       }
     ]
+  },
+  "words": {
+    "de": {
+      "The demo the rest of it was for, grown into a range you have to move around: forty cells of it on two floors, a gallery of targets that get back up, two that run, a bunker you shoot into through a window, and mines that come looking for you - every one of which is a rule or a script in this file rather than code in the runtime.": "Die Demo, für die der Rest da war, ausgewachsen zu einem Schießstand, auf dem du dich bewegen musst: vierzig Felder auf zwei Etagen, eine Galerie von Zielen, die wieder aufstehen, zwei, die rennen, ein Bunker, in den du durchs Fenster schießt, und Minen, die nach dir suchen. Jedes davon ist eine Regel oder ein Skript in dieser Datei und kein Code in der Laufzeit.",
+      "target down": "Ziel getroffen",
+      "popper down": "Klappziel unten",
+      "popper up": "Klappziel oben",
+      "runner down": "Läufer getroffen",
+      "runner back on the rail": "Läufer wieder auf der Schiene",
+      "bullseye": "Volltreffer",
+      "bullseye reset": "Scheibe steht wieder",
+      "cover down": "Deckung weg",
+      "mine down": "Mine erledigt",
+      "a mine is back up": "eine Mine ist wieder da",
+      "a mine went off": "eine Mine ist hochgegangen",
+      "it is backing off": "sie weicht zurück",
+      "crate": "Kiste",
+      "barrel": "Fass",
+      "+12 ammo": "+12 Munition",
+      "patched up": "verarztet"
+    }
   }
 }

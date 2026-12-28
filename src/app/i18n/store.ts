@@ -20,8 +20,8 @@ import type { Locale } from '@/domain/i18n/locale'
  * that is a different conversation from the one the rail is having.
  *
  * A level's own name and blurb are never in here. Those are what an author
- * wrote, and the store shows them as written — the same rule the workbench
- * follows.
+ * wrote, and the document brings its own translations of them — see `saidOf`
+ * in `domain/xps/said.ts`. One that brings none is shown as written.
  */
 export interface StoreDict {
   /** The tab and the one line a crawler gets. */
@@ -89,17 +89,9 @@ export interface StoreDict {
 
   /** A card, and the page behind it. */
   noPicture: string
-  /**
-   * The shelf of cartridges, and the panel one opens.
-   *
-   * `shelfLabel` names the plain-button list that stands beside the canvas for
-   * anybody not using a pointer - see `components/cartridge/shelf.tsx`.
-   */
+  /** Names the wall of games for a screen reader. */
   shelfLabel: string
   openIt: string
-  closeSheet: string
-  /** The sticker on a cartridge, said in words. */
-  joystick: string
   /** `{n}` pieces and `{n}` things it is built from. */
   pieces: string
   pieceOne: string
@@ -179,8 +171,6 @@ export const STORE_EN: StoreDict = {
   noPicture: 'No picture of this one yet',
   shelfLabel: 'The games in the store',
   openIt: 'Have a look',
-  closeSheet: 'Close',
-  joystick: 'Plays with a joystick',
   pieces: '{n} pieces',
   pieceOne: '{n} piece',
   things: '{n} things',
@@ -265,8 +255,6 @@ export const STORE_DE: StoreDict = {
   noPicture: 'Von diesem gibt es noch kein Bild',
   shelfLabel: 'Die Spiele im Store',
   openIt: 'Ansehen',
-  closeSheet: 'Schließen',
-  joystick: 'Mit Joystick spielbar',
   pieces: '{n} Teile',
   pieceOne: '{n} Teil',
   things: '{n} Dinge',
@@ -351,8 +339,6 @@ export const STORE_BG: StoreDict = {
   noPicture: 'От тази още няма снимка',
   shelfLabel: 'Игрите в магазина',
   openIt: 'Разгледайте',
-  closeSheet: 'Затваряне',
-  joystick: 'Играе се с джойстик',
   pieces: '{n} части',
   pieceOne: '{n} част',
   things: '{n} неща',

@@ -2,6 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from 'react'
 import { PityHeist } from '@kxb/pity-heist'
+import { t } from '../_room/german'
 import { realtimeHost } from '@/app/xp/_hosts/realtime'
 
 /**
@@ -28,7 +29,7 @@ export function Together({ seed, me, room }: { seed: number; me: { id: string; n
       topic={room ?? ''}
       invite={invite}
       onTogether={me && !room ? openRoom : undefined}
-      notice={me ? 'It takes at least two of you. Open a room and send the link.' : room ? 'You were sent a room. Sign in and open the link again to join it.' : 'It takes at least two of you. Sign in to open a room.'}
+      notice={me ? `${t('It takes at least two of you.')} ${t('Open a room and send the link.')}` : room ? t('You were sent a room. Sign in and open the link again to join it.') : `${t('It takes at least two of you.')} ${t('Sign in to open a room.')}`}
     />
   )
 }

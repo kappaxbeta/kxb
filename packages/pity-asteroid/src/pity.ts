@@ -1,3 +1,5 @@
+import { t } from './german'
+
 /**
  * The joke: the rocks feel sorry for you.
  *
@@ -51,15 +53,15 @@ const SORRY = [
 ]
 
 export function sorryLine(pity: number): string {
-  return SORRY[Math.min(Math.max(pity, 0), SORRY.length - 1)]
+  return t.any(SORRY[Math.min(Math.max(pity, 0), SORRY.length - 1)])
 }
 
 /** What the last card says about a final score. */
 export function verdict(score: number, pity: number): string {
-  if (score === 0) return 'the rocks would like to know if you are ok.'
-  if (pity >= PITY_MAX && score < 3000) return 'they went around you and you still hit one. respect.'
-  if (score < 1500) return 'space is very big. you found the rocks.'
-  if (score < 6000) return 'slightly less gravel out there. thank you.'
-  if (score < 20_000) return 'the belt is thinner. the rocks are impressed.'
-  return 'the rocks would like to speak to your manager.'
+  if (score === 0) return t('the rocks would like to know if you are ok.')
+  if (pity >= PITY_MAX && score < 3000) return t('they went around you and you still hit one. respect.')
+  if (score < 1500) return t('space is very big. you found the rocks.')
+  if (score < 6000) return t('slightly less gravel out there. thank you.')
+  if (score < 20_000) return t('the belt is thinner. the rocks are impressed.')
+  return t('the rocks would like to speak to your manager.')
 }

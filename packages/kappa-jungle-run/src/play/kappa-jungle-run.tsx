@@ -8,6 +8,7 @@ import { padSheet } from './gamepad'
 import { EndCard } from './end-card'
 import { Hud } from './hud'
 import { giveHands } from './input'
+import { t } from '../german'
 
 /**
  * Kappa Jungle Run: a dragon, twelve colours of him, and a jungle parkour that
@@ -64,7 +65,7 @@ export function KappaJungleRun({ started = false }: { started?: boolean }) {
       <div ref={stage} className="absolute inset-0" style={{ touchAction: 'none', WebkitTapHighlightColor: 'transparent' }} data-stage />
       {blind ? (
         <p className="absolute inset-0 grid place-items-center p-8 text-center text-white" role="alert">
-          This browser cannot draw in 3D, and this game is mostly that.
+          {t('This browser cannot draw in 3D, and this game is mostly that.')}
         </p>
       ) : desktop.screen === 'cover' ? (
         <Cover desk={desk} desktop={desktop} />

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import styles from './box-art.module.css'
+import { t } from './german'
 import { INK } from './palette'
 
 /**
@@ -65,7 +66,7 @@ export function Cover({ best, onPlay, onGone }: { best: number; onPlay: () => vo
       <div className={styles.body}>
         <div className={styles.header}>
           <span>KXB ARCADE</span>
-          <span>BEST {String(best).padStart(5, '0')}</span>
+          <span>{t('BEST {n}', { n: String(best).padStart(5, '0') })}</span>
         </div>
         <div className={styles.rule} />
 
@@ -85,23 +86,23 @@ export function Cover({ best, onPlay, onGone }: { best: number; onPlay: () => vo
           <span className={styles.stickerText}>
             ALIENS
             <br />
-            WITH
+            {t('WITH')}
             <br />
-            FEELINGS*
-            <span className={styles.stickerSmall}>lose a ship, they go easy</span>
+            {t('FEELINGS*')}
+            <span className={styles.stickerSmall}>{t('lose a ship, they go easy')}</span>
           </span>
         </div>
 
         <div className={styles.foot}>
           <div className={styles.chips}>
             <button type="button" autoFocus className={styles.play} onClick={go}>
-              PLAY
+              {t('PLAY')}
             </button>
             <span className={styles.chip}>TOUCH</span>
-            <span className={styles.chip}>KEYS</span>
-            <span className={styles.chip}>1 PLAYER</span>
+            <span className={styles.chip}>{t('KEYS')}</span>
+            <span className={styles.chip}>{t('1 PLAYER')}</span>
           </div>
-          <span className={styles.footnote}>*every ship you lose, the invaders slow down</span>
+          <span className={styles.footnote}>{t('*every ship you lose, the invaders slow down')}</span>
         </div>
       </div>
     </div>

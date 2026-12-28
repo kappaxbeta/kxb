@@ -1,4 +1,5 @@
 import { further, inView, type View } from './camera'
+import { t } from './german'
 import { neon } from './neon'
 import { INK } from './palette'
 import { DEPTH } from './sea'
@@ -23,7 +24,7 @@ const COLUMNS: (Drifting & { tall: number })[] = [
   { x: 0.72, y: 440, tilt: 0.22, tall: 62 },
 ]
 
-const WINDOWS: (Drifting & { title: string; lines: string[] })[] = [
+export const WINDOWS: (Drifting & { title: string; lines: string[] })[] = [
   { x: 0.24, y: 170, tilt: -0.1, title: 'SEA.EXE', lines: ['not responding', '(it is calm)'] },
   { x: 0.8, y: 320, tilt: 0.12, title: 'MALL', lines: ['closed in 1996', 'please swim on'] },
   { x: 0.3, y: 460, tilt: 0.07, title: 'WARNING', lines: ['you are deep', '[ ok ]'] },
@@ -103,9 +104,9 @@ function popup(ctx: CanvasRenderingContext2D, title: string, lines: string[], fo
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
   ctx.font = `7px ${font}`
-  ctx.fillText(title, -w / 2 + 3, -h / 2 + 5.4)
+  ctx.fillText(t.any(title), -w / 2 + 3, -h / 2 + 5.4)
   ctx.textAlign = 'center'
-  lines.forEach((line, i) => ctx.fillText(line, 0, -h / 2 + 16.5 + i * 9))
+  lines.forEach((line, i) => ctx.fillText(t.any(line), 0, -h / 2 + 16.5 + i * 9))
   ctx.globalAlpha = 1
 }
 

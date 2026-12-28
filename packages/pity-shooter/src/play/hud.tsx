@@ -1,6 +1,7 @@
 'use client'
 
 import type { Session } from '../net'
+import { called, t } from '../german'
 import { ARSENAL, BOOSTER_NAMES, FULL_PITY, LASTS } from '../rules'
 import { THINGS } from '../scene'
 import { Board, readBoard } from './board'
@@ -59,13 +60,13 @@ export function Hud({
         <p className={styles.dead}>
           {killer?.by ? (
             <>
-              <span style={{ color: killer.byTint }}>{killer.by}</span> got you
+              <span style={{ color: killer.byTint }}>{called(killer.by)}</span> {t('got you')}
             </>
           ) : (
-            'that was you'
+            t('that was you')
           )}{' '}
-          · back in {view.back}
-          {view.gift && <small>{view.gift}</small>}
+          {t('· back in {n}', { n: view.back })}
+          {view.gift && <small>{t.any(view.gift)}</small>}
         </p>
       )}
 
@@ -80,26 +81,26 @@ export function Hud({
 
       <div className={styles.top}>
         <p className={`${styles.time} ${view.left <= 30 ? styles.late : ''}`}>{clock(view.left)}</p>
-        <p className={styles.target}>FIRST TO {view.settings.target}</p>
+        <p className={styles.target}>{t('FIRST TO {n}', { n: view.settings.target })}</p>
       </div>
 
       <div className={styles.side}>
         <div className={styles.tools}>
-          <button type="button" className={styles.tool} aria-pressed={!muted} aria-label={muted ? 'Sound on' : 'Sound off'} onClick={onMute}>
-            {muted ? 'MUTED' : '♪'}
+          <button type="button" className={styles.tool} aria-pressed={!muted} aria-label={muted ? t('Sound on') : t('Sound off')} onClick={onMute}>
+            {muted ? t('MUTED') : '♪'}
           </button>
           <button type="button" className={styles.tool} onClick={onLeave}>
-            LEAVE
+            {t('LEAVE')}
           </button>
         </div>
-        <p className={styles.escape}>ESC stop · M {muted ? 'sound on' : 'mute'}</p>
+        <p className={styles.escape}>{muted ? t('ESC stop · M sound on') : t('ESC stop · M mute')}</p>
         <Radar session={session} loud={loud} />
         <ul className={styles.feed}>
           {news.feed.map((line) => (
             <li key={line.id}>
-              {line.by && <span style={{ color: line.byTint }}>{line.by}</span>}
-              <em>{line.by ? `${ARSENAL[line.weapon].name.toLowerCase()}${line.head ? ' ◎' : ''}` : 'oh no,'}</em>
-              <span style={{ color: line.whoTint }}>{line.who}</span>
+              {line.by && <span style={{ color: line.byTint }}>{called(line.by)}</span>}
+              <em>{line.by ? `${t.any(ARSENAL[line.weapon].name).toLowerCase()}${line.head ? ' ◎' : ''}` : t('oh no,')}</em>
+              <span style={{ color: line.whoTint }}>{called(line.who)}</span>
             </li>
           ))}
         </ul>
@@ -111,7 +112,7 @@ export function Hud({
             <div className={styles.boosts}>
               {view.boosts.map(({ kind, left }) => (
                 <span key={kind} className={styles.boost} style={{ color: THINGS[kind] }}>
-                  {BOOSTER_NAMES[kind]}
+                  {t.any(BOOSTER_NAMES[kind])}
                   <i style={{ transform: `scaleX(${Math.min(1, left / LASTS[kind])})` }} />
                 </span>
               ))}
@@ -120,7 +121,7 @@ export function Hud({
               {view.health}
               {view.shield > 0 && <small>+{view.shield}</small>}
               {view.pity > 1 && (
-                <small style={{ color: THINGS.heart }} aria-label={`Pity ${view.pity}`}>
+                <small style={{ color: THINGS.heart }} aria-label={t('Pity {n}', { n: view.pity })}>
                   {'♥'.repeat(Math.min(view.pity, FULL_PITY))}
                 </small>
               )}
@@ -135,13 +136,13 @@ export function Hud({
 
           <div className={styles.gun}>
             <b>{shotsOf(view)}</b>
-            <span style={{ color: THINGS[view.holding] }}>{ARSENAL[view.holding].name}</span>
+            <span style={{ color: THINGS[view.holding] }}>{t.any(ARSENAL[view.holding].name)}</span>
             {view.special && (
-              <small>Q · {view.holding === 'blaster' ? `${ARSENAL[view.special].name} ${view.ammo}` : ARSENAL.blaster.name}</small>
+              <small>Q · {view.holding === 'blaster' ? `${t.any(ARSENAL[view.special].name)} ${view.ammo}` : t.any(ARSENAL.blaster.name)}</small>
             )}
           </div>
           {(you?.deaths ?? 0) === 0 && (you?.score ?? 0) === 0 && (
-            <p className={styles.hint}>WASD run · SPACE jump, twice · CLICK shoot · RIGHT CLICK look closer · Q other gun · TAB scores</p>
+            <p className={styles.hint}>{t('WASD run · SPACE jump, twice · CLICK shoot · RIGHT CLICK look closer · Q other gun · TAB scores')}</p>
           )}
         </>
       )}

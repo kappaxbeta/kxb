@@ -415,14 +415,12 @@ export interface RailDict {
     noneTakenIn: string
     everythingElse: string
     /**
-     * The words the shelf-of-cartridges view needs and the list does not.
-     *
-     * `shelfLabel` names the plain-button list that exists alongside the canvas
-     * for anybody not using a pointer - see `components/cartridge/shelf.tsx`.
+     * The words the wall of cards needs and the list does not: its name for a
+     * screen reader, and the button that opens a card and closes it again.
      */
     shelfLabel: string
+    look: string
     close: string
-    noPicture: string
 
     /** Where a level came from, in the corner of its row. */
     sources: Record<'builtin' | 'space' | 'store', string>
@@ -1224,8 +1222,8 @@ export const RAIL_EN: RailDict = {
     taking: 'Taking…',
     takeIn: 'Take in',
     shelfLabel: 'The levels this space can reach',
+    look: 'Have a look',
     close: 'Close',
-    noPicture: 'Nobody has photographed this one yet.',
     gone: 'Whatever this named is not in this space any more. Nothing here can open it.',
     updating: 'Updating…',
     takeVersion: 'Take v{v}',
@@ -1801,8 +1799,8 @@ export const RAIL_DE: RailDict = {
     taking: 'Wird aufgenommen …',
     takeIn: 'Aufnehmen',
     shelfLabel: 'Die Level, die dieser Raum erreichen kann',
+    look: 'Ansehen',
     close: 'Schließen',
-    noPicture: 'Dieses Level hat noch niemand fotografiert.',
     gone: 'Was das hier benannt hat, ist nicht mehr in diesem Space. Nichts hier kann es öffnen.',
     updating: 'Wird aktualisiert …',
     takeVersion: 'v{v} nehmen',
@@ -2393,8 +2391,8 @@ export const RAIL_BG: RailDict = {
     taking: 'Прибира се…',
     takeIn: 'Прибери',
     shelfLabel: 'Нивата, до които този спейс стига',
+    look: 'Разгледай',
     close: 'Затвори',
-    noPicture: 'Това още никой не го е снимал.',
     gone: 'Каквото и да е назовавало това, вече не е в този спейс. Нищо тук не може да го отвори.',
     updating: 'Обновява се…',
     takeVersion: 'Вземи v{v}',

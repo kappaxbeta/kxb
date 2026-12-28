@@ -5,6 +5,7 @@ import { drawSheen, drawSpace, makeSpace, moveSpace } from './draw-space'
 import { SHIP_Y } from './field'
 import { newGame, tick, type Game, type GameEvent } from './game'
 import { attachInput } from './input'
+import { t } from './german'
 import { holoHue } from './palette'
 import { burst, drawFx, label, makeFx, moveFx } from './particles'
 import { freshSeed } from './random'
@@ -122,7 +123,7 @@ export function startEngine(
         flash = 0.3
         break
       case 'spare':
-        label(fx, game.ship.x, SHIP_Y - 10, '+1 SHIP', 160)
+        label(fx, game.ship.x, SHIP_Y - 10, t('+1 SHIP'), 160)
         break
     }
   }

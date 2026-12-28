@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { XpPlayer } from '@kxb/xp/host'
 import { env } from '@/lib/env'
 import type { Database } from '@/lib/supabase/types'
+import { t } from './german'
 
 /**
  * A pass for somebody without an account, for as long as the page is open.
@@ -45,6 +46,6 @@ async function make(name: string): Promise<Pass> {
     auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'kxb-visitor' },
   })
   const { data, error } = await client.auth.signInAnonymously()
-  if (error || !data.user) throw new Error(error?.status === 429 ? 'Too many visitors from here at once. Try again in a while.' : 'The gate cannot let visitors in right now. Try again in a moment.')
+  if (error || !data.user) throw new Error(error?.status === 429 ? t('Too many visitors from here at once. Try again in a while.') : t('The gate cannot let visitors in right now. Try again in a moment.'))
   return { me: { id: data.user.id, name }, client }
 }

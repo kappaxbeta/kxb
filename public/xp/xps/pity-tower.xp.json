@@ -18,5 +18,10 @@
   },
   "frame": {
     "game": "pity-tower"
+  },
+  "words": {
+    "de": {
+      "A vaporwave tower defence for two sides. One of you builds: palms that throw coconuts, boomboxes, marble busts with laser eyes. The other sends the crowd: skaters, dolphins, a limousine, the manager. It lasts from midnight to a pink sunrise, and whoever is losing gets flowers. Play either side, against the computer or a friend.": "Eine Vaporwave-Turmverteidigung für zwei Seiten. Einer baut: Palmen, die Kokosnüsse werfen, Ghettoblaster, Marmorbüsten mit Laseraugen. Der andere schickt die Meute: Skater, Delfine, eine Limousine, den Manager. Es dauert von Mitternacht bis zu einem rosa Sonnenaufgang, und wer gerade verliert, bekommt Blumen. Spiel eine der beiden Seiten, gegen den Computer oder gegen Freunde."
+    }
   }
 }

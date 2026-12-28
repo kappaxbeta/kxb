@@ -27,6 +27,8 @@ import { xpDict } from '@/app/i18n/xp'
 import { useIsTouch } from '@/app/xp/_runtime/hud/touch-controls'
 import { sketchSheet } from '@/app/xp/_runtime/input/pad-sheet'
 import { usePadSheet } from '@/app/xp/_runtime/input/use-pad-sheet'
+import { t } from '@/app/xp/_runtime/german'
+import { ownWords } from '@/app/xp/_runtime/own-words'
 import { sketchSrcdoc } from '@/app/xp/_sketch/srcdoc'
 
 /**
@@ -180,6 +182,7 @@ export function SketchStage({ xp, socket, me, onLog, touch: forceTouch, match }:
    */
   const locale = useLocale()
   const words = xp.words?.[locale] ?? null
+  const own = useMemo(() => ownWords(xp.words, locale), [xp.words, locale])
 
   const srcdoc = useMemo(() => {
     if (!sketch || origin === null) return null
@@ -204,7 +207,7 @@ export function SketchStage({ xp, socket, me, onLog, touch: forceTouch, match }:
     if (!readyRef.current) return
     const named = rosterRef.current.some((one) => one.id === meId)
       ? rosterRef.current
-      : [{ id: meId, name: me?.name ?? 'You' }, ...rosterRef.current]
+      : [{ id: meId, name: me?.name ?? t('You') }, ...rosterRef.current]
     post({
       t: 'roster',
       players: named.map((one) => ({
@@ -430,7 +433,7 @@ export function SketchStage({ xp, socket, me, onLog, touch: forceTouch, match }:
   // silent while the stick is, so an idle pad never talks over a thumb.
   const push = useCallback((x: number, y: number) => post({ t: 'stick', x, y }), [post])
   // eslint-disable-next-line react-hooks/refs -- `post` reads the frame when the stick moves, not here
-  const padSheet = useMemo(() => sketchSheet(xp, push, xpDict(locale).controls), [xp, push, locale])
+  const padSheet = useMemo(() => sketchSheet(xp, push, xpDict(locale).controls, own), [xp, push, locale, own])
   usePadSheet(padSheet)
 
   // --- on-screen buttons, because a phone has no keys to forward ------------
@@ -462,7 +465,7 @@ export function SketchStage({ xp, socket, me, onLog, touch: forceTouch, match }:
         {srcdoc !== null && (
           <iframe
             ref={frameRef}
-            title={xp.name}
+            title={own(xp.name)}
             /**
              * The whole containment in one attribute: scripts and nothing else.
              * No `allow-same-origin` is what makes the origin opaque - see
@@ -491,10 +494,10 @@ export function SketchStage({ xp, socket, me, onLog, touch: forceTouch, match }:
         <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center p-3">
           <div className="flex max-w-[90%] items-center gap-3 rounded-full border border-white/15 bg-black/50 px-4 py-1.5 backdrop-blur">
             <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-white/50">
-              {flowView.over ? 'over' : `round ${flowView.round}`}
+              {flowView.over ? t('over') : t('round {n}', { n: flowView.round })}
             </span>
             <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-white/90">
-              {flowView.over ? 'the run is done' : flowView.phase}
+              {flowView.over ? t('the run is done') : own(flowView.phase)}
             </span>
             {!flowView.over && leftNow !== null && (
               <span className="min-w-8 text-right font-mono tabular-nums text-[11px] text-white/70">
@@ -506,7 +509,7 @@ export function SketchStage({ xp, socket, me, onLog, touch: forceTouch, match }:
       )}
       {saysNow && !flowView?.over && (
         <div className="pointer-events-none absolute inset-x-0 top-12 flex justify-center px-6">
-          <p className="max-w-md text-center text-sm leading-snug text-white/70">{saysNow}</p>
+          <p className="max-w-md text-center text-sm leading-snug text-white/70">{own(saysNow)}</p>
         </div>
       )}
       {isTouch && sketch.stick && <Stick onMove={(x, y) => post({ t: 'stick', x, y })} />}
@@ -532,7 +535,7 @@ export function SketchStage({ xp, socket, me, onLog, touch: forceTouch, match }:
                 onPointerCancel={() => buttonEdge(one.does, false)}
                 onContextMenu={(event) => event.preventDefault()}
               >
-                {one.does}
+                {own(one.does)}
               </button>
             )
           })}
@@ -543,7 +546,7 @@ export function SketchStage({ xp, socket, me, onLog, touch: forceTouch, match }:
           type="button"
           onClick={() => setTrouble(null)}
           className="absolute bottom-4 left-4 max-w-[70%] truncate rounded-md border border-red-400/30 bg-red-950/80 px-3 py-1.5 text-left font-mono text-[11px] text-red-200"
-          title="The sketch hit an error. Tap to dismiss."
+          title={t('The sketch hit an error. Tap to dismiss.')}
         >
           {trouble}
         </button>

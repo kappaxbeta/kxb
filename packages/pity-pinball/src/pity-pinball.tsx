@@ -10,7 +10,7 @@ import { Bumpers } from './bumpers'
 import { Cabinet } from './cabinet'
 import { CameraRig } from './camera-rig'
 import { resting, usePad } from '@kxb/gamepad'
-import { PAD } from './gamepad'
+import { padSheet } from './gamepad'
 import { Controls } from './controls'
 import { Cover } from './cover'
 import { haunt, newGhost, type Ghost } from './demo'
@@ -172,7 +172,8 @@ export function PityPinball() {
   }, [wake])
 
   const over = !cover && snapshot.phase === 'over'
-  usePad(PAD, !cover && !over)
+  const [pad] = useState(padSheet)
+  usePad(pad, !cover && !over)
 
   return (
     <div className="relative h-full w-full touch-none select-none overflow-hidden" style={{ background: HYPER.ink }}>

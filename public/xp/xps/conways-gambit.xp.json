@@ -54,6 +54,10 @@
   },
   "words": {
     "de": {
+      "Chess on a board that is alive. Move a piece or seed a cell, and every round the squares between them are born and die - your back rank is what keeps the colony breathing. Two players, one king each.": "Schach auf einem Brett, das lebt. Zieh eine Figur oder säe eine Zelle, und jede Runde entstehen und vergehen die Felder dazwischen. Deine Grundreihe hält die Kolonie am Atmen. Zu zweit, jeder mit einem König.",
+      "peek": "blick",
+      "pass": "passen",
+      "again": "nochmal",
       "Your move": "Du bist dran",
       "to move": "ist dran",
       "Waiting for a player": "Warten auf jemanden",

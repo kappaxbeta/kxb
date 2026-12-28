@@ -326,12 +326,14 @@ export async function readShelf(
    * Browse does, a step per "load more". See `PlayableScope`.
    */
   limit?: number,
+  /** Whose language the levels we ship are listed in. Absent means as written. */
+  locale?: string,
 ): Promise<Shelf> {
   if (!enabled) return { inMagazine: [], catalogue: [], hidden: 0, follow: false }
 
   const [entries, playable, builtins, follow] = await Promise.all([
     listMagazine(supabase, tenantId),
-    listPlayableXps(supabase, tenantId, true, { limit } satisfies PlayableScope),
+    listPlayableXps(supabase, tenantId, true, { limit, locale } satisfies PlayableScope),
     listBuiltinXps(),
     readShelfFollow(supabase, tenantId),
   ])

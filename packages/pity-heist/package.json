@@ -5,6 +5,7 @@
   "description": "Pity Heist: two to four thieves, one neon museum, and a new night every night. One sees the guards coming, one opens doors, one carries. The guards who catch you feel terrible and give you a biscuit.",
   "dependencies": {
     "@kxb/gamepad": "workspace:*",
+    "@kxb/tongue": "workspace:*",
     "@kxb/xp": "workspace:*"
   },
   "exports": {

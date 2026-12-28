@@ -1477,5 +1477,15 @@
         "height": 4
       }
     ]
+  },
+  "words": {
+    "de": {
+      "The Playground": "Der Spielplatz",
+      "Nothing to win and everything to knock over. Run into anything and it moves; E kicks it properly, F is a dash. Scatter the ball pit, bowl the skittles down, bat the floaters along - they hang where you leave them - launch something off a spring pad, and see how far you get with the boulder in the middle. Put anything through a hoop for a point.": "Nichts zu gewinnen und alles zum Umwerfen. Lauf gegen irgendetwas, und es bewegt sich; E schießt es richtig, F ist ein Sprint. Wirbel das Bällebad auf, räum die Kegel ab, schubs die Schweber herum, die bleiben hängen, wo du sie lässt, schieß etwas vom Sprungfeld und schau, wie weit du mit dem Felsbrocken in der Mitte kommst. Bring irgendetwas durch einen Reifen, und es gibt einen Punkt.",
+      "kick": "schießen",
+      "dash": "sprint",
+      "through the hoop": "durch den Reifen",
+      "clatter": "es scheppert"
+    }
   }
 }

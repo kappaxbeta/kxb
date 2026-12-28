@@ -1,4 +1,6 @@
 import { advance, inLane, newWorld, serve, type Happening, type World } from './physics'
+import { numeral } from '@kxb/tongue'
+import { t } from './german'
 import { EXTRA_BALL_PITY, mercy, OUT_OF_MERCY, pityLine } from './pity'
 import { BALL_RADIUS, LANE, TARGETS } from './table'
 
@@ -174,11 +176,11 @@ function letter(session: Session, id: number): void {
   if (word.every((index) => session.letters[index])) {
     add(session, 5000)
     cue(session, 'word')
-    say(session, word === HYPER ? 'HYPER!' : 'WAVE!', '5,000')
+    say(session, word === HYPER ? 'HYPER!' : 'WAVE!', numeral(5000))
   }
   if (!session.sunLit && session.letters.every(Boolean)) {
     session.sunLit = true
-    say(session, 'SHOOT THE SUN', 'HYPERWAVE IS LIT')
+    say(session, t('SHOOT THE SUN'), t('HYPERWAVE IS LIT'))
   }
 }
 
@@ -207,12 +209,12 @@ function sun(session: Session): void {
     session.letters = session.letters.map(() => false)
     add(session, 25000)
     cue(session, 'hyperwave')
-    say(session, 'HYPERWAVE', 'DOUBLE SCORING · 30S')
+    say(session, 'HYPERWAVE', t('DOUBLE SCORING · 30S'))
     return
   }
   add(session, 2500)
   cue(session, 'sun')
-  say(session, 'THE SUN', '2,500')
+  say(session, t('THE SUN'), numeral(2500))
 }
 
 function drain(session: Session): void {
@@ -225,7 +227,7 @@ function drain(session: Session): void {
     session.launched = false
     session.autoLaunch = 0.7
     cue(session, 'save')
-    say(session, 'BALL SAVED', 'THE MACHINE CAUGHT IT')
+    say(session, t('BALL SAVED'), t('THE MACHINE CAUGHT IT'))
     return
   }
   const lit = session.letters.filter(Boolean).length
@@ -236,7 +238,7 @@ function drain(session: Session): void {
   session.phase = 'drained'
   session.phaseTime = 0
   cue(session, 'drain')
-  say(session, bonus > 0 ? `BONUS ${bonus.toLocaleString('en-US')}` : 'DRAINED', pityLine(Math.min(session.pity, 2)))
+  say(session, bonus > 0 ? `BONUS ${numeral(bonus)}` : t('DRAINED'), t.any(pityLine(Math.min(session.pity, 2))))
 }
 
 /** After the drained pause: another ball, a pitied one, or the end. */
@@ -252,13 +254,13 @@ function afterDrain(session: Session): void {
     session.ball += 1
     nextBall(session)
     cue(session, 'extra')
-    say(session, pityLine(EXTRA_BALL_PITY), 'EXTRA BALL')
+    say(session, t.any(pityLine(EXTRA_BALL_PITY)), t('EXTRA BALL'))
     return
   }
   session.phase = 'over'
   session.phaseTime = 0
   cue(session, 'over')
-  say(session, 'GAME OVER', OUT_OF_MERCY)
+  say(session, 'GAME OVER', t.any(OUT_OF_MERCY))
 }
 
 function happen(session: Session, event: Happening): void {
@@ -288,7 +290,7 @@ function happen(session: Session, event: Happening): void {
     case 'kickback':
       flash(session, `kickback${event.id}`)
       cue(session, 'kickback')
-      say(session, 'KICKBACK', 'THE MACHINE IS BEING NICE')
+      say(session, 'KICKBACK', t('THE MACHINE IS BEING NICE'))
       return
     case 'launch':
       cue(session, 'launch', event.power)
@@ -316,7 +318,7 @@ function unstick(session: Session, dt: number): void {
   ball.vx = (ball.x > 0 ? -1 : 1) * 3
   ball.vy = 6
   cue(session, 'nudge')
-  say(session, 'NUDGE', 'THE MACHINE SHOOK ITSELF')
+  say(session, t('NUDGE'), t('THE MACHINE SHOOK ITSELF'))
 }
 
 /** One screen frame. */

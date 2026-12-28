@@ -5,6 +5,7 @@ import { drawMaze, drawPickups, paintMaze, type MazeArt } from './draw-maze'
 import { drawVoid, makeSky } from './draw-void'
 import { burst, drawEffects, makeEffects, popup, updateEffects } from './effects'
 import { codeOf, newGame, tick, type Game, type GameEvent, type Phase } from './game'
+import { t } from './german'
 import { CX, H, W } from './grid'
 import { attachInput } from './input'
 import { placeOf } from './mover'
@@ -218,7 +219,7 @@ export function startEngine(
  * The words in the empty nest: READY? before the start, the maze number while
  * playing. In its top half, because the glitches wait in the middle row.
  */
-function nestText(ctx: CanvasRenderingContext2D, v: View, game: Game, font: string, t: number) {
+function nestText(ctx: CanvasRenderingContext2D, v: View, game: Game, font: string, clock: number) {
   if (game.demo) return
   const x = screenX(v, CX)
   const y = screenY(v, 9.35)
@@ -228,18 +229,18 @@ function nestText(ctx: CanvasRenderingContext2D, v: View, game: Game, font: stri
   if (game.phase === 'ready') {
     ctx.font = `${Math.round(v.s * 1.25)}px ${font}`
     const gradient = ctx.createLinearGradient(x - v.s * 3, 0, x + v.s * 3, 0)
-    ;[0, 0.5, 1].forEach((stop, i) => gradient.addColorStop(stop, `hsl(${t * 120 + i * 80}, 100%, 70%)`))
+    ;[0, 0.5, 1].forEach((stop, i) => gradient.addColorStop(stop, `hsl(${clock * 120 + i * 80}, 100%, 70%)`))
     ctx.fillStyle = gradient
-    ctx.globalAlpha = 0.6 + 0.4 * Math.abs(Math.sin(t * 4))
-    ctx.fillText('READY?', x, y)
+    ctx.globalAlpha = 0.6 + 0.4 * Math.abs(Math.sin(clock * 4))
+    ctx.fillText(t('READY?'), x, y)
   } else if (game.phase === 'clear') {
     ctx.font = `${Math.round(v.s * 1.1)}px ${font}`
     ctx.fillStyle = '#fff36b'
-    ctx.fillText('CLEAN!', x, y)
+    ctx.fillText(t('CLEAN!'), x, y)
   } else {
     ctx.font = `${Math.round(v.s * 0.8)}px ${font}`
     ctx.fillStyle = 'rgba(215, 251, 255, 0.22)'
-    ctx.fillText(`MAZE ${game.level + 1}`, x, y)
+    ctx.fillText(t('MAZE {n}', { n: game.level + 1 }), x, y)
   }
   ctx.restore()
 }

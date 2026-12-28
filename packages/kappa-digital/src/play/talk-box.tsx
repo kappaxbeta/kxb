@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { t } from '../german'
 import { NAMES, nameOf, wishText } from '../village'
-import { VOICES } from './chats'
+import { voiceOf } from './chats'
 import type { Desk, Desktop, Talk } from './desk'
 import goods from './goods.module.css'
 import styles from './hud.module.css'
@@ -16,10 +17,10 @@ export function TalkBox({ desk, desktop, talk }: { desk: Desk; desktop: Desktop;
   if (giving)
     return (
       <Window
-        title={`a present for ${NAMES[who].toLowerCase()}`}
+        title={t('a present for {name}', { name: NAMES[who].toLowerCase() })}
         onClose={() => setGiving(false)}
         className={goods.panel}
-        foot={<span className={goods.hint}>Furniture is put on show in their house. They will write to thank you.</span>}
+        foot={<span className={goods.hint}>{t('Furniture is put on show in their house. They will write to thank you.')}</span>}
       >
         <PocketGrid
           gifts
@@ -41,22 +42,22 @@ export function TalkBox({ desk, desktop, talk }: { desk: Desk; desktop: Desktop;
         <>
           {wish && (
             <button type="button" className={goods.button} disabled={!talk.granted} onClick={() => desk.grant()}>
-              {'bring' in wish ? 'HAND OVER' : 'LOOK, IT IS DONE'}
+              {'bring' in wish ? t('HAND OVER') : t('LOOK, IT IS DONE')}
             </button>
           )}
           <button type="button" className={goods.button} disabled={!some} onClick={() => setGiving(true)}>
-            GIVE A PRESENT
+            {t('GIVE A PRESENT')}
           </button>
           <button type="button" className={goods.button} onClick={() => desk.duels.fight(who)}>
-            CARD FIGHT
+            {t('CARD FIGHT')}
           </button>
           {answers.length === 0 && (
             <button type="button" className={goods.button} onClick={() => desk.more()}>
-              GO ON
+              {t('GO ON')}
             </button>
           )}
           <button type="button" className={goods.button} onClick={() => desk.panel('talk')}>
-            BYE
+            {t('BYE')}
           </button>
         </>
       }
@@ -75,7 +76,7 @@ export function TalkBox({ desk, desktop, talk }: { desk: Desk; desktop: Desktop;
       )}
       {wish && (
         <p className={styles.wish}>
-          {VOICES[who].wish} <b>{wishText(wish)}</b> <span>for {wish.bits} bits{wish.gift ? ` and a ${nameOf(wish.gift)}` : ''}</span>
+          {voiceOf(who).wish} <b>{wishText(wish)}</b> <span>{wish.gift ? t('for {n} bits and a {gift}', { n: wish.bits, gift: nameOf(wish.gift) }) : t('for {n} bits', { n: wish.bits })}</span>
         </p>
       )}
     </Window>

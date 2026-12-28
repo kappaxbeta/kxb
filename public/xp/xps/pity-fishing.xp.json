@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity-fishing"
+  },
+  "words": {
+    "de": {
+      "One button, a neon pier and a sun going down. Hold to cast, let the hook sink past the ruins, and reel in whatever bites - but let go when it runs, or the line snaps. Lose a fish and the others feel sorry for you: they pull softer, then swim over, then jump into the bucket by themselves.": "Eine Taste, ein Neonsteg und eine untergehende Sonne. Halte zum Auswerfen, lass den Haken an den Ruinen vorbei sinken und hol ein, was anbeißt, aber lass los, wenn es flieht, sonst reißt die Schnur. Verlier einen Fisch, und die anderen haben Mitleid: Erst ziehen sie sanfter, dann schwimmen sie herüber, dann springen sie von selbst in den Eimer."
+    }
   }
 }

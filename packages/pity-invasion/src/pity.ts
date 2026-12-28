@@ -1,3 +1,5 @@
+import { t, type Said } from './german'
+
 /**
  * The joke: the invaders feel sorry for you.
  *
@@ -36,7 +38,7 @@ export const hasSpread = (pity: number) => pity >= 2
 /** The bubble. */
 export const hasShield = (pity: number) => pity >= 3
 
-const SORRY = [
+const SORRY: readonly (Said | '')[] = [
   '',
   'the invaders noticed.',
   'the invaders feel sorry for you. triple shot.',
@@ -44,15 +46,15 @@ const SORRY = [
 ]
 
 export function sorryLine(pity: number): string {
-  return SORRY[Math.min(Math.max(pity, 0), SORRY.length - 1)]
+  return t.any(SORRY[Math.min(Math.max(pity, 0), SORRY.length - 1)])
 }
 
 /** What the last card says about a final score. */
 export function verdict(score: number, pity: number): string {
-  if (score === 0) return 'they did not even have to try.'
-  if (pity >= PITY_MAX && score < 1500) return 'they let you win and you still lost. respect.'
-  if (score < 800) return 'the invasion was a success. for them.'
-  if (score < 2500) return 'you slowed them down. slightly.'
-  if (score < 6000) return 'the planet is grateful. mostly.'
-  return 'the invaders would like to file a complaint.'
+  if (score === 0) return t('they did not even have to try.')
+  if (pity >= PITY_MAX && score < 1500) return t('they let you win and you still lost. respect.')
+  if (score < 800) return t('the invasion was a success. for them.')
+  if (score < 2500) return t('you slowed them down. slightly.')
+  if (score < 6000) return t('the planet is grateful. mostly.')
+  return t('the invaders would like to file a complaint.')
 }

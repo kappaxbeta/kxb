@@ -1,5 +1,6 @@
 'use client'
 
+import { t } from './german'
 import styles from './invasion.module.css'
 import { sorryLine } from './pity'
 
@@ -31,18 +32,18 @@ export function Hud({
     <div className={styles.hud}>
       <div className={styles.hudRow}>
         <span className={styles.stat}>
-          <span className={styles.statLabel}>score</span>
+          <span className={styles.statLabel}>{t('score')}</span>
           <span className={styles.holoText}>{String(score).padStart(5, '0')}</span>
         </span>
         <span className={styles.stat}>
-          <span className={styles.statLabel}>best</span>
+          <span className={styles.statLabel}>{t('best')}</span>
           <span>{String(Math.max(best, score)).padStart(5, '0')}</span>
         </span>
         <span className={styles.stat}>
-          <span className={styles.statLabel}>wave</span>
+          <span className={styles.statLabel}>{t('wave')}</span>
           <span>{wave}</span>
         </span>
-        <span className={styles.ships} aria-label={`${lives} ships left`}>
+        <span className={styles.ships} aria-label={t(lives === 1 ? '{n} ships left|one' : '{n} ships left', { n: lives })}>
           {Array.from({ length: Math.max(lives, 0) }, (_, i) => (
             <span key={i} className={styles.shipIcon} />
           ))}
@@ -52,7 +53,7 @@ export function Hud({
           type="button"
           className={styles.iconButton}
           onClick={onMute}
-          aria-label={muted ? 'Sound on' : 'Sound off'}
+          aria-label={t(muted ? 'Sound on' : 'Sound off')}
           aria-pressed={muted}
         >
           {muted ? '🔇' : '🔊'}

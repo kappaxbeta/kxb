@@ -75,7 +75,8 @@ export function SummonDock({
   tenantId: string
   userId: string
 }) {
-  const t = railDict(useLocale()).summon
+  const locale = useLocale()
+  const t = railDict(locale).summon
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
   const channelRef = useRef<RealtimeChannel | null>(null)
@@ -138,7 +139,7 @@ export function SummonDock({
         setError(null)
         setBusy(false)
         setXps(null)
-        void listSummonableXps(slug).then((result) => {
+        void listSummonableXps(slug, locale).then((result) => {
           if (result.ok) setXps(result.xps)
           else {
             setXps([])
@@ -146,7 +147,7 @@ export function SummonDock({
           }
         })
       }),
-    [slug],
+    [slug, locale],
   )
 
   /**

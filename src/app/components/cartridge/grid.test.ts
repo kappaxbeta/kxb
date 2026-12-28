@@ -7,6 +7,7 @@ import {
   placeOnShelf,
   SHELF_MARGIN,
   sharpness,
+  sideLimit,
   shelfExtent,
 } from '@/app/components/cartridge/grid'
 
@@ -200,5 +201,24 @@ describe('sharpness', () => {
       expect(width * ratio * height * ratio).toBeLessThanOrEqual(5760 * 5760 + 1)
       expect(height * ratio).toBeLessThanOrEqual(16384.001)
     }
+  })
+
+  test('stays inside a phone GPU, which gives less than a desk one', () => {
+    // Thirty rows of two on a phone at 2x: 14000 pixels asked for, 8192 given.
+    for (const side of [8192, 4096]) {
+      expect(7000 * sharpness(358, 7000, 2, side)).toBeLessThanOrEqual(side + 0.001)
+    }
+    // And a shelf that fits is as sharp as it was.
+    expect(sharpness(358, 1500, 2, 8192)).toBe(2)
+  })
+
+  test('takes the smaller of what the browser and the GPU allow', () => {
+    const gpu = (renderbuffer: number, texture: number) => ({
+      MAX_RENDERBUFFER_SIZE: 1,
+      MAX_TEXTURE_SIZE: 2,
+      getParameter: (name: number) => (name === 1 ? renderbuffer : texture),
+    })
+    expect(sideLimit(gpu(8192, 4096))).toBe(4096)
+    expect(sideLimit(gpu(32768, 32768))).toBe(16384)
   })
 })

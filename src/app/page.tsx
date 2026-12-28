@@ -61,5 +61,5 @@ export default async function Home() {
     return <AppLanding locale={locale} {...(await appLandingTerms())} />
   }
 
-  return <Landing {...(await landingTerms())} dict={EN} locale="en" contest={await contestIsLive()} />
+  return <Landing {...(await landingTerms('en'))} dict={EN} locale="en" contest={await contestIsLive()} />
 }

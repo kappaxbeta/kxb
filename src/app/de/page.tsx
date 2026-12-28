@@ -41,5 +41,5 @@ export default async function HomeDe() {
     )
   }
 
-  return <Landing {...(await landingTerms())} dict={DE} locale="de" contest={await contestIsLive()} />
+  return <Landing {...(await landingTerms('de'))} dict={DE} locale="de" contest={await contestIsLive()} />
 }

@@ -1,3 +1,4 @@
+import { t } from '../german'
 import { cropOf, give, have, nameOf } from './items'
 import { PLANTS } from './plants'
 import { dice } from './random'
@@ -44,5 +45,5 @@ export function grant(village: Village, who: Who): Wish | null {
 
 export function wishText(wish: Wish): string {
   if ('bring' in wish) return `${wish.count} × ${nameOf(wish.bring)}`
-  return 'see' in wish ? `${THINGS[wish.see].name}, standing outside` : `${wish.sculpture} shapes built outside`
+  return 'see' in wish ? t('{thing}, standing outside', { thing: t.any(THINGS[wish.see].name) }) : t('{n} shapes built outside', { n: wish.sculpture })
 }

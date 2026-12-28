@@ -324,7 +324,7 @@ export function RoomsRail({
     setSwapping(room.roomId)
     if (levels) return
 
-    void attempt(() => findPlayableXps(slug)).then((result) => {
+    void attempt(() => findPlayableXps(slug, locale)).then((result) => {
       // `attempt`'s own refusal has no `magazine` on it - the same tell
       // `play-rail` reads, and for the same reason: this action's success shape
       // has no `ok` to tell the two apart.

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import type { Buttons } from './runner'
+import { t } from './german'
 import styles from './controls.module.css'
 
 /**
@@ -104,15 +105,15 @@ export function Controls({
   return (
     <div className={`${styles.pad} font-pixel`}>
       <div className={styles.cluster}>
-        {hold('left', 'Run left', '◀', styles.wide)}
-        {hold('right', 'Run right', '▶', styles.wide)}
+        {hold('left', t('Run left'), '◀', styles.wide)}
+        {hold('right', t('Run right'), '▶', styles.wide)}
       </div>
       <div className={styles.cluster}>
         <div className={styles.stack}>
-          {hold('up', 'Climb up', '▲', styles.small)}
-          {hold('down', 'Climb down', '▼', styles.small)}
+          {hold('up', t('Climb up'), '▲', styles.small)}
+          {hold('down', t('Climb down'), '▼', styles.small)}
         </div>
-        {hold('jump', 'Jump', 'JUMP', styles.jump)}
+        {hold('jump', t('Jump'), t('JUMP'), styles.jump)}
       </div>
     </div>
   )

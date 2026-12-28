@@ -163,7 +163,7 @@ export type SummonablesResult =
  * space's shelf into every session for a command most never type would be
  * paying the wizard's bill at the door of every page.
  */
-export async function listSummonableXps(slug: string): Promise<SummonablesResult> {
+export async function listSummonableXps(slug: string, locale?: string): Promise<SummonablesResult> {
   const context = await requireTenant(slug, { guests: true })
   requireFeature(context, 'battle')
   if (!battleOpen(context)) {
@@ -171,7 +171,7 @@ export async function listSummonableXps(slug: string): Promise<SummonablesResult
   }
 
   const { supabase, tenant } = context
-  const shelf = await readShelf(supabase, tenant.id, xpOpen(context))
+  const shelf = await readShelf(supabase, tenant.id, xpOpen(context), undefined, locale)
 
   return {
     ok: true,

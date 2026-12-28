@@ -1,0 +1,28 @@
+/** What you may take along. */
+export const THING_WORDS = {
+  // A name, and the rule it is.
+  'Hot Soup': 'Heiße Suppe',
+  'Two hearts, now.': 'Zwei Herzen, sofort.',
+  'Heart Soda': 'Herzlimo',
+  'Room for one more heart, and one heart.': 'Platz für ein Herz mehr, und ein Herz dazu.',
+  'Sharp Tape': 'Scharfes Klebeband',
+  'Your hits do one more.': 'Deine Treffer machen 1 Schaden mehr.',
+  'Long Straw': 'Langer Strohhalm',
+  'Your hits reach the tile behind as well.': 'Deine Treffer reichen auch bis aufs Feld dahinter.',
+  'Roller Skates': 'Rollschuhe',
+  'Knock somebody out and you may go again.': 'Haust du jemanden um, bist du gleich noch mal dran.',
+  'Bubble Wrap': 'Luftpolsterfolie',
+  'The first hit in every room does nothing.': 'Der erste Treffer in jedem Raum macht dir nichts.',
+  'Flat Cola': 'Schale Cola',
+  'Wait a turn and your next hit does two more.': 'Warte einen Zug, und dein nächster Treffer macht 2 Schaden mehr.',
+  'Welcome Mat': 'Fußmatte',
+  'Everybody in a new room wipes their feet for two turns.': 'In jedem neuen Raum putzen sich alle erst mal zwei Züge lang die Füße ab.',
+  'Mirror Shades': 'Spiegelbrille',
+  'Anything that hits you gets one back.': 'Wer dich trifft, kriegt eins zurück.',
+  'Loyalty Card': 'Treuekarte',
+  'Every sixth one you knock out is a heart.': 'Jeder Sechste, den du umhaust, bringt ein Herz.',
+  Mixtape: 'Mixtape',
+  'Your ghosts need two turns less between favours.': 'Deine Geister brauchen zwei Züge weniger Pause zwischen zwei Gefallen.',
+  'Group Photo': 'Gruppenfoto',
+  'Your ghosts are ready the moment you walk in.': 'Deine Geister sind bereit, sobald du reinkommst.',
+} as const

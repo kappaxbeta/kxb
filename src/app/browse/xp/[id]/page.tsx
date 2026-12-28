@@ -46,12 +46,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>
 }): Promise<Metadata> {
-  const xp = await findXp((await params).id, await createClient())
-  if (!xp) return { title: storeDict(await readLocale()).notFound }
+  const locale = await readLocale()
+  const xp = await findXp((await params).id, await createClient(), locale)
+  if (!xp) return { title: storeDict(locale).notFound }
 
   return {
     title: `${xp.name} — XP`,
-    description: xp.blurb ?? storeDict(await readLocale()).defaultBlurb,
+    description: xp.blurb ?? storeDict(locale).defaultBlurb,
     openGraph: xp.cover ? { images: [{ url: xp.cover }] } : undefined,
   }
 }
@@ -69,7 +70,7 @@ export default async function XpStorePage({ params }: { params: Promise<{ id: st
   // vanishing from the list - a shared link to an unlisted level should not be
   // the way back in.
   const [xp, document] = await Promise.all([
-    findXp(id, supabase),
+    findXp(id, supabase, locale),
     readXpDocument(id, supabase),
   ])
   if (!xp || !document) notFound()

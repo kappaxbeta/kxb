@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity-golf"
+  },
+  "words": {
+    "de": {
+      "Nine neon mini-golf holes floating in a vaporwave sunset, grown fresh every round. Pull back from the ball and let go. Miss enough and the hole feels sorry for you: the cup grows, then pulls, then comes to you.": "Neun Minigolfbahnen aus Neon, die in einem Vaporwave-Sonnenuntergang schweben, jede Runde frisch gewachsen. Zieh vom Ball weg und lass los. Triff oft genug daneben, und das Loch hat Mitleid: Erst wächst es, dann zieht es an, dann kommt es zu dir."
+    }
   }
 }

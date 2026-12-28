@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "kappa-jungle-run"
+  },
+  "words": {
+    "de": {
+      "Pick your Kappa in one of twelve colours and run. The jungle grows as you go: logs, rope bridges, bouncing mushrooms, walls to run along, and temple tiles that do not wait. Jump, flap your wings, glide and slide, and catch aura balls: a full charge catches you when you fall. How far can you get?": "Such dir deinen Kappa in einer von zwölf Farben aus und lauf los. Der Dschungel wächst unterwegs: Baumstämme, Hängebrücken, federnde Pilze, Wände zum Entlanglaufen und Tempelplatten, die nicht warten. Spring, schlag mit den Flügeln, gleite und rutsch, und fang Aurakugeln: Voll aufgeladen fangen sie dich auf, wenn du fällst. Wie weit kommst du?"
+    }
   }
 }

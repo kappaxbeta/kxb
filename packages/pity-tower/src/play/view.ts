@@ -1,3 +1,4 @@
+import { spoken } from '@kxb/tongue'
 import { here, mySide, type Session } from '../net'
 import {
   coinsPerSecond, dawnOf, GUEST_KINDS, HOUR, CALM, HZ, NIGHT, hypePerSecond, hypeRoom, refundOf, sendRefusal, secondsOf, TOWER_KINDS, TOWERS, upgradeCost, GUESTS, REWIND_EVERY, GLITCH_EVERY,
@@ -38,8 +39,12 @@ export type View = {
 export function clockOf(game: Game): string {
   const minutes = Math.max(0, ((secondsOf(game) - CALM) / HOUR) * 60)
   const hour = Math.floor(minutes / 60)
-  return `${hour === 0 ? 12 : hour}:${String(Math.floor(minutes % 60)).padStart(2, '0')} AM`
+  const past = String(Math.floor(minutes % 60)).padStart(2, '0')
+  return spoken() === 'de' ? `${hour}:${past}` : `${hour === 0 ? 12 : hour}:${past} AM`
 }
+
+/** A decimal, with the comma German has there. */
+export const comma = (decimal: string): string => (spoken() === 'de' ? decimal.replace('.', ',') : decimal)
 
 export function readView(session: Session, chosen: number | null): View | null {
   const { game } = session

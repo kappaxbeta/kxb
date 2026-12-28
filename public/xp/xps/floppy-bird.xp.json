@@ -47,6 +47,8 @@
   },
   "words": {
     "de": {
+      "A floppy disk with wings, loose in a neon city. One button: flap between the server towers and do not get read. The course is new every day and the same for everybody, so bring a friend and race the same gates.": "Eine Diskette mit Flügeln, verirrt in einer Neonstadt. Eine Taste: Flattere zwischen den Servertürmen durch und lass dich nicht auslesen. Die Strecke ist jeden Tag neu und für alle gleich, also bring jemanden mit und fliegt dieselben Tore um die Wette.",
+      "sound": "ton",
       "Tap or press Space to flap": "Tippen oder Leertaste zum Flattern",
       "A new course every day, the same for everybody": "Jeden Tag eine neue Strecke, für alle dieselbe",
       "Read error": "Lesefehler",

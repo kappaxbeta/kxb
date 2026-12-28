@@ -47,14 +47,14 @@ export default async function SpaceArcadePage({
   requireFeature(context, 'worlds')
   const { supabase, tenant } = context
 
+  const locale = await readLocale()
   const [catalogue, shelf] = await Promise.all([
-    listXpCatalogue(supabase),
+    listXpCatalogue(supabase, locale),
     // Both halves out of one call, and none for a space with nowhere to put a
     // level: it still plays the wall, and has no shelf to show.
-    projectsOpen(context) ? readShelf(supabase, tenant.id, xpOpen(context), limit) : null,
+    projectsOpen(context) ? readShelf(supabase, tenant.id, xpOpen(context), limit, locale) : null,
   ])
 
-  const locale = await readLocale()
   const t = browseDict(locale)
   const words = storeDict(locale)
   const blocked = writeBlockedReason(context)
@@ -106,7 +106,7 @@ export default async function SpaceArcadePage({
 
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-8">
-      <ArcadeTop catalogue={catalogue} playAt={playAt} t={words} />
+      <ArcadeTop catalogue={catalogue} playAt={playAt} locale={locale} t={words} />
       {tabs.length > 1 ? <BrowseTabs tabs={tabs} label={words.arcade.title} /> : tabs[0].panel}
     </main>
   )

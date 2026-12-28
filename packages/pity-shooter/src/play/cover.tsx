@@ -1,11 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { t } from '../german'
 import { SKILLS, SKILL_NAMES } from '../bots'
 import { accuracy, SEATS, TARGETS, type Career, type Settings } from '../rules'
-import { MOODS } from '../world'
+import { MOODS, readName } from '../world'
 import styles from './cover.module.css'
-import type { View } from './view'
+import { comma, type View } from './view'
 
 /**
  * The cover, laid over an island that is already being fought on.
@@ -66,16 +67,16 @@ export function Cover({
   return (
     <div className={`${styles.art} font-pixel`} style={COLOURS} data-cover>
       <div className={styles.spine}>
-        <span className={styles.spineText}>NEON · {MOODS.length} SKIES · NO MERCY, SOME PITY</span>
+        <span className={styles.spineText}>{t('NEON · {n} SKIES · NO MERCY, SOME PITY', { n: MOODS.length })}</span>
       </div>
 
       <div className={styles.body}>
         <div className={styles.header}>
           <span>KXB ARCADE</span>
           <span className={styles.course}>
-            ISLAND {view.code}
+            {t('ISLAND {code}', { code: view.code })}
             {choosing && (
-              <button type="button" className={styles.reroll} onClick={onReroll} aria-label="Grow another island">
+              <button type="button" className={styles.reroll} onClick={onReroll} aria-label={t('Grow another island')}>
                 ↻
               </button>
             )}
@@ -91,20 +92,20 @@ export function Cover({
             <span className={styles.face}>SHOOTER</span>
           </span>
         </h1>
-        <p className={styles.place}>{view.island}</p>
+        <p className={styles.place}>{readName(view.island)}</p>
 
         <div className={styles.sticker} aria-hidden="true">
           <svg className={styles.burst} viewBox="0 0 100 100">
             <polygon points={BURST} fill="#ff3fa4" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
           </svg>
           <span className={styles.stickerText}>
-            LOSE
+            {t('LOSE')}
             <br />
-            BETTER*
+            {t('BETTER*')}
             <span className={styles.stickerSmall}>
-              *free guns
+              {t('*free guns')}
               <br />
-              for the hopeless
+              {t('for the hopeless')}
             </span>
           </span>
         </div>
@@ -114,30 +115,30 @@ export function Cover({
             {online && (
               <p className={styles.room} role="status">
                 {!view.settled
-                  ? 'Finding the room…'
+                  ? t('Finding the room…')
                   : view.others.length > 0
-                    ? `Here with ${view.others.join(', ')}${view.owner || running ? '' : ' · they are choosing the match'}`
-                    : 'Just you so far. Send somebody the link.'}
+                    ? t(view.owner || running ? 'Here with {names}' : 'Here with {names} · they are choosing the match', { names: view.others.join(', ') })
+                    : t('Just you so far. Send somebody the link.')}
               </p>
             )}
             {notice && <p className={styles.room}>{notice}</p>}
             <div className={styles.chips}>
               <button type="button" autoFocus className={styles.play} data-pad-first onClick={onPlay}>
-                {running ? 'JOIN IN' : 'PLAY'}
+                {running ? t('JOIN IN') : t('PLAY')}
               </button>
-              <Chip label="Seats on the island" on={choosing} onClick={() => onSettings({ seats: after(SEATS, settings.seats as 2) })}>
-                {settings.seats} {online ? 'SEATS' : 'FIGHTERS'}
+              <Chip label={t('Seats on the island')} on={choosing} onClick={() => onSettings({ seats: after(SEATS, settings.seats as 2) })}>
+                {t(online ? '{n} SEATS' : '{n} FIGHTERS', { n: settings.seats })}
               </Chip>
-              <Chip label="How good the bots are" on={choosing} onClick={() => onSettings({ skill: after(SKILL_NAMES, settings.skill) })}>
-                {SKILLS[settings.skill].label} BOTS
+              <Chip label={t('How good the bots are')} on={choosing} onClick={() => onSettings({ skill: after(SKILL_NAMES, settings.skill) })}>
+                {t.any(`${SKILLS[settings.skill].label} BOTS`)}
               </Chip>
-              <Chip label="Kills to win" on={choosing} onClick={() => onSettings({ target: after(TARGETS, settings.target as 10) })}>
-                FIRST TO {settings.target}
+              <Chip label={t('Kills to win')} on={choosing} onClick={() => onSettings({ target: after(TARGETS, settings.target as 10) })}>
+                {t('FIRST TO {n}', { n: settings.target })}
               </Chip>
               {invite && <Invite link={invite} />}
               {onTogether && (
-                <Chip label="Open a room and send the link to somebody" on onClick={onTogether}>
-                  WITH FRIENDS
+                <Chip label={t('Open a room and send the link to somebody')} on onClick={onTogether}>
+                  {t('WITH FRIENDS')}
                 </Chip>
               )}
             </div>
@@ -145,19 +146,19 @@ export function Cover({
           {career && career.matches > 0 && (
             <p className={styles.career}>
               <span>
-                WON <b>{career.wins}</b> OF <b>{career.matches}</b>
+                {t('WON')} <b>{career.wins}</b> {t('OF')} <b>{career.matches}</b>
               </span>
               <span>
-                KILLS <b>{career.kills}</b>
+                {t('KILLS')} <b>{career.kills}</b>
               </span>
               <span>
-                PER DEATH <b>{(career.kills / Math.max(1, career.deaths)).toFixed(2)}</b>
+                {t('PER DEATH')} <b>{comma((career.kills / Math.max(1, career.deaths)).toFixed(2))}</b>
               </span>
               <span>
-                AIM <b>{Math.round(accuracy(career) * 100)}%</b>
+                {t('AIM')} <b>{Math.round(accuracy(career) * 100)}%</b>
               </span>
               <span>
-                BEST RUN <b>{career.bestStreak}</b>
+                {t('BEST RUN')} <b>{career.bestStreak}</b>
               </span>
             </p>
           )}
@@ -185,12 +186,12 @@ function Invite({ link }: { link: string }) {
       window.setTimeout(() => setCopied(false), 1800)
     } catch {
       // No clipboard here: show the link itself, which can at least be selected.
-      window.prompt('Send this to somebody', link)
+      window.prompt(t('Send this to somebody'), link)
     }
   }
   return (
     <button type="button" className={`${styles.chip} ${styles.chipButton}`} onClick={copy}>
-      {copied ? 'LINK COPIED' : 'COPY INVITE'}
+      {copied ? t('LINK COPIED') : t('COPY INVITE')}
     </button>
   )
 }

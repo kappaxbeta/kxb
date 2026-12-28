@@ -1,3 +1,4 @@
+import { t } from '../german'
 import { COLOURS, CRITTERS, TRACKS, type Kind, type Place, type Rocket } from '../village'
 
 /**
@@ -37,6 +38,11 @@ const sender = (raw: Loose): string | null => (typeof raw.from === 'string' && r
 const number = (value: unknown, most: number): number | null => (typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= most ? value : null)
 const PLACES: readonly Place[] = ['out', 'home', 'club', 'at:dragon', 'at:turtle', 'at:butterfly', 'at:cowgirl']
 
+/** Whoever gave no name is called something in the language of whoever reads it. */
+function named(raw: unknown): string {
+  const name = String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 20)
+  return name === 'A stranger' ? t('A stranger') : name || t('Somebody')
+}
 export function readHere(raw: unknown): Here | null {
   const said = loose(raw)
   const from = said && sender(said)
@@ -47,7 +53,7 @@ export function readHere(raw: unknown): Here | null {
   const [x, y, z, face] = [number(said.x, 64), number(said.y, 64), number(said.z, 64), number(said.face, 100)]
   if (!kind || !place || !pose || x === null || y === null || z === null || face === null) return null
   return {
-    from, name: String(said.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 20) || 'Somebody', kind, colour: COLOURS[kind].find((one) => one.id === said.colour)?.id ?? '', place, x, y, z, face, pose, dance: Math.floor(number(said.dance, 2) ?? 0),
+    from, name: named(said.name), kind, colour: COLOURS[kind].find((one) => one.id === said.colour)?.id ?? '', place, x, y, z, face, pose, dance: Math.floor(number(said.dance, 2) ?? 0),
   }
 }
 export function readFrom(raw: unknown): string | null {

@@ -1,3 +1,4 @@
+import { t } from '../german'
 import {
   combine, copyAll, formAll, heightOf, partsOf, scrapAll, SHAPES, tallness, takeApart, takeOut, touching, unscrapAll, worthOfShapes,
   type Body, type Form, type Place, type Shape, type ShapeKind, type Solid,
@@ -34,11 +35,11 @@ export class Workshop {
 
   make(kind: ShapeKind, place: Place, body: Body, solids: readonly Solid[]): void {
     const { office } = this
-    if (place !== 'out' && place !== 'home') return this.no('This is not your house to build in.')
+    if (place !== 'out' && place !== 'home') return this.no(t('This is not your house to build in.'))
     const [x, z] = [body.x + Math.sin(body.face) * 2, body.z + Math.cos(body.face) * 2]
     const village = office.village()
     const shape = takeOut(village, kind, place, x, z, solids, body.y)
-    if (!shape) return this.no(village.bits < SHAPES[kind].price ? 'Not enough bits. The vendor pays for fruit and flowers.' : 'That is as many shapes as one village can hold.')
+    if (!shape) return this.no(village.bits < SHAPES[kind].price ? t('Not enough bits. The vendor pays for fruit and flowers.') : t('That is as many shapes as one village can hold.'))
     this.take(shape)
     office.sound.play('put')
     office.changed()
@@ -53,11 +54,11 @@ export class Workshop {
   combine(): void {
     if (!this.held) return
     const count = combine(this.office.village(), this.held)
-    if (count === 0) return this.no('Nothing touches it yet. Move it against another shape.')
+    if (count === 0) return this.no(t('Nothing touches it yet. Move it against another shape.'))
     this.office.sound.play('bar')
     this.sparkle('#05ffa1')
     this.office.changed()
-    this.office.say(`Combined into a sculpture of ${count}.`)
+    this.office.say(t('Combined into a sculpture of {n}.', { n: count }))
   }
   apart(): void {
     if (!this.held) return
@@ -67,7 +68,7 @@ export class Workshop {
   }
   copy(): void {
     const twin = this.held && copyAll(this.office.village(), this.held)
-    if (!twin) return this.no('No room or not enough bits for another one.')
+    if (!twin) return this.no(t('No room or not enough bits for another one.'))
     this.take(twin)
     this.office.sound.play('put')
     this.office.changed()
@@ -82,7 +83,7 @@ export class Workshop {
   }
   unscrap(): void {
     if (this.last.length === 0) return
-    if (!unscrapAll(this.office.village(), this.last)) return this.no('The bits for it are gone.')
+    if (!unscrapAll(this.office.village(), this.last)) return this.no(t('The bits for it are gone.'))
     this.take(this.last[0])
     this.last = []
     this.office.sound.play('put')

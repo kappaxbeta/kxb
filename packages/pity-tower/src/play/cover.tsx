@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../german'
 import { codeOf, freshSeed, LEVELS, type Level, type Side } from '../sim'
 import styles from './cover.module.css'
 import type { Desk, Desktop } from './desk'
@@ -24,28 +25,28 @@ export function Cover({ desk, desktop, invite, onTogether, notice }: { desk: Des
   const { seed, level, side } = settings
   const friend = company[0]
   const say =
-    line === 'opening' ? 'Looking for the room' : line === 'lost' ? 'Could not reach the room, so this is you and the computer.' : friend ? `${friend} is here and gets the other side` : line === 'open' ? 'Nobody else is here yet. The computer plays until they are' : notice
+    line === 'opening' ? t('Looking for the room') : line === 'lost' ? t('Could not reach the room, so this is you and the computer.') : friend ? t('{name} is here and gets the other side', { name: friend }) : line === 'open' ? t('Nobody else is here yet. The computer plays until they are') : notice
   return (
     <div className={`${styles.cover} font-pixel`} data-cover>
       <Spine />
       <div className={styles.body}>
         <header className={styles.head}>
           <span>KXB ARCADE</span>
-          <span className={styles.who}>12:00 - 6:00 AM</span>
+          <span className={styles.who}>{t('12:00 - 6:00 AM')}</span>
         </header>
         <div className={styles.rule} />
         <Title />
         <Kana />
         <Sticker />
 
-        <section className={styles.course} aria-label="Land">
+        <section className={styles.course} aria-label={t('Land')}>
           <LandMap seed={seed} className={styles.map} />
           <div>
             <h2>{codeOf(seed)}</h2>
-            <p>{SIDES[side].does}</p>
+            <p>{t.any(SIDES[side].does)}</p>
           </div>
           <button type="button" className={styles.small} onClick={() => desk.settle({ seed: freshSeed() })}>
-            NEW ROAD
+            {t('NEW ROAD')}
           </button>
         </section>
 
@@ -61,21 +62,21 @@ export function Cover({ desk, desktop, invite, onTogether, notice }: { desk: Des
                 desk.start()
               }}
             >
-              {starting ? 'WAIT' : 'START'}
+              {starting ? t('WAIT') : t('START')}
             </button>
-            <div className={styles.sides} role="group" aria-label="Your side">
+            <div className={styles.sides} role="group" aria-label={t('Your side')}>
               {SIDES.map((one) => (
-                <button key={one.side} type="button" aria-pressed={one.side === side} title={one.does} onClick={() => desk.settle({ side: one.side })}>
-                  {one.name}
+                <button key={one.side} type="button" aria-pressed={one.side === side} title={t.any(one.does)} onClick={() => desk.settle({ side: one.side })}>
+                  {t.any(one.name)}
                 </button>
               ))}
             </div>
-            <button type="button" className={styles.choice} title="How well the computer plays" onClick={() => desk.settle({ level: LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length] })}>
-              {NAMES[level]}
+            <button type="button" className={styles.choice} title={t('How well the computer plays')} onClick={() => desk.settle({ level: LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length] })}>
+              {t.any(NAMES[level])}
             </button>
             {onTogether && (
               <button type="button" className={styles.choice} onClick={onTogether}>
-                WITH A FRIEND
+                {t('WITH A FRIEND')}
               </button>
             )}
             {invite && <CopyLink link={invite} />}
@@ -105,7 +106,7 @@ function CopyLink({ link }: { link: string }) {
   }
   return (
     <button type="button" className={styles.choice} onClick={() => void copy()}>
-      {copied ? 'COPIED' : 'COPY LINK'}
+      {copied ? t('COPIED') : t('COPY LINK')}
     </button>
   )
 }

@@ -1,4 +1,5 @@
 import styles from './sleeve.module.css'
+import { t } from '../german'
 
 /**
  * The printed part of the box, in the hand all the Pity games are printed in: a
@@ -16,7 +17,7 @@ const BURST = Array.from({ length: 48 }, (_, index) => {
 export function Spine() {
   return (
     <div className={styles.spine} aria-hidden="true">
-      <span className={styles.spineText}>NEON · NINE GHOSTS · SOME PITY</span>
+      <span className={styles.spineText}>{t('NEON · NINE GHOSTS · SOME PITY')}</span>
     </div>
   )
 }
@@ -50,11 +51,11 @@ export function Sticker() {
         <polygon points={BURST} fill="#ffd23d" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
       </svg>
       <span className={styles.stickerText}>
-        DIE ONCE,
+        {t('DIE ONCE,')}
         <br />
-        GET A
+        {t('GET A')}
         <br />
-        FRIEND
+        {t('FRIEND')}
         <span className={styles.stickerFace}>(^o^)/~</span>
       </span>
     </div>

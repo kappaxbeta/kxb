@@ -17,6 +17,8 @@
  * forgets which mode it is in and moves a real coin.
  */
 
+import type { Said } from './german'
+
 export const MODES = ['demo', 'asset', 'currency'] as const
 
 export type XoinMode = (typeof MODES)[number]
@@ -78,7 +80,7 @@ export function rulesOf(mode: XoinMode): XoinRules {
 }
 
 /** For the settings card, so the copy and the rules cannot drift apart. */
-export const MODE_LABELS: Record<XoinMode, string> = {
+export const MODE_LABELS: Record<XoinMode, Said> = {
   demo: 'Demo',
   asset: 'An asset, priced in coins',
   currency: 'A second currency',

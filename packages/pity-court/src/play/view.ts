@@ -1,4 +1,5 @@
 import { CRIMES, NUDGES, PARDONS, SENTENCES, type Card } from '../cases'
+import { named, t } from '../german'
 import { mine, type Session } from '../net'
 import {
   acquitted, canPlay, casesLeft, counts, earned, excusesFor, hasPlayed, LEAST, lettersFor, mayWrite, openersFor, playing, present, ranking, tops, votesOf,
@@ -70,7 +71,7 @@ export function readView(session: Session, hidden: ReadonlySet<string>): View {
   const { court, me: { id }, mine: page } = session
   const { trial, phase } = court
   const people = court.people.map((one, seat): Someone => ({
-    id: one.id, name: one.name, me: one.id === id, seat, here: one.here, seated: one.seated, score: one.score, pitied: one.pitied, hand: one.hand.length, done: done(court, one.id), hidden: hidden.has(one.id),
+    id: one.id, name: named(one.name), me: one.id === id, seat, here: one.here, seated: one.seated, score: one.score, pitied: one.pitied, hand: one.hand.length, done: done(court, one.id), hidden: hidden.has(one.id),
   }))
   const who = (of: string): Someone | null => people.find((one) => one.id === of) ?? null
   const crime = trial ? CRIMES[trial.crime] : null
@@ -84,9 +85,9 @@ export function readView(session: Session, hidden: ReadonlySet<string>): View {
     me: who(id),
     people: phase === 'done' ? ranking(court).map((one) => who(one.id)!) : people,
     enough: present(court).length >= LEAST,
-    crime: crime?.crime ?? '',
-    evidence: crime?.evidence ?? '',
-    nudge: NUDGES[(trial?.no ?? 0) % NUDGES.length],
+    crime: t.any(crime?.crime ?? ''),
+    evidence: t.any(crime?.evidence ?? ''),
+    nudge: t.any(NUDGES[(trial?.no ?? 0) % NUDGES.length]),
     accused: trial && who(trial.accused),
     // While people are still writing, that something was handed in is all there is to know.
     exhibits: trial && phase !== 'writing' && phase !== 'charge' ? exhibitsOf(trial, id, hidden, closed ? who : () => null) : [],
@@ -100,10 +101,10 @@ export function readView(session: Session, hidden: ReadonlySet<string>): View {
       may: mayWrite(court, id),
       letters: lettersFor(court, id),
       pages: page.plays.includes('twice') ? 2 : excusesFor(court, id),
-      openers: page.plays.includes('lawyer') || (trial && hasPlayed(trial, id, 'lawyer')) ? openersFor(court, id) : [],
+      openers: page.plays.includes('lawyer') || (trial && hasPlayed(trial, id, 'lawyer')) ? openersFor(court, id).map((one) => t.any(one)) : [],
     },
     verdict: trial && closed ? verdictOf(court, trial, who, page.seen) : null,
-    best: court.best && !hidden.has(court.best.by) ? { text: court.best.text, name: court.best.name, crime: CRIMES[court.best.crime].crime, votes: court.best.votes } : null,
+    best: court.best && !hidden.has(court.best.by) ? { text: court.best.text, name: named(court.best.name), crime: t.any(CRIMES[court.best.crime].crime), votes: court.best.votes } : null,
   }
 }
 
@@ -138,7 +139,7 @@ function verdictOf(court: Court, trial: Trial, who: (id: string) => Someone | nu
   const wrote = votesOf(trial)
   return {
     free,
-    words: list[trial.words % list.length],
+    words: t.any(list[trial.words % list.length]),
     sorry: who(trial.sorry),
     gift: trial.gift,
     earned: Object.fromEntries(playing(court).filter((one) => wrote.has(one.id)).map((one) => [one.id, earned(trial, one.id)])),

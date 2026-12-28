@@ -67,5 +67,15 @@
     "y": 0,
     "z": 0,
     "facing": 0
+  },
+  "words": {
+    "de": {
+      "A pond of glowing dots. Swim, boost, steal the ball - three rounds of it.": "Ein Teich voller leuchtender Punkte. Schwimm, gib Schub, klau den Ball, und das drei Runden lang.",
+      "boost": "schub",
+      "swim": "schwimmen",
+      "breathe": "durchatmen",
+      "Hold the ball when the clock runs out.": "Hab den Ball, wenn die Zeit abläuft.",
+      "Shake it off.": "Schüttel dich."
+    }
   }
 }

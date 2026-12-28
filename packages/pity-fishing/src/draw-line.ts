@@ -1,6 +1,7 @@
 import { rodTip } from './draw-pier'
 import { drawFish } from './draw-fish'
 import { pityOf, type Game, type Leap } from './game'
+import { t } from './german'
 import { neon } from './neon'
 import { INK, strain } from './palette'
 import { Pen } from './pen'
@@ -122,7 +123,7 @@ function drawCatch(ctx: CanvasRenderingContext2D, g: Game, clock: number, font: 
   ctx.font = `${running ? 13 : 20}px ${font}`
   ctx.fillStyle = running ? INK.hot : INK.sun
   ctx.globalAlpha = running ? 1 : 0.6 + 0.4 * Math.sin(clock * 30)
-  ctx.fillText(running ? 'RUN' : '!', cx, cy - r - 8)
+  ctx.fillText(running ? t('RUN') : '!', cx, cy - r - 8)
   ctx.globalAlpha = 1
 }
 

@@ -11,6 +11,8 @@ import { describeEnding, type Match } from '@/app/xp/_runtime/match/match'
 import { teamTotals, type Standing } from '@/app/xp/_runtime/match/standings'
 import { voteView, type OpenVote } from '@/app/xp/_runtime/match/vote'
 import { teamColour } from '@/app/xp/_runtime/match/teams'
+import { t } from '@/app/xp/_runtime/german'
+import { useOwnWords } from '@/app/xp/_runtime/own-words'
 import { formatRunTime, type Run } from '@/app/xp/_runtime/match/race'
 import type { RoleView, XpDocument } from '@kxb/xp'
 import type { Scripts } from '@kxb/xp/script'
@@ -428,6 +430,7 @@ export function Hud({
   scripts: string
 }) {
   const locale = useLocale()
+  const own = useOwnWords()
   const t = xpDict(locale).hud
   useDebugPublish({
     name: xp.name,
@@ -805,7 +808,7 @@ export function Hud({
               style={{ opacity: 0.25 + (0.75 * (index + 1)) / said.length }}
               className="text-white"
             >
-              {line.text}
+              {own(line.text)}
             </p>
           ))}
         </div>
@@ -911,6 +914,7 @@ function Clock({ run }: { run: Run }) {
  * Somebody who has left is dimmed rather than dropped. Their kills happened.
  */
 function Board({ standings }: { standings: readonly Standing[] }) {
+  const own = useOwnWords()
   if (standings.length < 2 || standings.every((row) => row.kills === 0)) return null
   const totals = teamTotals(standings)
 
@@ -932,7 +936,7 @@ function Board({ standings }: { standings: readonly Standing[] }) {
           {totals.map((total, at) => (
             <span key={total.side}>
               {at > 0 ? <span className="text-white/40"> · </span> : null}
-              <span style={{ color: teamColour(total.side) }}>{total.side}</span> {total.kills}
+              <span style={{ color: teamColour(total.side) }}>{own(total.side)}</span> {total.kills}
             </span>
           ))}
         </p>
@@ -975,6 +979,7 @@ function Turn({
   standings: readonly Standing[]
   seats?: Readonly<Record<string, string>>
 }) {
+  const own = useOwnWords()
   const t = xpDict(useLocale()).hud
   const who = standings.find((row) => row.id === turn)
   /**
@@ -995,7 +1000,7 @@ function Turn({
           className="font-mono uppercase tracking-[0.18em]"
           style={{ color: teamColour(seat) }}
         >
-          {seat}
+          {own(seat)}
         </span>
       ) : null}
       {who?.mine ? (
@@ -1071,6 +1076,7 @@ function Actions({
     need a hook per chip, and what a level binds is not known until it opens.
   */
   const row = useCooling(cooling)
+  const own = useOwnWords()
 
   return (
     <div ref={row} className="pointer-events-auto flex flex-wrap gap-1.5">
@@ -1079,7 +1085,7 @@ function Actions({
           key={one.does}
           {...{ [COOL_KEY]: one.does }}
           type="button"
-          title={one.does}
+          title={own(one.does)}
           style={coolingDim}
           onPointerDown={(event) => {
             event.preventDefault()
@@ -1097,7 +1103,7 @@ function Actions({
             {one.label}
           </span>
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/75">
-            {one.does}
+            {own(one.does)}
           </span>
           {/* Always in the row rather than mounted when the wait starts: a chip
               that grew by fourteen pixels on every press would shuffle the
@@ -1138,6 +1144,7 @@ function Rolled({ rolled }: { rolled: { seat: string | null; face: number; at: n
    * arriving is nothing but a new prop and leaving is one write.
    */
   const [done, setDone] = useState<number | null>(null)
+  const own = useOwnWords()
 
   useEffect(() => {
     const timer = setTimeout(() => setDone(rolled.at), 2600)
@@ -1169,9 +1176,9 @@ function Rolled({ rolled }: { rolled: { seat: string | null; face: number; at: n
             className="uppercase tracking-[0.2em]"
             style={{ color: teamColour(rolled.seat) }}
           >
-            {rolled.seat}
+            {own(rolled.seat)}
           </span>
-          <span className="text-white/70"> rolled {rolled.face}</span>
+          <span className="text-white/70"> {t('rolled {n}|after the name of a side', { n: rolled.face })}</span>
         </div>
       ) : null}
     </div>
@@ -1280,6 +1287,7 @@ function FullTime({
   sided: boolean
 }) {
   const dict = xpDict(useLocale())
+  const own = useOwnWords()
   const t = dict.hud
   const finished = run?.phase === 'finished'
   if (!match?.ending && !finished) return null
@@ -1318,7 +1326,7 @@ function FullTime({
       </p>
       {match?.winner ? (
         <p className="mt-2 text-3xl leading-none" style={{ color: teamColour(match.winner) }}>
-          {match.winner}
+          {own(match.winner)}
         </p>
       ) : null}
       {drawn ? <p className="mt-2 text-3xl leading-none text-white/70">{t.draw}</p> : null}
@@ -1385,6 +1393,7 @@ function Tally({
   round?: { at: number; of: number }
 }) {
   const [lead, ...rest] = tally
+  const own = useOwnWords()
 
   return (
     <div className="font-mono tabular-nums">
@@ -1402,7 +1411,7 @@ function Tally({
           data-testid="round"
           className="mb-1 text-[10px] uppercase tracking-[0.18em] text-white/50"
         >
-          round {round.at} / {round.of}
+          {t('round {at} / {of}', round)}
         </div>
       ) : null}
       {/* Above the numbers, because it does not change and they do: it is the
@@ -1416,7 +1425,7 @@ function Tally({
           data-testid="phase"
           className="mb-1 text-[10px] uppercase tracking-[0.18em] text-white/70"
         >
-          {phase}
+          {own(phase)}
         </div>
       ) : null}
       {seat ? (
@@ -1425,7 +1434,7 @@ function Tally({
           className="mb-2 text-[10px] uppercase tracking-[0.18em]"
           style={{ color: teamColour(seat) }}
         >
-          you · {seat}
+          {t('you · {side}', { side: own(seat) })}
         </div>
       ) : null}
       {/*
@@ -1437,11 +1446,11 @@ function Tally({
         this is for the moment you do not.
       */}
       {says ? (
-        <div className="mb-2 max-w-[15rem] text-[11px] leading-snug text-white/85">{says}</div>
+        <div className="mb-2 max-w-[15rem] text-[11px] leading-snug text-white/85">{own(says)}</div>
       ) : null}
       {lead ? (
         <div className="mb-1">
-          <div className="text-[10px] uppercase tracking-[0.18em] text-white/45">{lead.label}</div>
+          <div className="text-[10px] uppercase tracking-[0.18em] text-white/45">{own(lead.label)}</div>
           <div
             // The one hook the end-to-end spec has on the level's own state.
             // On the *value* rather than the row, so an assertion reads a
@@ -1457,7 +1466,7 @@ function Tally({
         {rest.map((field) => (
           <div key={field.label} className="flex items-baseline gap-2">
             <span className="text-[10px] uppercase tracking-[0.18em] text-white/45">
-              {field.label}
+              {own(field.label)}
             </span>
             <span
               data-testid={`tally-${field.label.replace(/\s+/g, '-')}`}

@@ -49,7 +49,7 @@ export default async function TournamentsPage({
   const [tournaments, arenas, playable] = await Promise.all([
     listTournaments(supabase, tenant.id),
     listBattlefields(supabase, tenant.id),
-    listPlayableXps(supabase, tenant.id, xpOpen(context)),
+    listPlayableXps(supabase, tenant.id, xpOpen(context), { locale: await readLocale() }),
   ])
 
   return (

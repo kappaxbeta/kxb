@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { XpHost } from '@kxb/xp/host'
+import { t } from '../german'
 import { Cover } from './cover'
 import { Crew } from './crew'
 import { EndCard } from './end-card'
@@ -65,7 +66,7 @@ export function PityHeist({ seed, host = null, topic = '', invite = null, onToge
       <div ref={stage} className={`${styles.stage} font-pixel`} data-stage data-phase={view?.phase} />
       {blind ? (
         <p className="absolute inset-0 grid place-items-center p-8 text-center" role="alert">
-          This browser cannot draw in 3D, and this game is mostly that.
+          {t('This browser cannot draw in 3D, and this game is mostly that.')}
         </p>
       ) : view && view.phase !== 'lobby' ? (
         <>

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { called } from '../german'
 import type { WeaponKind } from '../rules'
 import { boosted, SOFT, WEAPONS, type Fighter } from '../rules'
 import { glow, light } from './glow'
@@ -114,7 +115,7 @@ export function makeFigure(hex: string): Figure {
       fire.rotation.y = time.value * 5
       sorry.visible = fighter.pity >= SOFT
       sorry.rotation.y = time.value * 1.8
-      tag.show(fighter.name, fighter.health, fighter.shield)
+      tag.show(called(fighter.name, fighter.isBot), fighter.health, fighter.shield)
     },
     dispose: () => {
       free(object)

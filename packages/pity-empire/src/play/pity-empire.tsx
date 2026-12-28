@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { takePad } from '@kxb/gamepad'
 import type { XpHost } from '@kxb/xp/host'
+import { t } from '../german'
 import { freshSeed } from '../sim'
 import { Cover } from './cover'
 import { Desk } from './desk'
@@ -64,7 +65,7 @@ export function PityEmpire({ host, seed }: PityEmpireProps) {
       <div ref={stage} className="absolute inset-0" style={{ touchAction: 'none' }} data-stage />
       {lost && (
         <p className="absolute inset-0 grid place-items-center p-8 text-center" role="alert">
-          This browser cannot draw in 3D, and this game is mostly that.
+          {t('This browser cannot draw in 3D, and this game is mostly that.')}
         </p>
       )}
       {war ? <Hud desktop={desktop} desk={desk} /> : <Cover desktop={desktop} desk={desk} />}

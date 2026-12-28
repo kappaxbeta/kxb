@@ -1,3 +1,5 @@
+import type { Said } from './german'
+
 /**
  * The joke: the machine feels sorry for you.
  *
@@ -35,22 +37,22 @@ export function mercy(pity: number): Mercy {
 /** The pity level at which the machine hands over an extra ball, once a game. */
 export const EXTRA_BALL_PITY = 3
 
-const LINES = [
+const LINES: readonly (Said | '')[] = [
   '',
   'THE MACHINE NOTICED.',
   'THE MACHINE FEELS SORRY.',
   'FINE. ONE MORE BALL.',
 ]
 
-export function pityLine(pity: number): string {
+export function pityLine(pity: number): Said | '' {
   return LINES[Math.min(pity, LINES.length - 1)]
 }
 
 /** What each kindness is called on the glass, for the HUD's little row of lamps. */
-export const KINDNESSES = ['BALL SAVE', 'KICKBACKS', 'MERCY POST', 'BIG FLIPPERS', 'EXTRA BALL'] as const
+export const KINDNESSES = ['BALL SAVE', 'KICKBACKS', 'MERCY POST', 'BIG FLIPPERS', 'EXTRA BALL'] as const satisfies readonly Said[]
 
 export function kindnessesLit(pity: number): boolean[] {
   return [pity >= 1, pity >= 1, pity >= 2, pity >= 2, pity >= EXTRA_BALL_PITY]
 }
 
-export const OUT_OF_MERCY = 'THE MACHINE IS OUT OF MERCY.'
+export const OUT_OF_MERCY: Said = 'THE MACHINE IS OUT OF MERCY.'

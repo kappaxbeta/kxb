@@ -2,6 +2,7 @@ import { Emblem } from '../art/emblem'
 import type { Face, Kind } from '../cards'
 import { lines, type Now } from '../cards/describe'
 import styles from './card.module.css'
+import { t } from '../german'
 
 export const KIND_NAMES: Record<Kind, string> = {
   starter: 'BASIC',
@@ -25,10 +26,10 @@ export function Card({ face, now, dim }: { face: Face; now?: Now; dim?: boolean 
   return (
     <span className={styles.card} data-kind={face.kind} data-dim={dim || undefined}>
       <span className={styles.head}>
-        <span className={styles.cost} aria-label={`costs ${face.cost}`}>
+        <span className={styles.cost} aria-label={t('costs {n}', { n: face.cost })}>
           {face.cost}
         </span>
-        <span className={styles.name}>{face.name}</span>
+        <span className={styles.name}>{t.any(face.name)}</span>
       </span>
       <span className={styles.art}>
         <Emblem id={face.id} />
@@ -40,7 +41,7 @@ export function Card({ face, now, dim }: { face: Face; now?: Now; dim?: boolean 
           </span>
         ))}
       </span>
-      <span className={styles.kind}>{KIND_NAMES[face.kind]}</span>
+      <span className={styles.kind}>{t.any(KIND_NAMES[face.kind])}</span>
     </span>
   )
 }

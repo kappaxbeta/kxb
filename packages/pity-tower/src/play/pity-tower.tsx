@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { takePad } from '@kxb/gamepad'
 import type { XpHost } from '@kxb/xp/host'
+import { t } from '../german'
 import { Cover, type Around } from './cover'
 import { Desk } from './desk'
 import { padSheet } from './gamepad'
@@ -72,7 +73,7 @@ export function PityTower({ seed, host = null, topic = '', started = false, ...a
       <div ref={stage} className="absolute inset-0" style={{ touchAction: 'none' }} data-stage />
       {lost && (
         <p className="absolute inset-0 grid place-items-center p-8 text-center" role="alert">
-          This browser cannot draw in 3D, and this game is mostly that.
+          {t('This browser cannot draw in 3D, and this game is mostly that.')}
         </p>
       )}
       {desktop.screen === 'night' ? <Hud desktop={desktop} desk={desk} /> : <Cover desktop={desktop} desk={desk} {...around} />}

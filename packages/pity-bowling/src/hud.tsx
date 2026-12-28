@@ -1,6 +1,7 @@
 'use client'
 
 import type { Game } from './game'
+import { t } from './german'
 import { position, settled, sheet } from './score'
 
 /**
@@ -75,18 +76,18 @@ export function Hud({
             onClick={onRestart}
             className="pointer-events-auto rounded-full border border-white/40 bg-white/10 px-7 py-3 text-2xl backdrop-blur hover:bg-white/20"
           >
-            bowl again
+            {t('bowl again')}
           </button>
         ) : (
           <>
             {game.pity && game.phase === 'ready' && (
-              <p className="rounded-full bg-fuchsia-500/25 px-3 py-1 text-base text-fuchsia-100">bumpers up - just this once</p>
+              <p className="rounded-full bg-fuchsia-500/25 px-3 py-1 text-base text-fuchsia-100">{t('bumpers up - just this once')}</p>
             )}
             <p className="max-w-md text-sm leading-snug text-white/70 sm:text-base">
-              drag to line up · flick up to bowl · curve the flick to hook
+              {t('drag to line up · flick up to bowl · curve the flick to hook')}
             </p>
             <p className="hidden text-xs text-white/40 sm:block">
-              keys: ← → line up · A D hook{spin !== 0 ? ` (${spin > 0 ? '→' : '←'} ${Math.abs(spin).toFixed(1)})` : ''} · space bowls
+              {t('keys: ← → line up · A D hook{spin} · space bowls', { spin: spin !== 0 ? ` (${spin > 0 ? '→' : '←'} ${Math.abs(spin).toFixed(1)})` : '' })}
             </p>
           </>
         )}

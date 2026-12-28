@@ -3,17 +3,16 @@
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { attempt } from '@/app/components/connection'
-import type { ShelfItem } from '@/app/components/cartridge/cartridge'
-import { CartridgeSheet } from '@/app/components/cartridge/sheet'
-import { CartridgeShelf } from '@/app/components/cartridge/shelf'
+import { CARD_LEAD } from '@/app/components/game-card'
+import { describeRules } from '@/app/t/[slug]/describe-rules'
+import { XpCards } from '@/app/t/[slug]/xp-cards'
 import { putBackXp, restockXp, takeInXp } from '@/domain/magazine/actions'
 import type { ShelfRow } from '@/domain/magazine/shelf'
 import type { PlayableXp } from '@/domain/xps/playable'
-import { MAX_DECLARED_PLAYERS } from '@kxb/xp'
 import { describeNeed } from '@kxb/xp/host'
 import { fill } from '@/app/i18n/fill'
 import { useLocale } from '@/app/i18n/locale-context'
-import { railDict, type RailDict } from '@/app/i18n/rail'
+import { railDict } from '@/app/i18n/rail'
 import { xpDict } from '@/app/i18n/xp'
 import { useRefusal } from '@/app/i18n/use-refusal'
 
@@ -59,35 +58,6 @@ import { useRefusal } from '@/app/i18n/use-refusal'
  * nothing to be confirmed against. It would snap back, silently.
  */
 
-/**
- * What the document itself knows, in one line.
- *
- * Exported because the Play rail drew this before the picker existed and its
- * own copy would drift. Every clause is conditional for the same reason: a
- * summary that guessed would be describing a level rather than reading one.
- */
-export function describeRules(xp: PlayableXp, words: RailDict['shelf']['rules']): string {
-  // The preset is a word out of `@kxb/xp` and stays as it is, exactly as the
-  // wizard's own summary leaves it.
-  const parts: string[] = [xp.preset]
-  if (xp.sides !== null) parts.push(words.sides[xp.sides])
-  if (xp.scoreLimit !== null) parts.push(fill(words.firstTo, { n: xp.scoreLimit }))
-  if (xp.timeLimit !== null) {
-    parts.push(fill(words.minutes, { n: Math.round(xp.timeLimit / 60) }))
-  }
-
-  const { min, max } = xp.players
-  if (max < MAX_DECLARED_PLAYERS || min > 1) {
-    parts.push(
-      min === max
-        ? fill(words.players, { n: max })
-        : fill(words.playersRange, { min, max }),
-    )
-  }
-
-  return parts.join(' · ')
-}
-
 export function XpPicker({
   slug,
   inMagazine,
@@ -97,6 +67,7 @@ export function XpPicker({
   dense = false,
   show = 'both',
   view = 'list',
+  lead,
   controls,
   footer,
 }: {
@@ -117,15 +88,14 @@ export function XpPicker({
   /** The rail draws smaller than the page does. */
   dense?: boolean
   /**
-   * A shelf of cartridges, or the rows.
+   * The Arcade's cards, or the rows.
    *
    * Same state, same verbs, same `controls` - the difference is entirely what a
    * level *looks* like while you are deciding about it. The page has room for
-   * the object and gets the shelf; the Play rail is a 20rem column beside a
-   * scene and gets the rows, because a cartridge shrunk to fit that is a
-   * thumbnail with a name under it, which is a row that costs a WebGL context.
+   * the picture and gets the cards; the Play rail is a 20rem column beside a
+   * scene and gets the rows.
    */
-  view?: 'list' | 'shelf'
+  view?: 'list' | 'cards'
   /**
    * Which half to draw. Both, unless something outside already says which.
    *
@@ -143,6 +113,11 @@ export function XpPicker({
    * cannot host - see the browse mount, which reads `needs`.
    */
   controls?: (row: ShelfRow, shelved: boolean) => React.ReactNode
+  /**
+   * The one loud button on a card in the magazine, or null for a level that has
+   * none. Cards only. In the store that button is always "take it in".
+   */
+  lead?: (row: ShelfRow) => React.ReactNode
   /** Anything the mount wants under the whole list. */
   footer?: React.ReactNode
 }) {
@@ -190,8 +165,8 @@ export function XpPicker({
   /**
    * The store shelf's two controls: a word, and where a level came from.
    *
-   * Only on the shelf view - the browse page's Store tab, twenty-one
-   * cartridges and growing - because that is the list long enough to need
+   * Only on the cards view - the Arcade page's Store tab, dozens of games
+   * and growing - because that is the list long enough to need
    * finding things in. The rail's list stays a list. Filtering happens on
    * `rest` rather than in the query: the whole catalogue is already here,
    * and a round trip per keystroke would be a search box that lags.
@@ -292,8 +267,8 @@ export function XpPicker({
    * What a level is asking for, and what is standing in the way.
    *
    * Pulled out of the opened row when the same picker grew a second face: the
-   * shelf shows this inside the panel a cartridge opens, and the list shows it
-   * inside the row that unfolds. One copy, because the interesting line here is
+   * cards show this inside the card that unfolds, and the list shows it inside
+   * the row that does. One copy, because the interesting line here is
    * `needs` - a level that will not open in a room has to say so *before*
    * somebody presses, and two copies of that rule is one copy that goes stale.
    */
@@ -334,13 +309,10 @@ export function XpPicker({
   /**
    * The magazine's verbs, and whatever the mount added under them.
    *
-   * `takeIn` is a parameter rather than a fact about the row because the two
-   * views put it in different places for the same reason: it is one press from
-   * the *list*, in the row's own header, because taking one in is free and
-   * unlimited (§3) - and there is no header on a cartridge, so on the shelf it
-   * joins the other buttons in the panel.
+   * Taking one in is not here: it is free and unlimited (§3), so both views
+   * offer it one press from the list instead of behind the unfolding.
    */
-  function verbs(row: ShelfRow, onShelf: boolean, withTakeIn: boolean) {
+  function verbs(row: ShelfRow, onShelf: boolean) {
     if (blocked !== null) return null
 
     const working = busy === row.ref
@@ -348,17 +320,6 @@ export function XpPicker({
 
     return (
       <>
-        {withTakeIn && !onShelf && !gone && (
-          <button
-            type="button"
-            onClick={() => takeIn(row)}
-            disabled={pending}
-            className={`rounded-full border border-accent/60 px-3 py-1 ${small} text-accent transition hover:bg-accent/10 disabled:opacity-40`}
-          >
-            {working ? t.taking : t.takeIn}
-          </button>
-        )}
-
         {/*
           Above the mount's own controls, because it changes what those
           controls would do. "Put it in our place" already sends the newest
@@ -374,7 +335,7 @@ export function XpPicker({
               type="button"
               onClick={() => restock(row)}
               disabled={pending}
-              className={`rounded-full border border-accent-2/60 px-2.5 py-0.5 ${small} text-accent-2 transition hover:bg-accent-2/10 disabled:opacity-40`}
+              className={`rounded-full border border-accent-2/60 ${view === 'cards' ? 'min-h-11 px-4' : 'px-2.5 py-0.5'} ${small} text-accent-2 transition hover:bg-accent-2/10 disabled:opacity-40`}
             >
               {working ? t.updating : fill(t.takeVersion, { v: row.update.to })}
             </button>
@@ -388,7 +349,7 @@ export function XpPicker({
             type="button"
             onClick={() => putBack(row)}
             disabled={pending}
-            className={`px-0.5 py-0.5 text-left ${small} text-ink-muted transition hover:text-ink disabled:opacity-40`}
+            className={`px-0.5 text-left ${small} ${view === 'cards' ? 'block min-h-11' : 'py-0.5'} text-ink-muted transition hover:text-ink disabled:opacity-40`}
           >
             {working ? t.puttingBack : t.putBack}
           </button>
@@ -397,70 +358,36 @@ export function XpPicker({
     )
   }
 
-  /**
-   * A shelf of cartridges, and the one that has been picked up.
-   *
-   * The panel is drawn under the section that owns the open row rather than
-   * once at the bottom of the page: a cartridge in the magazine and a cartridge
-   * in the drawer are two shelves apart, and reading about one of them six rows
-   * below the other is how somebody loses track of which they clicked.
-   */
-  function drawShelf(rows: ShelfRow[], onShelf: boolean) {
-    const items: ShelfItem[] = rows.map((row) => ({
-      ref: row.ref,
-      name: row.name,
-      cover: row.xp?.cover ?? null,
-      finish: row.xp?.finish ?? undefined,
-      // A presence check, not a truthiness one: zero is red.
-      ...(row.xp?.hue === undefined || row.xp.hue === null ? {} : { hue: row.xp.hue }),
-      // A shelf entry whose level is gone. Held back, still openable - the
-      // panel is where "not here any more" is said and where putting the entry
-      // back is offered, which is the only thing left to do with it.
-      dimmed: row.xp === null,
-    }))
-
-    const open = rows.find((row) => row.ref === reading) ?? null
-
+  /** The magazine or the store, on the Arcade's cards. */
+  function drawCards(rows: ShelfRow[], onShelf: boolean) {
     return (
-      <>
-        <CartridgeShelf
-          items={items}
-          selected={reading}
-          onOpen={(ref) => setReading(reading === ref ? null : ref)}
-          label={t.shelfLabel}
-          open={open ? open.ref : null}
-        >
-          {open && (
-            <CartridgeSheet
-              reference={open.ref}
-              {...(open.xp?.hue === undefined || open.xp.hue === null
-                ? {}
-                : { hue: open.xp.hue })}
-              name={open.name}
-              blurb={open.blurb}
-              cover={open.xp?.cover ?? null}
-              facts={open.xp === null ? t.notHereAnyMore : describeRules(open.xp, t.rules)}
-              badge={
-                open.xp === null
-                  ? t.goneChip
-                  : open.xp.draft
-                    ? t.draft
-                    : open.xp.sketch
-                      ? // The engine's own name, so no dictionary - beside the
-                        // source, because "p5.js" answers what and not whose.
-                        `p5.js · ${t.sources[open.xp.source]}`
-                      : t.sources[open.xp.source]
-              }
-              note={notes(open)}
-              closeLabel={t.close}
-              noPicture={t.noPicture}
-              onClose={() => setReading(null)}
+      <XpCards
+        rows={rows}
+        open={reading}
+        onToggle={(ref) => setReading(reading === ref ? null : ref)}
+        t={t}
+        lead={(row) => {
+          if (blocked !== null || row.xp === null) return null
+          if (onShelf) return lead?.(row) ?? null
+          return (
+            <button
+              type="button"
+              onClick={() => takeIn(row)}
+              disabled={pending}
+              aria-label={`${t.takeIn}: ${row.name}`}
+              className={CARD_LEAD}
             >
-              {verbs(open, onShelf, true)}
-            </CartridgeSheet>
-          )}
-        </CartridgeShelf>
-      </>
+              {busy === row.ref ? t.taking : t.takeIn}
+            </button>
+          )
+        }}
+        more={(row) => (
+          <>
+            {notes(row)}
+            {verbs(row, onShelf)}
+          </>
+        )}
+      />
     )
   }
 
@@ -551,7 +478,7 @@ export function XpPicker({
 
             {notes(row)}
 
-            {verbs(row, onShelf, false)}
+            {verbs(row, onShelf)}
           </div>
         )}
       </li>
@@ -587,8 +514,8 @@ export function XpPicker({
             {t.noneTakenIn}
           </p>
         ) : (
-          view === 'shelf' ? (
-            drawShelf(shelved, true)
+          view === 'cards' ? (
+            drawCards(shelved, true)
           ) : (
             <ul className="space-y-1.5">{shelved.map((row) => drawRow(row, true))}</ul>
           )
@@ -605,14 +532,14 @@ export function XpPicker({
               {t.everythingElse}
             </h3>
           )}
-          {view === 'shelf' && (rest.length > 8 || seek !== '' || from !== 'all') && (
+          {view === 'cards' && (rest.length > 8 || seek !== '' || from !== 'all') && (
             <div className="mb-4 flex flex-wrap items-center gap-2">
               <input
                 value={seek}
                 onChange={(event) => setSeek(event.target.value)}
                 placeholder={t.findALevel}
                 aria-label={t.findALevel}
-                className="min-w-[10rem] flex-1 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-accent focus:outline-none"
+                className="min-h-11 min-w-[10rem] flex-1 rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted/60 focus:border-accent focus:outline-none"
               />
               {offered.length > 1 &&
                 (['all', ...offered] as const).map((option) => (
@@ -621,7 +548,7 @@ export function XpPicker({
                     type="button"
                     onClick={() => setFrom(option)}
                     aria-pressed={from === option}
-                    className={`rounded-lg border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] transition ${
+                    className={`min-h-11 rounded-lg border px-3 font-mono text-[10px] uppercase tracking-[0.15em] transition ${
                       from === option
                         ? 'border-accent bg-accent/10 text-accent'
                         : 'border-line text-ink-muted hover:border-accent/60'
@@ -632,8 +559,8 @@ export function XpPicker({
                 ))}
             </div>
           )}
-          {view === 'shelf' ? (
-            drawShelf(sought, false)
+          {view === 'cards' ? (
+            drawCards(sought, false)
           ) : (
             <ul className="space-y-1.5">{rest.map((row) => drawRow(row, false))}</ul>
           )}

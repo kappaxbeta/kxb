@@ -1,3 +1,4 @@
+import { t } from '../german'
 import { JOBS, type Job } from '../rules'
 import { JOB_COLOURS } from '../scene'
 import { JOB_NAMES } from './lines'
@@ -15,7 +16,7 @@ export function JobChip({ job, small = false }: { job: Job; small?: boolean }) {
       <svg viewBox="0 0 24 24" width="1.25em" height="1.25em" fill="currentColor" fillRule="evenodd" aria-hidden="true">
         <path d={DRAWN[job]} />
       </svg>
-      {small ? <span className="sr-only">{JOB_NAMES[job]}</span> : JOB_NAMES[job]}
+      {small ? <span className="sr-only">{t.any(JOB_NAMES[job])}</span> : t.any(JOB_NAMES[job])}
     </span>
   )
 }

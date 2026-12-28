@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { t } from '../german'
 import styles from './box.module.css'
 
 /**
@@ -18,7 +19,7 @@ export function Box({ children }: { children: ReactNode }) {
   return (
     <div className={`${styles.box} font-pixel`} data-cover>
       <div className={styles.spine} aria-hidden="true">
-        <span>VAPORWAVE · VILLAGE · TECHNO</span>
+        <span>{t('VAPORWAVE · VILLAGE · TECHNO')}</span>
       </div>
       <div className={styles.front}>
         <div className={styles.header}>KXB ARCADE</div>
@@ -38,15 +39,15 @@ export function Box({ children }: { children: ReactNode }) {
             <polygon points={BURST} fill="#fffb96" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
           </svg>
           <span>
-            BUY A
+            {t('BUY A')}
             <br />
-            HOUSE WITH
+            {t('HOUSE WITH')}
             <br />
-            FRUIT*
-            <small>the bank is a vending machine</small>
+            {t('FRUIT*')}
+            <small>{t('the bank is a vending machine')}</small>
           </span>
         </p>
-        <p className={styles.footnote}>*it is a tent. it has potential.</p>
+        <p className={styles.footnote}>{t('*it is a tent. it has potential.')}</p>
       </div>
     </div>
   )

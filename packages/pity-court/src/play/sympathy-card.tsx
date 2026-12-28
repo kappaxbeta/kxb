@@ -1,5 +1,6 @@
 import { Emblem } from '../art/emblem'
 import { FACES, type Card } from '../cases'
+import { t } from '../german'
 import styles from './sympathy-card.module.css'
 
 /** One sympathy card, face up. Where it can be played it is a button; otherwise it is a picture of one. */
@@ -11,9 +12,9 @@ export function SympathyCard({ card, open, onPlay, wide }: { card: Card; open?: 
         <Emblem card={card} />
       </span>
       <span className={styles.words}>
-        <b>{name}</b>
-        <span>{does}</span>
-        {onPlay && <em>{open ? 'PLAY IT' : when === 'voting' ? 'FOR THE VOTE' : 'NOT NOW'}</em>}
+        <b>{t.any(name)}</b>
+        <span>{t.any(does)}</span>
+        {onPlay && <em>{open ? t('PLAY IT') : when === 'voting' ? t('FOR THE VOTE') : t('NOT NOW')}</em>}
       </span>
     </>
   )

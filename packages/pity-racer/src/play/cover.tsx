@@ -1,13 +1,14 @@
 'use client'
 
 import { useState } from 'react'
+import { t } from '../german'
 import { LAPS, MOST_CARS, PACE, PACES, type Settings } from '../race'
-import type { Course } from '../track'
+import { readName, type Course } from '../track'
 import styles from './cover.module.css'
 import { CourseMap } from './map'
 import type { Records } from './records'
 import { Footnote, Kana, Spine, Sticker, Title } from './sleeve'
-import { clock, type View } from './view'
+import { clock, comma, type View } from './view'
 
 /**
  * The cover, over a race that is already going round without you.
@@ -55,28 +56,28 @@ export function Cover({
       <div className={styles.body}>
         <header className={styles.head}>
           <span>KXB ARCADE</span>
-          <span>{best === undefined ? 'BEST -:--' : `BEST ${clock(best)}`}</span>
+          <span>{t('BEST {time}', { time: best === undefined ? '-:--' : clock(best) })}</span>
         </header>
         <div className={styles.rule} />
         <Title />
         <Kana />
         <Sticker />
 
-        <section className={styles.course} aria-label="Course">
+        <section className={styles.course} aria-label={t('Course')}>
           <CourseMap course={course} className={styles.map} />
           <div>
-            <h2>{course.name}</h2>
+            <h2>{readName(course.name)}</h2>
             <p>
-              {(course.road.length / 1000).toFixed(1)} KM · {course.loops} {course.loops === 1 ? 'LOOPING' : 'LOOPINGS'}
-              {course.twists > 0 && ` · ${course.twists} ${course.twists === 1 ? 'CORKSCREW' : 'CORKSCREWS'}`}
+              {comma((course.road.length / 1000).toFixed(1))} KM · {t(course.loops === 1 ? '{n} LOOPING' : '{n} LOOPINGS', { n: course.loops })}
+              {course.twists > 0 && ` · ${t(course.twists === 1 ? '{n} CORKSCREW' : '{n} CORKSCREWS', { n: course.twists })}`}
             </p>
             <p className={styles.code}>
-              CODE {course.code}
+              {t('CODE {code}', { code: course.code })}
             </p>
           </div>
           {choosing && (
             <button type="button" className={styles.small} onClick={onReroll}>
-              NEW COURSE
+              {t('NEW COURSE')}
             </button>
           )}
         </section>
@@ -85,47 +86,47 @@ export function Cover({
           {online && (
             <p className={styles.say} role="status">
               {!view.settled
-                ? 'Finding the room…'
+                ? t('Finding the room…')
                 : running
-                  ? 'A race is on. You are on the next grid.'
+                  ? t('A race is on. You are on the next grid.')
                   : view.others.length > 0
-                    ? `Here with ${view.others.join(', ')}${view.owner ? '' : ' · they choose the course, anybody can start'}`
-                    : 'Just you so far. Send somebody the link.'}
+                    ? t(view.owner ? 'Here with {names}' : 'Here with {names} · they choose the course, anybody can start', { names: view.others.join(', ') })
+                    : t('Just you so far. Send somebody the link.')}
             </p>
           )}
           {notice && <p className={styles.say}>{notice}</p>}
           <div className={styles.row}>
             <button type="button" autoFocus className={styles.start} data-pad-first onClick={onPlay} disabled={!view.settled || !view.canStart}>
-              {view.asking ? 'ASKING…' : 'START'}
+              {view.asking ? t('ASKING…') : t('START')}
             </button>
-            <div className={styles.stepper} role="group" aria-label="Cars on the grid">
-              <button type="button" aria-label="One car fewer" disabled={!choosing || settings.cars <= Math.max(1, people)} onClick={() => onSettings({ cars: settings.cars - 1 })}>
+            <div className={styles.stepper} role="group" aria-label={t('Cars on the grid')}>
+              <button type="button" aria-label={t('One car fewer')} disabled={!choosing || settings.cars <= Math.max(1, people)} onClick={() => onSettings({ cars: settings.cars - 1 })}>
                 −
               </button>
               <output aria-live="polite">
-                <b>{Math.max(settings.cars, people)}</b> {Math.max(settings.cars, people) === 1 ? 'CAR' : 'CARS'}
+                <b>{Math.max(settings.cars, people)}</b> {Math.max(settings.cars, people) === 1 ? t('CAR') : t('CARS')}
               </output>
-              <button type="button" aria-label="One car more" disabled={!choosing || settings.cars >= MOST_CARS} onClick={() => onSettings({ cars: settings.cars + 1 })}>
+              <button type="button" aria-label={t('One car more')} disabled={!choosing || settings.cars >= MOST_CARS} onClick={() => onSettings({ cars: settings.cars + 1 })}>
                 +
               </button>
             </div>
-            <button type="button" className={styles.choice} disabled={!choosing} title="How many laps" onClick={() => onSettings({ laps: after<number>(LAPS, settings.laps) })}>
-              {settings.laps} {settings.laps === 1 ? 'LAP' : 'LAPS'}
+            <button type="button" className={styles.choice} disabled={!choosing} title={t('How many laps')} onClick={() => onSettings({ laps: after<number>(LAPS, settings.laps) })}>
+              {t(settings.laps === 1 ? '{n} LAP' : '{n} LAPS', { n: settings.laps })}
             </button>
-            <button type="button" className={styles.choice} disabled={!choosing} title="How fast everybody is" onClick={() => onSettings({ pace: after(PACES, settings.pace) })}>
-              {PACE[settings.pace].label}
+            <button type="button" className={styles.choice} disabled={!choosing} title={t('How fast everybody is')} onClick={() => onSettings({ pace: after(PACES, settings.pace) })}>
+              {t.any(PACE[settings.pace].label)}
             </button>
             {invite && <Invite link={invite} />}
             {onTogether && (
-              <button type="button" className={styles.choice} title="Open a room and send the link to somebody" onClick={onTogether}>
-                WITH FRIENDS
+              <button type="button" className={styles.choice} title={t('Open a room and send the link to somebody')} onClick={onTogether}>
+                {t('WITH FRIENDS')}
               </button>
             )}
             <Footnote />
           </div>
           {records && records.races > 0 && (
             <p className={styles.say}>
-              {records.wins} WON OF {records.races}
+              {t('{n} WON OF {m}', { n: records.wins, m: records.races })}
             </p>
           )}
         </footer>
@@ -143,12 +144,12 @@ function Invite({ link }: { link: string }) {
       window.setTimeout(() => setCopied(false), 1800)
     } catch {
       // No clipboard here: show the link itself, which can at least be selected.
-      window.prompt('Send this to somebody', link)
+      window.prompt(t('Send this to somebody'), link)
     }
   }
   return (
     <button type="button" className={styles.choice} onClick={copy}>
-      {copied ? 'LINK COPIED' : 'COPY INVITE'}
+      {copied ? t('LINK COPIED') : t('COPY INVITE')}
     </button>
   )
 }

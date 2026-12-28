@@ -3,6 +3,7 @@
 import { useState, type PointerEvent, type ReactNode } from 'react'
 
 import styles from './bowling.module.css'
+import { t } from './german'
 
 /**
  * The cover: a foil trading card floating over the live lane.
@@ -74,9 +75,9 @@ export function CoverTitle() {
       {/* Two lines on purpose: who, then what. Left to wrap, it broke mid-phrase. */}
       <span className={styles.coverKicker}>
         <span className={styles.kickerLine}>
-          <strong className={styles.coverBy}>kxb.team</strong> presents
+          <strong className={styles.coverBy}>kxb.team</strong> {t('presents')}
         </span>
-        <span className={styles.kickerLine}>a holographic bowling</span>
+        <span className={styles.kickerLine}>{t('a holographic bowling')}</span>
       </span>
       <h1 className={styles.coverTitle}>
         <span className={styles.holoText}>Pity</span>

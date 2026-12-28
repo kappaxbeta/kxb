@@ -1,4 +1,5 @@
 import { mine, type Session } from '../net'
+import { called, t } from '../german'
 import { BOOSTER_NAMES, isBooster, ARSENAL, type Cue, type WeaponKind } from '../rules'
 import { THINGS, tintOf } from '../scene'
 
@@ -29,14 +30,18 @@ export function report(news: News, session: Session, cues: readonly Cue[]): News
   const { match, me } = session
   const you = mine(session)
   const own = (id: string) => session.playing && id === me.id
-  const called = (id: string) => (own(id) ? 'YOU' : (match.fighters.get(id)?.name ?? 'SOMEONE').toUpperCase())
+  // Yourself stays YOU in here: the HUD looks for that line, and says it in the reader's language.
+  const nameOf = (id: string) => {
+    const fighter = match.fighters.get(id)
+    return own(id) ? 'YOU' : called((fighter?.name ?? 'SOMEONE').toUpperCase(), fighter?.isBot)
+  }
   for (const cue of cues) {
     if (cue.type === 'died') {
       const line: Line = {
         id: next(),
-        by: cue.by === cue.who ? '' : called(cue.by),
+        by: cue.by === cue.who ? '' : nameOf(cue.by),
         byTint: tintOf(cue.by, own(cue.by)),
-        who: called(cue.who),
+        who: nameOf(cue.who),
         whoTint: tintOf(cue.who, own(cue.who)),
         weapon: cue.weapon,
         head: cue.head,
@@ -49,8 +54,8 @@ export function report(news: News, session: Session, cues: readonly Cue[]): News
           tick: { id: next(), head: cue.head, kill: true },
           word: {
             id: next(),
-            text: RUNS[run] ?? (cue.head ? 'BETWEEN THE EYES' : 'GOT THEM'),
-            small: `${called(cue.who)} · ${ARSENAL[cue.weapon].name}`,
+            text: t.any(RUNS[run] ?? (cue.head ? 'BETWEEN THE EYES' : 'GOT THEM')),
+            small: `${nameOf(cue.who)} · ${t.any(ARSENAL[cue.weapon].name)}`,
             tint: line.whoTint,
           },
         }
@@ -64,13 +69,13 @@ export function report(news: News, session: Session, cues: readonly Cue[]): News
       after = { ...after, stings: [...after.stings.slice(-3), { id: next(), angle }] }
     } else if (cue.type === 'took' && own(cue.who)) {
       const text = isBooster(cue.kind) ? BOOSTER_NAMES[cue.kind] : ARSENAL[cue.kind].name
-      after = { ...after, word: { id: next(), text, small: SAYS[cue.kind] ?? null, tint: THINGS[cue.kind] } }
+      after = { ...after, word: { id: next(), text: t.any(text), small: t.any(SAYS[cue.kind] ?? '') || null, tint: THINGS[cue.kind] } }
     } else if (cue.type === 'arrived' && own(cue.who) && cue.gift) {
-      after = { ...after, word: { id: next(), text: 'PITY', small: cue.gift, tint: THINGS.heart } }
+      after = { ...after, word: { id: next(), text: t('PITY'), small: t.any(cue.gift), tint: THINGS.heart } }
     } else if (cue.type === 'started') {
       after = {
         ...noNews(),
-        word: { id: next(), text: 'FIGHT', small: `first to ${match.settings.target}`, tint: '#ffffff' },
+        word: { id: next(), text: t('FIGHT'), small: t('first to {n}', { n: match.settings.target }), tint: '#ffffff' },
       }
     }
   }

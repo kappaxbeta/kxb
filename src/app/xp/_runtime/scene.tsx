@@ -32,6 +32,7 @@ import type { EmoteId } from '@/app/xp/_runtime/body/emotes'
 import { enterVr, headsetAvailable } from '@/app/xp/_runtime/input/vr'
 import { adopt, claimFor, greeting, type SceneClaim } from '@/app/xp/_hosts/room-scene'
 import { controlLines, hudLines } from '@/app/xp/_runtime/input/vr-hud'
+import { LevelWords, ownWords } from '@/app/xp/_runtime/own-words'
 import { VrPanel } from '@/app/xp/_runtime/hud/vr-panel'
 import type { Run } from '@/app/xp/_runtime/match/race'
 import type { Standing } from '@/app/xp/_runtime/match/standings'
@@ -197,9 +198,11 @@ export function XpScene(props: Parameters<typeof XpLevelScene>[0]) {
     )
   }
   return (
-    <NeedsArt name={props.xp.name}>
-      <XpLevelScene {...props} />
-    </NeedsArt>
+    <LevelWords words={props.xp.words}>
+      <NeedsArt name={props.xp.name}>
+        <XpLevelScene {...props} />
+      </NeedsArt>
+    </LevelWords>
   )
 }
 
@@ -971,9 +974,10 @@ function XpLevelScene({
   )
 
   const [phase, setPhase] = useState<string | null>(null)
+  const own = useMemo(() => ownWords(xp.words, locale), [xp.words, locale])
   /** What a gamepad does in this level, and what is printed on the one that is plugged in. */
   const over = match?.phase === 'over'
-  const padSheet = useMemo(() => levelSheet(here, over, xpDict(locale).controls), [here, over, locale])
+  const padSheet = useMemo(() => levelSheet(here, over, xpDict(locale).controls, own), [here, over, locale, own])
   const pad = usePadSheet(padSheet)
 
   /**
@@ -2212,8 +2216,8 @@ function XpLevelScene({
                   }
                 : {}),
               ...(rolled ? { rolled } : {}),
-            })}
-            controls={controlLines(xp.player.keys ?? [])}
+            }, own)}
+            controls={controlLines(xp.player.keys ?? [], own)}
           />
         </Canvas>
       </div>
@@ -2421,6 +2425,7 @@ function XpLevelScene({
           canChat: chat !== null,
           pad,
           words: xpDict(locale).controls,
+          own,
         })}
         onClose={() => setShowControls(false)}
         isTouch={isTouch}

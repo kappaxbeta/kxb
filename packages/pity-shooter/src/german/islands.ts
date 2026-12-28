@@ -1,0 +1,28 @@
+/** The two halves of an island's name. Every place is a plural, so that every feeling fits in front of it. */
+export const ISLANDS = {
+  SORRY: 'REUMÜTIGE',
+  TENDER: 'ZARTE',
+  LONELY: 'EINSAME',
+  GENTLE: 'SANFTE',
+  WISTFUL: 'WEHMÜTIGE',
+  REGRET: 'BEDAUERLICHE',
+  UNLUCKY: 'GLÜCKLOSE',
+  CONSOLATION: 'TRÖSTLICHE',
+  NEARLY: 'UNGEFÄHRE',
+  SULKING: 'SCHMOLLENDE',
+  FORGIVEN: 'BEGNADIGTE',
+  HEARTFELT: 'HERZLICHE',
+
+  DUNES: 'DÜNEN',
+  DRIFTS: 'VERWEHUNGEN',
+  SWELLS: 'WOGEN',
+  STEPS: 'STUFEN',
+  TERRACES: 'TERRASSEN',
+  SHELVES: 'SIMSE',
+  CRATERS: 'KRATER',
+  BOWLS: 'KUHLEN',
+  HOLLOWS: 'MULDEN',
+  SHARDS: 'SCHERBEN',
+  BLADES: 'KLINGEN',
+  TEETH: 'ZÄHNE',
+} as const

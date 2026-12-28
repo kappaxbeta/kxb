@@ -1,6 +1,8 @@
 'use client'
 
+import { t } from '../german'
 import type { Tick } from '../market/price'
+import { decimal } from './decimal'
 
 /**
  * The price, the line behind it, and nothing else.
@@ -67,8 +69,8 @@ export function Ticker({ price, change, ticks, window }: TickerProps) {
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
         <div className="flex items-baseline gap-2">
-          <span className="font-mono text-3xl tabular-nums text-white">{price.toFixed(3)}</span>
-          <span className="text-xs uppercase tracking-widest text-white/40">coins</span>
+          <span className="font-mono text-3xl tabular-nums text-white">{decimal(price.toFixed(3))}</span>
+          <span className="text-xs uppercase tracking-widest text-white/40">{t('coins')}</span>
         </div>
         <div className="text-right">
           <div
@@ -76,7 +78,7 @@ export function Ticker({ price, change, ticks, window }: TickerProps) {
             style={{ color: stroke }}
           >
             {up ? '+' : ''}
-            {(change * 100).toFixed(2)}%
+            {decimal((change * 100).toFixed(2))}%
           </div>
           <div className="text-[10px] uppercase tracking-widest text-white/30">{window}</div>
         </div>

@@ -18,5 +18,10 @@
   },
   "frame": {
     "game": "pity-racer"
+  },
+  "words": {
+    "de": {
+      "A neon kart race over a vaporwave sunset, on a course grown from a five-letter code: loopings, corkscrews, boosters and boxes, a new one whenever you like. Six cars unless you say otherwise, on your own against bots or with friends in the seats. Drift for sparks, sit in a slipstream, and the further back you fall the better your boxes get.": "Ein Neon-Kartrennen über einem Vaporwave-Sonnenuntergang, auf einer Strecke, die aus einem Code mit fünf Buchstaben wächst: Loopings, Korkenzieher, Booster und Kisten, und eine neue, wann immer du willst. Sechs Wagen, wenn du nichts anderes sagst, allein gegen Bots oder mit Freunden am Steuer. Drifte für Funken, häng dich in den Windschatten, und je weiter du zurückfällst, desto besser werden deine Kisten."
+    }
   }
 }

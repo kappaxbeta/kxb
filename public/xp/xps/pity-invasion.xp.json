@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity-invasion"
+  },
+  "words": {
+    "de": {
+      "Waves of holographic aliens march down over a striped hyperwave sun. Slide to steer, hold to fire, chip your crystal shields and shoot the prism for a bonus. Lose a ship and the invaders feel sorry for you: they slow down, then hand you a triple shot, then a bubble.": "Wellen holografischer Aliens marschieren über eine gestreifte Hyperwave-Sonne herab. Wisch zum Steuern, halte zum Feuern, knabber an deinen Kristallschilden und schieß für einen Bonus auf das Prisma. Verlier ein Schiff, und die Invasoren haben Mitleid: Erst werden sie langsamer, dann schenken sie dir einen Dreifachschuss, dann eine Blase."
+    }
   }
 }

@@ -23,5 +23,11 @@
   },
   "frame": {
     "game": "boxing"
+  },
+  "words": {
+    "de": {
+      "Boxing": "Boxen",
+      "Three rounds, two corners, and a jab that is seventy milliseconds of nothing before it can hurt anybody. Block, slip or parry - each of the three beats something the others lose to, and the uppercut goes straight through a guard. Not a level: this document names a game the host runs, built on the XP engine as its own package.": "Drei Runden, zwei Ecken und ein Jab, der siebzig Millisekunden lang nichts tut, bevor er jemandem wehtun kann. Blocken, ausweichen oder parieren: Jedes davon schlägt etwas, woran die anderen scheitern, und der Aufwärtshaken geht glatt durch die Deckung. Kein Level: Dieses Dokument nennt ein Spiel, das der Host ausführt, als eigenes Paket auf der XP-Engine gebaut."
+    }
   }
 }

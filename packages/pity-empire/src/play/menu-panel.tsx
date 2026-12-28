@@ -1,3 +1,4 @@
+import { t } from '../german'
 import type { Desk, Desktop } from './desk'
 import styles from './hud.module.css'
 import type { View } from './view'
@@ -11,31 +12,31 @@ export function MenuPanel({ view, desk, desktop }: { view: View; desk: Desk; des
           <li key={one.id}>
             <span>
               {one.name}
-              {one.id === view.me && ' (you)'}
+              {one.id === view.me && t(' (you)')}
             </span>
-            <small>{!one.alive ? 'out of the war' : `${one.planets} ${one.planets === 1 ? 'planet' : 'planets'}${one.away ? ' · away, the computer plays' : ''}`}</small>
+            <small>{!one.alive ? t('out of the war') : `${t(one.planets === 1 ? '{n} planet' : '{n} planets', { n: one.planets })}${one.away ? t(' · away, the computer plays') : ''}`}</small>
           </li>
         ))}
       </ul>
-      {view.online && <p className={styles.note}>{view.friends.length > 0 ? `${view.friends.join(', ')} is here.` : 'The other player is not here. The computer keeps their chair warm.'}</p>}
+      {view.online && <p className={styles.note}>{view.friends.length > 0 ? t('{names} is here.', { names: view.friends.join(', ') }) : t('The other player is not here. The computer keeps their chair warm.')}</p>}
       <button type="button" className={styles.main} onClick={() => desk.set({ panel: 'saves' })}>
-        SAVE · LOAD · SHARE
+        {t('SAVE · LOAD · SHARE')}
       </button>
       <button type="button" className={styles.plain} onClick={() => desk.toggleSound()}>
-        SOUND {desktop.loud ? 'ON' : 'OFF'}
+        {desktop.loud ? t('SOUND ON') : t('SOUND OFF')}
       </button>
       <button type="button" className={styles.plain} aria-pressed={desktop.keepTool} onClick={() => desk.toggleKeepTool()}>
-        KEEP BUILDING UNTIL DONE: {desktop.keepTool ? 'ON' : 'OFF'}
+        {desktop.keepTool ? t('KEEP BUILDING UNTIL DONE: ON') : t('KEEP BUILDING UNTIL DONE: OFF')}
       </button>
       <details className={styles.help}>
-        <summary>How to get about</summary>
-        <p>Drag to move, pinch or scroll to zoom. Turn two fingers to turn the view, or right-drag, or Q and E. Tap a building to see inside.</p>
-        <p>Tap a soldier, a kind, ALL, or draw a FRAME (shift-drag with a mouse). Then tap where to go. Two taps on a soldier take everybody of that kind.</p>
-        <p>To take a planet: ships and a dropship with troops, clear the sky, land on a side, break the citadel.</p>
-        <p>1, 2 and 3 switch between city, orbit and galaxy. B builds, G gathers everybody, space pauses, Escape puts things down.</p>
+        <summary>{t('How to get about')}</summary>
+        <p>{t('Drag to move, pinch or scroll to zoom. Turn two fingers to turn the view, or right-drag, or Q and E. Tap a building to see inside.')}</p>
+        <p>{t('Tap a soldier, a kind, ALL, or draw a FRAME (shift-drag with a mouse). Then tap where to go. Two taps on a soldier take everybody of that kind.')}</p>
+        <p>{t('To take a planet: ships and a dropship with troops, clear the sky, land on a side, break the citadel.')}</p>
+        <p>{t('1, 2 and 3 switch between city, orbit and galaxy. B builds, G gathers everybody, space pauses, Escape puts things down.')}</p>
       </details>
       <button type="button" className={styles.plain} onClick={() => void desk.leave()}>
-        SAVE AND LEAVE
+        {t('SAVE AND LEAVE')}
       </button>
     </>
   )

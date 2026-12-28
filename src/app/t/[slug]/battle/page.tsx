@@ -82,7 +82,7 @@ export default async function BattleHubPage({
    * surface where it matters most, and it had none: everything publishable
    * anywhere arrived as one undifferentiated grid.
    */
-  const shelf = await readShelf(supabase, tenant.id, xpOpen(context))
+  const shelf = await readShelf(supabase, tenant.id, xpOpen(context), undefined, await readLocale())
 
   /*
    * Every row the wizard can actually summon on, with the shelf's answer

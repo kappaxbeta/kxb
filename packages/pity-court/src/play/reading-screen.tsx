@@ -1,4 +1,5 @@
 import { Judge } from '../art/judge'
+import { t } from '../german'
 import { CaseLine } from './case-line'
 import { Paper, Said } from './paper'
 import { Plays } from './plays'
@@ -25,7 +26,7 @@ export function ReadingScreen({ view }: { view: View }) {
             )}
           </div>
           <Plays view={view} />
-          <ol className={styles.dots} aria-label={`Exhibit ${view.shown + 1} of ${view.exhibits.length}`}>
+          <ol className={styles.dots} aria-label={t('Exhibit {n} of {all}', { n: view.shown + 1, all: view.exhibits.length })}>
             {view.exhibits.map((one) => (
               <li key={one.index} data-on={one.index <= view.shown || undefined} />
             ))}

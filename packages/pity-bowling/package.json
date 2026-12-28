@@ -10,6 +10,7 @@
     "iwer": "^2.3.0"
   },
   "dependencies": {
-    "@kxb/gamepad": "workspace:*"
+    "@kxb/gamepad": "workspace:*",
+    "@kxb/tongue": "workspace:*"
   }
 }

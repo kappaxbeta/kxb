@@ -12,6 +12,7 @@
     "./table": "./src/table.ts"
   },
   "dependencies": {
-    "@kxb/gamepad": "workspace:*"
+    "@kxb/gamepad": "workspace:*",
+    "@kxb/tongue": "workspace:*"
   }
 }

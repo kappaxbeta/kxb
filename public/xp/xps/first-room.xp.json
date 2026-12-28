@@ -333,5 +333,11 @@
         "height": 4
       }
     ]
+  },
+  "words": {
+    "de": {
+      "First room": "Erster Raum",
+      "A hand-written document, to prove the runtime reads one. The stairs climb because a model's collision is its measured shape rather than its box; the way out is a gap in the wall, because a 1.6-metre doorway does not fit a one-metre grid.": "Ein von Hand geschriebenes Dokument, als Beweis, dass die Laufzeit eines lesen kann. Die Treppe lässt sich steigen, weil ein Modell mit seiner gemessenen Form zusammenstößt und nicht mit seinem Kasten. Hinaus geht es durch eine Lücke in der Wand, denn eine 1,6 Meter breite Tür passt nicht in ein Raster von einem Meter."
+    }
   }
 }

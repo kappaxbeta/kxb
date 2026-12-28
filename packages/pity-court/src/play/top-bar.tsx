@@ -1,3 +1,4 @@
+import { t } from '../german'
 import type { Clerk } from './clerk'
 import styles from './top-bar.module.css'
 import type { View } from './view'
@@ -13,22 +14,20 @@ export function TopBar({ view, muted, clerk, onPeople }: { view: View; muted: bo
     <header className={styles.bar}>
       <p className={styles.title}>
         {view.phase !== 'done' && (
-          <span>
-            CASE {view.no}/{view.of}
-          </span>
+          <span>{t('CASE {n}/{all}', { n: view.no, all: view.of })}</span>
         )}
-        <b>{PAGES[view.phase]}</b>
+        <b>{t.any(PAGES[view.phase])}</b>
       </p>
       {timed && (
-        <span className={styles.clock} role="timer" aria-label="Seconds left" data-soon={view.left <= 10 || undefined}>
+        <span className={styles.clock} role="timer" aria-label={t('Seconds left')} data-soon={view.left <= 10 || undefined}>
           {view.left}
         </span>
       )}
       <button type="button" onClick={onPeople}>
-        PEOPLE
+        {t('PEOPLE')}
       </button>
-      <button type="button" aria-label={muted ? 'Sound on' : 'Sound off'} aria-pressed={muted} onClick={clerk.mute}>
-        {muted ? 'MUTED' : 'SOUND'}
+      <button type="button" aria-label={muted ? t('Sound on') : t('Sound off')} aria-pressed={muted} onClick={clerk.mute}>
+        {muted ? t('MUTED') : t('SOUND')}
       </button>
     </header>
   )

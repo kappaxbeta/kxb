@@ -24,6 +24,7 @@ import {
   type BuiltinOverlays,
 } from '@/domain/xps/builtins'
 import { builtinCovers, projectCover } from '@/domain/xps/covers'
+import { saidOf } from '@/domain/xps/said'
 import { type XpRef, formatXpRef, parseXpRef } from '@/domain/xps/ref'
 import type { Client } from '@/es/store'
 
@@ -224,11 +225,13 @@ export const PLAYABLE_MAX = PICKER_LIMIT * 40
  *
  * `limit` is how many projects, newest first; the picker's cap unless a page
  * asks for more. `xpId` narrows both queries to one project - see
- * `resolvePlayableXp`, which is why this exists at all.
+ * `resolvePlayableXp`, which is why this exists at all. `locale` is whose
+ * language the levels we ship are listed in; a project's name is its author's.
  */
 export interface PlayableScope {
   limit?: number
   xpId?: string
+  locale?: string
 }
 
 export interface PlayableList {
@@ -296,6 +299,8 @@ export async function listBuiltinXps(
    * the right one (the tests, and the operator catalogue at `/xp`).
    */
   overlays: BuiltinOverlays = NO_OVERLAY,
+  /** Whose language the names and blurbs come in. Absent means as written - see `saidOf`. */
+  locale?: string,
 ): Promise<BuiltinXp[]> {
   try {
     // The union rather than the directory - see `listBuiltinIds`: a level put in
@@ -314,13 +319,14 @@ export async function listBuiltinXps(
           // room would actually open rather than what shipped.
           const document = overlay?.document ?? (await readShippedDocument(id))
           if (!document) return null
+          const said = saidOf(document, locale)
           return {
             ...summarise(
               formatXpRef({ kind: 'builtin', id }),
               'builtin',
               false,
-              document.name,
-              document.blurb ?? null,
+              said.name,
+              said.blurb,
               covers.get(id) ?? null,
               document.finish ?? null,
               document.hue ?? null,
@@ -455,7 +461,7 @@ export async function listPlayableXps(
   const overlays = await readBuiltinOverlays(supabase)
 
   const [builtins, projects] = await Promise.all([
-    listBuiltinXps(overlays),
+    listBuiltinXps(overlays, scope.locale),
     listProjects(supabase, tenantId, scope),
   ])
 

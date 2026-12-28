@@ -87,6 +87,8 @@ export interface BoxingWords {
     waitingSomebody: string
     /** The seat with nobody in it. */
     empty: string
+    /** Over the bar of a corner nobody has come to yet. */
+    waitingName: string
     ready: string
     imReady: string
     invite: string
@@ -213,6 +215,7 @@ export const BOXING_EN: BoxingWords = {
     bothHere: 'Both corners are here',
     waitingSomebody: 'Waiting for somebody',
     empty: 'Empty',
+    waitingName: 'Waiting…',
     ready: 'Ready — waiting for the other corner',
     imReady: "I'm ready",
     invite: 'invite somebody',
@@ -307,6 +310,7 @@ export const BOXING_DE: BoxingWords = {
     bothHere: 'Beide Ecken sind da',
     waitingSomebody: 'Warte auf jemanden',
     empty: 'Leer',
+    waitingName: 'Kommt noch …',
     ready: 'Bereit — warte auf die andere Ecke',
     imReady: 'Ich bin bereit',
     invite: 'jemanden einladen',
@@ -403,6 +407,7 @@ export const BOXING_BG: BoxingWords = {
     bothHere: 'И двата ъгъла са тук',
     waitingSomebody: 'Чака се някой',
     empty: 'Празно',
+    waitingName: 'Чакаме…',
     ready: 'Готов — чака се другият ъгъл',
     imReady: 'Готов съм',
     invite: 'покани някого',

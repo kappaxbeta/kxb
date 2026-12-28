@@ -11,7 +11,8 @@ import {
   stickAt,
   type Push,
 } from '@/app/xp/_runtime/input/touch'
-import { countUp, thumbKeys } from '@/app/xp/_runtime/input/touch-keys'
+import { useOwnWords } from '@/app/xp/_runtime/own-words'
+import { countUp, faceOf, thumbKeys } from '@/app/xp/_runtime/input/touch-keys'
 import type { Hand } from '@/lib/controls/hand'
 import { useHand } from '@/lib/controls/use-hand'
 import { insideApp } from '@/lib/inside-app'
@@ -334,6 +335,7 @@ export function TouchControls({
   const layout = LAYOUT[hand]
 
   const actions = useMemo(() => thumbKeys(keys), [keys])
+  const own = useOwnWords()
   /**
    * The tap-versus-hold rule, borrowed rather than rewritten.
    *
@@ -659,8 +661,8 @@ export function TouchControls({
               key={action.does}
               {...{ [COOL_KEY]: action.does }}
               type="button"
-              aria-label={action.title}
-              title={action.title}
+              aria-label={own(action.title)}
+              title={own(action.title)}
               className="hud-touch-btn pointer-events-auto relative shrink-0 uppercase tracking-wide"
               /* `pan-y` inline, because `.hud-touch-btn` is unlayered CSS and
                  its `touch-action: none` outranks the Tailwind utility - the
@@ -693,7 +695,7 @@ export function TouchControls({
                 bump(presses.up(action.does, event.timeStamp))
               }}
             >
-              {action.label}
+              {faceOf(own(action.does))}
               {/*
                 The wait, round the inside of the circle rather than round the
                 outside of it. The rail scrolls, so anything drawn past the

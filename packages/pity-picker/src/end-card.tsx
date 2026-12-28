@@ -1,6 +1,7 @@
 'use client'
 
 import type { Snapshot } from './engine'
+import { t } from './german'
 import { verdict } from './pity'
 import styles from './picker.module.css'
 
@@ -21,27 +22,27 @@ export function EndCard({
 }) {
   return (
     <div className={`${styles.end} font-pixel`}>
-      <div className={styles.card} role="dialog" aria-label="Run over">
-        <span className={styles.kicker}>RUN OVER</span>
+      <div className={styles.card} role="dialog" aria-label={t('Run over')}>
+        <span className={styles.kicker}>{t('RUN OVER')}</span>
         <span className={`${styles.final} ${styles.holo}`}>{snapshot.score}</span>
         <div className={styles.stats}>
           <span>
-            <b>{snapshot.cleared}</b>MAZES
+            <b>{snapshot.cleared}</b>{t('MAZES')}
           </span>
           <span>
-            <b>{snapshot.caughtTotal}</b>PITY
+            <b>{snapshot.caughtTotal}</b>{t('PITY')}
           </span>
           <span>
-            <b>{best}</b>BEST
+            <b>{best}</b>{t('BEST')}
           </span>
         </div>
         <p className={styles.verdict}>{verdict(snapshot.score, snapshot.cleared, snapshot.caughtTotal)}</p>
         <div className={styles.buttons}>
           <button type="button" autoFocus className={styles.again} onClick={onAgain}>
-            AGAIN
+            {t('AGAIN')}
           </button>
           <button type="button" className={styles.other} onClick={onNew}>
-            NEW MAZE
+            {t('NEW MAZE')}
           </button>
         </div>
       </div>

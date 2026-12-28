@@ -17,5 +17,10 @@
   },
   "frame": {
     "game": "pity-deck"
+  },
+  "words": {
+    "de": {
+      "A card battler where losing gives you better cards. Nine rivals, five hearts and a deck that starts out hopeless. Win a fight and you get something ordinary. Lose one and they feel so bad that they hand you the good stuff.": "Ein Kartenkampf, bei dem du fürs Verlieren bessere Karten bekommst. Neun Rivalen, fünf Herzen und ein Deck, das hoffnungslos anfängt. Gewinn einen Kampf, und du kriegst etwas Gewöhnliches. Verlier einen, und es tut ihnen so leid, dass sie dir die guten Sachen geben."
+    }
   }
 }

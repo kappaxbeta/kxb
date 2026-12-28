@@ -158,10 +158,20 @@ export function standBack(height: number): number {
  * The most a browser will give one WebGL canvas, in device pixels.
  *
  * Measured rather than read off a spec: Chrome on a Mac caps the area at 5760
- * squared, and Chrome and WebKit both cap a side at 16384.
+ * squared, and Chrome and WebKit both cap a side at 16384 - or at whatever the
+ * GPU gives, when that is less. On a phone it often is: 8192 or 4096.
  */
 const MAX_AREA = 5760 * 5760
 const MAX_SIDE = 16384
+
+/** The longest side this GPU will draw, read off its own context. */
+export function sideLimit(gl: {
+  readonly MAX_RENDERBUFFER_SIZE: number
+  readonly MAX_TEXTURE_SIZE: number
+  getParameter(name: number): number
+}): number {
+  return Math.min(MAX_SIDE, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE))
+}
 
 /**
  * The pixel ratio a shelf this size (in CSS pixels) can be drawn at.
@@ -171,13 +181,19 @@ const MAX_SIDE = 16384
  * slides out from under the pointer - by a whole row on a long store page - and
  * pressing one cartridge opens another. A softer picture is the better trade.
  */
-export function sharpness(width: number, height: number, device: number): number {
+export function sharpness(
+  width: number,
+  height: number,
+  device: number,
+  /** `sideLimit`, once there is a context to read it from. */
+  side: number = MAX_SIDE,
+): number {
   const wanted = Math.min(2, Math.max(1, device))
   if (width <= 0 || height <= 0) return wanted
   return Math.min(
     wanted,
     Math.sqrt(MAX_AREA / (width * height)),
-    MAX_SIDE / width,
-    MAX_SIDE / height,
+    side / width,
+    side / height,
   )
 }

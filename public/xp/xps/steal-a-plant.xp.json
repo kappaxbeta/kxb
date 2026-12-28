@@ -884,5 +884,20 @@
     "y": 1,
     "z": 4,
     "facing": 180
+  },
+  "words": {
+    "de": {
+      "A greenhouse everybody shares and a shelf that is only yours. Take a plant, carry it home, and watch somebody take it back.": "Ein Gewächshaus für alle und ein Regal nur für dich. Nimm eine Pflanze, trag sie nach Hause und sieh zu, wie jemand sie sich zurückholt.",
+      "use": "benutzen",
+      "Plants in the greenhouse": "Pflanzen im Gewächshaus",
+      "Plants on my shelf": "Pflanzen in meinem Regal",
+      "Plants I have carried home": "Pflanzen nach Hause getragen",
+      "plant-lifted": "Pflanze genommen",
+      "plant-shelved": "Pflanze ins Regal gestellt",
+      "plant-returned": "Pflanze zurückgebracht",
+      "greenhouse-empty": "Gewächshaus leer",
+      "greenhouse-open": "Gewächshaus offen",
+      "press E at the gate to take a plant from somebody": "drück E am Tor, um jemandem eine Pflanze wegzunehmen"
+    }
   }
 }

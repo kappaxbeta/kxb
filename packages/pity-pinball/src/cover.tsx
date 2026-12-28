@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import styles from './box-art.module.css'
+import { numeral } from '@kxb/tongue'
+import { t } from './german'
 import { HYPER } from './palette'
 
 /**
@@ -59,13 +61,13 @@ export function Cover({ best, onPlay, onGone }: { best: number; onPlay: () => vo
       }}
     >
       <div className={styles.spine}>
-        <span className={styles.spineText}>HYPERWAVE · HOLO · 3 BALL</span>
+        <span className={styles.spineText}>{t('HYPERWAVE · HOLO · 3 BALL')}</span>
       </div>
 
       <div className={styles.body}>
         <div className={styles.header}>
           <span>KXB ARCADE</span>
-          <span>{best > 0 ? `BEST ${best.toLocaleString('en-US')}` : 'TABLE HW88'}</span>
+          <span>{best > 0 ? t('BEST {n}', { n: numeral(best) }) : t('TABLE HW88')}</span>
         </div>
         <div className={styles.rule} />
 
@@ -83,23 +85,23 @@ export function Cover({ best, onPlay, onGone }: { best: number; onPlay: () => vo
             <polygon points={BURST} fill={HYPER.magenta} stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
           </svg>
           <span className={styles.stickerText}>
-            NO DRAIN
+            {t('NO DRAIN')}
             <br />
-            LEFT BEHIND*
-            <span className={styles.stickerSmall}>drained? the machine cares</span>
+            {t('LEFT BEHIND*')}
+            <span className={styles.stickerSmall}>{t('drained? the machine cares')}</span>
           </span>
         </div>
 
         <div className={styles.foot}>
           <div className={styles.chips}>
             <button type="button" autoFocus className={styles.play} onClick={go}>
-              PLAY
+              {t('PLAY')}
             </button>
-            <span className={styles.chip}>TOUCH · KEYS</span>
-            <span className={styles.chip}>3 BALLS</span>
-            <span className={styles.chip}>1 PLAYER</span>
+            <span className={styles.chip}>{t('TOUCH · KEYS')}</span>
+            <span className={styles.chip}>{t('3 BALLS')}</span>
+            <span className={styles.chip}>{t('1 PLAYER')}</span>
           </div>
-          <span className={styles.footnote}>*a post rises every time you drain</span>
+          <span className={styles.footnote}>{t('*a post rises every time you drain')}</span>
         </div>
       </div>
     </div>

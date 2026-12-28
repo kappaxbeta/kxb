@@ -9,6 +9,7 @@ import type { Lens } from './lens'
 import { BEAST_COLOURS, CYAN, GOLD, HABIT_COLOURS, PINK } from './palette'
 import { X, Z } from './place'
 import type { Sparks } from './sparks'
+import { t } from '../german'
 
 /** Acts out what happened. Every happening in the rules has its picture here, and nothing here is asked for by the rules. */
 const YOURS = new THREE.Color('#ffb48f')
@@ -95,7 +96,7 @@ export class Show {
         const actor = actors.get(what.who)
         if (!ghost || !actor) return
         lungeAt(actor, what.at)
-        this.bubbles.say(what.who, SAYS[ghost.habit])
+        this.bubbles.say(what.who, t.any(SAYS[ghost.habit]))
         const colour = new THREE.Color(HABIT_COLOURS[ghost.habit])
         if (ghost.habit === 'pointer') this.sparks.beam(new THREE.Vector3(actor.x, 0.6, actor.z), v(what.at, 0.5), colour, 0.03, 0.35)
         else this.sparks.ring(v(what.at, 0.06), colour, ghost.habit === 'screamer' ? 1.9 : 0.7)
@@ -104,11 +105,11 @@ export class Show {
       case 'drift':
         // One in a few says so: nine of them talking is a playground.
         this.dream += 1
-        if (this.dream % 3 === 0) this.bubbles.say(what.who, DREAMS[(this.dream / 3) % DREAMS.length])
+        if (this.dream % 3 === 0) this.bubbles.say(what.who, t(DREAMS[(this.dream / 3) % DREAMS.length]))
         return
       case 'saved':
         this.sparks.ring(v(run.you, 0.06), new THREE.Color(what.by === 'wrap' ? CYAN : '#e3c8ff'), 1)
-        this.bubbles.say(what.by === 'wrap' ? 0 : what.by, what.by === 'wrap' ? 'pop!' : SAYS.standin)
+        this.bubbles.say(what.by === 'wrap' ? 0 : what.by, what.by === 'wrap' ? t('pop!') : t.any(SAYS.standin))
         return
       case 'heart':
         this.sparks.petals(v(run.you, 0.8), 14 * what.n)
@@ -119,7 +120,7 @@ export class Show {
           actors.set(beast.id, newActor(beast.id, beast.kind, beast))
           this.sparks.ring(v(beast, 0.05), BEAM[beast.kind], 0.9)
         }
-        if (what.type === 'call') this.bubbles.say(what.who, 'SECURITY!')
+        if (what.type === 'call') this.bubbles.say(what.who, t('SECURITY!'))
         return
       case 'clear':
       case 'out':

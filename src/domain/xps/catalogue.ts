@@ -13,6 +13,7 @@ import {
 } from '@/domain/xps/builtins'
 import { builtinCovers } from '@/domain/xps/covers'
 import { playsWithPad } from '@/domain/xps/gamepad'
+import { saidOf } from '@/domain/xps/said'
 import { playableByAnyone } from '@/domain/xps/solo'
 import type { Client } from '@/es/store'
 
@@ -108,11 +109,11 @@ export function summarise(
   document: XpDocument,
   cover: string | null,
   updatedAt: string,
+  locale?: string,
 ): XpSummary {
   return {
     id,
-    name: document.name,
-    blurb: document.blurb ?? null,
+    ...saidOf(document, locale),
     cover,
     finish: document.finish ?? null,
     // A presence check, because zero is a hue - it is red.
@@ -143,9 +144,12 @@ export async function listXpCatalogue(
    * and why absent means "the disk, whole" rather than "nothing".
    */
   supabase?: Client,
+  /** Whose language the names and blurbs come in. Absent means as written - see `saidOf`. */
+  locale?: string,
 ): Promise<XpSummary[]> {
   return listXpCatalogueWith(
     supabase ? await readBuiltinOverlays(supabase) : NO_OVERLAY,
+    locale,
   )
 }
 
@@ -155,7 +159,10 @@ export async function listXpCatalogue(
  * Separate from the exported function only so a caller that needs both the list
  * and one document - `readXpDocument` - reads the table once rather than twice.
  */
-async function listXpCatalogueWith(overlays: BuiltinOverlays): Promise<XpSummary[]> {
+async function listXpCatalogueWith(
+  overlays: BuiltinOverlays,
+  locale?: string,
+): Promise<XpSummary[]> {
   // The union rather than the directory: a level an operator dropped in between
   // deploys has no file yet and belongs on the shelf all the same. No directory
   // and no overlay is an empty store, not an error - the page has an empty state
@@ -175,7 +182,7 @@ async function listXpCatalogueWith(overlays: BuiltinOverlays): Promise<XpSummary
       // stands in for the file rather than beside it - and it carries its own
       // timestamp, because when it was put in is what "newest" means for it.
       if (overlay?.document) {
-        return summarise(id, overlay.document, covers.get(id) ?? null, overlay.updatedAt)
+        return summarise(id, overlay.document, covers.get(id) ?? null, overlay.updatedAt, locale)
       }
 
       // Two reads rather than one, and the stat is the reason: this list is
@@ -187,7 +194,7 @@ async function listXpCatalogueWith(overlays: BuiltinOverlays): Promise<XpSummary
           stat(path.join(XPS_DIR, `${id}${DOCUMENT_SUFFIX}`)),
         ])
         if (!document) return null
-        return summarise(id, document, covers.get(id) ?? null, stats.mtime.toISOString())
+        return summarise(id, document, covers.get(id) ?? null, stats.mtime.toISOString(), locale)
       } catch {
         return null
       }
@@ -200,10 +207,14 @@ async function listXpCatalogueWith(overlays: BuiltinOverlays): Promise<XpSummary
 }
 
 /** One XP, or null when the id names nothing that parses. */
-export async function findXp(id: string, supabase?: Client): Promise<XpSummary | null> {
+export async function findXp(
+  id: string,
+  supabase?: Client,
+  locale?: string,
+): Promise<XpSummary | null> {
   // Through the list rather than straight at the path, so an id off a URL never
   // reaches `readFile` at all. `../../etc/passwd` does not appear in a readdir.
-  const all = await listXpCatalogue(supabase)
+  const all = await listXpCatalogue(supabase, locale)
   return all.find((entry) => entry.id === id) ?? null
 }
 

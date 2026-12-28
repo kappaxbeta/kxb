@@ -1,0 +1,32 @@
+/** On the box, and what there is to choose. */
+export const COVER = {
+  'NEON · TWO SIDES · SOME PITY': 'NEON · 2 SEITEN · ETWAS MITLEID',
+  '12:00 - 6:00 AM': '0:00 - 6:00 UHR',
+  'LOSE A': 'LICHT AUS,',
+  'LIGHT, GET': 'BLUMEN',
+  'FLOWERS*': 'DAZU*',
+  '*and 14 coins, and a card': '*und 14 Münzen und eine Karte',
+
+  Land: 'Gelände',
+  'NEW ROAD': 'NEUE STRASSE',
+  'Your side': 'Deine Seite',
+  'I BUILD': 'ICH BAUE',
+  'Keep the lights on until sunrise': 'Lass das Licht bis Sonnenaufgang an',
+  'I SEND': 'ICH SCHICKE',
+  'Send the crowd that puts them out': 'Schick die Leute, die es ausmachen',
+  'How well the computer plays': 'Wie gut der Computer spielt',
+  MILD: 'MILD',
+  FAIR: 'FAIR',
+  GRIM: 'HART',
+  WAIT: 'MOMENT',
+  START: 'START',
+  'WITH A FRIEND': 'ZU ZWEIT',
+  COPIED: 'KOPIERT',
+  'COPY LINK': 'LINK KOPIEREN',
+
+  'Looking for the room': 'Der Raum wird gesucht',
+  'Could not reach the room, so this is you and the computer.': 'Der Raum ist nicht erreichbar, also spielst du gegen den Computer.',
+  '{name} is here and gets the other side': '{name} ist da und bekommt die andere Seite',
+  'Nobody else is here yet. The computer plays until they are': 'Sonst ist noch niemand da. Bis dahin spielt der Computer',
+  'This browser cannot draw in 3D, and this game is mostly that.': 'Dieser Browser kann kein 3D, und dieses Spiel besteht fast nur daraus.',
+} as const

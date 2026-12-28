@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import type { Game } from './game'
+import { t } from './german'
 import { HEAD_PIN_Z } from './lane'
 import { position, sheet } from './score'
 
@@ -109,7 +110,7 @@ function draw(canvas: HTMLCanvasElement, game: Game): void {
   context.font = `30px ${family}`
   context.fillStyle = '#ffb3f0'
   context.textAlign = 'right'
-  context.fillText(game.pity ? 'BUMPERS UP' : `pity taken: ${game.pityTaken}`, WIDTH - 40, HEIGHT - 28)
+  context.fillText(game.pity ? t('BUMPERS UP') : t('pity taken: {n}', { n: game.pityTaken }), WIDTH - 40, HEIGHT - 28)
   context.textAlign = 'left'
 }
 

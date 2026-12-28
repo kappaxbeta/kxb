@@ -1,6 +1,7 @@
 import type { XpHost } from '@kxb/xp/host'
 import { POSES } from '../net'
 import { moneyTip } from './money'
+import { t } from '../german'
 import { DANCES, nightAt, perch, Theatre, type Frame, type Move } from '../scene'
 import {
   arrive, begin, buy, dig, doorway, freshSeed, give, grant, granted, groundAt, have, HOUSE, HOUSES, isTreat, kindOf, lift, live, liveliness, moveIn, nameOf, neighbours,
@@ -8,7 +9,7 @@ import {
   type Body, type Item, type Kind, type Person, type Place, type Pose, type Rest, type Shape, type ShapeKind, type Solid, type Village, type Who, type Wish,
 } from '../village'
 import { Builder } from './builder'
-import { Chatter, VOICES, type Chat } from './chats'
+import { Chatter, voiceOf, type Chat } from './chats'
 import { Duels } from './duel/duels'
 import type { Bout, Dare } from './duel/bout'
 import { deedsAt, ghostOf, type Deed, type Standing } from './deeds'
@@ -131,7 +132,7 @@ export class Desk {
     this.people = moveIn(this.village)
     this.keeper = new Keeper(host, (newer) => {
       this.adopt(newer)
-      this.say('This village was played on in another window. Caught up.')
+      this.say(t('This village was played on in another window. Caught up.'))
     })
     const office = {
       sound: this.sound, village: () => this.village, read: this.read, show: (part?: Partial<Desktop>) => this.show(part), changed: () => this.changed(), say: (text: string) => this.say(text), empty: () => this.empty(),
@@ -263,7 +264,7 @@ export class Desk {
     if (fresh) this.adopt(begin(freshSeed(), this.village.me.kind, this.village.me.colour, Date.now()))
     else this.adopt(this.village)
     this.show({ screen: 'village', before: true, panel: null })
-    if (fresh) this.say('Welcome. Shake the trees, sell the fruit to the vendor, and build yourself a house.')
+    if (fresh) this.say(t('Welcome. Shake the trees, sell the fruit to the vendor, and build yourself a house.'))
     this.save()
     if (!visit) return
     // If nobody is at home the window says so, over the player's own village.
@@ -290,7 +291,7 @@ export class Desk {
     if (!news) return
     this.sound.play('bar')
     this.theatre?.motes.throw(this.body.x, this.body.y + 1.2, this.body.z, '#fffb96', 50, 3, 4, 0.7)
-    this.say(BAR_NEWS[news])
+    this.say(t.any(BAR_NEWS[news]))
   }
   private save(): void {
     // Somebody else's village is theirs to keep.
@@ -308,7 +309,7 @@ export class Desk {
     // A fight has a way out of its own.
     if (this.now.bout) return
     const next = this.now.panel === panel ? null : panel
-    if (this.visits.away && next && OWN.includes(next)) return this.say('That can wait until you are home. You are visiting.')
+    if (this.visits.away && next && OWN.includes(next)) return this.say(t('That can wait until you are home. You are visiting.'))
     if (this.now.panel === 'lab' && next !== 'lab') this.letGo()
     this.sound.play(next ? 'open' : 'close')
     if (next === 'mail') this.mail.address()
@@ -318,7 +319,7 @@ export class Desk {
   band(): void {
     this.sound.setMusic(!this.sound.music)
     this.show({ music: this.sound.music })
-    this.say(this.sound.music ? 'Music on.' : 'Music off. Put on your own.')
+    this.say(this.sound.music ? t('Music on.') : t('Music off. Put on your own.'))
   }
   quiet(): void {
     this.sound.set(!this.sound.on)
@@ -349,7 +350,7 @@ export class Desk {
     this.sound.play(sum ? 'coin' : 'no')
     if (this.hand && have(this.village, this.hand) < 1) this.hand = null
     this.changed()
-    if (sum) this.say(`Sold it all for ${sum} bits.`)
+    if (sum) this.say(t('Sold it all for {n} bits.', { n: sum }))
   }
 
   /* ---- doing things ---- */
@@ -364,7 +365,7 @@ export class Desk {
     if (deed) this.do(deed)
     else if (index === 0 && this.hand && sortOf(this.hand) !== 'flower') {
       this.sound.play('no')
-      this.say(sortOf(this.hand) === 'seed' ? 'It wants earth, with nothing else on it.' : 'It does not fit there.')
+      this.say(sortOf(this.hand) === 'seed' ? t('It wants earth, with nothing else on it.') : t('It does not fit there.'))
     }
   }
   private do(deed: Deed): void {
@@ -383,7 +384,7 @@ export class Desk {
         const next = deed.track ? { on: club.on, track: (club.track + 1) % TRACKS.length } : { on: !club.on, track: club.track }
         sound.play('build')
         this.visits.club(next)
-        return this.say(!next.on ? 'Lights off. Somebody at the back says aww.' : deed.track ? `Now playing: ${TRACKS[next.track]}` : 'LIGHTS! TECHNO! Press C to dance.')
+        return this.say(!next.on ? t('Lights off. Somebody at the back says aww.') : deed.track ? t('Now playing: {track}', { track: t.any(TRACKS[next.track]) }) : t('LIGHTS! TECHNO! Press C to dance.'))
       }
       case 'up': return this.stand()
       case 'turn': return this.spin()
@@ -427,7 +428,7 @@ export class Desk {
         if (!tree) sound.hum(note)
         puff(deed.plant.x, tree ? 1.5 : 0.6, deed.plant.z + 0.4, colour, 26)
         this.changed()
-        return this.say(`+${count} ${crop}`)
+        return this.say(t('+{n} {crop}', { n: count, crop: t.any(crop) }))
       }
       case 'dig': {
         dig(village, deed.plant)
@@ -470,7 +471,7 @@ export class Desk {
     this.dance = this.dance === null ? 0 : (this.dance + 1) % DANCES.length
     this.hand = null
     this.sound.play('open')
-    this.say(DANCES[this.dance])
+    this.say(t.any(DANCES[this.dance]))
   }
 
   /* ---- resting ---- */
@@ -527,10 +528,10 @@ export class Desk {
     this.empty()
     this.sound.play('coin')
     this.theatre?.motes.throw(this.body.x, this.body.y + 1, this.body.z, '#ff71ce', 40, 2.4)
-    const { thanks } = VOICES[talk.who]
+    const { thanks } = voiceOf(talk.who)
     this.show({ talk: { ...talk, line: thanks[(this.village.granted[talk.who] ?? 0) % thanks.length], answers: [], wish: null, granted: false } })
     this.changed()
-    this.say(`+${wish.bits} bits${wish.gift ? ` and a ${nameOf(wish.gift)}` : ''}`)
+    this.say(wish.gift ? t('+{n} bits and a {gift}', { n: wish.bits, gift: nameOf(wish.gift) }) : t('+{n} bits', { n: wish.bits }))
   }
 
   /* ---- the Shape Lab ---- */
@@ -612,7 +613,7 @@ export class Desk {
       sound.play('splash')
       theatre?.motes.throw(body.x, 0, body.z, '#c9fbff', 50, 3.2)
       Object.assign(body, { ...this.dry, y: 0, rise: 0, aloft: false })
-      this.say('The sea has returned you. It was very polite about it.')
+      this.say(t('The sea has returned you. It was very polite about it.'))
       return
     }
     if (!body.aloft && this.place === 'out' && body.y < 0.1 && !['sea', 'pool'].includes(groundAt(village.seed, body.x, body.z))) this.dry = { x: body.x, z: body.z }
@@ -655,7 +656,7 @@ export class Desk {
     this.sound.play('door')
     this.theatre?.lens.rip()
     this.show({ panel: null })
-    if (to === 'club' && !this.village.club.on) this.say('Somebody has left the lights off. The switch is by the booth.')
+    if (to === 'club' && !this.village.club.on) this.say(t('Somebody has left the lights off. The switch is by the booth.'))
     this.save()
   }
 

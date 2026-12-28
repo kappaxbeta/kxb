@@ -1,9 +1,10 @@
-import { faceOf, type Kind } from '../cards'
+import { faceOf, nameOf, type Kind } from '../cards'
 import { Card } from './card'
 import type { Desk } from './desk'
 import styles from './screens.module.css'
 import { Sheet } from './sheet'
 import type { View } from './view'
+import { t } from '../german'
 
 const ORDER: readonly Kind[] = ['heartbroken', 'so-sorry', 'sorry', 'plain', 'starter', 'crowd', 'junk']
 
@@ -14,11 +15,11 @@ export function DeckPanel({ view, desk, tidy }: { view: View; desk: Desk; tidy: 
     return rank(a.id) - rank(b.id) || a.id.localeCompare(b.id)
   })
   return (
-    <Sheet title={tidy ? 'THROW ONE AWAY' : `YOUR DECK: ${deck.length}`} tone="plain">
+    <Sheet title={tidy ? t('THROW ONE AWAY') : t('YOUR DECK: {n}', { n: deck.length })} tone="plain">
       <div className={styles.deck}>
         {deck.map((card) =>
           tidy ? (
-            <button key={card.uid} type="button" className={styles.pick} aria-label={`Throw away ${faceOf(card.id).name}`} onClick={() => desk.do({ do: 'tidy', uid: card.uid })}>
+            <button key={card.uid} type="button" className={styles.pick} aria-label={t('Throw away {card}', { card: nameOf(card.id) })} onClick={() => desk.do({ do: 'tidy', uid: card.uid })}>
               <Card face={faceOf(card.id)} />
             </button>
           ) : (
@@ -27,7 +28,7 @@ export function DeckPanel({ view, desk, tidy }: { view: View; desk: Desk; tidy: 
         )}
       </div>
       <button type="button" className={styles.go} onClick={() => desk.turnTo(null)}>
-        BACK
+        {t('BACK')}
       </button>
     </Sheet>
   )

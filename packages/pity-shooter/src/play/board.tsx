@@ -1,4 +1,5 @@
 import type { Session } from '../net'
+import { called, t } from '../german'
 import { accuracy, ranked } from '../rules'
 import { tintOf } from '../scene'
 
@@ -21,7 +22,7 @@ export function readBoard(session: Session): BoardRow[] {
     const own = session.playing && fighter.id === session.me.id
     return {
       id: fighter.id,
-      name: own ? 'YOU' : fighter.name.toUpperCase(),
+      name: own ? t('YOU') : called(fighter.name.toUpperCase(), fighter.isBot),
       tint: tintOf(fighter.id, own),
       own,
       score: fighter.score,
@@ -39,13 +40,13 @@ export function Board({ rows }: { rows: readonly BoardRow[] }) {
       <thead className="text-sm text-white/65">
         <tr>
           <th className="pb-1.5 font-normal" colSpan={2}>
-            WHO
+            {t('WHO')}
           </th>
-          <th className="pb-1.5 text-right font-normal">KILLS</th>
-          <th className="pb-1.5 text-right font-normal">DEATHS</th>
-          <th className="pb-1.5 text-right font-normal">AIM</th>
-          <th className="hidden pb-1.5 text-right font-normal sm:table-cell">DAMAGE</th>
-          <th className="hidden pb-1.5 text-right font-normal sm:table-cell">RUN</th>
+          <th className="pb-1.5 text-right font-normal">{t('KILLS')}</th>
+          <th className="pb-1.5 text-right font-normal">{t('DEATHS')}</th>
+          <th className="pb-1.5 text-right font-normal">{t('AIM')}</th>
+          <th className="hidden pb-1.5 text-right font-normal sm:table-cell">{t('DAMAGE')}</th>
+          <th className="hidden pb-1.5 text-right font-normal sm:table-cell">{t('RUN')}</th>
         </tr>
       </thead>
       <tbody>

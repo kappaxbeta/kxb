@@ -1,4 +1,5 @@
 import type { PadState, Sheet } from '@kxb/gamepad'
+import { t } from '../german'
 import { becomeStick, steerWith, turn, type Hands } from './hands'
 
 /** Pixels of mouse a second with the second stick all the way over. It starts slowly, because that is where the aiming is. */
@@ -28,15 +29,15 @@ export const padSheet = (hands: Hands, pause: () => void): Sheet => {
   return {
     game: 'pity-shooter',
     title: 'Pity Shooter',
-    sticks: { move: { says: 'Run', takes: () => {} }, look: { says: 'Look', takes: () => {} } },
+    sticks: { move: { says: t('Run'), takes: () => {} }, look: { says: t('Look'), takes: () => {} } },
     frame: (pad, dt) => sticks(hands, pad, dt, before),
     actions: [
-      { says: 'Shoot', on: 'rt', id: 'fire', does: (down) => void (hands.fire = down) },
-      { says: 'Jump', on: 'a', key: 'Space' },
-      { says: 'Look closer', on: 'lt', key: 'ShiftLeft' },
-      { says: 'The other gun', on: 'y', key: 'KeyQ' },
-      { says: 'Scores', on: 'x', key: 'Tab' },
-      { says: 'Pause', on: 'start', id: 'pause', stops: true, does: (down) => down && pause() },
+      { says: t('Shoot'), on: 'rt', id: 'fire', does: (down) => void (hands.fire = down) },
+      { says: t('Jump'), on: 'a', key: 'Space' },
+      { says: t('Look closer'), on: 'lt', key: 'ShiftLeft' },
+      { says: t('The other gun'), on: 'y', key: 'KeyQ' },
+      { says: t('Scores'), on: 'x', key: 'Tab' },
+      { says: t('Pause'), on: 'start', id: 'pause', stops: true, does: (down) => down && pause() },
     ],
   }
 }
